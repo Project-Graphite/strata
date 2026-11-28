@@ -21,7 +21,9 @@ export function MonthStartField({ defaultValue, name, onChange }: { defaultValue
   const valid = /^\d{1,2}$/.test(payday.trim()) && day >= 1 && day <= 28;
   const startDay = mode === 'calendar' ? 1 : valid ? day : null;
   const period = startDay && currentPeriod(startDay, dayKey(new Date()));
-  useEffect(() => onChange?.(startDay), [onChange, startDay]);
+  useEffect(() => {
+    onChange?.(startDay);
+  }, [onChange, startDay]);
 
   return (
     <div className="grid gap-3">
