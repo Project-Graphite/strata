@@ -1,15 +1,10 @@
-import Divider from '@mui/material/Divider';
-import IconButton from '@mui/material/IconButton';
-import ListSubheader from '@mui/material/ListSubheader';
-import MuiMenu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
 import { useAuth } from '../auth';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { EyeGlyph } from './glyphs';
 import { UserAvatar } from './UserAvatar';
-import { Tip } from '../ui';
+import { Divider, ListSubheader, PlainIconButton, PlainMenu, PlainMenuItem, Tip } from '../ui';
 
 interface WatchStatus {
   watching: boolean;
@@ -28,7 +23,7 @@ export function WatchButton({ itemId }: { itemId: string }) {
   return (
     <>
       <Tip title={watching ? 'You are watching this' : 'Watchers'}>
-        <IconButton
+        <PlainIconButton
           aria-expanded={Boolean(anchor)}
           aria-haspopup="menu"
           aria-label={watching ? 'Watching. Watchers' : 'Watchers'}
@@ -36,13 +31,13 @@ export function WatchButton({ itemId }: { itemId: string }) {
           onClick={(event) => setAnchor(event.currentTarget)}
         >
           <EyeGlyph filled={watching} />
-        </IconButton>
+        </PlainIconButton>
       </Tip>
-      <MuiMenu anchorEl={anchor} anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} onClose={close} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': 'Watchers' }, paper: { className: 'nested-menu watch-menu min-w-64' } }} transformOrigin={{ horizontal: 'right', vertical: 'top' }}>
+      <PlainMenu anchorEl={anchor} anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} onClose={close} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': 'Watchers' }, paper: { className: 'nested-menu watch-menu min-w-64' } }} transformOrigin={{ horizontal: 'right', vertical: 'top' }}>
         {[
           ...(watching
             ? [
-                <MenuItem
+                <PlainMenuItem
                   key="stop"
                   onClick={() => {
                     close();
@@ -55,7 +50,7 @@ export function WatchButton({ itemId }: { itemId: string }) {
                 >
                   <EyeGlyph filled={false} />
                   <span className="ms-2">Stop watching</span>
-                </MenuItem>,
+                </PlainMenuItem>,
                 <Divider key="stop-divider" />,
               ]
             : []),
@@ -71,7 +66,7 @@ export function WatchButton({ itemId }: { itemId: string }) {
               ))
             : [<li className="watch-menu-person text-muted" key="nobody">Nobody yet</li>]),
         ]}
-      </MuiMenu>
+      </PlainMenu>
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useLocation, useNavigate } from 'react-router';
-import { Icon, TextButton, Tip, useLink, useShell, type IconName } from '../ui';
+import { Icon, TextButton, Tip, useLink, useMediaQuery, useShell, type IconName } from '../ui';
 import { useAuth } from '../auth';
 import { Reveal } from '../motion';
 import { childPagesPath, noteHref, noteTitle, onPagesChanged, type ChildPages, type Note } from '../notes';

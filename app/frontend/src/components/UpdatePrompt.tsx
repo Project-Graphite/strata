@@ -1,6 +1,5 @@
-import Button from '@mui/material/Button';
-import SnackbarContent from '@mui/material/SnackbarContent';
 import { useEffect, useRef, useState } from 'react';
+import { PlainButton, SnackbarContent } from '../ui';
 
 export function UpdatePrompt() {
   const [waiting, setWaiting] = useState<ServiceWorker>();
@@ -37,7 +36,7 @@ export function UpdatePrompt() {
     <div className="snackbar-region" role="status">
       <SnackbarContent
         action={
-          <Button
+          <PlainButton
             color="inherit"
             onClick={() => {
               reloading.current = true;
@@ -46,7 +45,7 @@ export function UpdatePrompt() {
             size="small"
           >
             Reload
-          </Button>
+          </PlainButton>
         }
         className="pointer-events-auto"
         message="A new version of Strata is ready."

@@ -1,7 +1,5 @@
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
 import { useEffect, useState } from 'react';
-import { Banner, Button, errorMessage, formatDay, Hint, LoadError, Placeholder, Select, TextAreaField, TextField, timeAgo, Tip } from '../ui';
+import { Banner, Button, errorMessage, formatDay, Hint, List, ListItemButton, LoadError, Placeholder, Select, TextAreaField, TextField, timeAgo, Tip } from '../ui';
 import { useAuth } from '../auth';
 import { useLiveRefresh, useResource } from '../useResource';
 import { SkeletonLine } from '../components/Skeletons';

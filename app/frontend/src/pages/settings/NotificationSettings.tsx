@@ -1,5 +1,4 @@
-import Checkbox from '@mui/material/Checkbox';
-import { Icon, IconButton, ListRow, LoadError, Placeholder } from '../../ui';
+import { Icon, IconButton, ListRow, LoadError, Placeholder, PlainCheckbox } from '../../ui';
 import { useAuth } from '../../auth';
 import { DevicePush, useDevicePush } from '../../components/DevicePush';
 import { Section } from '../../components/Page';
@@ -23,7 +22,7 @@ const securityKinds = ['Sign-ins from a new device', 'Password changes', 'Two-st
 function Cell({ checked, disabled, indeterminate = false, label, onChange }: { checked: boolean; disabled?: boolean; indeterminate?: boolean; label: string; onChange?: (on: boolean) => void }) {
   return (
     <td className="matrix-cell">
-      <Checkbox checked={checked} disabled={disabled || !onChange} indeterminate={indeterminate} onChange={(event) => onChange?.(event.target.checked)} size="small" slotProps={{ input: { 'aria-label': label } }} title={label} />
+      <PlainCheckbox checked={checked} disabled={disabled || !onChange} indeterminate={indeterminate} onChange={(event) => onChange?.(event.target.checked)} size="small" slotProps={{ input: { 'aria-label': label } }} title={label} />
     </td>
   );
 }
@@ -74,7 +73,7 @@ function Matrix({ mine, push }: { mine: Resource<Me>; push: ReturnType<typeof us
               return (
                 <th key={channel.key} scope="col">
                   <span className="matrix-channel">{channel.label}</span>
-                  <Checkbox
+                  <PlainCheckbox
                     checked={shown.all}
                     disabled={shown.none || saving.busy}
                     indeterminate={shown.some}

@@ -1,9 +1,6 @@
-import ClickAwayListener from '@mui/material/ClickAwayListener';
-import Paper from '@mui/material/Paper';
-import Popper from '@mui/material/Popper';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ContextMenu, IconButton, Tip, useSnackbar } from '../ui';
+import { ClickAwayListener, ContextMenu, IconButton, Paper, Popper, Tip, useSnackbar } from '../ui';
 import type { Editor } from '@tiptap/core';
 
 interface OpenLink {

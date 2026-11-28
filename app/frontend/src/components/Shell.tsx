@@ -1,7 +1,6 @@
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { AppShell, ButtonLink, ErrorState, IconButton, IconLink, PageSkeleton, PageTransition, Sidebar, Skeleton, SnackbarProvider, useCommandShortcut } from '../ui';
+import { AppShell, ButtonLink, ErrorState, IconButton, IconLink, PageSkeleton, PageTransition, Sidebar, Skeleton, SnackbarProvider, useCommandShortcut, useMediaQuery } from '../ui';
 import { onOutage } from '../api';
 import { apiUrl } from '../native-capture';
 import { watchChanges } from '../changes';

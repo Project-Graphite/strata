@@ -91,7 +91,7 @@ export function createStrataTheme(link: ComponentType<UiLinkProps>) {
       MuiSelect: { styleOverrides: { icon: { top: 'calc(50% - 0.5625rem)', color: token('muted') } } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
       MuiPopover: {
-        defaultProps: { slots: { transition: Fade } },
+        defaultProps: { disableScrollLock: true, slots: { transition: Fade } },
         styleOverrides: { paper: { ...panel, borderRadius: 'var(--radius-panel)' } },
       },
       MuiMenu: { defaultProps: { slots: { transition: Fade } } },

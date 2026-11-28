@@ -1,7 +1,6 @@
-import Switch from '@mui/material/Switch';
 import { useId } from 'react';
 import { Link, useLocation, type Location } from 'react-router';
-import { Badge, Banner, Icon, ListRow, TextLink } from '../../ui';
+import { Badge, Banner, Icon, ListRow, Switch, TextLink } from '../../ui';
 import { useAuth } from '../../auth';
 import { Section } from '../../components/Page';
 import { appCatalogue, orderedApps, type AppEntry } from '../../apps';
