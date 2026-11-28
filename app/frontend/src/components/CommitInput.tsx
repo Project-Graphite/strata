@@ -1,7 +1,5 @@
-import InputBase from '@mui/material/InputBase';
 import { useState } from 'react';
-import { TextButton } from './Button';
-import { Hint } from './Hint';
+import { Hint, InputBase, TextButton } from '../ui';
 
 export function CommitInput({ autoFocus, className, label, maxLength, multiline = false, onCommit, onEnter, placeholder, readOnly, type = 'text', value }: {
   autoFocus?: boolean;

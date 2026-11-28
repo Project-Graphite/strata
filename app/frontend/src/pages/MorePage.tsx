@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router';
-import { Icon, ListRow, SectionHeading, type IconName } from '@project-graphite/ui';
+import { Icon, ListRow, SectionHeading, type IconName } from '../ui';
 import { useAuth } from '../auth';
 import { Page } from '../components/Page';
 import { enabledApps } from '../apps';

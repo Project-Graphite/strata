@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Dialog, Button as UiButton } from '@project-graphite/ui';
-import { Button } from './Button';
+import { BaseButton, Button } from './Button';
+import { Dialog } from './Dialog';
 import { DialogActions } from './DialogActions';
 
 export function FormDialog({
@@ -40,9 +40,9 @@ export function FormDialog({
         <DialogActions start={start}>
           <Button disabled={busy} label="Cancel" large onClick={onClose} />
           {danger ? (
-            <UiButton disabled={busy || submitDisabled} type="submit" variant="danger">
+            <BaseButton disabled={busy || submitDisabled} type="submit" variant="danger">
               {busy ? busyLabel : submitLabel}
-            </UiButton>
+            </BaseButton>
           ) : (
             <Button disabled={busy || submitDisabled} label={busy ? busyLabel : submitLabel} large primary submit />
           )}

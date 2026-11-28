@@ -1,14 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { formatDay, Icon, ListRow, Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, Button, ButtonLink, Empty, formatDay, Icon, ListRow, LoadError, Placeholder } from '../ui';
 import { entryLink, entryTime, type AgendaEntry } from '../agenda';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { Amount } from '../components/Amount';
-import { Button, ButtonLink } from '../components/Button';
 import { CommentsPanel } from '../components/CommentsPanel';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
 import { NotificationsLink } from '../components/NotificationsLink';
 import { Page, Section } from '../components/Page';
 import { PeriodNav } from '../components/PeriodNav';

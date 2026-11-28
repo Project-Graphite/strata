@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, ListRow, Placeholder, Select, Skeleton } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ConfirmDialog, Empty, ListRow, LoadError, Placeholder, Select, Skeleton } from '../../ui';
 import { useAuth } from '../../auth';
 import { roleOptions, useAllSpaces, type SpaceRole } from '../../spaces';
 import { formatMoment } from '../../time';
@@ -7,10 +7,6 @@ import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { SpaceInvitations } from './SpaceInvitations';
 import { useSpace, useSpaceInvites } from './SpaceLayout';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { AddButton } from '../../components/Button';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
 import { usePagePrimary } from '../../components/Page';
 import { AvatarSkeleton, RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 import { UserAvatar } from '../../components/UserAvatar';

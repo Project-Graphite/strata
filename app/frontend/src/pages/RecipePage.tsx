@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ListRow } from '@project-graphite/ui';
+import { ActionsMenu, Button, Empty, Hint, ListRow } from '../ui';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { Hint } from '../components/Hint';
 import { DetailState, Page, Section } from '../components/Page';
 import { RecipeEditor } from '../components/RecipeEditor';
 import { HintSkeleton, RowsSkeleton, rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';

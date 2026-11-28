@@ -1,6 +1,4 @@
-import { Placeholder } from '@project-graphite/ui';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
+import { Empty, LoadError, Placeholder } from '../../ui';
 import { Section } from '../../components/Page';
 import { AddButtonSkeleton, ButtonSkeleton, CodeLineSkeleton, IconButtonSkeleton, rowsOf, RowsSkeleton, SkeletonLine, useRememberedShape } from '../../components/Skeletons';
 import { useResource } from '../../useResource';

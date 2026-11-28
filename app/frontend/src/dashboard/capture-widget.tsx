@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Placeholder, TextAreaField } from '@project-graphite/ui';
+import { Button, LoadError, Placeholder, TextAreaField } from '../ui';
 import { useAuth } from '../auth';
 import type { Note } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Button } from '../components/Button';
-import { LoadError } from '../components/LoadError';
 import { PageLinks, PageLinksSkeleton, WidgetEmpty } from './widget-parts';
 
 export function Capture() {

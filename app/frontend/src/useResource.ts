@@ -1,5 +1,5 @@
 import { startTransition, useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { errorMessage, isAbortError, useSettled } from '@project-graphite/ui';
+import { errorMessage, isAbortError, useSettled } from './ui';
 import { ApiError } from './api';
 import { useAuth } from './auth';
 import { onChange, type Change, type Topic } from './changes';

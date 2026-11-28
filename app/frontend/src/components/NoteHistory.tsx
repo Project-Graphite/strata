@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import { Card, Dialog, ListRow, Placeholder } from '@project-graphite/ui';
+import { Button, Card, Dialog, DialogActions, Hint, ListRow, LoadError, Placeholder } from '../ui';
 import { useAuth } from '../auth';
 import { capitalised, formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { LoadError } from './LoadError';
-import { Hint } from './Hint';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
 import { HintSkeleton, RowsSkeleton, SkeletonLine, useRememberedShape } from './Skeletons';
 
 interface Version {

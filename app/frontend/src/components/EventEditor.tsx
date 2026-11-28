@@ -1,12 +1,11 @@
 import { useId } from 'react';
-import { DatePicker, Select, Sheet, TextAreaField, TextField, Button as UiButton } from '@project-graphite/ui';
+import { BaseButton, Button, DatePicker, Select, Sheet, TextAreaField, TextField } from '../ui';
 import type { EventDetails } from '../agenda';
 import { useAuth } from '../auth';
 import { reminderOptions, repeatOptions } from '../tasks';
 import { useAction } from '../useAction';
 import { atMost, required, useFormErrors, type Check } from '../validation';
 import { TimeField } from '../time';
-import { Button } from './Button';
 
 const linkCheck: Check = (value) => (!value.trim() || /^https:\/\/\S+$/.test(value.trim()) ? undefined : 'Use an https:// link.');
 
@@ -35,9 +34,9 @@ export function EventEditor({
       footer={
         <>
           <Button disabled={saving.busy} label="Cancel" large onClick={onClose} />
-          <UiButton disabled={saving.busy} form={formId} type="submit" variant="primary">
+          <BaseButton disabled={saving.busy} form={formId} type="submit" variant="primary">
             {saving.busy ? (event ? 'Saving…' : 'Adding…') : event ? 'Save changes' : 'Add event'}
-          </UiButton>
+          </BaseButton>
         </>
       }
       onClose={onClose}

@@ -1,8 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Dialog, formatDay, PickerField, Button as UiButton } from '@project-graphite/ui';
-import { IconButton } from './components/IconButton';
-import { Button, TextButton } from './components/Button';
-import { DialogActions } from './components/DialogActions';
+import { BaseButton, Button, Dialog, DialogActions, formatDay, IconButton, PickerField, TextButton } from './ui';
 
 export type TimeFormat = 'auto' | '12h' | '24h';
 
@@ -176,7 +173,7 @@ function ClockDialog({ initial, onClose, onSet, optional, title }: { initial: st
           {twelve && (
             <div aria-label="Morning or afternoon" className="ml-2 grid gap-1" role="radiogroup">
               {(['AM', 'PM'] as const).map((half) => (
-                <UiButton
+                <BaseButton
                   aria-checked={(half === 'PM') === afternoon}
                   key={half}
                   onClick={() => setHours((hours % 12) + (half === 'PM' ? 12 : 0))}
@@ -185,7 +182,7 @@ function ClockDialog({ initial, onClose, onSet, optional, title }: { initial: st
                   variant={(half === 'PM') === afternoon ? 'primary' : 'secondary'}
                 >
                   {half}
-                </UiButton>
+                </BaseButton>
               ))}
             </div>
           )}

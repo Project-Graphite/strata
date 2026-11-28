@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DatePicker, Select, SuggestField, TextField } from '@project-graphite/ui';
+import { DatePicker, FormDialog, Select, SuggestField, TextField } from '../ui';
 import { dayKey } from '../agenda';
 import { useAuth } from '../auth';
 import { catalogue, knownService } from '../catalogue';
@@ -7,7 +7,6 @@ import { billingCycles, categories, categoryLabel, fromMinor, toMinor, type Subs
 import { useAction } from '../useAction';
 import { atMost, type Check, moneyAmount, notCardNumber, required, useFormErrors } from '../validation';
 import { CurrencyField } from './CurrencyField';
-import { FormDialog } from './FormDialog';
 
 const linkCheck: Check = (value) => (!value.trim() || /^https:\/\/\S+$/.test(value.trim()) ? undefined : 'Use an https:// link.');
 

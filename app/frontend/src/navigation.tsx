@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import type { IconName, ShellTab, SidebarSection } from '@project-graphite/ui';
+import type { IconName, ShellTab, SidebarSection } from './ui';
 import { appCatalogue, type AppEntry } from './apps';
 
 interface Area {

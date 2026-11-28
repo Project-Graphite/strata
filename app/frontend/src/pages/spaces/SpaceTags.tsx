@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, ListRow, Placeholder, TagChip } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ConfirmDialog, Empty, FormDialog, ListRow, LoadError, Placeholder, TagChip } from '../../ui';
 import { useAuth } from '../../auth';
 import { NameAndColorFields, nameAndColorFrom, spaceHref, type Tag } from '../../spaces';
 import { useAction } from '../../useAction';
@@ -7,11 +7,6 @@ import { useResource } from '../../useResource';
 import { atMost, required, useFormErrors } from '../../validation';
 import { useSpace } from './SpaceLayout';
 import { TidyRules } from './TidyRules';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { AddButton } from '../../components/Button';
-import { Empty } from '../../components/Empty';
-import { FormDialog } from '../../components/FormDialog';
-import { LoadError } from '../../components/LoadError';
 import { usePagePrimary } from '../../components/Page';
 import { IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 

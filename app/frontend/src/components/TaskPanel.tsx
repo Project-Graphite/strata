@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import { Icon, Placeholder } from '@project-graphite/ui';
+import { Button, Empty, Hint, Icon, LoadError, Placeholder, type NestedMenuItem } from '../ui';
 import type { Page as ResultPage } from '../api';
 import { taskDetails, TaskListFooter, TaskRow, useAllTasks, useWeekStart, type Task, type TaskColumn, type TaskLink, type TaskView } from '../tasks';
-import type { NestedMenuItem } from './NestedMenu';
 import { useResource } from '../useResource';
-import { Button } from './Button';
-import { Empty } from './Empty';
-import { Hint } from './Hint';
-import { LoadError } from './LoadError';
 import { OpenTask } from './OpenTask';
 import { TaskRowsSkeleton, useRememberedShape } from './Skeletons';
 import { TaskBoard, TaskGroups, useTaskChanges } from './TaskViews';

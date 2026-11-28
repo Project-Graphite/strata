@@ -1,12 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Checkbox, ListRow, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Button, Checkbox, Empty, FormDialog, ListRow, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { addDays, dayKey, type AgendaEntry } from '../agenda';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
 import { LinkItemDialog } from '../components/LinkItemDialog';
 import { DetailState, Page, Section } from '../components/Page';
 import { PersonEditor } from '../components/PersonEditor';

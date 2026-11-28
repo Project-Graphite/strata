@@ -1,4 +1,4 @@
-import type { SelectOption } from '@project-graphite/ui';
+import type { SelectOption } from './ui';
 
 function offsetOf(zone: string) {
   return new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value ?? '';

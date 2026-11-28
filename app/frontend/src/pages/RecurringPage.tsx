@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ConfirmDialog, ListRow, Placeholder, Stat, StatGrid } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Button, ConfirmDialog, Empty, ListRow, LoadError, Placeholder, Stat, StatGrid } from '../ui';
 import { useAuth } from '../auth';
 import { currencyName } from '../choices';
 import { categoryLabel, money, type Subscription } from '../subscriptions';
 import { capitalised, formatDate } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { Amount } from '../components/Amount';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
 import { Section } from '../components/Page';
 import { AddButtonSkeleton, AmountRowsSkeleton, ButtonSkeleton, IconButtonSkeleton, StatsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { SpendingFrame } from '../components/SpendingFrame';

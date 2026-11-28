@@ -1,4 +1,4 @@
-import { Fieldset, FilterChip } from '@project-graphite/ui';
+import { Fieldset, FilterChip } from '../ui';
 import { categoryName, type SpendingCategory } from '../spending';
 
 export function CategoryChips({ categories, label = 'Category', onChange, value }: { categories: SpendingCategory[]; label?: string; onChange: (value: string) => void; value: string }) {

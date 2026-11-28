@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, TextAreaField, TextField, Button as UiButton } from '@project-graphite/ui';
+import { BaseButton, Button, Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, TextAreaField, TextButton, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { dayKey } from '../agenda';
 import { expenseCategories, mostUsedCategory, paymentMethods, useCategories, type CapturedMessage, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount } from '../spending';
@@ -7,7 +7,6 @@ import { fromMinor, toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { atMost, moneyAmount, required, useFormErrors } from '../validation';
-import { Button, TextButton } from './Button';
 import { CategoryChips } from './CategoryChips';
 import { CurrencyField } from './CurrencyField';
 
@@ -112,9 +111,9 @@ export function ExpenseEditor({
             </span>
           )}
           <Button disabled={saving.busy} label="Cancel" large onClick={onClose} />
-          <UiButton disabled={saving.busy} form={formId} type="submit" variant="primary">
+          <BaseButton disabled={saving.busy} form={formId} type="submit" variant="primary">
             {saving.busy ? (expense ? 'Saving…' : 'Adding…') : expense ? 'Save changes' : `Add ${words.noun}`}
-          </UiButton>
+          </BaseButton>
         </div>
       }
       onClose={onClose}

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { isAbortError, type TagColor } from '@project-graphite/ui';
+import { isAbortError, type TagColor } from '../ui';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { useResource } from '../useResource';

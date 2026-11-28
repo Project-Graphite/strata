@@ -1,4 +1,4 @@
-import { LinesSkeleton } from '@project-graphite/ui';
+import { LinesSkeleton } from '../ui';
 import { LiveBoard } from './BoardCanvas';
 import { AwayCheck, LeftSharedPage } from './AwayCheck';
 import { ClosedShareLink } from './ClosedShareLink';

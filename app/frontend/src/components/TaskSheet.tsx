@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ConfirmDialog, DatePicker, LinesSkeleton, Select, TagChip, TextField, useSnackbar } from '@project-graphite/ui';
+import { ActionsMenu, Button, ConfirmDialog, DatePicker, LinesSkeleton, Select, TagChip, TextButton, TextField, useSnackbar } from '../ui';
 import { useAuth } from '../auth';
 import { priorityNames } from '../quick-add';
 import { homePath, spaceHref, useAllSpaces, type Member, type Tag } from '../spaces';
@@ -8,8 +8,6 @@ import { builtInTaskTypes, defaultEpicName, repeatOptions, taskStatuses, taskTyp
 import { hasInput, newTaskDraft, type TaskDraft } from '../task-draft';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ActionsMenu } from './ActionsMenu';
-import { Button, TextButton } from './Button';
 import { ComposerMenu } from './NewTask';
 import type { OpenTaskProps } from './OpenTask';
 import { RichTextEditor } from './RichText';

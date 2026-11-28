@@ -1,12 +1,10 @@
 import { useEffect } from 'react';
-import { ListRow, Placeholder } from '@project-graphite/ui';
+import { Empty, ListRow, LoadError, Placeholder } from '../ui';
 import { noteHref, noteTitle, onPagesChanged, type Note } from '../notes';
 import { useAllSpaces } from '../spaces';
 import { formatMoment } from '../time';
 import { useResource } from '../useResource';
 import { PageActionsMenu } from './PageActionsMenu';
-import { Empty } from './Empty';
-import { LoadError } from './LoadError';
 import { useMovePageToTrash } from './MovePageToTrash';
 import { NoteMark } from './NoteMark';
 import { IconSkeleton, RowsSkeleton } from './Skeletons';

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { Select, type SelectOption } from '@project-graphite/ui';
-import { FormDialog } from './FormDialog';
-import { Hint } from './Hint';
+import { FormDialog, Hint, Select, type SelectOption } from '../ui';
 
 export function LinkItemDialog({
   busy = false,

@@ -1,17 +1,11 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { ColorSwatches, ConfirmDialog, Dialog, Fieldset, formatDay, PageSkeleton, Radio, Select, TextField, type TagColor } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { ActionsMenu, Button, ButtonLink, ColorSwatches, ConfirmDialog, Dialog, DialogActions, Fieldset, formatDay, FormDialog, Hint, IconButton, LoadError, PageSkeleton, Radio, Select, TextButton, TextField, type TagColor } from '../ui';
 import { appCatalogue } from '../apps';
 import { useAuth } from '../auth';
 import { uploadFile } from '../files';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { CrashBoundary } from '../components/CrashBoundary';
-import { Button, ButtonLink, TextButton } from '../components/Button';
-import { DialogActions } from '../components/DialogActions';
 import { FileButton } from '../components/FileButton';
-import { FormDialog } from '../components/FormDialog';
-import { Hint } from '../components/Hint';
 import { Page, useDocumentTitle } from '../components/Page';
 import { colorOptions } from '../spaces';
 import { useAction } from '../useAction';
@@ -24,7 +18,6 @@ import { gridColumns, minColumns, placed, sizeWidths } from './grid';
 import { Greeting, NowStrip } from './NowStrip';
 import { useWide, WidgetHeading } from './widget-parts';
 import { widgetKinds, type CardPadding, type PlacedWidget, type Widget } from './widgets';
-import { LoadError } from '../components/LoadError';
 import { clockTime, profileDay } from '../time';
 
 interface Layout {

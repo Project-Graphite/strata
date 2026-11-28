@@ -1,12 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Banner, Dialog, LinesSkeleton } from '@project-graphite/ui';
+import { Banner, Button, Dialog, DialogActions, Hint, LinesSkeleton } from '../ui';
 import { useAuth } from '../auth';
 import { useAction } from '../useAction';
-import { Hint } from './Hint';
 import { FileButton } from './FileButton';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
 import type { DraftPart } from '../draft-parts';
 import { DraftRecoveryDialog } from './DraftRecoveryDialog';
 import type { PageImportPlan } from '../page-import';

@@ -1,15 +1,9 @@
 import { useState } from 'react';
-import { Badge, ConfirmDialog, Icon, ListRow, Meter, Placeholder, SectionHeading, Select, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Badge, ConfirmDialog, Empty, FormDialog, Hint, Icon, ListRow, LoadError, Meter, Placeholder, SectionHeading, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { AccountEditor } from '../components/AccountEditor';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { AccountBalance } from '../components/Amount';
-import { AddButton } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
-import { Hint } from '../components/Hint';
 import { InstallmentEditor } from '../components/InstallmentEditor';
-import { LoadError } from '../components/LoadError';
 import { Section } from '../components/Page';
 import { AddButtonSkeleton, AmountRowsSkeleton, IconSkeleton, RowsSkeleton, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { SpendingFrame } from '../components/SpendingFrame';

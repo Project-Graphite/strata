@@ -1,10 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { ListRow, Placeholder, type MenuItem } from '@project-graphite/ui';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
+import { ActionsMenu, AddButton, Button, Empty, ListRow, LoadError, Placeholder, type MenuItem } from '../ui';
 import { Page } from '../components/Page';
 import { RowsSkeleton, useRememberedShape } from '../components/Skeletons';
 

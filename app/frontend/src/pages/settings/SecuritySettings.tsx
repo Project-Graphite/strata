@@ -1,13 +1,7 @@
 import { useState } from 'react';
-import { Card, CodeInput, ConfirmDialog, Dialog, Placeholder, TextField, TextLink } from '@project-graphite/ui';
-import { IconButton } from '../../components/IconButton';
+import { ActionsMenu, Button, Card, CodeInput, ConfirmDialog, Dialog, DialogActions, FormDialog, Hint, IconButton, LoadError, Placeholder, TextField, TextLink } from '../../ui';
 import { useAuth } from '../../auth';
 import { connectGoogle, googleAllowed, type GoogleStatus } from '../../google';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { DialogActions } from '../../components/DialogActions';
-import { FormDialog } from '../../components/FormDialog';
-import { Hint } from '../../components/Hint';
-import { LoadError } from '../../components/LoadError';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
 import { QrCode } from '../../components/QrCode';
 import { useAction } from '../../useAction';
@@ -17,7 +11,6 @@ import { SessionsSection } from './SessionsSection';
 import { Section } from '../../components/Page';
 import { ButtonSkeleton, IconButtonSkeleton, useRememberedShape } from '../../components/Skeletons';
 import { SettingsRow, SettingsRowSkeleton, SettingsRows, type TwoStepStatus } from './SettingsLayout';
-import { Button } from '../../components/Button';
 import { saveBlob } from '../../files';
 
 type Opened = 'password' | 'enable' | 'codes' | 'disable' | 'unlink';

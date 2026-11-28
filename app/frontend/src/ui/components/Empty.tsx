@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { EmptyState, type IconName } from '@project-graphite/ui';
+import { EmptyState } from './EmptyState';
+import type { IconName } from './Icon';
 
 function TextSkeleton({ children }: { children: ReactNode }) {
   return <span className="skeleton inline rounded-mark text-transparent box-decoration-clone">{children}</span>;

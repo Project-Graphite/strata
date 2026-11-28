@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { formatDay, Meter, type TagColor } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { formatDay, IconButton, LoadError, Meter, type TagColor } from '../ui';
 import { addDays, dayKey, entryDay, monthDays, shiftMonth, useAgenda } from '../agenda';
-import { LoadError } from '../components/LoadError';
 import { useWeekStart } from '../tasks';
 
 export function CalendarWidget() {

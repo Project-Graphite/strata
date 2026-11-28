@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import { Banner, ConfirmDialog, Select, tagColors, TextField } from '@project-graphite/ui';
-import { IconButton } from '../IconButton';
-import { AddButton } from '../Button';
-import { FormDialog } from '../FormDialog';
+import { AddButton, Banner, ConfirmDialog, FormDialog, Hint, IconButton, Select, tagColors, TextField } from '../../ui';
 import { propertyTypes, type Property, type PropertyType } from '../../notes';
 import { colorOptions } from '../../spaces';
-import { Hint } from '../Hint';
 
 const hasOptions = (type: PropertyType) => type === 'select' || type === 'multiSelect';
 

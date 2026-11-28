@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Dialog, useSnackbar } from '@project-graphite/ui';
 import { Button } from './Button';
+import { Dialog } from './Dialog';
 import { DialogActions } from './DialogActions';
 import { Hint } from './Hint';
+import { useSnackbar } from './Snackbar';
 
 export function Copyable({ compact = false, label, value }: { compact?: boolean; label?: string; value: string }) {
   const [copied, setCopied] = useState(false);

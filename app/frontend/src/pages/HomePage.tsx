@@ -1,7 +1,6 @@
 import { lazy } from 'react';
-import { Card, Icon, PageSkeleton, type IconName } from '@project-graphite/ui';
+import { ButtonAnchor, ButtonLink, Card, Icon, PageSkeleton, type IconName } from '../ui';
 import { useAuth } from '../auth';
-import { ButtonAnchor, ButtonLink } from '../components/Button';
 import { androidReleaseUrl, isNativeAndroid } from '../native-capture';
 
 const DashboardHome = lazy(() => import('../dashboard/Dashboard').then((module) => ({ default: module.DashboardHome })));

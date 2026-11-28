@@ -1,10 +1,7 @@
 import { useState } from 'react';
-import { Card, Dialog, EmptyState, Icon, SectionHeading } from '@project-graphite/ui';
+import { Button, Card, Dialog, DialogActions, EmptyState, Icon, SearchField, SectionHeading } from '../ui';
 import { useAuth } from '../auth';
 import { widgetGroups, widgetKinds, type WidgetType } from './widgets';
-import { Button } from '../components/Button';
-import { DialogActions } from '../components/DialogActions';
-import { SearchField } from '../components/SearchField';
 
 export function WidgetGallery({ onAdd, onClose }: { onAdd: (type: WidgetType) => void; onClose: () => void }) {
   const auth = useAuth();

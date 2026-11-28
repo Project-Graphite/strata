@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ListRow, Meter, Placeholder, Skeleton } from '@project-graphite/ui';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
+import { AddButton, Button, Empty, FilterMenu, ListRow, LoadError, Meter, Placeholder, Skeleton } from '../ui';
 import { GoalEditor } from '../components/GoalEditor';
-import { LoadError } from '../components/LoadError';
-import { FilterMenu } from '../components/FilterMenu';
 import { Page, Section } from '../components/Page';
 import { rowsOf, RowsSkeleton, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { periodLabel, progressText, statusLabels, type Goal } from '../goals';

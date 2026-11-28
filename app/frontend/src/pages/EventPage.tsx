@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { Button } from '../components/Button';
+import { ActionsMenu, Button } from '../ui';
 import { EventEditor } from '../components/EventEditor';
 import { EventSections, EventSectionsSkeleton, EventSummary, useEvent, useTrashEvent } from '../components/EventDetails';
 import { DetailState, Page } from '../components/Page';

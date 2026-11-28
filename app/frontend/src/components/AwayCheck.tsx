@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Dialog } from '@project-graphite/ui';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
-import { Empty } from './Empty';
+import { Button, Dialog, DialogActions, Empty } from '../ui';
 import type { Connection } from './live-document';
 
 const awayAfterMs = 20 * 60 * 1000;

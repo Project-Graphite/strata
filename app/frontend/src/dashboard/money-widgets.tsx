@@ -1,9 +1,6 @@
-import { formatDay, Meter, Placeholder, Skeleton } from '@project-graphite/ui';
+import { ButtonLink, formatDay, Hint, LoadError, Meter, Placeholder, Skeleton } from '../ui';
 import { dayKey } from '../agenda';
 import { Amount } from '../components/Amount';
-import { ButtonLink } from '../components/Button';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import type { InstallmentPlan, MoneyAccount, SavingsGoal, SpendingMonth } from '../spending';
 import { money } from '../subscriptions';
 import { useResource } from '../useResource';

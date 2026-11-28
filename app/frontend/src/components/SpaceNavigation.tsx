@@ -1,5 +1,5 @@
 import { Fragment, useContext } from 'react';
-import { Icon, Menu, Skeleton, useLink } from '@project-graphite/ui';
+import { Icon, Menu, Skeleton, Tip, useLink } from '../ui';
 import { useLocation, useNavigate } from 'react-router';
 import { appCatalogue } from '../apps';
 import { collapseCrumbs } from '../breadcrumbs';
@@ -7,7 +7,6 @@ import { HeaderTitleContext } from '../header-title';
 import { noteAddress, noteHref, noteTitle, pageHref } from '../notes';
 import { usePageNavigation } from '../page-navigation';
 import { findSpace, spaceHref, useAllSpaces, useCurrentSpace } from '../spaces';
-import { Tip } from './Tip';
 
 const areaNames: Record<string, string> = { '/': 'Home', '/spaces': 'Spaces', '/inbox': 'Inbox', '/settings': 'Settings', '/admin': 'Admin', '/save': 'Save', '/more': 'More' };
 

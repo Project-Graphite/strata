@@ -1,10 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { ListRow, Placeholder } from '@project-graphite/ui';
+import { AddButton, Empty, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
-import { AddButton } from '../../components/Button';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
 import { useMovePageToTrash } from '../../components/MovePageToTrash';
 import { NoteMark, NoteTitle } from '../../components/NoteMark';
 import { PageActionsMenu } from '../../components/PageActionsMenu';

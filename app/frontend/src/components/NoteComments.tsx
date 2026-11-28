@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ConfirmDialog, TextAreaField, type MenuItem } from '@project-graphite/ui';
+import { ActionsMenu, Button, ConfirmDialog, LoadError, TextAreaField, TextButton, type MenuItem } from '../ui';
 import { useAuth } from '../auth';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ActionsMenu } from './ActionsMenu';
-import { LoadError } from './LoadError';
 import { UserAvatar } from './UserAvatar';
-import { Button, TextButton } from './Button';
 import type { Member } from '../spaces';
 import { pageAnchorText, showPageBlock } from './page-blocks';
 

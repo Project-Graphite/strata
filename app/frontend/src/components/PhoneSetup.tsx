@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banner, Checkbox, Dialog, Fieldset, TextField } from '@project-graphite/ui';
+import { Banner, Button, Checkbox, Copyable, Dialog, DialogActions, Fieldset, FormDialog, TextField } from '../ui';
 import { useAuth } from '../auth';
 import {
   androidReleaseUrl,
@@ -22,10 +22,6 @@ import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { required, useFormErrors } from '../validation';
-import { Button } from './Button';
-import { Copyable } from './Copyable';
-import { DialogActions } from './DialogActions';
-import { FormDialog } from './FormDialog';
 import { ProofFields, proofFrom } from './ProofFields';
 
 export const forwarderUrl = 'https://f-droid.org/packages/tech.bogomolov.incomingsmsgateway/';

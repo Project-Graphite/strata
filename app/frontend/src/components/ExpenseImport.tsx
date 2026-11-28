@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Banner, Dialog, Select } from '@project-graphite/ui';
+import { Banner, Button, Choice, Dialog, DialogActions, Hint, Select } from '../ui';
 import { useAuth } from '../auth';
 import { categoryName, expenseCategories, useCategories, type MerchantRule, type MoneyAccount } from '../spending';
 import type { Entry } from '../statement';
@@ -10,10 +10,6 @@ import { useResource } from '../useResource';
 import { useStatementFile } from './StatementFile';
 import { CategoryChips } from './CategoryChips';
 import { CurrencyField } from './CurrencyField';
-import { Hint } from './Hint';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
-import { Choice } from './Selection';
 
 const shownAtMost = 200;
 const batchSize = 500;

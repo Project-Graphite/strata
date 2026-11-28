@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import { useSnackbar } from '@project-graphite/ui';
+import { useSnackbar } from '../ui';
 import type { Connection } from './live-document';
 import { pageBlock, showPageBlock } from './page-blocks';
 

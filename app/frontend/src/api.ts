@@ -1,4 +1,4 @@
-import { isAbortError } from '@project-graphite/ui';
+import { isAbortError } from './ui';
 import { apiUrl } from './native-capture';
 
 export class ApiError extends Error {

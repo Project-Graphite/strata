@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Banner, CodeInput, errorMessage, TextField, TextLink } from '@project-graphite/ui';
+import { Banner, Button, CodeInput, errorMessage, TextField, TextLink } from '../ui';
 import { useAuth } from '../auth';
-import { Button } from '../components/Button';
 import { Page } from '../components/Page';
 import { ResendVerification } from '../components/ResendVerification';
 import { GoogleSignInButton, useGoogleSignIn } from '../google';

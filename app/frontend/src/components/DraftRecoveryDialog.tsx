@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Dialog } from '@project-graphite/ui';
+import { Button, Dialog, DialogActions, Hint } from '../ui';
 import { useAuth } from '../auth';
 import type { DraftPart } from '../draft-parts';
 import { useAction } from '../useAction';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
-import { Hint } from './Hint';
 
 export function DraftRecoveryDialog({ parts, spaceId, onClose, onComplete }: { parts: DraftPart[]; spaceId: string | null; onClose: () => void; onComplete: (firstId: string) => void }) {
   const auth = useAuth();

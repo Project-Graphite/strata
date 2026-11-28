@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog } from '@project-graphite/ui';
+import { Button, Choice, Dialog, DialogActions, Hint, toggled } from '../ui';
 import { useAuth } from '../auth';
 import { merchantKey, suggestRecurring } from '../statement';
 import { cycleLabel, money, toMinor, type Subscription } from '../subscriptions';
@@ -7,10 +7,6 @@ import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { useStatementFile } from './StatementFile';
 import { CurrencyField } from './CurrencyField';
-import { Hint } from './Hint';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
-import { Choice, toggled } from './Selection';
 
 export function StatementImport({ defaultCurrency, onClose, onAdded }: { defaultCurrency: string; onClose: () => void; onAdded: () => void }) {
   const auth = useAuth();

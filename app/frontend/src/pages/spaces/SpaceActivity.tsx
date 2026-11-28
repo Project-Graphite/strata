@@ -1,13 +1,11 @@
 import { useSearchParams } from 'react-router';
-import { ListRow, Pagination, Placeholder } from '@project-graphite/ui';
+import { Empty, ListRow, LoadError, Pagination, Placeholder } from '../../ui';
 import { describeActivity, type ActivityEvent } from '../../activity';
 import type { Page } from '../../api';
 import { spaceHref } from '../../spaces';
 import { capitalised, formatMoment } from '../../time';
 import { useResource } from '../../useResource';
 import { useSpace } from './SpaceLayout';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
 import { UserAvatar } from '../../components/UserAvatar';
 import { AvatarSkeleton, RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 

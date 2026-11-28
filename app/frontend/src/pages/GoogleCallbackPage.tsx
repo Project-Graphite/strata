@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Banner, CodeInput, errorMessage, FormPanelSkeleton, TextField, TextLink, useSnackbar } from '@project-graphite/ui';
+import { Banner, Button, CodeInput, errorMessage, FormPanelSkeleton, TextField, TextLink, useSnackbar } from '../ui';
 import { useAuth, type GoogleChoice } from '../auth';
-import { Button } from '../components/Button';
 import { Page } from '../components/Page';
 import { googleConnectedMessages } from '../google';
 import { required, useFormErrors } from '../validation';

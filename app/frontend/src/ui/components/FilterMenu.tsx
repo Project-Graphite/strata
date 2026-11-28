@@ -4,8 +4,8 @@ import MuiMenu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Icon, Button as UiButton } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { BaseButton, IconButton } from './Button';
+import { Icon } from './Icon';
 import { Tip } from './Tip';
 
 export interface FilterOption {
@@ -52,7 +52,7 @@ export function FilterMenu({ children, compact = false, groups, label, large = f
         <IconButton aria-expanded={Boolean(anchor)} aria-haspopup="menu" badge={count || undefined} icon="filter" label={count ? `${label}, ${count} active: ${summary}` : label} onClick={open} />
       ) : (
       <Tip title={label}>
-        <UiButton
+        <BaseButton
           aria-expanded={Boolean(anchor)}
           aria-haspopup="menu"
           aria-label={`${label}: ${summary}`}
@@ -64,7 +64,7 @@ export function FilterMenu({ children, compact = false, groups, label, large = f
           variant="secondary"
         >
           <span className="truncate">{summary || label}</span>
-        </UiButton>
+        </BaseButton>
       </Tip>
       )}
       {children}

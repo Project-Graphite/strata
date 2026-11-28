@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import { ConfirmDialog, DatePicker, ListRow, Meter, Placeholder, Select, Stat, StatGrid, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ConfirmDialog, DatePicker, Empty, FormDialog, ListRow, LoadError, Meter, Placeholder, Select, Stat, StatGrid, TextField } from '../ui';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { Amount } from '../components/Amount';
-import { AddButton } from '../components/Button';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
 import { Section } from '../components/Page';
 import { AddButtonSkeleton, AmountRowsSkeleton, rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { SpendingFirstRunSkeleton, SpendingFrame } from '../components/SpendingFrame';
@@ -17,7 +13,6 @@ import { useResource } from '../useResource';
 import { atMost, moneyAmount, required, useFormErrors } from '../validation';
 import { CurrencyField } from '../components/CurrencyField';
 import { MissingRates } from '../components/Stats';
-import { Empty } from '../components/Empty';
 
 const emptyWorth = { title: 'Nothing to add up yet', hint: 'Add your accounts under Accounts, and assets such as gold, certificates or property below, to see what you own minus what you owe.' };
 const emptyGoals = { title: 'No savings goals yet', hint: 'Set an amount to save towards and follow how close you are.' };

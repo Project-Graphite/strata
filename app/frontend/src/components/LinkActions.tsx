@@ -1,13 +1,7 @@
-import ClickAwayListener from '@mui/material/ClickAwayListener';
-import Paper from '@mui/material/Paper';
-import Popper from '@mui/material/Popper';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useSnackbar } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { ClickAwayListener, ContextMenu, IconButton, Paper, Popper, Tip, useSnackbar } from '../ui';
 import type { Editor } from '@tiptap/core';
-import { ContextMenu } from './NestedMenu';
-import { Tip } from './Tip';
 
 interface OpenLink {
   anchor: HTMLAnchorElement;

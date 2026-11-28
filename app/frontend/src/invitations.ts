@@ -1,4 +1,4 @@
-import type { TagColor } from '@project-graphite/ui';
+import type { TagColor } from './ui';
 import type { SpaceRole } from './spaces';
 import { atMost, type Check } from './validation';
 
