@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { Fieldset, FilterChip, Placeholder, Select } from '@project-graphite/ui';
+import { Fieldset, FilterChip, LoadError, Placeholder, Select, Toggle } from '../../ui';
 import { useAuth } from '../../auth';
 import { timeZoneOptions } from '../../choices';
 import { timeFormatOptions, type TimeFormat } from '../../time';
 import { CurrencyField } from '../../components/CurrencyField';
-import { LoadError } from '../../components/LoadError';
 import { MonthStartField } from '../../components/MonthStartField';
 import { Section } from '../../components/Page';
 import { SavedForm } from '../../components/SavedForm';
 import { ChipsSkeleton, FieldSkeleton } from '../../components/Skeletons';
-import { Toggle } from '../../components/Toggle';
 import { useResource } from '../../useResource';
 import type { Me } from './SettingsLayout';
 

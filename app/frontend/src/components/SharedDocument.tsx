@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LinesSkeleton } from '@project-graphite/ui';
+import { LinesSkeleton } from '../ui';
 import { AwayCheck, LeftSharedPage } from './AwayCheck';
 import { ClosedShareLink } from './ClosedShareLink';
 import { FileSourceContext, sharedFiles } from './file-source';

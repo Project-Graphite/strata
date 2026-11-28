@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { ConfirmDialog, ListRow, Placeholder } from '@project-graphite/ui';
+import { Button, ConfirmDialog, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
 import { formatMoment } from '../../time';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { SecurityLog } from './SecurityLog';
 import { Section } from '../../components/Page';
-import { LoadError } from '../../components/LoadError';
-import { Button } from '../../components/Button';
 import { ButtonSkeleton, RowSkeleton, rowsOf, useRememberedShape } from '../../components/Skeletons';
 
 interface Session {

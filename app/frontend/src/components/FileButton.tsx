@@ -1,7 +1,5 @@
 import { useRef } from 'react';
-import { Button } from '@project-graphite/ui';
-import { AddButton } from './Button';
-import { IconButton } from './IconButton';
+import { AddButton, BaseButton, IconButton } from '../ui';
 
 export function FileButton({
   accept,
@@ -36,9 +34,9 @@ export function FileButton({
           <IconButton disabled={busy} icon="upload" label={label} onClick={() => input.current?.click()} size="small" />
         )
       ) : (
-        <Button className="w-fit shrink-0" disabled={busy} icon="upload" onClick={() => input.current?.click()} size={large ? 'medium' : 'small'} variant={primary ? 'primary' : 'secondary'}>
+        <BaseButton className="w-fit shrink-0" disabled={busy} icon="upload" onClick={() => input.current?.click()} size={large ? 'medium' : 'small'} variant={primary ? 'primary' : 'secondary'}>
           {label}
-        </Button>
+        </BaseButton>
       )}
       <input
         accept={accept}

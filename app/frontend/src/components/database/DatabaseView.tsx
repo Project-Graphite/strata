@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { formatDay, ListRow, Placeholder, SegmentedControl, Select, Skeleton } from '@project-graphite/ui';
-import { IconButton } from '../IconButton';
+import { ActionsMenu, AddButton, Empty, formatDay, Hint, IconButton, ListRow, LoadError, Placeholder, SegmentedControl, Select, Skeleton } from '../../ui';
 import { addDays, dayKey, monthDays } from '../../agenda';
 import { useAuth } from '../../auth';
 import { databaseViews, noteHref, noteTitle, type DatabaseRow, type Note, type NoteDatabase, type Property, type PropertyValues } from '../../notes';
@@ -9,14 +8,9 @@ import { homePath, type Member } from '../../spaces';
 import { useWeekStart } from '../../tasks';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
-import { LoadError } from '../LoadError';
 import { PropertiesDialog } from './PropertiesDialog';
 import { PropertyField, propertyDisplay } from './PropertyField';
 import { PeriodNav } from '../PeriodNav';
-import { Hint } from '../Hint';
-import { AddButton } from '../Button';
-import { ActionsMenu } from '../ActionsMenu';
-import { Empty } from '../Empty';
 import { AddButtonSkeleton, IconButtonSkeleton, rowsOf, SkeletonLine, useRememberedShape } from '../Skeletons';
 
 const blank = (display: ReactNode) => display === null || (Array.isArray(display) && display.length === 0);

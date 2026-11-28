@@ -1,14 +1,8 @@
 import { useSearchParams } from 'react-router';
 import { useState } from 'react';
-import { ListRow, Placeholder, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Button, Empty, FilterMenu, FormDialog, ListRow, LoadError, Placeholder, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { saveBookmark, siteLabel, type Bookmark } from '../bookmarks';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
-import { FilterMenu } from '../components/FilterMenu';
 import { Page } from '../components/Page';
 import { RowsSkeleton, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { formatMoment } from '../time';

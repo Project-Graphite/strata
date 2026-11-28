@@ -1,19 +1,15 @@
 import { useState } from 'react';
-import { ListRow, Placeholder, Skeleton, Stat, StatGrid } from '@project-graphite/ui';
+import { Button, Choice, Empty, ListRow, LoadError, Placeholder, SelectionBar, Skeleton, Stat, StatGrid, toggled } from '../ui';
 import { dayKey } from '../agenda';
 import { useAuth } from '../auth';
-import { Empty } from '../components/Empty';
-import { Choice, SelectionBar, toggled } from '../components/Selection';
 import { batchSummary, itemsText, TidyPreview, undoSummary, type TidyAction, type TidyBatch, type TidyRequest } from '../components/TidyPreview';
 import { fileSize, fileTypeNames } from '../files';
 import { useAllSpaces } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource, type Resource } from '../useResource';
 import { FolderScan } from './FolderScan';
-import { LoadError } from '../components/LoadError';
 import { NotificationsLink } from '../components/NotificationsLink';
 import { Page, Section } from '../components/Page';
-import { Button } from '../components/Button';
 import { ButtonSkeleton, RowsSkeleton, SkeletonLine, StatsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { capitalised, clockTime, formatDate, formatMoment } from '../time';
 

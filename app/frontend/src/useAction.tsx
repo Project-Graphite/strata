@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { errorMessage, useSnackbar } from '@project-graphite/ui';
+import { errorMessage, useSnackbar } from './ui';
 
 type Done = string | { message: string; undo: () => Promise<string> };
 

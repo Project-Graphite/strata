@@ -1,16 +1,12 @@
 import { Link, useNavigate } from 'react-router';
-import { Card, Placeholder, Skeleton } from '@project-graphite/ui';
+import { AddButton, Button, Card, Empty, LoadError, Placeholder, RowText, Skeleton } from '../ui';
 import { useAuth } from '../auth';
 import { PageActionsMenu } from '../components/PageActionsMenu';
 import { BoardPreview } from '../components/BoardPreview';
 import { NoteTitle } from '../components/NoteMark';
-import { AddButton, Button } from '../components/Button';
 import { Drafts } from '../components/Drafts';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
 import { useMovePageToTrash } from '../components/MovePageToTrash';
 import { Page } from '../components/Page';
-import { RowText } from '../components/RowText';
 import { boardsTabs, noteEdited, noteHref, noteTitle, type Note } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { useAction } from '../useAction';

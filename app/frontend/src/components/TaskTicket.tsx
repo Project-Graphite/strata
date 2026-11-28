@@ -1,8 +1,7 @@
 import MuiIconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 import { startTransition, useDeferredValue, useState, ViewTransition } from 'react';
-import { Badge, Checkbox, LinesSkeleton, SectionHeading, SegmentedControl, Select, TextField, useSnackbar } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Badge, Button, Checkbox, IconButton, LinesSkeleton, LoadError, SectionHeading, SegmentedControl, Select, TextField, Tip, useSnackbar } from '../ui';
 import { describeActivity, type ActivityEvent } from '../activity';
 import { readBlob, type Page as ResultPage } from '../api';
 import { useAuth } from '../auth';
@@ -14,13 +13,10 @@ import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { paragraphOf } from '../task-draft';
 import { useResource } from '../useResource';
-import { Button } from './Button';
 import { FileButton } from './FileButton';
 import { ReplyGlyph, SmileGlyph } from './glyphs';
 import { UserAvatar } from './UserAvatar';
-import { LoadError } from './LoadError';
 import { RichTextEditor, RichTextView, type RichDocument } from './RichText';
-import { Tip } from './Tip';
 
 const sameDocument = (first: RichDocument, second: RichDocument) => JSON.stringify(first) === JSON.stringify(second);
 

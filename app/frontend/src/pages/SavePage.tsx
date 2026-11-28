@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Banner, ListRow, Placeholder, TextField } from '@project-graphite/ui';
+import { Banner, Button, DialogActions, Empty, ListRow, LoadError, Placeholder, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { fetchArticle, firstLink, quickBookmark, siteLabel, type Bookmark } from '../bookmarks';
 import { isNativeAndroid, StrataCapture } from '../native-capture';
@@ -8,11 +8,7 @@ import { fileSize, uploadFiles } from '../files';
 import { homePath, useCurrentSpace, useAllSpaces } from '../spaces';
 import { useAction } from '../useAction';
 import { atMost, required, useFormErrors } from '../validation';
-import { Button } from '../components/Button';
-import { DialogActions } from '../components/DialogActions';
-import { Empty } from '../components/Empty';
 import { Page } from '../components/Page';
-import { LoadError } from '../components/LoadError';
 import { ButtonSkeleton, FieldSkeleton } from '../components/Skeletons';
 
 interface Shared {

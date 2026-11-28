@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Icon } from '@project-graphite/ui';
+import { Button, Icon } from '../ui';
 import { useAction } from '../useAction';
-import { Button } from './Button';
 
 export const same = (first: unknown, second: unknown) => JSON.stringify(first) === JSON.stringify(second);
 

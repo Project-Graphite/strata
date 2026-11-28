@@ -1,12 +1,7 @@
 import { useState } from 'react';
-import { ConfirmDialog, Placeholder, Select, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ConfirmDialog, Empty, FormDialog, LoadError, Placeholder, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { AddButton } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
 import { Page } from '../components/Page';
-import { LoadError } from '../components/LoadError';
 import { HabitRowSkeleton, rowsOf, useRememberedShape } from '../components/Skeletons';
 import { goalText, HabitRow, type Habit } from '../habits';
 import { useAction } from '../useAction';

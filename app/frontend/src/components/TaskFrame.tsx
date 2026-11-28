@@ -2,10 +2,8 @@ import MuiDialog from '@mui/material/Dialog';
 import MuiIconButton from '@mui/material/IconButton';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Icon, Sheet } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Icon, IconButton, Sheet, Tip } from '../ui';
 import { ExpandGlyph } from './glyphs';
-import { Tip } from './Tip';
 
 type FrameView = 'panel' | 'modal';
 

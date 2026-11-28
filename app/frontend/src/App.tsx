@@ -1,7 +1,7 @@
 import { ThemeProvider, type Theme } from '@mui/material/styles';
 import { lazy, useEffect, useEffectEvent, useRef } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, type Location } from 'react-router';
-import { FormPanelSkeleton, PageSkeleton, UiProvider, type UiLinkProps } from '@project-graphite/ui';
+import { FormPanelSkeleton, PageSkeleton, UiProvider, type UiLinkProps } from './ui';
 import { enabledApps } from './apps';
 import { useAuth } from './auth';
 import { Shell } from './components/Shell';

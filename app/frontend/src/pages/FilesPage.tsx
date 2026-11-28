@@ -1,8 +1,6 @@
 import { Link } from 'react-router';
-import { Card, Meter, Placeholder, Skeleton } from '@project-graphite/ui';
+import { Card, Hint, LoadError, Meter, Placeholder, Skeleton } from '../ui';
 import { fileSize, filesTabs, maxUploadBytes } from '../files';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { Page } from '../components/Page';
 import { useAllSpaces, type Space } from '../spaces';
 import { useResource } from '../useResource';

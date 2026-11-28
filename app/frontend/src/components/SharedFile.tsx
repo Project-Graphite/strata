@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fileSize, previewable, saveBlob } from '../files';
 import { useAction } from '../useAction';
-import { Button } from './Button';
+import { Button } from '../ui';
 import { sharedFiles } from './file-source';
 import { Page } from './Page';
 

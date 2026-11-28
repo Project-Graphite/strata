@@ -3,7 +3,7 @@ import Badge from '@mui/material/Badge';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
-import { Tip } from './Tip';
+import { Tip } from '../ui';
 
 const pictures = new Map<string, Promise<string | null>>();
 const listeners = new Set<() => void>();

@@ -1,18 +1,14 @@
 import { Link, useNavigate } from 'react-router';
-import { Avatar, formatDay, Meter, Placeholder, Skeleton } from '@project-graphite/ui';
+import { Avatar, Button, ButtonLink, formatDay, Hint, LoadError, Meter, Placeholder, Skeleton, Tip } from '../ui';
 import { addDays, dayKey } from '../agenda';
 import { useAuth } from '../auth';
 import { periodLabel, progressText, type Goal } from '../goals';
 import { nextBirthdayText, type Person } from '../people';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Button, ButtonLink } from '../components/Button';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { SkeletonLine } from '../components/Skeletons';
 import { ShowAll, SplitRowsSkeleton, WidgetEmpty } from './widget-parts';
 import { journalPageHref } from '../notes';
-import { Tip } from '../components/Tip';
 
 const moods = ['Awful', 'Bad', 'Okay', 'Good', 'Great'];
 

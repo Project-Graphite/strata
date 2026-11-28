@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { errorMessage } from '@project-graphite/ui';
+import { errorMessage } from './ui';
 import { ApiError, apiRequest } from './api';
 import { announceChange } from './changes';
 import { wipeLocalData } from './local-data';

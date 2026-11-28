@@ -1,15 +1,12 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { Card, Dialog, Placeholder, type TagColor, TextLink } from '@project-graphite/ui';
+import { Button, ButtonAnchor, Card, Dialog, DialogActions, LoadError, Placeholder, TextLink, type TagColor } from '../ui';
 import { entryDay, entryLink, entryTime, entryWhen, kindLabels, type AgendaEntry, type CalendarEvent } from '../agenda';
 import { pageScroller } from '../page-scroll';
 import { repeatLabel } from '../tasks';
 import { capitalised, formatDate } from '../time';
 import { useResource } from '../useResource';
-import { LoadError } from './LoadError';
-import { Button, ButtonAnchor } from './Button';
-import { DialogActions } from './DialogActions';
 import { ButtonSkeleton, rowsOf, SkeletonLine, useRememberedShape } from './Skeletons';
 
 export function CalendarEventDialog({ entry, onClose }: { entry: AgendaEntry; onClose: () => void }) {

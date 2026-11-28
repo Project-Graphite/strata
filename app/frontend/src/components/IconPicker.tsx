@@ -1,7 +1,6 @@
 import ToggleButton from '@mui/material/ToggleButton';
 import type { ReactNode } from 'react';
-import { Popover } from '@project-graphite/ui';
-import { TextButton } from './Button';
+import { Popover, TextButton } from '../ui';
 
 const icons = ['📝', '📌', '💡', '✅', '📅', '🎯', '📚', '🧠', '🏠', '✈️', '🍳', '💰', '🎉', '🛒', '💪', '🌱', '🎵', '🎨', '🧳', '❤️', '⭐', '🔥', '🚀', '🗂️'];
 

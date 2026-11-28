@@ -1,17 +1,12 @@
 import { useState } from 'react';
-import { ConfirmDialog, ListRow, Placeholder, Select, TagChip, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ConfirmDialog, Empty, FormDialog, ListRow, LoadError, Placeholder, Select, TagChip, TextField } from '../../ui';
 import { useAuth } from '../../auth';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { AddButton } from '../../components/Button';
-import { Empty } from '../../components/Empty';
 import { batchSummary, TidyPreview, type TidyRequest } from '../../components/TidyPreview';
 import { fileTypeNames } from '../../files';
 import { homePath, type Tag } from '../../spaces';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { atMost, required, useFormErrors } from '../../validation';
-import { FormDialog } from '../../components/FormDialog';
-import { LoadError } from '../../components/LoadError';
 import { Section } from '../../components/Page';
 import { AddButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 

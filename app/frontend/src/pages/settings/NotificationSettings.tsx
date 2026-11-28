@@ -1,9 +1,7 @@
 import Checkbox from '@mui/material/Checkbox';
-import { Icon, ListRow, Placeholder } from '@project-graphite/ui';
-import { IconButton } from '../../components/IconButton';
+import { Icon, IconButton, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
 import { DevicePush, useDevicePush } from '../../components/DevicePush';
-import { LoadError } from '../../components/LoadError';
 import { Section } from '../../components/Page';
 import { RowsSkeleton } from '../../components/Skeletons';
 import { channelOn, channels, notificationGroups, notificationKinds, withChannels, type Channel, type ChannelState, type NotificationKind } from '../../notifications';

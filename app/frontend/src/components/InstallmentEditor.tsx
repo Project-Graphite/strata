@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { DatePicker, Select, TextField } from '@project-graphite/ui';
+import { DatePicker, FormDialog, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { dayKey } from '../agenda';
 import type { InstallmentPlan, MoneyAccount } from '../spending';
 import { fromMinor, toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { atMost, moneyAmount, required, useFormErrors } from '../validation';
-import { FormDialog } from './FormDialog';
 import { CurrencyField } from './CurrencyField';
 
 const wholeMonths = (value: string) => (/^\d+$/.test(value.trim()) && Number(value) >= 1 && Number(value) <= 120 ? undefined : 'Enter 1 to 120 months.');

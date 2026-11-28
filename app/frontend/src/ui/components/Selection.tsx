@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Checkbox, ListRow } from '@project-graphite/ui';
 import { Button } from './Button';
+import { Checkbox } from './Choice';
+import { ListRow } from './ListRow';
 
 export function Choice({
   checked,

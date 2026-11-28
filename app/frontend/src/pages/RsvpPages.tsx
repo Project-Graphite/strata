@@ -1,16 +1,12 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { Banner, LinesSkeleton, Placeholder, Radio, Skeleton, TextAreaField, TextField } from '@project-graphite/ui';
+import { Banner, Button, Empty, Hint, LinesSkeleton, LoadError, Placeholder, Radio, Skeleton, TextAreaField, TextField } from '../ui';
 import { eventWhen, type Guest, type PublicEvent } from '../agenda';
 import { apiRequest } from '../api';
 import { useAuth } from '../auth';
-import { Button } from '../components/Button';
 import { ClosedShareLink } from '../components/ClosedShareLink';
 import { PollOptions, type PollAnswer, type PollOption } from '../components/DatePoll';
-import { Empty } from '../components/Empty';
-import { Hint } from '../components/Hint';
 import { Page, useDocumentTitle } from '../components/Page';
-import { LoadError } from '../components/LoadError';
 import { ButtonSkeleton, rowsOf, SkeletonLine } from '../components/Skeletons';
 import { FileSourceContext, sharedFiles } from '../components/file-source';
 import { SharedFile, type SharedFileDetails } from '../components/SharedFile';

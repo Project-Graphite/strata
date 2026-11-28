@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { errorMessage, Icon, isAbortError, ListRow, Placeholder, TextLink } from '@project-graphite/ui';
-import { LoadError } from '../../components/LoadError';
+import { errorMessage, Icon, isAbortError, ListRow, LoadError, Placeholder, TextLink } from '../../ui';
 import { Section } from '../../components/Page';
 import { RowsSkeleton } from '../../components/Skeletons';
 import { newIssueUrl, repositoryUrl, securityPolicyUrl } from '../../project-links';

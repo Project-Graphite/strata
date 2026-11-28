@@ -2,8 +2,7 @@ import MuiDialog from '@mui/material/Dialog';
 import MuiMenu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
-import { Badge, Checkbox, ConfirmDialog, formatDay, Icon, TagChip, type IconName } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Badge, Button, Checkbox, ConfirmDialog, formatDay, Icon, IconButton, TagChip, Tip, type IconName } from '../ui';
 import { useAuth } from '../auth';
 import { priorityNames, quickSuggestions, withSuggestion } from '../quick-add';
 import { homePath, useAllSpaces, type Member, type Tag } from '../spaces';
@@ -14,9 +13,7 @@ import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { ExpandGlyph } from './glyphs';
 import type { OpenTaskProps } from './OpenTask';
-import { Button } from './Button';
 import { UserAvatar } from './UserAvatar';
-import { Tip } from './Tip';
 
 const TaskSheet = lazy(() => import('./TaskSheet'));
 

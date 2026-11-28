@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { Banner, DatePicker, Icon } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Banner, Button, DatePicker, Empty, FormDialog, Hint, Icon } from '../ui';
 import { useSearchParams } from 'react-router';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
@@ -9,11 +9,6 @@ import { spendingTabs, useCategories, type MoneyAccount, type SpendingCategory, 
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ActionsMenu } from './ActionsMenu';
-import { AddButton, Button } from './Button';
-import { Empty } from './Empty';
-import { FormDialog } from './FormDialog';
-import { Hint } from './Hint';
 import { Page } from './Page';
 import { PhoneSetup } from './PhoneSetup';
 

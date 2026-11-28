@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type RefObject } from 'react';
-import { Dialog, FloatingToolbar, Icon, LinesSkeleton, Popover, TextField, ToolbarButton, ToolbarSeparator, useSnackbar } from '@project-graphite/ui';
+import { Copyable, Dialog, FloatingToolbar, FormDialog, Icon, LinesSkeleton, NestedMenu, Popover, TextField, ToolbarButton, ToolbarSeparator, useSnackbar, type NestedMenuItem } from '../ui';
 import { isValidYoutubeUrl } from '@tiptap/extension-youtube';
 import { Extension, type JSONContent } from '@tiptap/core';
 import Collaboration from '@tiptap/extension-collaboration';
@@ -15,11 +15,8 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '../auth';
 import { previewLink } from '../bookmarks';
 import { hasPreview, maxUploadBytes, saveBlob, uploadFile } from '../files';
-import { FormDialog } from './FormDialog';
-import { NestedMenu, type NestedMenuItem } from './NestedMenu';
 import { LiveDocumentStatus } from './LiveDocumentStatus';
 import { PageBlockTarget } from './PageBlockTarget';
-import { Copyable } from './Copyable';
 import { LinkActions } from './LinkActions';
 import { downloadPageDraft } from '../page-draft';
 import { colorFor, useLiveDocument, useLiveStatus, type Connection } from './live-document';

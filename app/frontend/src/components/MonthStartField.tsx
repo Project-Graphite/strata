@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatDay, SegmentedControl, TextField } from '@project-graphite/ui';
+import { formatDay, SegmentedControl, TextField } from '../ui';
 import { dayKey } from '../agenda';
 
 type Mode = 'calendar' | 'payday';

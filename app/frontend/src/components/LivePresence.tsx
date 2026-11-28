@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, ConfirmDialog, Dialog, ListRow } from '@project-graphite/ui';
-import { ActionsMenu } from './ActionsMenu';
-import { TextButton } from './Button';
+import { ActionsMenu, Checkbox, ConfirmDialog, Dialog, ListRow, TextButton } from '../ui';
 import { setCollaboratorsHidden, useCollaboratorsHidden } from './collaborator-visibility';
 import type { Person } from './live-document';
 import { AvatarStack, UserAvatar } from './UserAvatar';

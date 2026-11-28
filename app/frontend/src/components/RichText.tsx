@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FloatingToolbar, LinesSkeleton, ToolbarButton, ToolbarSeparator, type IconName } from '@project-graphite/ui';
+import { FloatingToolbar, LinesSkeleton, ToolbarButton, ToolbarSeparator, type IconName } from '../ui';
 import { Extension } from '@tiptap/core';
 import Highlight from '@tiptap/extension-highlight';
 import { Plugin } from '@tiptap/pm/state';

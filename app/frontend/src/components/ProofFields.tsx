@@ -1,4 +1,4 @@
-import { TextField } from '@project-graphite/ui';
+import { TextField } from '../ui';
 import type { useFormErrors } from '../validation';
 
 export function ProofFields({

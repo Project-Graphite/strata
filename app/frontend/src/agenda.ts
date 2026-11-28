@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import type { TagColor } from '@project-graphite/ui';
+import type { TagColor } from './ui';
 import { useAuth } from './auth';
 import { capitalised, clockTime, formatDate, profileClock, profileDay, zoneLabel } from './time';
 import { useResource } from './useResource';

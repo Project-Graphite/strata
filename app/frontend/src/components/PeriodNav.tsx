@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { IconButton } from './IconButton';
+import { IconButton } from '../ui';
 
 export function PeriodNav({
   disabled,

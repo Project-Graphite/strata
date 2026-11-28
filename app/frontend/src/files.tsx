@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { readBlob } from './api';
 import { useAuth } from './auth';
-import type { TagColor } from '@project-graphite/ui';
+import type { TagColor } from './ui';
 import type { Item, SpaceRole } from './spaces';
 
 export const maxUploadBytes = 25 * 1024 * 1024;

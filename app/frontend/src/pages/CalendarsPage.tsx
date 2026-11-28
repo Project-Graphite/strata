@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import { Banner, ConfirmDialog, ListRow, Placeholder, Skeleton, TextField, timeAgo } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { ActionsMenu, AddButton, Banner, Button, ConfirmDialog, Copyable, Empty, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, Skeleton, TextField, timeAgo } from '../ui';
 import { useAuth } from '../auth';
 import { connectGoogle, googleAllowed, type GoogleStatus } from '../google';
-import { ActionsMenu } from '../components/ActionsMenu';
-import { AddButton, Button } from '../components/Button';
-import { Copyable } from '../components/Copyable';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { Page, Section } from '../components/Page';
 import { required, useFormErrors } from '../validation';
 import { useAction } from '../useAction';

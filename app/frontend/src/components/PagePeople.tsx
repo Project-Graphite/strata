@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { ListRow, SectionHeading, Select, TextField } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Copyable, IconButton, ListRow, LoadError, SectionHeading, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Copyable } from './Copyable';
-import { LoadError } from './LoadError';
 import { UserAvatar } from './UserAvatar';
 
 const roles = [{ value: 'view', label: 'Can view' }, { value: 'comment', label: 'Can comment' }, { value: 'edit', label: 'Can edit' }, { value: 'manage', label: 'Can edit and share' }];

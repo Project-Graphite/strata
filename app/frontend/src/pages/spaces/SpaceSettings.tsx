@@ -1,15 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ColorSwatches, ConfirmDialog, Icon, ListRow, Placeholder, SectionHeading, SegmentedControl, Select, TagChip, TextAreaField, TextField } from '@project-graphite/ui';
-import { IconButton } from '../../components/IconButton';
+import { ColorSwatches, ConfirmDialog, Icon, IconButton, ListRow, LoadError, Placeholder, SectionHeading, SegmentedControl, Select, TagChip, TextAreaField, TextField, Toggle } from '../../ui';
 import { useAuth } from '../../auth';
 import { boardTemplates } from '../../components/board-templates';
 import { IconPicker } from '../../components/IconPicker';
-import { LoadError } from '../../components/LoadError';
 import { SavedForm } from '../../components/SavedForm';
 import { ButtonSkeleton, FieldSkeleton, RowsSkeleton } from '../../components/Skeletons';
 import { useTaskColumns } from '../../components/TaskColumns';
-import { Toggle } from '../../components/Toggle';
 import { fileSize } from '../../files';
 import { builtInTemplates, type Note } from '../../notes';
 import { priorityNames } from '../../quick-add';

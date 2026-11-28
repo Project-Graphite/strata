@@ -1,14 +1,11 @@
-import { ListRow, Placeholder, TextField, timeAgo } from '@project-graphite/ui';
+import { Button, ListRow, LoadError, Placeholder, TextField, timeAgo, Toggle } from '../ui';
 import { isAdmin, useAuth } from '../auth';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { NotFoundPage } from './NotFoundPage';
-import { Button } from '../components/Button';
-import { LoadError } from '../components/LoadError';
 import { Page, Section } from '../components/Page';
 import { fileSize } from '../files';
 import { AvatarSkeleton, ButtonSkeleton, FieldSkeleton, RowsSkeleton, SkeletonLine, ToggleSkeleton, useRememberedShape } from '../components/Skeletons';
-import { Toggle } from '../components/Toggle';
 import { UserAvatar } from '../components/UserAvatar';
 
 interface SiteSettings {

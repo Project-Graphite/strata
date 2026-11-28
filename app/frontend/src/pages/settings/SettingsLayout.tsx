@@ -1,7 +1,7 @@
 import type { TimeFormat } from '../../time';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { ListRow } from '@project-graphite/ui';
+import { ListRow } from '../../ui';
 import { CrashBoundary } from '../../components/CrashBoundary';
 import { Page } from '../../components/Page';
 import { SkeletonLine } from '../../components/Skeletons';

@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import { Checkbox, ConfirmDialog, Dialog, ListRow, Select, TextField } from '@project-graphite/ui';
+import { ActionsMenu, Checkbox, ConfirmDialog, Dialog, Empty, FormDialog, Hint, ListRow, LoadError, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { categoryName, expenseCategories, useCategories, type MerchantRule, type MoneyAccount, type SenderRule } from '../spending';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ActionsMenu } from './ActionsMenu';
-import { Empty } from './Empty';
-import { FormDialog } from './FormDialog';
-import { Hint } from './Hint';
-import { LoadError } from './LoadError';
 import { Section } from './Page';
 import { RowsSkeleton } from './Skeletons';
 

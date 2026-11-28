@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Icon, Select, tagColors, TextField, type IconName, type TagColor } from '@project-graphite/ui';
+import { FormDialog, Icon, Select, tagColors, TextField, type IconName, type TagColor } from '../ui';
 import { useAuth } from '../auth';
 import { accountKindOptions, categoryName, type AccountKind, type MoneyAccount } from '../spending';
 import { fromMinor, toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { atMost, moneyAmount, required, useFormErrors, type Check } from '../validation';
-import { FormDialog } from './FormDialog';
 import { CurrencyField } from './CurrencyField';
 import { DayOfMonthField } from './DayOfMonthField';
 

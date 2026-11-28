@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { TextLink } from '@project-graphite/ui';
+import { TextLink } from '../ui';
 import { useAuth } from '../auth';
 import { Page, Section } from '../components/Page';
 import { repositoryUrl, securityPolicyUrl } from '../project-links';

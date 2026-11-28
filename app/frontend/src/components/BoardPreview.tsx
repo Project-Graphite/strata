@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Skeleton } from '@project-graphite/ui';
+import { Skeleton } from '../ui';
 import { useAuth } from '../auth';
 import { useLiveRefresh } from '../useResource';
 

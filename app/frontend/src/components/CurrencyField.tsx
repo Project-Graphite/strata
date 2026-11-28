@@ -1,4 +1,4 @@
-import { Select } from '@project-graphite/ui';
+import { Select } from '../ui';
 import { allCurrencies, currencyName } from '../choices';
 
 const famous = ['EGP', 'USD', 'EUR'];

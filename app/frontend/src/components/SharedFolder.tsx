@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Icon, Placeholder } from '@project-graphite/ui';
+import { Empty, Icon, LoadError, Placeholder } from '../ui';
 import { fileSize, saveBlob, type DriveListing } from '../files';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Empty } from './Empty';
 import { sharedFiles } from './file-source';
-import { LoadError } from './LoadError';
 import { Page } from './Page';
 import { IconSkeleton, RowsSkeleton } from './Skeletons';
 

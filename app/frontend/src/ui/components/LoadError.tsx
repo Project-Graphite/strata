@@ -1,5 +1,6 @@
-import { Banner, ErrorState } from '@project-graphite/ui';
+import { Banner } from './Banner';
 import { TextButton } from './Button';
+import { ErrorState } from './ErrorState';
 
 export function LoadError({ compact = false, error, onRetry }: { compact?: boolean; error: string; onRetry: () => void }) {
   if (compact) {

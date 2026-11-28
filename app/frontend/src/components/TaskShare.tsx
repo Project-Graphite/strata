@@ -1,12 +1,9 @@
 import { useState } from 'react';
-import { Checkbox, Icon, TextAreaField, useSnackbar } from '@project-graphite/ui';
+import { Checkbox, FormDialog, Hint, Icon, NestedMenu, TextAreaField, useSnackbar } from '../ui';
 import { useAuth } from '../auth';
 import type { Member } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { FormDialog } from './FormDialog';
-import { Hint } from './Hint';
-import { NestedMenu } from './NestedMenu';
 import { ShareLinks } from './ShareLinks';
 import { UserAvatar } from './UserAvatar';
 

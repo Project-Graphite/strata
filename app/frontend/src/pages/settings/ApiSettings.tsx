@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { Badge, Checkbox, ConfirmDialog, Fieldset, Select, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Badge, Checkbox, ConfirmDialog, Empty, Fieldset, FormDialog, SecretDialog, Select, TextField } from '../../ui';
 import { useAuth } from '../../auth';
-import { FormDialog } from '../../components/FormDialog';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { Empty } from '../../components/Empty';
 import { spaceOptions, useAllSpaces } from '../../spaces';
 import { formatMoment } from '../../time';
 import { useAction } from '../../useAction';
@@ -11,8 +8,6 @@ import type { Resource } from '../../useResource';
 import { required, useFormErrors } from '../../validation';
 import { Section } from '../../components/Page';
 import { SettingsRow, SettingsRows } from './SettingsLayout';
-import { AddButton } from '../../components/Button';
-import { SecretDialog } from '../../components/Copyable';
 
 export interface ApiReference {
   basePath: string;

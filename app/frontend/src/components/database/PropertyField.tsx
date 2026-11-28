@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { Checkbox, DatePicker, formatDay, Popover, Select, TagChip } from '@project-graphite/ui';
+import { Checkbox, DatePicker, formatDay, Hint, Popover, Select, TagChip } from '../../ui';
 import type { Property } from '../../notes';
 import type { Member } from '../../spaces';
-import { Hint } from '../Hint';
 import { CommitInput } from '../CommitInput';
 import { UserAvatar } from '../UserAvatar';
 import { count } from '../../time';

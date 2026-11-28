@@ -1,13 +1,12 @@
 import MuiMenu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
-import { Icon } from '@project-graphite/ui';
+import { Icon, Tip } from '../ui';
 import { useAuth } from '../auth';
 import type { Member } from '../spaces';
 import type { Task } from '../tasks';
 import { useResource } from '../useResource';
 import { UserAvatar } from './UserAvatar';
-import { Tip } from './Tip';
 
 export function AssigneeButton({ onAssign, task }: { onAssign?: (assignee: Task['assignee']) => void; task: Task }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

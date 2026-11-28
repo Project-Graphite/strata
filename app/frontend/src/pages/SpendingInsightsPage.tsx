@@ -1,9 +1,6 @@
 import { useSearchParams } from 'react-router';
-import { formatDay, ListRow, Placeholder, Skeleton, Stat, StatGrid, TextLink } from '@project-graphite/ui';
+import { Empty, FilterMenu, formatDay, ListRow, LoadError, Placeholder, Skeleton, Stat, StatGrid, TextLink } from '../ui';
 import { Amount } from '../components/Amount';
-import { Empty } from '../components/Empty';
-import { FilterMenu } from '../components/FilterMenu';
-import { LoadError } from '../components/LoadError';
 import { Section } from '../components/Page';
 import { rowsOf, RowsSkeleton, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { SpendingFirstRunSkeleton, SpendingFrame } from '../components/SpendingFrame';

@@ -1,16 +1,12 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Icon, Placeholder, TextField } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { Empty, FormDialog, Icon, IconButton, LoadError, Placeholder, TextField } from '../ui';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { connectGoogle, googleAllowed, pickDriveFiles, type GoogleStatus } from '../google';
 import { filesTabs, saveBlob, uploadFiles, type DriveEntry, type DriveListing } from '../files';
-import { Empty } from '../components/Empty';
 import { FileBrowser, type BrowserSort } from '../components/FileBrowser';
 import { FileButton } from '../components/FileButton';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
 import { Page } from '../components/Page';
 import { ShareLinks } from '../components/ShareLinks';
 import { IconSkeleton, RowsSkeleton } from '../components/Skeletons';

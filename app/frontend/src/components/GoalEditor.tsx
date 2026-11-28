@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Select, TextAreaField, TextField } from '@project-graphite/ui';
+import { FormDialog, Select, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { periodChoices, periodLabel, periodStart, type Goal, type GoalPeriod } from '../goals';
 import { useAction } from '../useAction';
 import { dayKey } from '../agenda';
 import { atMost, required, useFormErrors, type Check } from '../validation';
-import { FormDialog } from './FormDialog';
 
 const numberCheck: Check = (value) => (!value.trim() || Number.isFinite(Number(value.replace(',', '.'))) ? undefined : 'Enter a number such as 12.5.');
 const toNumber = (value: FormDataEntryValue | null) => {

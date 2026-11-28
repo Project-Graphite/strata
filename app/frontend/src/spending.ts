@@ -1,4 +1,4 @@
-import type { IconName, TagColor } from '@project-graphite/ui';
+import type { IconName, TagColor } from './ui';
 import { useResource, type LiveOptions } from './useResource';
 
 export interface SpendingCategory {

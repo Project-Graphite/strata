@@ -1,12 +1,9 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { Icon, PageActionsRow, PageHeader, Placeholder, SectionHeading, Tabs, type TabItem } from '@project-graphite/ui';
-import { Hint } from './Hint';
-import { LoadError } from './LoadError';
+import { Hint, Icon, LoadError, PageActionsRow, PageHeader, Placeholder, SectionHeading, Tabs, Tip, type TabItem } from '../ui';
 import { ButtonSkeleton, IconButtonSkeleton, SkeletonLine } from './Skeletons';
 import { HeaderTitleContext } from '../header-title';
 import { areaOf } from '../navigation';
-import { Tip } from './Tip';
 
 export interface Back {
   to: string;

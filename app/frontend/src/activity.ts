@@ -1,4 +1,4 @@
-import { formatDay } from '@project-graphite/ui';
+import { formatDay } from './ui';
 
 export interface ActivityEvent {
   id: string;

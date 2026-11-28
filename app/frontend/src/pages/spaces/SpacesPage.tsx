@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ListRow, Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Empty, FormDialog, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { AddButton } from '../../components/Button';
-import { Empty } from '../../components/Empty';
-import { FormDialog } from '../../components/FormDialog';
-import { LoadError } from '../../components/LoadError';
 import { Page } from '../../components/Page';
 import { RowsSkeleton, SpaceMarkSkeleton, useRememberedShape } from '../../components/Skeletons';
 import { NameAndColorFields, nameAndColorFrom, SpaceMark, spaceHref, spaceNameChecks, spacesTabs, useAllSpaces, type Space } from '../../spaces';

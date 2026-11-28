@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { errorMessage, TextLink, useSnackbar } from '@project-graphite/ui';
+import { errorMessage, TextLink, useSnackbar } from '../ui';
 import { apiRequest } from '../api';
 
 export function ResendVerification({ email }: { email: string }) {

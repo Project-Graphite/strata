@@ -1,4 +1,4 @@
-import { AddButton } from '../../components/Button';
+import { AddButton } from '../../ui';
 import { usePagePrimary } from '../../components/Page';
 import { BoardGrid, useCreateBoard } from '../BoardsIndex';
 

@@ -12,8 +12,8 @@ import { outageCopy, outagePage, outageScript, type OutageCondition } from './sr
 import { routePages } from './src/route-pages.ts';
 
 const compress = promisify(brotliCompress);
-const uiModule = /node_modules[\\/](@mui|@emotion|@project-graphite[\\/]ui)[\\/]/;
-const selectModule = /node_modules[\\/](@mui[\\/]material[\\/](Autocomplete|useAutocomplete|Popper)|@popperjs|@project-graphite[\\/]ui[\\/]dist[\\/]components[\\/](Select|SuggestField|GridListbox|TimePicker))[\\/.]/;
+const uiModule = /node_modules[\\/](@mui|@emotion)[\\/]|frontend[\\/]src[\\/]ui[\\/]/;
+const selectModule = /(node_modules[\\/](@mui[\\/]material[\\/](Autocomplete|useAutocomplete|Popper)|@popperjs)|frontend[\\/]src[\\/]ui[\\/]components[\\/](Select|SuggestField|GridListbox))[\\/.]/;
 
 function excalidrawFonts(): Plugin {
   const fonts = join(dirname(createRequire(import.meta.url).resolve('@excalidraw/excalidraw')), 'fonts');
@@ -140,6 +140,7 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: {
+      treeshake: { moduleSideEffects: [{ test: /frontend[\\/]src[\\/]ui[\\/].*\.tsx?$/, sideEffects: false }] },
       output: {
         codeSplitting: {
           groups: [

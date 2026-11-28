@@ -1,14 +1,9 @@
 import { Fragment, lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Card, ConfirmDialog, formatDay, Icon, ListRow, Meter, Placeholder, Skeleton, Stat, StatGrid, TextField, TextLink } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Button, ButtonLink, Card, ConfirmDialog, Empty, formatDay, FormDialog, Icon, ListRow, LoadError, Meter, Placeholder, Skeleton, Stat, StatGrid, TextButton, TextField, TextLink, Toggle } from '../ui';
 import { dayKey, shiftMonth } from '../agenda';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { AccountBalance, Amount } from '../components/Amount';
-import { AddButton, Button, ButtonLink, TextButton } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
 import { Section } from '../components/Page';
 import { PeriodNav } from '../components/PeriodNav';
 import { AddButtonSkeleton, AmountRowsSkeleton, ButtonSkeleton, IconButtonSkeleton, rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';
@@ -35,7 +30,6 @@ import { useResource } from '../useResource';
 import { moneyAmount, required, useFormErrors } from '../validation';
 import { CategoryChips } from '../components/CategoryChips';
 import { MissingRates } from '../components/Stats';
-import { Toggle } from '../components/Toggle';
 import { MonthStartField } from '../components/MonthStartField';
 
 const CurrencyField = lazy(() => import('../components/CurrencyField').then((module) => ({ default: module.CurrencyField })));

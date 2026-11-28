@@ -9,7 +9,7 @@ import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { EyeGlyph } from './glyphs';
 import { UserAvatar } from './UserAvatar';
-import { Tip } from './Tip';
+import { Tip } from '../ui';
 
 interface WatchStatus {
   watching: boolean;

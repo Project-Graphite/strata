@@ -1,14 +1,11 @@
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Placeholder } from '@project-graphite/ui';
+import { Button, ButtonLink, Empty, LoadError, Placeholder } from '../ui';
 import { useAuth } from '../auth';
 import { invitedLine, type InviteDetails } from '../invitations';
 import { addJoinedSpace, spaceHref, useAllSpaces } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Button, ButtonLink } from '../components/Button';
-import { Empty } from '../components/Empty';
 import { Page } from '../components/Page';
-import { LoadError } from '../components/LoadError';
 import { ButtonSkeleton, SkeletonLine } from '../components/Skeletons';
 
 export function InvitePage() {

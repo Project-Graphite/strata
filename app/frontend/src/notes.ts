@@ -1,4 +1,4 @@
-import type { TagColor } from '@project-graphite/ui';
+import type { TagColor } from './ui';
 import { serverOrigin } from './native-capture';
 import { formatMoment } from './time';
 

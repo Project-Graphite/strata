@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Fieldset, Select, TextAreaField, TextField } from '@project-graphite/ui';
+import { Fieldset, FormDialog, Select, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { dayOptions, monthOptions, type Person } from '../people';
 import { useAction } from '../useAction';
 import { atMost, emailAddress, required, useFormErrors, type Check } from '../validation';
-import { FormDialog } from './FormDialog';
 
 const yearCheck: Check = (value) => (!value.trim() || /^(19|20)\d{2}$/.test(value.trim()) ? undefined : 'Enter a year such as 1990.');
 
