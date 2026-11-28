@@ -1,15 +1,9 @@
 import { useState } from 'react';
-import { ConfirmDialog, Dialog, ListRow, Placeholder, SectionHeading, Select, TextField } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Button, ConfirmDialog, Copyable, Dialog, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, SectionHeading, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Copyable } from './Copyable';
-import { FormDialog } from './FormDialog';
-import { Hint } from './Hint';
-import { LoadError } from './LoadError';
-import { Button } from './Button';
 import { PagePeople } from './PagePeople';
 import { ButtonSkeleton, HintSkeleton, RowsSkeleton, useRememberedShape } from './Skeletons';
 

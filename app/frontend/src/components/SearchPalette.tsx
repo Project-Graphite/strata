@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CommandPalette, errorMessage, isAbortError, type CommandItem } from '@project-graphite/ui';
+import { CommandPalette, errorMessage, isAbortError, type CommandItem } from '../ui';
 import { isAdmin, useAuth } from '../auth';
 import { enabledApps } from '../apps';
 import { searchableAreas } from '../navigation';

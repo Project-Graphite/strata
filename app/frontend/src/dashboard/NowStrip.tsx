@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { formatDay, Placeholder, Skeleton, Stat, StatGrid } from '@project-graphite/ui';
+import { formatDay, LoadError, Placeholder, Skeleton, Stat, StatGrid } from '../ui';
 import { entryClock, entryDay, entryLink, type AgendaEntry } from '../agenda';
 import { useAuth } from '../auth';
-import { LoadError } from '../components/LoadError';
 import { rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { money } from '../subscriptions';
 import { capitalised, formatMoment, profileClock, profileDay } from '../time';

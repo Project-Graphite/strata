@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import { EmptyState, Kbd } from '@project-graphite/ui';
+import { ButtonLink, EmptyState, Kbd } from '../ui';
 import { useAuth } from '../auth';
-import { ButtonLink } from '../components/Button';
 import { Page } from '../components/Page';
 
 const areas = [

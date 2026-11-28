@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { formatDay, Icon, ListRow } from '@project-graphite/ui';
+import { formatDay, Icon, ListRow } from './ui';
 import { addDays } from './agenda';
 import { useAuth } from './auth';
 import { capitalised } from './time';

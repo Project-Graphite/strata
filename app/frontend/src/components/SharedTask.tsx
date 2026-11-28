@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
-import { Icon } from '@project-graphite/ui';
+import { Icon } from '../ui';
 import { fileSize, saveBlob } from '../files';
 import { priorityNames } from '../quick-add';
 import { taskStatuses, taskTypeLabel } from '../tasks';

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { ConfirmDialog, ListRow, Pagination, Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, Button, ConfirmDialog, Empty, ListRow, LoadError, Pagination, Placeholder } from '../../ui';
 import type { Page as ResultPage } from '../../api';
 import { useAuth } from '../../auth';
 import { announcePagesChanged } from '../../notes';
@@ -9,12 +9,8 @@ import type { Expense } from '../../spending';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { ItemList, ItemRowsSkeleton, itemsShape } from '../spaces/ItemList';
-import { ActionsMenu } from '../../components/ActionsMenu';
 import { Amount } from '../../components/Amount';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
 import { Section } from '../../components/Page';
-import { Button } from '../../components/Button';
 import { useRememberedShape } from '../../components/Skeletons';
 
 const empty = { title: 'The trash is empty', hint: 'Anything you move to the trash waits here until you restore it.' };

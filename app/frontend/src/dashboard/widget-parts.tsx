@@ -1,9 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { EmptyState, Icon, timeAgo, type IconName } from '@project-graphite/ui';
+import { ButtonLink, EmptyState, Icon, timeAgo, type IconName } from '../ui';
 import { noteHref, type Note } from '../notes';
 import { useAllSpaces } from '../spaces';
-import { ButtonLink } from '../components/Button';
 import { Subheading } from '../components/Page';
 import { rowsOf, SkeletonLine } from '../components/Skeletons';
 

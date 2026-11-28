@@ -1,5 +1,4 @@
-import { TextField } from '@project-graphite/ui';
-import { FormDialog } from './FormDialog';
+import { FormDialog, TextField } from '../ui';
 
 export function AltTextDialog({ initial, onClose, onSave }: { initial: string; onClose: () => void; onSave: (alt: string) => void }) {
   return (

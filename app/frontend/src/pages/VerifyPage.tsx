@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Banner, errorMessage } from '@project-graphite/ui';
+import { Banner, ButtonLink, errorMessage } from '../ui';
 import { useAuth } from '../auth';
-import { ButtonLink } from '../components/Button';
 import { Page } from '../components/Page';
 
 export function VerifyPage() {

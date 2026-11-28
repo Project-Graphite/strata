@@ -1,4 +1,4 @@
-import type { IconName } from '@project-graphite/ui';
+import type { IconName } from './ui';
 import { appCatalogue } from './apps';
 
 export type Channel = 'inbox' | 'device' | 'email';

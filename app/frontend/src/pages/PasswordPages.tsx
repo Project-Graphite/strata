@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { Banner, errorMessage, TextField, TextLink } from '@project-graphite/ui';
+import { Banner, Button, ButtonLink, errorMessage, Hint, TextField, TextLink } from '../ui';
 import { apiRequest } from '../api';
 import { emailAddress, password, required, useFormErrors } from '../validation';
-import { Button, ButtonLink } from '../components/Button';
-import { Hint } from '../components/Hint';
 import { Page } from '../components/Page';
 
 export function ForgotPasswordPage() {

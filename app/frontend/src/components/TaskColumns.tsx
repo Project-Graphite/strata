@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { ConfirmDialog, TextField } from '@project-graphite/ui';
+import { ConfirmDialog, FormDialog, TextField, type NestedMenuItem } from '../ui';
 import { useAuth } from '../auth';
 import { homePath } from '../spaces';
 import type { TaskColumn } from '../tasks';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { atMost, required, useFormErrors } from '../validation';
-import { FormDialog } from './FormDialog';
-import type { NestedMenuItem } from './NestedMenu';
 
 export function useTaskColumns(home: string | null, listId: string | null | undefined, editable: boolean) {
   const auth = useAuth();

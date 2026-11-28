@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ListRow, Skeleton, TagChip } from '@project-graphite/ui';
+import { ListRow, Skeleton, TagChip } from '../../ui';
 import { FilePreview, hasPreview } from '../../files';
 import { itemHref, itemKindName, type Item } from '../../spaces';
 import { rowsOf, RowSkeleton } from '../../components/Skeletons';

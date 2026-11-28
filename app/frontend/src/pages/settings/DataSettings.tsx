@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, Button, FormDialog, Hint, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { FormDialog } from '../../components/FormDialog';
-import { Hint } from '../../components/Hint';
-import { LoadError } from '../../components/LoadError';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
@@ -13,7 +9,6 @@ import { required, useFormErrors } from '../../validation';
 import { Section } from '../../components/Page';
 import { ButtonSkeleton, IconButtonSkeleton } from '../../components/Skeletons';
 import { SettingsRow, SettingsRowSkeleton, SettingsRows, type TwoStepStatus } from './SettingsLayout';
-import { Button } from '../../components/Button';
 import { saveBlob } from '../../files';
 
 export function DataSettings() {

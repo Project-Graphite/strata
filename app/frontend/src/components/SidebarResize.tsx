@@ -1,5 +1,5 @@
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMediaQuery } from '../ui';
 
 export const sidebarWidths = { min: 240, max: 480, step: 16 };
 const widthKey = 'strata-sidebar-width';

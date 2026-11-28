@@ -1,7 +1,5 @@
-import ListItemButton from '@mui/material/ListItemButton';
-import Paper from '@mui/material/Paper';
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { Icon, Kbd, type IconName } from '@project-graphite/ui';
+import { Hint, Icon, Kbd, ListItemButton, Paper, type IconName } from '../ui';
 import { Extension, Mark, Node, type ChainedCommands, type Editor } from '@tiptap/core';
 import { isChangeOrigin } from '@tiptap/extension-collaboration';
 import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
@@ -25,7 +23,6 @@ import { itemHref, itemKindName, type Member } from '../spaces';
 import { useResource } from '../useResource';
 import { BoardPreview } from './BoardPreview';
 import { Callout, changedBlocks, CodeHighlight, Column, Columns, columnsOf, enterFirstColumn } from './editor-blocks';
-import { Hint } from './Hint';
 import { NoteMark } from './NoteMark';
 import { FileAttachmentExtension, LinkCard, StoredImageExtension, TableOfContentsBlock, uuidOrNull, Video } from './media-blocks';
 

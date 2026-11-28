@@ -1,9 +1,7 @@
-import MuiAvatar from '@mui/material/Avatar';
-import Badge from '@mui/material/Badge';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
-import { Tip } from './Tip';
+import { Avatar, Tip } from '../ui';
 
 const pictures = new Map<string, Promise<string | null>>();
 const listeners = new Set<() => void>();
@@ -58,11 +56,7 @@ export function UserAvatar({ name, present, size = 'md', userId }: { name: strin
   const label = present ? `${name}, here now` : name;
   return (
     <Tip title={label}>
-      <Badge anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} color="success" invisible={!present} overlap="circular" variant="dot">
-        <MuiAvatar aria-label={label} className={`avatar avatar-${size}`} role="img" src={url ?? undefined}>
-          <span aria-hidden="true">{initialsOf(name)}</span>
-        </MuiAvatar>
-      </Badge>
+      <Avatar initials={initialsOf(name)} name={name} present={present} size={size} src={url ?? undefined} />
     </Tip>
   );
 }

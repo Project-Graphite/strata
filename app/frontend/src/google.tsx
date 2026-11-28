@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Button as UiButton } from '@project-graphite/ui';
+import { BaseButton } from './ui';
 import { apiRequest } from './api';
 
 export type GooglePurpose = 'link' | 'calendar' | 'drive';
@@ -57,7 +57,7 @@ function GoogleMark() {
 export function GoogleSignInButton({ invite, onError }: { invite?: string; onError: (reason: unknown) => void }) {
   const [busy, setBusy] = useState(false);
   return (
-    <UiButton
+    <BaseButton
       className="w-full"
       disabled={busy}
       onClick={() => {
@@ -78,7 +78,7 @@ export function GoogleSignInButton({ invite, onError }: { invite?: string; onErr
         <GoogleMark />
         Continue with Google
       </span>
-    </UiButton>
+    </BaseButton>
   );
 }
 

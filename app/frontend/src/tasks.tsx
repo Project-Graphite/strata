@@ -1,10 +1,9 @@
 import { startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Badge, Button, Checkbox, errorMessage, Icon, Pagination } from '@project-graphite/ui';
+import { Badge, BaseButton, Checkbox, errorMessage, Icon, Pagination, type FilterGroup } from './ui';
 import { ActiveSpaceContext } from './active-space';
 import type { Page as ResultPage } from './api';
 import { useAuth } from './auth';
 import { AssigneeButton } from './components/AssigneeButton';
-import type { FilterGroup } from './components/FilterMenu';
 import { priorityNames } from './quick-add';
 import { useSwipe } from './swipe';
 import type { Tag } from './spaces';
@@ -319,9 +318,9 @@ export function TaskListFooter({ completed, link, tasks }: { completed?: boolean
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {completed !== undefined && (
-        <Button href={link({ completed: !completed, page: 1 })} size="small" variant="text">
+        <BaseButton href={link({ completed: !completed, page: 1 })} size="small" variant="text">
           {completed ? 'Show open' : 'Show finished'}
-        </Button>
+        </BaseButton>
       )}
       <Pagination page={tasks.page} pageHref={(next) => link({ page: next })} totalPages={tasks.totalPages} />
     </div>

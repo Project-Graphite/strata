@@ -1,15 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ConfirmDialog, formatDay, ListRow, Placeholder, useSnackbar, type TagColor } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, ButtonLink, ConfirmDialog, Empty, formatDay, Hint, ListRow, LoadError, Placeholder, useSnackbar, type TagColor } from '../ui';
 import { addDays, agendaPeriod, dayKey, entryClock, entryDay, entryKey, entryLink, phoneQuery, useAgenda, type AgendaEntry, type AgendaView as View, type EventDetails } from '../agenda';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { AgendaEntryLink, AgendaRow, CalendarEventDialog, EntryPeek } from '../components/AgendaEntryLink';
-import { AddButton, ButtonLink } from '../components/Button';
-import { Empty } from '../components/Empty';
 import { EventSheet } from '../components/EventDetails';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { Page, Section, Subheading } from '../components/Page';
 import { PeriodNav } from '../components/PeriodNav';
 import { AgendaRowsSkeleton, SkeletonLine, TaskRowsSkeleton, useRememberedShape } from '../components/Skeletons';

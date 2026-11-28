@@ -1,4 +1,4 @@
-import { formatDay } from '@project-graphite/ui';
+import { formatDay } from './ui';
 import { addDays, dayKey } from './agenda';
 import { clockTime } from './time';
 

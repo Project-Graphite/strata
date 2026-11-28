@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { Banner, ConfirmDialog, Select, type TagColor, tagColors, TextField } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Banner, Button, ConfirmDialog, FormDialog, IconButton, Select, tagColors, TextField, type TagColor } from '../ui';
 import { useAuth } from '../auth';
 import { categoryName, type SpendingCategory } from '../spending';
 import { useAction } from '../useAction';
-import { Button } from './Button';
-import { FormDialog } from './FormDialog';
 
 interface Row extends SpendingCategory {
   key: number;

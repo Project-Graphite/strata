@@ -1,4 +1,4 @@
-import { formatDay } from '@project-graphite/ui';
+import { formatDay } from './ui';
 import { amountText } from './validation';
 
 export interface Subscription {

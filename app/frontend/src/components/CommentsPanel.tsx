@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { IconButton } from './IconButton';
+import { IconButton } from '../ui';
 
 const widthKey = 'strata-comments-width';
 const minWidth = 348;

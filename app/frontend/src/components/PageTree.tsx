@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useLocation, useNavigate } from 'react-router';
-import { Icon, useLink, useShell, type IconName } from '@project-graphite/ui';
+import { Icon, TextButton, Tip, useLink, useMediaQuery, useShell, type IconName } from '../ui';
 import { useAuth } from '../auth';
 import { Reveal } from '../motion';
 import { childPagesPath, noteHref, noteTitle, onPagesChanged, type ChildPages, type Note } from '../notes';
@@ -9,11 +8,9 @@ import { usePageNavigation } from '../page-navigation';
 import { homePath, SpaceMark, spaceHref, useAllSpaces, type Space } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { TextButton } from './Button';
 import { CrashBoundary } from './CrashBoundary';
 import { NoteMark, NoteTitle } from './NoteMark';
 import { SidebarResize } from './SidebarResize';
-import { Tip } from './Tip';
 
 type Place = 'before' | 'inside' | 'after';
 type Move = { parentId: string | null } | { relativeTo: string; placement: 'before' | 'after' };

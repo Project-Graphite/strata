@@ -1,5 +1,5 @@
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useMediaQuery } from './ui';
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 

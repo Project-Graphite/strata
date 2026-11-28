@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, SuggestField, TextAreaField, TextField, Button as UiButton } from '@project-graphite/ui';
+import { BaseButton, Button, Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, SuggestField, TextAreaField, TextButton, TextField } from '../ui';
 import { dayKey } from '../agenda';
 import { useAuth } from '../auth';
 import { categoryName, expenseCategories, mostUsedCategory, paymentMethods, useCategories, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount, type TransactionsPage } from '../spending';
@@ -7,7 +7,6 @@ import { toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { moneyAmount, required, useFormErrors } from '../validation';
-import { Button, TextButton } from './Button';
 import { CategoryChips } from './CategoryChips';
 import { CurrencyField } from './CurrencyField';
 
@@ -54,9 +53,9 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
       footer={
         <div className="flex flex-wrap justify-end gap-2">
           <Button disabled={saving.busy} label="Cancel" large onClick={onClose} />
-          <UiButton disabled={saving.busy} form={formId} type="submit" variant="primary">
+          <BaseButton disabled={saving.busy} form={formId} type="submit" variant="primary">
             {saving.busy ? 'Adding…' : transfer ? 'Add transfer' : direction === 'received' ? 'Add income' : 'Add expense'}
-          </UiButton>
+          </BaseButton>
         </div>
       }
       onClose={onClose}

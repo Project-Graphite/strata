@@ -1,18 +1,12 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Checkbox, EmptyState, errorMessage, Button as UiButton, FilterChip, Placeholder, Select, Sheet, TextField } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { BaseButton, Button, Checkbox, EmptyState, errorMessage, FilterChip, FormDialog, IconButton, LoadError, Placeholder, SearchField, Select, SelectionBar, Sheet, TextButton, TextField, toggled } from '../ui';
 import { useAuth } from '../auth';
 import { Amount } from '../components/Amount';
-import { Button, TextButton } from '../components/Button';
 import { CategoryChips } from '../components/CategoryChips';
 import { ExpenseEditor } from '../components/ExpenseEditor';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
 import { AmountRowsSkeleton, SkeletonLine } from '../components/Skeletons';
 import { SpendingFrame } from '../components/SpendingFrame';
-import { SearchField } from '../components/SearchField';
-import { SelectionBar, toggled } from '../components/Selection';
 import { MissingRates } from '../components/Stats';
 import {
   accountKindOptions,
@@ -532,9 +526,9 @@ function FiltersSheet({
             <TextButton label="Clear all" onClick={() => onApply({})} />
           </span>
           <Button label="Cancel" large onClick={onClose} />
-          <UiButton form={formId} type="submit" variant="primary">
+          <BaseButton form={formId} type="submit" variant="primary">
             Show transactions
-          </UiButton>
+          </BaseButton>
         </div>
       }
       onClose={onClose}

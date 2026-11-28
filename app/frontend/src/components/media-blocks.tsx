@@ -1,17 +1,14 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { FloatingToolbar, Icon, ToolbarButton, useSnackbar } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Button, FloatingToolbar, Icon, IconButton, NestedMenu, ToolbarButton, useSnackbar } from '../ui';
 import { Node } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import Youtube from '@tiptap/extension-youtube';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { NodeViewWrapper, ReactNodeViewRenderer, type Editor, type NodeViewProps } from '@tiptap/react';
 import { fileSize, saveBlob } from '../files';
-import { Button } from './Button';
 import { AltTextDialog } from './AltTextDialog';
 import { useFileSource } from './file-source';
 import { ExpandGlyph } from './glyphs';
-import { NestedMenu } from './NestedMenu';
 import { showPageBlock } from './page-blocks';
 
 const PdfViewer = lazy(() => import('./PdfViewer'));

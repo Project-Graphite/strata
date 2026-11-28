@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Select } from '@project-graphite/ui';
+import { Select } from '../ui';
 import { dateOrder, guessColumns, parseCsv, readCharges, readEntries, statementCurrency, withoutPreamble, type DateOrder, type StatementColumns } from '../statement';
 import { FileButton } from './FileButton';
 

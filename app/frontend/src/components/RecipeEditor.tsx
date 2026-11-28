@@ -1,9 +1,8 @@
-import { TextAreaField, TextField } from '@project-graphite/ui';
+import { FormDialog, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import type { Recipe, RecipeDraft } from '../recipes';
 import { useAction } from '../useAction';
 import { atMost, required, useFormErrors, webAddress, type Check } from '../validation';
-import { FormDialog } from './FormDialog';
 
 const wholeNumber: Check = (value) => (!value.trim() || /^\d{1,5}$/.test(value.trim()) ? undefined : 'Enter a whole number.');
 const linesOf = (value: FormDataEntryValue | null) =>

@@ -1,6 +1,5 @@
 @import 'tailwindcss';
-@import '@project-graphite/ui/theme.css';
-@source '../../../node_modules/@project-graphite/ui/dist';
+@import '../ui/theme.css';
 
 @layer base {
   .grid {

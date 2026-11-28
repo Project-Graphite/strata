@@ -1,5 +1,5 @@
 import { createContext, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import type { TabItem } from '@project-graphite/ui';
+import type { TabItem } from './ui';
 import type { Back } from './components/Page';
 
 export interface HeaderTitle {

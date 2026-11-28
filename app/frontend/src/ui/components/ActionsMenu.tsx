@@ -1,4 +1,4 @@
-import { Icon } from '@project-graphite/ui';
+import { Icon } from './Icon';
 import { NestedMenu, type NestedMenuItem } from './NestedMenu';
 
 export function ActionsMenu({ items, name }: { items: NestedMenuItem[]; name: string }) {

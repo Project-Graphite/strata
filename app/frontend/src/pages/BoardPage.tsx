@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { LinesSkeleton } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { IconButton, LinesSkeleton } from '../ui';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { WatchButton } from '../components/WatchButton';

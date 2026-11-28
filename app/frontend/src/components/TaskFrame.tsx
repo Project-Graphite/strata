@@ -1,11 +1,6 @@
-import MuiDialog from '@mui/material/Dialog';
-import MuiIconButton from '@mui/material/IconButton';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Icon, Sheet } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Icon, IconButton, PlainDialog, PlainIconButton, Sheet, Tip, useMediaQuery } from '../ui';
 import { ExpandGlyph } from './glyphs';
-import { Tip } from './Tip';
 
 type FrameView = 'panel' | 'modal';
 
@@ -61,7 +56,7 @@ export function TaskFrame({
   const toggleLabel = view === 'modal' ? 'Open in the side panel' : 'Open in the middle of the screen';
   const toggle = viewMenu ?? (!phone && (
     <Tip title={toggleLabel}>
-      <MuiIconButton
+      <PlainIconButton
         aria-label={toggleLabel}
         onClick={() => {
           const next = view === 'modal' ? 'panel' : 'modal';
@@ -70,7 +65,7 @@ export function TaskFrame({
         }}
       >
         {view === 'modal' ? <Icon name="panel" size={18} /> : <ExpandGlyph />}
-      </MuiIconButton>
+      </PlainIconButton>
     </Tip>
   ));
 
@@ -94,7 +89,7 @@ export function TaskFrame({
     );
   }
   return (
-    <MuiDialog aria-labelledby={titleId} maxWidth={false} onClose={onClose} open slotProps={{ paper: { className: 'sheet-paper task-modal' } }}>
+    <PlainDialog aria-labelledby={titleId} maxWidth={false} onClose={onClose} open slotProps={{ paper: { className: 'sheet-paper task-modal' } }}>
       <div className="sheet-head">
         <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
@@ -110,6 +105,6 @@ export function TaskFrame({
       </div>
       <div className="sheet-body">{children}</div>
       {footer && <div className="sheet-foot">{footer}</div>}
-    </MuiDialog>
+    </PlainDialog>
   );
 }

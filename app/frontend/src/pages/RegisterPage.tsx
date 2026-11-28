@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { Banner, errorMessage, Placeholder, TextField, TextLink } from '@project-graphite/ui';
+import { Banner, Button, errorMessage, Placeholder, TextField, TextLink } from '../ui';
 import { useAuth } from '../auth';
-import { Button } from '../components/Button';
 import { Page } from '../components/Page';
 import { ResendVerification } from '../components/ResendVerification';
 import { ButtonSkeleton, FieldSkeleton, SkeletonLine } from '../components/Skeletons';

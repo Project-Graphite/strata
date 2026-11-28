@@ -1,4 +1,4 @@
-import { Empty } from './Empty';
+import { Empty } from '../ui';
 
 export function ClosedShareLink() {
   return (

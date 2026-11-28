@@ -1,4 +1,4 @@
-import { formatDay, type TagColor } from '@project-graphite/ui';
+import { formatDay, type TagColor } from '../ui';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router';
 import { entryClock, entryKey, entryTime, type AgendaEntry } from '../agenda';

@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import { Placeholder, TextField } from '@project-graphite/ui';
-import { IconButton } from '../../components/IconButton';
+import { FormDialog, Hint, IconButton, LoadError, Placeholder, TextField } from '../../ui';
 import { useAuth } from '../../auth';
 import { FileButton } from '../../components/FileButton';
-import { FormDialog } from '../../components/FormDialog';
-import { Hint } from '../../components/Hint';
-import { LoadError } from '../../components/LoadError';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
 import { forgetAvatar, UserAvatar } from '../../components/UserAvatar';
 import { useAction } from '../../useAction';

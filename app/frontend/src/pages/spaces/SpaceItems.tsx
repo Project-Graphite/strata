@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router';
-import { Pagination, Placeholder, TagChip, type MenuItem } from '@project-graphite/ui';
+import { ActionsMenu, Empty, FilterMenu, LoadError, Pagination, Placeholder, TagChip, type MenuItem } from '../../ui';
 import { readBlob, type Page } from '../../api';
 import { useAuth } from '../../auth';
 import { fileSize, saveBlob, uploadFiles } from '../../files';
@@ -9,11 +9,7 @@ import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { ItemList, ItemRowsSkeleton, itemsShape } from './ItemList';
 import { useSpace } from './SpaceLayout';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { Empty } from '../../components/Empty';
 import { FileButton } from '../../components/FileButton';
-import { LoadError } from '../../components/LoadError';
-import { FilterMenu } from '../../components/FilterMenu';
 import { Toolbar, usePagePrimary } from '../../components/Page';
 import { useRememberedShape } from '../../components/Skeletons';
 

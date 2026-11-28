@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Checkbox, Fieldset, Meter, Skeleton, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Button, Checkbox, Empty, Fieldset, FormDialog, Hint, Meter, Skeleton, TextField, type NestedMenuItem } from '../ui';
 import { useAuth } from '../auth';
-import { ActionsMenu } from '../components/ActionsMenu';
-import type { NestedMenuItem } from '../components/NestedMenu';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
 import { GoalEditor } from '../components/GoalEditor';
-import { Hint } from '../components/Hint';
 import { LinkItemDialog } from '../components/LinkItemDialog';
 import { DetailState, Page, Section } from '../components/Page';
 import { AddButtonSkeleton, ButtonSkeleton, HabitRowSkeleton, HintSkeleton, IconButtonSkeleton, rowsOf, SkeletonLine, TaskRowsSkeleton, useRememberedShape } from '../components/Skeletons';

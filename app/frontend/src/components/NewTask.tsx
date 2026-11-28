@@ -1,9 +1,5 @@
-import MuiDialog from '@mui/material/Dialog';
-import MuiMenu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
-import { Badge, Checkbox, ConfirmDialog, formatDay, Icon, TagChip, type IconName } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Badge, Button, Checkbox, ConfirmDialog, formatDay, Icon, IconButton, PlainDialog, PlainMenu, PlainMenuItem, TagChip, Tip, type IconName } from '../ui';
 import { useAuth } from '../auth';
 import { priorityNames, quickSuggestions, withSuggestion } from '../quick-add';
 import { homePath, useAllSpaces, type Member, type Tag } from '../spaces';
@@ -14,9 +10,7 @@ import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { ExpandGlyph } from './glyphs';
 import type { OpenTaskProps } from './OpenTask';
-import { Button } from './Button';
 import { UserAvatar } from './UserAvatar';
-import { Tip } from './Tip';
 
 const TaskSheet = lazy(() => import('./TaskSheet'));
 
@@ -31,10 +25,10 @@ export function ComposerMenu({ onChoose, value }: { onChoose: (composer: TaskCom
   return (
     <>
       <IconButton aria-expanded={Boolean(anchor)} aria-haspopup="menu" icon="monitor" label="How to show a new task" onClick={(event) => setAnchor(event.currentTarget)} />
-      <MuiMenu anchorEl={anchor} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': 'How to show a new task', className: 'composer-menu' } }}>
+      <PlainMenu anchorEl={anchor} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': 'How to show a new task', className: 'composer-menu' } }}>
         {composers.map((composer) => (
           <Tip key={composer.value} placement="right" title={composer.label}>
-            <MenuItem
+            <PlainMenuItem
               aria-checked={composer.value === value}
               aria-label={composer.label}
               onClick={() => {
@@ -45,10 +39,10 @@ export function ComposerMenu({ onChoose, value }: { onChoose: (composer: TaskCom
               selected={composer.value === value}
             >
               {composer.icon}
-            </MenuItem>
+            </PlainMenuItem>
           </Tip>
         ))}
-      </MuiMenu>
+      </PlainMenu>
     </>
   );
 }
@@ -63,9 +57,9 @@ function ChipSelect<T extends string>({ icon, label, onChange, options, value }:
         <span className="truncate">{chosen?.label ?? label}</span>
         <Icon name="chevron-down" size={14} />
       </button>
-      <MuiMenu anchorEl={anchor} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': label, role: 'listbox' } }}>
+      <PlainMenu anchorEl={anchor} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ list: { 'aria-label': label, role: 'listbox' } }}>
         {options.map((option) => (
-          <MenuItem
+          <PlainMenuItem
             aria-selected={option.value === value}
             key={option.value}
             onClick={() => {
@@ -77,9 +71,9 @@ function ChipSelect<T extends string>({ icon, label, onChange, options, value }:
           >
             {option.leading && <span className="me-2 inline-flex">{option.leading}</span>}
             {option.label}
-          </MenuItem>
+          </PlainMenuItem>
         ))}
-      </MuiMenu>
+      </PlainMenu>
     </>
   );
 }
@@ -139,7 +133,7 @@ function QuickTaskDialog({
   };
 
   return (
-    <MuiDialog aria-labelledby={titleId} fullWidth maxWidth="sm" onClose={close} open slotProps={{ paper: { className: 'sheet-paper task-quick' } }}>
+    <PlainDialog aria-labelledby={titleId} fullWidth maxWidth="sm" onClose={close} open slotProps={{ paper: { className: 'sheet-paper task-quick' } }}>
       <div className="sheet-head">
         <h2 className="m-0 text-h3" id={titleId}>
           New task
@@ -268,7 +262,7 @@ function QuickTaskDialog({
           What you typed is not saved.
         </ConfirmDialog>
       )}
-    </MuiDialog>
+    </PlainDialog>
   );
 }
 

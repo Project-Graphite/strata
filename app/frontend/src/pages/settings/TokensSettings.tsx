@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Banner, Checkbox, ConfirmDialog, Fieldset, Select, TextField } from '@project-graphite/ui';
+import { ActionsMenu, AddButton, Banner, Checkbox, ConfirmDialog, Empty, Fieldset, FormDialog, SecretDialog, Select, TextField } from '../../ui';
 import { dayKey } from '../../agenda';
 import { useAuth } from '../../auth';
-import { Empty } from '../../components/Empty';
-import { FormDialog } from '../../components/FormDialog';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
 import { useAllSpaces } from '../../spaces';
 import { formatDate, formatMoment } from '../../time';
@@ -12,9 +10,6 @@ import type { Resource } from '../../useResource';
 import { atMost, required, useFormErrors } from '../../validation';
 import { Section } from '../../components/Page';
 import { SettingsRow, SettingsRows, type TwoStepStatus } from './SettingsLayout';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { AddButton } from '../../components/Button';
-import { SecretDialog } from '../../components/Copyable';
 
 export interface AccessToken {
   id: string;

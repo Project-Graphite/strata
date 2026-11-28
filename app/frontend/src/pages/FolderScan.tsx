@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { ConfirmDialog, isAbortError, useSnackbar } from '@project-graphite/ui';
+import { Button, Choice, ConfirmDialog, Empty, isAbortError, SelectionBar, toggled, useSnackbar } from '../ui';
 import { dayKey } from '../agenda';
-import { Empty } from '../components/Empty';
-import { Choice, SelectionBar, toggled } from '../components/Selection';
 import { fileSize } from '../files';
 import { useAction } from '../useAction';
-import { Button } from '../components/Button';
 import { Section, usePagePrimary } from '../components/Page';
 import { formatDate } from '../time';
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TextButton } from './Button';
+import { TextButton } from '../ui';
 import type { useLiveStatus } from './live-document';
 import { LivePresence, type PresenceActions } from './LivePresence';
 

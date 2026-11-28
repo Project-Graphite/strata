@@ -1,6 +1,6 @@
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { Icon } from '@project-graphite/ui';
+import { Icon } from './Icon';
 
 export function SearchField({ label, onChange, value }: { label: string; onChange: (value: string) => void; value: string }) {
   return (

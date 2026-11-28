@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
-import { ConfirmDialog, Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, ConfirmDialog, Hint, Placeholder, type NestedMenuItem } from '../../ui';
 import { useAuth } from '../../auth';
 import { findSpace, roleOptions, SpaceMark, spaceHref, useAllSpaces, type Space } from '../../spaces';
 import { useAction } from '../../useAction';
-import { ActionsMenu } from '../../components/ActionsMenu';
 import { CrashBoundary } from '../../components/CrashBoundary';
-import type { NestedMenuItem } from '../../components/NestedMenu';
-import { Hint } from '../../components/Hint';
 import { NotFoundPage } from '../NotFoundPage';
 import { DetailState, Page } from '../../components/Page';
 import { IconButtonSkeleton, RowsSkeleton, SkeletonLine, SpaceMarkSkeleton } from '../../components/Skeletons';

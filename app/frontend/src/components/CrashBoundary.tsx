@@ -1,7 +1,6 @@
 import { Component, Fragment, type ReactNode } from 'react';
-import { Banner, ErrorState } from '@project-graphite/ui';
+import { Banner, ButtonAnchor, ButtonLink, ErrorState, TextButton } from '../ui';
 import { newIssueUrl } from '../project-links';
-import { ButtonAnchor, ButtonLink, TextButton } from './Button';
 
 function reportUrl(error: Error) {
   const body = [`Page: ${window.location.pathname}`, `Error: ${error.name}: ${error.message}`, `Browser: ${navigator.userAgent}`, '', 'What were you doing when it happened?'].join('\n');

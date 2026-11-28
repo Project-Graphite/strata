@@ -4,7 +4,7 @@ import { noteTitle } from '../notes';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { BoardPreview } from './BoardPreview';
-import { AddButton } from './Button';
+import { AddButton } from '../ui';
 import { Section } from './Page';
 
 interface Linked {

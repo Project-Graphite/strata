@@ -9,7 +9,7 @@ import Popper from '@mui/material/Popper';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Icon } from '@project-graphite/ui';
+import { Icon } from './Icon';
 
 export type NestedMenuItem = { label: string; separated?: boolean; disabled?: boolean; selected?: boolean } & ({ onSelect: () => void } | { href: string } | { items: NestedMenuItem[] });
 

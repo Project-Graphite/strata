@@ -1,6 +1,5 @@
-import { useSnackbar } from '@project-graphite/ui';
+import { ActionsMenu, useSnackbar } from '../ui';
 import { noteHref, noteTitle, type Note } from '../notes';
-import { ActionsMenu } from './ActionsMenu';
 
 export function PageActionsMenu({ note, onTrash }: { note: Note; onTrash?: () => void }) {
   const show = useSnackbar();

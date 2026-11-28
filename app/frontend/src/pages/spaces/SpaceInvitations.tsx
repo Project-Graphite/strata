@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, ListRow, Placeholder, Select, TextAreaField, TextField } from '@project-graphite/ui';
+import { ActionsMenu, ConfirmDialog, FormDialog, ListRow, LoadError, Placeholder, Select, TextAreaField, TextField } from '../../ui';
 import { useAuth } from '../../auth';
 import { noteChecks, type SentInvitation } from '../../invitations';
 import { roleOptions, type Space } from '../../spaces';
@@ -7,9 +7,6 @@ import { formatMoment } from '../../time';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { required, useFormErrors } from '../../validation';
-import { ActionsMenu } from '../../components/ActionsMenu';
-import { FormDialog } from '../../components/FormDialog';
-import { LoadError } from '../../components/LoadError';
 import { Section } from '../../components/Page';
 import { IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 

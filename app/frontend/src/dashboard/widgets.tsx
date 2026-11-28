@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Avatar, DatePicker, formatDay, Icon, Meter, Placeholder, Select, Skeleton, TagChip, TextField, timeAgo, type IconName, type TagColor } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { Avatar, Button, ButtonLink, DatePicker, formatDay, Hint, Icon, IconButton, LoadError, Meter, Placeholder, Select, Skeleton, TagChip, TextField, timeAgo, type IconName, type TagColor } from '../ui';
 import type { Page } from '../api';
 import { useAuth } from '../auth';
 import { siteLabel, type Bookmark } from '../bookmarks';
@@ -20,8 +19,6 @@ import { useResource } from '../useResource';
 import { AgendaRow } from '../components/AgendaEntryLink';
 import { BoardPreview } from '../components/BoardPreview';
 import { AgendaRowsSkeleton, HabitRowSkeleton, SkeletonLine, TaskRowsSkeleton } from '../components/Skeletons';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { OpenTask } from '../components/OpenTask';
 import { Capture } from './capture-widget';
 import { PaymentsWidget, SavingsWidget, SpendingWidget } from './money-widgets';
@@ -31,7 +28,6 @@ import { quoteFor } from './quotes';
 import { CalendarWidget, DayProgress } from './time-widgets';
 import { LinkRowsSkeleton, PageLinks, PageLinksSkeleton, ShowAll, SplitRowsSkeleton, useListRows, WidgetEmpty, type SettingsProps, type WidgetProps } from './widget-parts';
 import { clockTime, profileDay } from '../time';
-import { Button, ButtonLink } from '../components/Button';
 
 export type WidgetType = 'clock' | 'today' | 'tasks' | 'shortcuts' | 'recurring' | 'inbox' | 'agenda' | 'calendar' | 'countdown' | 'focus' | 'progress' | 'tidy' | 'weather' | 'news' | 'capture' | 'habits' | 'journal' | 'goals' | 'birthdays' | 'pages' | 'board' | 'bookmarks' | 'files' | 'quote' | 'spending' | 'payments' | 'savings';
 export const widgetGroups = ['Your day', 'Money', 'Notes and links', 'Around you'] as const;

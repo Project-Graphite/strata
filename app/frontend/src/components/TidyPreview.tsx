@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Banner, Dialog, errorMessage, isAbortError, ListRow, Placeholder } from '@project-graphite/ui';
+import { Banner, Button, Dialog, DialogActions, errorMessage, isAbortError, ListRow, Placeholder } from '../ui';
 import { useAuth } from '../auth';
 import type { Tag } from '../spaces';
 import { useAction } from '../useAction';
-import { Button } from './Button';
-import { DialogActions } from './DialogActions';
 import { Subheading } from './Page';
 import { ButtonSkeleton, RowsSkeleton, SkeletonLine, useRememberedShape } from './Skeletons';
 

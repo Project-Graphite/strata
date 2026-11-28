@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
-import { Icon, Pagination, Placeholder } from '@project-graphite/ui';
+import { ActionsMenu, Empty, Icon, LoadError, Pagination, Placeholder } from '../ui';
 import type { Page as ResultPage } from '../api';
 import { useAuth } from '../auth';
 import { useInbox, type InboxNotification } from '../inbox';
@@ -7,10 +7,7 @@ import { notificationIcon } from '../notifications';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
 import { Page } from '../components/Page';
-import { ActionsMenu } from '../components/ActionsMenu';
 import { IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../components/Skeletons';
 
 const empty = { title: 'Nothing new', hint: 'Comments, invitations and changes in your shared spaces show up here.' };

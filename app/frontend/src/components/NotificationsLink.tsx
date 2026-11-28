@@ -1,4 +1,4 @@
-import { Icon, ListRow } from '@project-graphite/ui';
+import { Icon, ListRow } from '../ui';
 import { Section } from './Page';
 
 export function NotificationsLink({ children }: { children: string }) {

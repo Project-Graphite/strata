@@ -1,14 +1,11 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { Link } from 'react-router';
-import { Dialog, ListRow } from '@project-graphite/ui';
+import { Button, Dialog, DialogActions, Hint, ListRow, TextButton } from '../ui';
 import { useAuth } from '../auth';
 import { saveBlob } from '../files';
 import { runPageImport, type PageImportPlan } from '../page-import';
 import { useAction } from '../useAction';
 import { saveImportProgress } from '../page-import-progress';
-import { Button, TextButton } from './Button';
-import { DialogActions } from './DialogActions';
-import { Hint } from './Hint';
 
 export default function MarkdownImportDialog({ plan, spaceId, onClose, onDone }: { plan: PageImportPlan; spaceId: string | null; onClose: () => void; onDone: () => void }) {
   const auth = useAuth();

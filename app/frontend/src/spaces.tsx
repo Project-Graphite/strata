@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { ColorSwatches, tagColors, TextField, type SelectOption, type TagColor } from '@project-graphite/ui';
+import { ColorSwatches, tagColors, TextField, type SelectOption, type TagColor } from './ui';
 import { ActiveSpaceContext } from './active-space';
 import { noteHref } from './notes';
 import type { Resource } from './useResource';

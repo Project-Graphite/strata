@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Avatar, ListRow, Placeholder } from '@project-graphite/ui';
+import { AddButton, Avatar, Button, Empty, ListRow, LoadError, Placeholder } from '../ui';
 import { dayKey } from '../agenda';
-import { AddButton, Button } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { LoadError } from '../components/LoadError';
 import { Page, Section } from '../components/Page';
 import { PersonEditor } from '../components/PersonEditor';
 import { nextBirthdayText, type Person } from '../people';

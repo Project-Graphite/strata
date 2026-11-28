@@ -1,4 +1,4 @@
-import { Menu } from '@project-graphite/ui';
+import { Menu } from '../ui';
 import { isAdmin, useAuth } from '../auth';
 import { useAvatarUrl } from './UserAvatar';
 

@@ -1,10 +1,8 @@
-import { ListRow, Placeholder } from '@project-graphite/ui';
+import { Empty, ListRow, LoadError, Placeholder } from '../../ui';
 import type { Page } from '../../api';
 import { capitalised, formatMoment } from '../../time';
 import { useResource } from '../../useResource';
 import { Section } from '../../components/Page';
-import { Empty } from '../../components/Empty';
-import { LoadError } from '../../components/LoadError';
 import { RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 
 interface AuditEvent {

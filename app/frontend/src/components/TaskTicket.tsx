@@ -1,8 +1,5 @@
-import MuiIconButton from '@mui/material/IconButton';
-import Popover from '@mui/material/Popover';
 import { startTransition, useDeferredValue, useState, ViewTransition } from 'react';
-import { Badge, Checkbox, LinesSkeleton, SectionHeading, SegmentedControl, Select, TextField, useSnackbar } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { Badge, Button, Checkbox, IconButton, LinesSkeleton, LoadError, PlainIconButton, PlainPopover, SectionHeading, SegmentedControl, Select, TextField, Tip, useSnackbar } from '../ui';
 import { describeActivity, type ActivityEvent } from '../activity';
 import { readBlob, type Page as ResultPage } from '../api';
 import { useAuth } from '../auth';
@@ -14,13 +11,10 @@ import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { paragraphOf } from '../task-draft';
 import { useResource } from '../useResource';
-import { Button } from './Button';
 import { FileButton } from './FileButton';
 import { ReplyGlyph, SmileGlyph } from './glyphs';
 import { UserAvatar } from './UserAvatar';
-import { LoadError } from './LoadError';
 import { RichTextEditor, RichTextView, type RichDocument } from './RichText';
-import { Tip } from './Tip';
 
 const sameDocument = (first: RichDocument, second: RichDocument) => JSON.stringify(first) === JSON.stringify(second);
 
@@ -276,11 +270,11 @@ function Reactions({ comment, onReact }: { comment: Comment; onReact: (emoji: st
         </button>
       ))}
       <Tip title="Add a reaction">
-        <MuiIconButton aria-label="Add a reaction" onClick={(event) => setAnchor(event.currentTarget)} size="small">
+        <PlainIconButton aria-label="Add a reaction" onClick={(event) => setAnchor(event.currentTarget)} size="small">
           <SmileGlyph />
-        </MuiIconButton>
+        </PlainIconButton>
       </Tip>
-      <Popover anchorEl={anchor} anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ paper: { className: 'reaction-picker' } }}>
+      <PlainPopover anchorEl={anchor} anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }} onClose={() => setAnchor(null)} open={Boolean(anchor)} slotProps={{ paper: { className: 'reaction-picker' } }}>
         {reactionChoices.map((emoji) => (
           <button
             aria-label={`React with ${emoji}`}
@@ -294,7 +288,7 @@ function Reactions({ comment, onReact }: { comment: Comment; onReact: (emoji: st
             {emoji}
           </button>
         ))}
-      </Popover>
+      </PlainPopover>
     </>
   );
 }
@@ -375,9 +369,9 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
               <Reactions comment={comment} onReact={(emoji, on) => react(comment, emoji, on)} />
               {editable && !reply && (
                 <Tip title="Reply">
-                  <MuiIconButton aria-label="Reply" onClick={() => setReplying(comment.id)} size="small">
+                  <PlainIconButton aria-label="Reply" onClick={() => setReplying(comment.id)} size="small">
                     <ReplyGlyph />
-                  </MuiIconButton>
+                  </PlainIconButton>
                 </Tip>
               )}
               {editable && mine && <IconButton icon="pencil" label="Edit comment" onClick={() => setEditing(comment.id)} size="small" />}

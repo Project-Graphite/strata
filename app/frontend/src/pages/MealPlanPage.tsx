@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { DatePicker, formatDay, Placeholder, Select, TextField, useSnackbar } from '@project-graphite/ui';
-import { IconButton } from '../components/IconButton';
+import { AddButton, DatePicker, Empty, formatDay, FormDialog, IconButton, LoadError, Placeholder, Select, TextField, useSnackbar } from '../ui';
 import { useAuth } from '../auth';
 import { addDays, dayKey } from '../agenda';
-import { AddButton } from '../components/Button';
-import { Empty } from '../components/Empty';
-import { FormDialog } from '../components/FormDialog';
-import { LoadError } from '../components/LoadError';
 import { meals, type Meal, type PlannedMeal, type Recipe } from '../recipes';
 import { useCurrentSpace } from '../spaces';
 import { useAction } from '../useAction';

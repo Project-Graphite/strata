@@ -1,15 +1,9 @@
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
 import { useEffect, useState } from 'react';
-import { Banner, errorMessage, formatDay, Placeholder, Select, TextAreaField, TextField, timeAgo } from '@project-graphite/ui';
+import { Banner, Button, errorMessage, formatDay, Hint, List, ListItemButton, LoadError, Placeholder, Select, TextAreaField, TextField, timeAgo, Tip } from '../ui';
 import { useAuth } from '../auth';
-import { Hint } from '../components/Hint';
-import { LoadError } from '../components/LoadError';
 import { useLiveRefresh, useResource } from '../useResource';
 import { SkeletonLine } from '../components/Skeletons';
 import { LinkRowsSkeleton, WidgetEmpty, type SettingsProps, type WidgetProps } from './widget-parts';
-import { Button } from '../components/Button';
-import { Tip } from '../components/Tip';
 
 const outsideRefresh = { every: 15 * 60_000 };
 

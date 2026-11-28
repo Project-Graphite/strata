@@ -1,16 +1,8 @@
 import { Fragment, lazy, Suspense, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react';
-import { Dialog, Icon, type IconName } from '@project-graphite/ui';
-import { IconButton } from './IconButton';
+import { ActionsMenu, Button, ContextMenu, Dialog, DialogActions, FilterMenu, Hint, Icon, IconButton, NestedMenu, Tip, type FilterGroup, type IconName, type NestedMenuItem } from '../ui';
 import { FilePreview, fileSize, previewable } from '../files';
 import { formatMoment } from '../time';
-import { ActionsMenu } from './ActionsMenu';
-import { Button } from './Button';
 import { CrashBoundary } from './CrashBoundary';
-import { DialogActions } from './DialogActions';
-import { FilterMenu, type FilterGroup } from './FilterMenu';
-import { Hint } from './Hint';
-import { ContextMenu, NestedMenu, type NestedMenuItem } from './NestedMenu';
-import { Tip } from './Tip';
 
 const PdfViewer = lazy(() => import('./PdfViewer'));
 
