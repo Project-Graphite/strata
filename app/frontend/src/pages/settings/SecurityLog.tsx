@@ -1,4 +1,5 @@
-import { Empty, ListRow, LoadError, Placeholder } from '../../ui';
+import { useSearchParams } from 'react-router';
+import { Empty, ListRow, LoadError, Pagination, Placeholder } from '../../ui';
 import type { Page } from '../../api';
 import { capitalised, formatMoment } from '../../time';
 import { useResource } from '../../useResource';
@@ -8,7 +9,7 @@ import { RowsSkeleton, useRememberedShape } from '../../components/Skeletons';
 interface AuditEvent {
   id: string;
   action: string;
-  data: { device?: string; reason?: string; name?: string };
+  data: { device?: string; reason?: string; name?: string; email?: string };
   createdAt: string;
 }
 
@@ -29,6 +30,8 @@ const actions: Record<string, string> = {
   access_token_revoked: 'Access token revoked',
   capture_device_connected: 'Phone connected for spending capture',
   capture_device_revoked: 'Earlier phone connection revoked',
+  google_linked: 'Google account linked',
+  google_unlinked: 'Google account unlinked',
   calendar_feed_reset: 'Calendar link created or reset',
   calendar_feed_disabled: 'Calendar link turned off',
   refresh_token_reused: 'An old sign-in was reused, so every device was signed out',
@@ -52,7 +55,8 @@ const reasons: Record<string, string> = { password: 'wrong password', code: 'wro
 const empty = { title: 'No security events yet', hint: 'Sign-ins, password changes and other account changes show up here.' };
 
 export function SecurityLog() {
-  const log = useResource<Page<AuditEvent>>('/me/audit?page=1', true);
+  const [params] = useSearchParams();
+  const log = useResource<Page<AuditEvent>>(`/me/audit?page=${Number(params.get('page')) || 1}`, true);
   const [rows] = useRememberedShape('settings-security-log', log.data && [log.data.results.length], [4]);
 
   return (
@@ -77,13 +81,14 @@ export function SecurityLog() {
             <ListRow
               key={event.id}
               meta={capitalised(
-                [event.data.reason && reasons[event.data.reason], event.data.device, event.data.name, formatMoment(event.createdAt)].filter(Boolean).join(' · '),
+                [event.data.reason && reasons[event.data.reason], event.data.device, event.data.name, formatMoment(event.createdAt), event.data.email].filter(Boolean).join(' · '),
               )}
               title={actions[event.action] ?? event.action}
             />
           ))}
         </ul>
       )}
+      {log.data && <Pagination page={log.data.page} pageHref={(next) => `/settings/security?page=${next}`} totalPages={log.data.totalPages} />}
     </Section>
   );
 }

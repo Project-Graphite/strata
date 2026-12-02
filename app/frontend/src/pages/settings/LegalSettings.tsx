@@ -16,7 +16,7 @@ interface OpenSourcePackage {
 function PackageRow({ license, name, url, version }: OpenSourcePackage) {
   return (
     <ListRow
-      meta={[version, license ?? 'License not stated'].filter(Boolean).join(' · ')}
+      meta={[version, license ?? 'Licence not stated'].filter(Boolean).join(' · ')}
       title={url ? <TextLink external href={url}>{name}</TextLink> : name}
     />
   );
@@ -30,11 +30,11 @@ function Licenses() {
     const controller = new AbortController();
     fetch('/licenses.json', { signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error('Could not load the licenses.');
+        if (!response.ok) throw new Error('Could not load the licences.');
         setLicenses({ packages: (await response.json()) as OpenSourcePackage[], error: '' });
       })
       .catch((reason: unknown) => {
-        if (!isAbortError(reason)) setLicenses({ error: errorMessage(reason, 'Could not load the licenses.') });
+        if (!isAbortError(reason)) setLicenses({ error: errorMessage(reason, 'Could not load the licences.') });
       });
     return () => controller.abort();
   }, [attempt]);
@@ -52,7 +52,7 @@ function Licenses() {
   }
   if (!licenses.packages) {
     return (
-      <Placeholder label="Loading the licenses">
+      <Placeholder label="Loading the licences">
         <RowsSkeleton rows={8} />
       </Placeholder>
     );

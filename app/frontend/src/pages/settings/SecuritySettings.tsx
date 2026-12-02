@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionsMenu, Button, Card, CodeInput, ConfirmDialog, Dialog, DialogActions, FormDialog, Hint, IconButton, LoadError, Placeholder, TextField, TextLink } from '../../ui';
+import { ActionsMenu, AddButton, Button, Card, CodeInput, ConfirmDialog, Dialog, DialogActions, FormDialog, Hint, IconButton, LoadError, Placeholder, TextField, TextLink, useSnackbar } from '../../ui';
 import { useAuth } from '../../auth';
 import { connectGoogle, googleAllowed, type GoogleStatus } from '../../google';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
@@ -16,6 +16,7 @@ import { saveBlob } from '../../files';
 type Opened = 'password' | 'enable' | 'codes' | 'disable' | 'unlink';
 
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+  const show = useSnackbar();
   const download = () =>
     saveBlob(new Blob([`Strata recovery codes\n\nEach code works once.\n\n${codes.join('\n')}\n`], { type: 'text/plain' }), 'strata-recovery-codes.txt');
   return (
@@ -29,7 +30,17 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
         </ul>
       </Card>
       <DialogActions>
-        <Button label="Download" large onClick={download} />
+        <AddButton icon="download" label="Download" large onClick={download} />
+        <Button
+          label="Copy"
+          large
+          onClick={() =>
+            void navigator.clipboard.writeText(codes.join('\n')).then(
+              () => show({ message: 'Copied your recovery codes.' }),
+              () => show({ message: 'Could not copy. Select the codes and copy them yourself.', tone: 'error' }),
+            )
+          }
+        />
         <Button label="I’ve saved them" large onClick={onDone} primary />
       </DialogActions>
     </div>
@@ -162,16 +173,18 @@ export function SecuritySettings() {
   const passwordForm = useFormErrors();
   const disableForm = useFormErrors();
   const [opened, setOpened] = useState<Opened>();
+  const [passwordChanges, setPasswordChanges] = useState(0);
   const [twoStepOn] = useRememberedShape('settings-two-step', twoStep.data && [Number(twoStep.data.enabled)], [0]);
 
-  if (twoStep.error) return <LoadError error={twoStep.error} onRetry={twoStep.reload} />;
-  if (!twoStep.data) {
+  const failed = [twoStep, google].find((resource) => resource.error);
+  if (failed) return <LoadError error={failed.error} onRetry={failed.reload} />;
+  if (!twoStep.data || !google.data) {
     return (
       <>
         <Section title="Sign-in">
           <Placeholder label="Loading your sign-in settings">
             <SettingsRows>
-              <SettingsRowSkeleton action={<ButtonSkeleton width="w-18" />} detail={false} />
+              <SettingsRowSkeleton action={<IconButtonSkeleton />} detail={false} />
               <SettingsRowSkeleton
                 action={
                   twoStepOn ? (
@@ -202,7 +215,7 @@ export function SecuritySettings() {
     <>
       <Section title="Sign-in">
         <SettingsRows>
-          {google.data?.hasPassword === false ? (
+          {google.data.hasPassword === false ? (
             <SettingsRow
               action={
                 <IconButton
@@ -222,9 +235,9 @@ export function SecuritySettings() {
               Not set. You sign in with Google.
             </SettingsRow>
           ) : (
-            <SettingsRow action={button('Change', 'password')} label="Password" />
+            <SettingsRow action={<IconButton icon="pencil" label="Change your password" onClick={() => setOpened('password')} size="small" />} label="Password" />
           )}
-          {googleAllowed && google.data?.available && (
+          {googleAllowed && google.data.available && (
             <SettingsRow
               action={
                 google.data.account ? (
@@ -265,7 +278,7 @@ export function SecuritySettings() {
           </SettingsRow>
         </SettingsRows>
       </Section>
-      <SessionsSection />
+      <SessionsSection key={passwordChanges} />
 
       {opened === 'password' && (
         <FormDialog
@@ -286,6 +299,7 @@ export function SecuritySettings() {
             void password
               .run(async () => {
                 await auth.changePassword(proofFrom(target), next);
+                setPasswordChanges((current) => current + 1);
                 return 'Password changed. Your other devices were signed out, your access tokens and private calendar link were revoked, and your webhooks were turned off.';
               }, 'Could not change your password')
               .then((changed) => changed && close());

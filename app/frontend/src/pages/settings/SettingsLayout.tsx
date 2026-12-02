@@ -45,7 +45,7 @@ const tabs = [
   ['/settings/legal', 'Legal'],
 ] as const;
 
-export const legalPages = { terms: 'Terms', privacy: 'Privacy', licenses: 'Licenses', support: 'Support' };
+export const legalPages = { terms: 'Terms', privacy: 'Privacy', licenses: 'Licences', support: 'Support' };
 
 export function SettingsRows({ children }: { children: ReactNode }) {
   return <ul className="panel-rows">{children}</ul>;
