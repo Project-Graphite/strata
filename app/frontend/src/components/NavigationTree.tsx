@@ -35,7 +35,7 @@ function NavItem({ depth, node }: { depth: number; node: NavNode }) {
   const isCurrent = useCurrent();
   const { area, section } = useNavigation();
   const listId = useId();
-  const children = node.children?.filter((child) => child.href !== node.href) ?? [];
+  const children = node.children?.filter((child) => child.href !== node.href || child.label !== node.label) ?? [];
   const expandable = children.length > 0 || Boolean(node.tree);
   const open = expandable && tree.open.has(node.id);
   const current = isCurrent(node) && !(open && children.some(isCurrent));
