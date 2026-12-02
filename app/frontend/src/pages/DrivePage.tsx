@@ -18,14 +18,14 @@ const driveHref = (folderId: string | null) => (folderId ? `/files?folder=${fold
 const dragType = 'application/x-strata-drive';
 const counted = (count: number) => `${count} item${count === 1 ? '' : 's'}`;
 
-function MoveDialog({ entries, onClose, onMove }: { entries: DriveEntry[]; onClose: () => void; onMove: (folderId: string | null, name: string) => void }) {
+function MoveDialog({ busy, entries, onClose, onMove }: { busy: boolean; entries: DriveEntry[]; onClose: () => void; onMove: (folderId: string | null, name: string) => void }) {
   const [folderId, setFolderId] = useState<string | null>(null);
   const listing = useResource<DriveListing>(`/me/drive${folderId ? `?folderId=${folderId}` : ''}`, true);
   const moving = new Set(entries.map((entry) => entry.id));
   const here = listing.data?.path.at(-1);
   return (
     <FormDialog
-      busy={false}
+      busy={busy}
       busyLabel="Moving…"
       onClose={onClose}
       onSubmit={() => onMove(folderId, here?.name ?? 'Files')}
@@ -75,13 +75,13 @@ function MoveDialog({ entries, onClose, onMove }: { entries: DriveEntry[]; onClo
   );
 }
 
-function NameDialog({ initial, onClose, onSave, submitLabel, title }: { initial: string; onClose: () => void; onSave: (name: string) => Promise<unknown>; submitLabel: string; title: string }) {
+function NameDialog({ busyLabel, initial, onClose, onSave, submitLabel, title }: { busyLabel: string; initial: string; onClose: () => void; onSave: (name: string) => Promise<unknown>; submitLabel: string; title: string }) {
   const form = useFormErrors();
   const [busy, setBusy] = useState(false);
   return (
     <FormDialog
       busy={busy}
-      busyLabel="Saving…"
+      busyLabel={busyLabel}
       onClose={onClose}
       onSubmit={(target) => {
         if (!form.check(target, { name: [required('Give it a name.')] })) return;
@@ -320,6 +320,7 @@ export function DrivePage() {
       </div>
       {dialog?.kind === 'folder' && (
         <NameDialog
+          busyLabel="Adding…"
           initial=""
           onClose={() => setDialog(undefined)}
           onSave={(name) =>
@@ -327,15 +328,16 @@ export function DrivePage() {
               await auth.request('/me/folders', { method: 'POST', body: JSON.stringify({ name, ...(folderId ? { parentId: folderId } : {}) }) });
               setDialog(undefined);
               listing.reload();
-              return `Made the folder ${name}.`;
-            }, 'Could not make the folder')
+              return `Added ${name}.`;
+            }, 'Could not add the folder')
           }
-          submitLabel="Make folder"
+          submitLabel="Add folder"
           title="New folder"
         />
       )}
       {dialog?.kind === 'rename' && (
         <NameDialog
+          busyLabel="Saving…"
           initial={dialog.entry.name}
           onClose={() => setDialog(undefined)}
           onSave={(name) =>
@@ -343,14 +345,14 @@ export function DrivePage() {
               await auth.request(`/me/drive/${dialog.entry.id}`, { method: 'PATCH', body: JSON.stringify({ name }) });
               setDialog(undefined);
               listing.reload();
-              return `Renamed it to ${name}.`;
+              return `Saved ${name}.`;
             }, 'Could not rename it')
           }
-          submitLabel="Rename"
+          submitLabel="Save"
           title={`Rename ${dialog.entry.name}`}
         />
       )}
-      {dialog?.kind === 'move' && <MoveDialog entries={dialog.entries} onClose={() => setDialog(undefined)} onMove={(target, name) => move(dialog.entries, target, name)} />}
+      {dialog?.kind === 'move' && <MoveDialog busy={action.busy} entries={dialog.entries} onClose={() => setDialog(undefined)} onMove={(target, name) => move(dialog.entries, target, name)} />}
       {dialog?.kind === 'share' && (
         <ShareLinks
           editLinks={false}
