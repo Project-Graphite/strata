@@ -46,14 +46,17 @@ export function useSpaceActions(onInvited?: () => void) {
 
   function items(space: Space): NestedMenuItem[][] {
     const open = (action: SpaceAction) => () => setOpened({ action, space });
-    if (space.role !== 'owner') return [[...(canInvite(space) ? [{ label: 'Invite people', onSelect: open('invite') }] : []), { label: 'Leave', onSelect: open('leave') }]];
+    if (space.role !== 'owner') return [[], canInvite(space) ? [{ label: 'Invite people', onSelect: open('invite') }] : [], [], [], [], [{ label: 'Leave', onSelect: open('leave') }]];
     return [
+      [{ label: 'Settings', onSelect: () => navigate(spaceHref(space, 'settings')) }],
+      [{ label: 'Invite people', onSelect: open('invite') }],
+      [],
+      [],
+      [],
       [
-        { label: 'Settings', onSelect: () => navigate(spaceHref(space, 'settings')) },
-        { label: 'Invite people', onSelect: open('invite') },
         { label: 'Leave', onSelect: open('leave') },
+        { label: 'Delete', onSelect: open('delete') },
       ],
-      [{ label: 'Delete', onSelect: open('delete') }],
     ];
   }
 
@@ -160,7 +163,7 @@ export function SpaceLayout() {
     <Page
       actions={
         <ActionsMenu
-          items={[...menu, ...actions.items(space)]}
+          items={actions.items(space).map((group, index) => [...(menu[index] ?? []), ...group])}
           name={space.name}
         />
       }

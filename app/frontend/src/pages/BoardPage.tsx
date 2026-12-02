@@ -127,10 +127,8 @@ export function BoardPage() {
                   <CommentsButton count={threads} onClick={() => setCommenting(!commenting)} open={commenting} />
                 </>
               ),
-              menu: [
-                ...(details.permissions.history ? [{ label: 'History', onSelect: () => setOpen('history') }] : []),
-                ...(details.permissions.organize ? [{ label: 'Move to trash', onSelect: () => moveToTrash(details, 0) }] : []),
-              ],
+              history: details.permissions.history ? [{ label: 'History', onSelect: () => setOpen('history') }] : [],
+              trash: details.permissions.organize ? [{ label: 'Move to trash', onSelect: () => moveToTrash(details, 0) }] : [],
             }}
             commentedBlocks={commentedBlocks}
             editable={details.editable}

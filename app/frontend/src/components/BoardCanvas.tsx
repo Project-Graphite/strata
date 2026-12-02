@@ -116,7 +116,8 @@ export interface BoardBar {
   back?: Back;
   title: ReactNode;
   actions?: ReactNode;
-  menu?: MenuItem[];
+  history?: MenuItem[];
+  trash?: MenuItem[];
 }
 
 export function LiveBoard({ bar, boardId, connection, editable, member, startTemplate }: { bar: BoardBar; boardId: string; connection: Connection; editable: boolean; member?: BoardMember; startTemplate?: string | null }) {
@@ -545,8 +546,8 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
   const drawing = editable && !blocked;
   const menu = [
     drawing ? [{ label: 'Templates', items: boardTemplates.map((template) => ({ label: template.label, onSelect: () => addElements(template.build()) })) }] : [],
+    drawing ? [{ label: dark ? 'Use a white canvas' : 'Use a dark canvas', onSelect: () => (dark ? canvas.delete('theme') : canvas.set('theme', 'dark')) }] : [],
     [
-      ...(drawing ? [{ label: dark ? 'Use a white canvas' : 'Use a dark canvas', onSelect: () => (dark ? canvas.delete('theme') : canvas.set('theme', 'dark')) }] : []),
       {
         label: 'Export',
         items: [
@@ -554,8 +555,9 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
           { label: 'Print or PDF', onSelect: () => void printBoard() },
         ],
       },
+      ...(bar.history ?? []),
     ],
-    bar.menu ?? [],
+    bar.trash ?? [],
   ];
 
   return (

@@ -124,9 +124,10 @@ export function NetWorthPage() {
                     trail={
                       <>
                         {goal.savedMinor !== null && (
-                          <Amount currency={goal.currency} minor={goal.savedMinor}>
-                            {` of ${money(goal.targetMinor, goal.currency)}`}
-                          </Amount>
+                          <span className="shrink-0 text-end max-sm:grid">
+                            <Amount currency={goal.currency} minor={goal.savedMinor} />
+                            <span className="tabular-nums text-ink max-sm:text-small max-sm:text-muted">{` of ${money(goal.targetMinor, goal.currency)}`}</span>
+                          </span>
                         )}
                         {
                           <ActionsMenu

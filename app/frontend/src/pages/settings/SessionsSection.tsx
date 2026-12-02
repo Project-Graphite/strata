@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Button, ConfirmDialog, ListRow, LoadError, Placeholder } from '../../ui';
+import { Button, ConfirmDialog, IconButton, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
 import { formatMoment } from '../../time';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { SecurityLog } from './SecurityLog';
 import { Section } from '../../components/Page';
-import { ButtonSkeleton, RowSkeleton, rowsOf, useRememberedShape } from '../../components/Skeletons';
+import { ButtonSkeleton, IconButtonSkeleton, RowSkeleton, rowsOf, useRememberedShape } from '../../components/Skeletons';
 
 interface Session {
   id: string;
@@ -39,7 +39,7 @@ export function SessionsSection() {
           <Placeholder label="Loading your sessions">
             <ul aria-hidden="true" className="panel-rows">
               {rowsOf(rows).map((row) => (
-                <RowSkeleton key={row} row={row} trail={row > 0 && <ButtonSkeleton width="w-18" />} />
+                <RowSkeleton key={row} row={row} trail={row > 0 && <IconButtonSkeleton />} />
               ))}
             </ul>
           </Placeholder>
@@ -50,7 +50,7 @@ export function SessionsSection() {
                 key={session.id}
                 meta={`Signed in ${formatMoment(session.signedInAt)} · last active ${formatMoment(session.lastUsedAt)}`}
                 title={session.current ? `${session.deviceLabel} · this device` : session.deviceLabel}
-                trail={!session.current && <Button label="Sign out" onClick={() => setSigningOut(session)} />}
+                trail={!session.current && <IconButton icon="sign-out" label="Sign out" onClick={() => setSigningOut(session)} />}
               />
             ))}
           </ul>

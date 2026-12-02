@@ -63,21 +63,23 @@ export function SpendingFrame({
         <>
           <ActionsMenu
             items={[
-              {
-                label: 'Import',
-                items: [
-                  { label: 'A statement', onSelect: () => setDialog('import') },
-                  { label: 'From your phone', onSelect: () => setDialog('phone') },
-                ],
-              },
-              {
-                label: 'Edit',
-                items: [
-                  { label: 'Categories', onSelect: () => setDialog('categories') },
-                  { label: 'Rules', onSelect: () => setDialog('rules') },
-                ],
-              },
-              { label: 'Export CSV', onSelect: () => setDialog('export') },
+              [
+                {
+                  label: 'Edit',
+                  items: [
+                    { label: 'Categories', onSelect: () => setDialog('categories') },
+                    { label: 'Rules', onSelect: () => setDialog('rules') },
+                  ],
+                },
+                {
+                  label: 'Import',
+                  items: [
+                    { label: 'A statement', onSelect: () => setDialog('import') },
+                    { label: 'From your phone', onSelect: () => setDialog('phone') },
+                  ],
+                },
+              ],
+              [{ label: 'Export CSV', onSelect: () => setDialog('export') }],
             ]}
             name="spending"
           />

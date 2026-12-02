@@ -297,10 +297,9 @@ export function NotePage() {
   const menu: NestedMenuItem[][] = [
     [
       ...(add.length > 0 ? [{ label: 'Add', items: add }] : []),
-      ...(history ? [{ label: 'History', onSelect: () => setOpen('history') }] : []),
-      ...(settings.length > 0 ? [] : exported),
+      ...(settings.length > 0 ? [{ label: 'Page settings', items: settings }] : []),
     ],
-    settings.length > 0 ? [{ label: 'Page settings', items: settings }, ...exported] : [],
+    [...exported, ...(history ? [{ label: 'History', onSelect: () => setOpen('history') }] : [])],
     decorate ? [{ label: 'Move to trash', onSelect: () => moveToTrash(details, children.length) }] : [],
   ];
 

@@ -48,13 +48,13 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
           <ul className="panel-rows mt-5 max-h-80 overflow-y-auto">
             {people.map((person) => {
               const items = [
-                ...(actions?.positions.has(person.id)
+                actions?.positions.has(person.id)
                   ? [
                       { label: `Jump to ${person.name}`, onSelect: () => { actions.onJump(person.id); setOpen(false); } },
                       { label: `Follow ${person.name}`, onSelect: () => { actions.onFollow(person.id); setOpen(false); } },
                     ]
-                  : []),
-                ...(onRemove && !person.manages ? [{ label: 'Remove from here', onSelect: () => { setRemoving(person); setOpen(false); } }] : []),
+                  : [],
+                onRemove && !person.manages ? [{ label: 'Remove from here', onSelect: () => { setRemoving(person); setOpen(false); } }] : [],
               ];
               return (
                 <ListRow
@@ -62,7 +62,7 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
                   lead={<UserAvatar name={person.name} present={person.activity !== 'idle'} size="md" userId={accountOf(person)} />}
                   meta={[person.guest ? 'Guest' : person.link ? 'Through a link' : 'Member', person.access === 'edit' ? 'Can edit' : 'Can view', { reading: 'Reading', editing: 'Editing', idle: 'Idle' }[person.activity]].join(' · ')}
                   title={person.name}
-                  trail={items.length > 0 && <ActionsMenu items={items} name={person.name} />}
+                  trail={items.flat().length > 0 && <ActionsMenu items={items} name={person.name} />}
                 />
               );
             })}

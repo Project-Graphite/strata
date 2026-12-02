@@ -267,12 +267,10 @@ export function DrivePage() {
               const own = ownEntries(selection);
               const managed = !spaceId && own.length === selection.length;
               return [
-                [
-                  ...(managed && selection.length === 1 ? [{ icon: 'link' as const, label: 'Share', onSelect: () => setDialog({ kind: 'share', entry: selection[0]! }) }] : []),
-                  ...(own.some((entry) => entry.kind === 'file') ? [{ icon: 'download' as const, label: 'Download', onSelect: () => download(own) }] : []),
-                  ...(managed && selection.length === 1 ? [{ label: 'Rename', onSelect: () => setDialog({ kind: 'rename', entry: selection[0]! }) }] : []),
-                  ...(managed ? [{ icon: 'folder' as const, label: 'Move to…', onSelect: () => setDialog({ kind: 'move', entries: selection }) }] : []),
-                ],
+                managed && selection.length === 1 ? [{ label: 'Rename', onSelect: () => setDialog({ kind: 'rename', entry: selection[0]! }) }] : [],
+                managed && selection.length === 1 ? [{ icon: 'link' as const, label: 'Share', onSelect: () => setDialog({ kind: 'share', entry: selection[0]! }) }] : [],
+                managed ? [{ icon: 'folder' as const, label: 'Move to…', onSelect: () => setDialog({ kind: 'move', entries: selection }) }] : [],
+                own.some((entry) => entry.kind === 'file') ? [{ icon: 'download' as const, label: 'Download', onSelect: () => download(own) }] : [],
                 writable && own.length > 0 ? [{ icon: 'trash' as const, label: 'Move to trash', onSelect: () => trash(own) }] : [],
               ];
             }}
