@@ -508,6 +508,7 @@ textarea.note-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
+  text-overflow: ellipsis;
 }
 
 
@@ -3148,11 +3149,11 @@ header.backdrop-blur-md {
     font-size: max(1rem, 1em);
   }
 
-  :is(.assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .page-menu-button, .reorder-handle) {
+  :is(.assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .page-menu-button, .reorder-handle, .drive-crumb) {
     position: relative;
   }
 
-  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .board-pin, .note-title-extra, .page-menu-button, .reorder-handle)::after {
+  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .board-pin, .note-title-extra, .page-menu-button, .reorder-handle, .drive-crumb:is(a, button))::after {
     position: absolute;
     top: 50%;
     left: 50%;
