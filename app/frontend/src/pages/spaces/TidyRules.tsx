@@ -14,7 +14,7 @@ const emptyRules = 'No tagging rules yet';
 
 interface Rule {
   id: string;
-  spaceId: string;
+  spaceId: string | null;
   titleContains: string;
   kind: string | null;
   fileType: string | null;
@@ -24,13 +24,16 @@ interface Rule {
 }
 
 const kindNames: Record<string, string> = {
-  note: 'notes',
+  note: 'pages',
   task: 'tasks',
-  list: 'lists',
-  event: 'events',
+  list: 'epics',
   board: 'boards',
-  file: 'files',
+  event: 'events',
   bookmark: 'bookmarks',
+  goal: 'goals',
+  person: 'people',
+  recipe: 'recipes',
+  file: 'files',
 };
 
 function ruleText(rule: Rule) {
@@ -155,7 +158,7 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
               defaultValue=""
               label="Kind of item"
               name="kind"
-              options={[{ value: '', label: 'Any kind' }, ...Object.entries(kindNames).map(([value, label]) => ({ value, label: label.charAt(0).toUpperCase() + label.slice(1) }))]}
+              options={[{ value: '', label: 'Any kind' }, ...(spaceId ? ['note', 'task', 'list', 'board', 'file'] : ['event', 'bookmark', 'goal', 'person', 'recipe', 'file']).map((value) => ({ value, label: kindNames[value]!.charAt(0).toUpperCase() + kindNames[value]!.slice(1) }))]}
             />
           </div>
           <Select
