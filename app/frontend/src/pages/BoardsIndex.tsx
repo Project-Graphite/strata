@@ -5,9 +5,9 @@ import { PageActionsMenu } from '../components/PageActionsMenu';
 import { BoardPreview } from '../components/BoardPreview';
 import { NoteTitle } from '../components/NoteMark';
 import { Drafts } from '../components/Drafts';
-import { useMovePageToTrash } from '../components/MovePageToTrash';
+import { useCanTrash, useMovePageToTrash } from '../components/MovePageToTrash';
 import { Page } from '../components/Page';
-import { boardsTabs, noteEdited, noteHref, noteTitle, type Note } from '../notes';
+import { boardsTabs, noteEdited, noteHref, notesPath, noteTitle, type Note } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -27,8 +27,9 @@ export function useCreateBoard() {
 }
 
 export function BoardGrid() {
-  const listed = useResource<Note[]>('/me/notes?kind=board', true, { live: ['page-details', 'pages', 'items', 'spaces'] });
-  const { editable } = useCurrentSpace();
+  const { spaceId } = useCurrentSpace();
+  const listed = useResource<Note[]>(notesPath('board', spaceId), true, { live: ['page-details', 'pages', 'items', 'spaces'] });
+  const canTrash = useCanTrash();
   const creating = useCreateBoard();
   const moveToTrash = useMovePageToTrash(listed.reload, listed.reload);
 
@@ -62,7 +63,7 @@ export function BoardGrid() {
             <RowText detail={noteEdited(board)} title={<NoteTitle note={board} />} />
           </Link>
           <span className="board-card-menu">
-            <PageActionsMenu note={board} onTrash={editable ? () => moveToTrash(board, 0) : undefined} />
+            <PageActionsMenu note={board} onTrash={canTrash(board) ? () => moveToTrash(board, 0) : undefined} />
           </span>
         </Card>
       ))}

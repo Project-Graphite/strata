@@ -32,6 +32,8 @@ export function childPagesPath(spaceId: string | null, parentId: string | null, 
   return `${spaceId ? `/spaces/${spaceId}` : '/me'}/page-children?${new URLSearchParams({ ...(parentId ? { parentId } : {}), ...(cursor ? { cursor } : {}), ...(kind ? { kind } : {}) })}`;
 }
 
+export const notesPath = (kind: 'note' | 'board' | 'quick', spaceId?: string | null) => `/me/notes?kind=${kind}${spaceId ? `&spaceId=${spaceId}` : ''}`;
+
 export function nestedUnder(pages: Note[], parentId: string | null) {
   const known = new Set(pages.map((page) => page.id));
   return pages.filter((page) => (page.parentId && known.has(page.parentId) ? page.parentId : null) === parentId);
@@ -52,19 +54,20 @@ export const boardsTabs = (active: 'boards' | 'drafts') => [
 
 export const pageIndent = (depth: number) => ({ paddingInlineStart: `${1 + depth * 1.25}rem` });
 
-export const noteArea = (note: Pick<Note, 'kind' | 'spaceId'>) =>
-  note.kind === 'board' ? '/boards' : note.spaceId === null ? '/journal' : '/pages';
+export const noteArea = (note: Pick<Note, 'kind' | 'journal'>) =>
+  note.kind === 'board' ? '/boards' : note.journal ? '/journal' : '/pages';
 
-export const noteParent = (note: Pick<Note, 'kind' | 'quick' | 'spaceId'>) =>
+export const noteParent = (note: Pick<Note, 'kind' | 'quick' | 'journal'>) =>
   note.kind === 'board'
     ? { to: '/boards', label: 'Boards' }
-    : note.spaceId === null
+    : note.journal
       ? { to: '/journal', label: 'Journal' }
       : note.quick
         ? { to: '/pages/quick-notes', label: 'Quick notes' }
         : { to: '/pages', label: 'Pages' };
 
 export interface NoteDetails extends Note {
+  trashedAt: string | null;
   editable: boolean;
   permissions: { edit: boolean; comment: boolean; share: boolean; organize: boolean; history: boolean; spaceRole: string | null; pageRole: string | null };
   path: { id: string; slug: string; title: string }[];
