@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { AddButton, DatePicker, Empty, formatDay, FormDialog, IconButton, LoadError, Placeholder, Select, TextField, useSnackbar } from '../ui';
+import { AddButton, DatePicker, formatDay, FormDialog, IconButton, LoadError, Placeholder, Select, TextField, useSnackbar } from '../ui';
 import { useAuth } from '../auth';
-import { addDays, dayKey } from '../agenda';
+import { addDays, dayKey, weekOf } from '../agenda';
 import { meals, type Meal, type PlannedMeal, type Recipe } from '../recipes';
-import { useCurrentSpace } from '../spaces';
+import { spaceOptions, useAllSpaces } from '../spaces';
+import { useWeekStart } from '../tasks';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { RecipesArea } from './RecipesPage';
@@ -12,7 +13,6 @@ import { capitalised, formatDate, formatRange } from '../time';
 import { PeriodNav } from '../components/PeriodNav';
 import { AddButtonSkeleton, IconButtonSkeleton, rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 
-const mondayOf = (day: string) => addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 const dayRow = 'panel-row grid grid-cols-1 gap-3 sm:grid-cols-3 md:grid-cols-[8rem_repeat(3,minmax(0,1fr))]';
 
 function DayLabel({ day, today }: { day: string; today: string }) {
@@ -27,11 +27,13 @@ export function MealPlanPage() {
   const show = useSnackbar();
   const [params, setParams] = useSearchParams();
   const today = dayKey(new Date());
-  const monday = mondayOf(params.get('week') ?? today);
-  const { spaceId, space, editable } = useCurrentSpace();
-  const plan = useResource<PlannedMeal[]>(`/me/meal-plan?from=${monday}`, true);
+  const weekStart = useWeekStart();
+  const start = weekOf(params.get('week') ?? today, weekStart ?? 0);
+  const spaces = useAllSpaces();
+  const plan = useResource<PlannedMeal[]>(weekStart === undefined ? null : `/me/meal-plan?from=${start}`, true);
   const [adding, setAdding] = useState<{ day: string; meal: Meal }>();
-  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+  const [shopping, setShopping] = useState(false);
+  const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
   const go = (next: Record<string, string>) => setParams((current) => ({ ...Object.fromEntries(current), ...next }));
   const planned = useRememberedShape(
     'meal-plan',
@@ -59,34 +61,12 @@ export function MealPlanPage() {
 
   return (
     <RecipesArea
-      menu={
-        spaceId && editable && plan.data?.some((entry) => entry.recipe)
-          ? [
-              {
-                label: 'Make a shopping list',
-                onSelect: () =>
-                  void action.run(async () => {
-                    const made = await auth.request<{ listId: string; added: number; already: number }>('/me/meal-plan/shopping-list', {
-                      method: 'POST',
-                      body: JSON.stringify({ from: monday, spaceId }),
-                    });
-                    show({
-                      message: made.added
-                        ? `Added ${made.added} ingredient${made.added === 1 ? '' : 's'} to the Shopping list in ${space!.name}.`
-                        : 'Everything is already on the Shopping list.',
-                      action: { label: 'Open', href: `/tasks?list=${made.listId}` },
-                    });
-                    return '';
-                  }, 'Could not make the shopping list'),
-              },
-            ]
-          : undefined
-      }
+      menu={plan.data?.some((entry) => entry.recipe) ? [{ label: 'Make a shopping list', onSelect: () => setShopping(true) }] : undefined}
       tab="plan"
       toolbar={
         <PeriodNav
-          onShift={(step) => go({ week: addDays(monday, step * 7) })}
-          title={formatRange(monday, addDays(monday, 6))}
+          onShift={(step) => go({ week: addDays(start, step * 7) })}
+          title={formatRange(start, addDays(start, 6))}
           unit="week"
         />
       }
@@ -105,10 +85,10 @@ export function MealPlanPage() {
                     {rowsOf(planned[row * meals.length + column] ?? 0).map((entry) => (
                       <span className="flex min-w-0 items-center gap-1" key={entry}>
                         <SkeletonLine className="min-w-0 flex-1" width="w-3/4" />
-                        {(!space || editable) && <IconButtonSkeleton />}
+                        <IconButtonSkeleton />
                       </span>
                     ))}
-                    {(!space || editable) && <AddButtonSkeleton />}
+                    <AddButtonSkeleton />
                   </div>
                 ))}
               </li>
@@ -116,48 +96,39 @@ export function MealPlanPage() {
           </ul>
         </Placeholder>
       ) : (
-        <>
-          {plan.data.length === 0 && !editable && <Empty title="Nothing planned this week">Meals planned for this week show up here.</Empty>}
-          {(editable || plan.data.length > 0) && (
-            <ul className="panel-rows">
-              {days.map((day) => (
-                <li className={dayRow} key={day}>
-                  <DayLabel day={day} today={today} />
-                  {meals.map(({ value, label }) => {
-                    const planned = plan.data!.filter((entry) => entry.day === day && entry.meal === value);
-                    return (
-                      <div className="grid min-w-0 content-start gap-1" key={value}>
-                        <span className="text-small text-muted">{label}</span>
-                        {planned.map((entry) => (
-                          <span className="flex min-w-0 items-center gap-1" key={entry.id}>
-                            {entry.recipe ? (
-                              <Link className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate" to={`/recipes/${entry.recipe.id}`}>
-                                {entry.recipe.title}
-                              </Link>
-                            ) : (
-                              <span className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate">{entry.note || 'A recipe that was removed'}</span>
-                            )}
-                            {editable && (
-                              <IconButton
-                                disabled={action.busy}
-                                icon="x"
-                                label={`Remove ${entry.recipe?.title ?? entry.note} from ${label.toLowerCase()} on ${formatDay(day)}`}
-                                onClick={() => remove(entry)}
-                              />
-                            )}
-                          </span>
-                        ))}
-                        {editable && (
-                          <AddButton label={`Add ${label.toLowerCase()} on ${formatDay(day)}`} onClick={() => setAdding({ day, meal: value })} />
+        <ul className="panel-rows">
+          {days.map((day) => (
+            <li className={dayRow} key={day}>
+              <DayLabel day={day} today={today} />
+              {meals.map(({ value, label }) => {
+                const planned = plan.data!.filter((entry) => entry.day === day && entry.meal === value);
+                return (
+                  <div className="grid min-w-0 content-start gap-1" key={value}>
+                    <span className="text-small text-muted">{label}</span>
+                    {planned.map((entry) => (
+                      <span className="flex min-w-0 items-center gap-1" key={entry.id}>
+                        {entry.recipe ? (
+                          <Link className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate" to={`/recipes/${entry.recipe.id}`}>
+                            {entry.recipe.title}
+                          </Link>
+                        ) : (
+                          <span className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate">{entry.note || 'A recipe that was removed'}</span>
                         )}
-                      </div>
-                    );
-                  })}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+                        <IconButton
+                          disabled={action.busy}
+                          icon="x"
+                          label={`Remove ${entry.recipe?.title ?? entry.note} from ${label.toLowerCase()} on ${formatDay(day)}`}
+                          onClick={() => remove(entry)}
+                        />
+                      </span>
+                    ))}
+                    <AddButton label={`Add ${label.toLowerCase()} on ${formatDay(day)}`} onClick={() => setAdding({ day, meal: value })} />
+                  </div>
+                );
+              })}
+            </li>
+          ))}
+        </ul>
       )}
       {adding && (
         <PlanMealDialog
@@ -166,6 +137,37 @@ export function MealPlanPage() {
           onClose={() => setAdding(undefined)}
           onPlanned={(entry) => plan.mutate((current) => [...current, entry])}
         />
+      )}
+      {shopping && (
+        <FormDialog
+          busy={action.busy}
+          busyLabel="Making…"
+          onClose={() => setShopping(false)}
+          onSubmit={(target) => {
+            const spaceId = String(new FormData(target).get('spaceId'));
+            void action.run(async () => {
+              const made = await auth.request<{ listId: string; added: number }>('/me/meal-plan/shopping-list', {
+                method: 'POST',
+                body: JSON.stringify({ from: start, ...(spaceId ? { spaceId } : {}) }),
+              });
+              setShopping(false);
+              show({
+                message: made.added ? `Added ${made.added} ingredient${made.added === 1 ? '' : 's'} to the Shopping list.` : 'Everything is already on the Shopping list.',
+                action: { label: 'Open', href: `/tasks?list=${made.listId}` },
+              });
+              return '';
+            }, 'Could not make the shopping list');
+          }}
+          submitLabel="Make list"
+          title="Make a shopping list"
+        >
+          <Select
+            defaultValue=""
+            label="Add the ingredients to"
+            name="spaceId"
+            options={[{ value: '', label: 'Your tasks' }, ...spaceOptions((spaces.data ?? []).filter((space) => space.role !== 'viewer' && !space.archived))]}
+          />
+        </FormDialog>
       )}
     </RecipesArea>
   );
@@ -227,18 +229,22 @@ export function PlanMealDialog({
         </div>
       ) : (
         <>
-          <Select
-            error={error}
-            label="Recipe"
-            onChange={(next) => {
-              setChosen(next);
-              setError(undefined);
-            }}
-            options={choices.map((candidate) => ({ value: candidate.id, label: candidate.title }))}
-            placeholder={recipes.data ? (choices.length ? 'Choose a recipe' : 'No recipes yet') : 'Loading recipes…'}
-            searchable
-            value={chosen}
-          />
+          {recipes.error ? (
+            <LoadError compact error={recipes.error} onRetry={recipes.reload} />
+          ) : (
+            <Select
+              error={error}
+              label="Recipe"
+              onChange={(next) => {
+                setChosen(next);
+                setError(undefined);
+              }}
+              options={choices.map((candidate) => ({ value: candidate.id, label: candidate.title }))}
+              placeholder={recipes.data ? (choices.length ? 'Choose a recipe' : 'No recipes yet') : 'Loading recipes…'}
+              searchable
+              value={chosen}
+            />
+          )}
           <TextField disabled={Boolean(chosen)} label="Or write what you will eat" maxLength={200} name="note" onInput={() => setError(undefined)} />
         </>
       )}

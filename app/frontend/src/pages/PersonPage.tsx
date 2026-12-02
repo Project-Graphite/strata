@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu, AddButton, Button, Checkbox, Empty, FormDialog, ListRow, TextField } from '../ui';
+import { ActionsMenu, AddButton, Checkbox, Empty, FormDialog, ListRow, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { addDays, dayKey, type AgendaEntry } from '../agenda';
 import { LinkItemDialog } from '../components/LinkItemDialog';
 import { DetailState, Page, Section } from '../components/Page';
 import { PersonEditor } from '../components/PersonEditor';
-import { AddButtonSkeleton, ButtonSkeleton, rowsOf, RowsSkeleton, SkeletonLine, TaskRowsSkeleton, useRememberedShape } from '../components/Skeletons';
+import { AddButtonSkeleton, rowsOf, RowsSkeleton, SkeletonLine, TaskRowsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { birthdayText, type GiftIdea, type PersonDetail } from '../people';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -72,7 +72,7 @@ export function PersonPage() {
             </Empty>
           )}
         </Section>
-        <Section action={wasEditable > 0 && <ButtonSkeleton width="w-32" />} title="Events together">
+        <Section action={wasEditable > 0 && <AddButtonSkeleton />} title="Events together">
           {upcomingRows || earlierRows ? (
             <div className="grid gap-4">
               {upcomingRows > 0 && <RowsSkeleton rows={upcomingRows} />}
@@ -181,7 +181,7 @@ export function PersonPage() {
               ]}
               name={shown.name}
             />
-            <Button icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
+            <AddButton icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
           </>
         )
       }
@@ -231,7 +231,7 @@ export function PersonPage() {
         )}
       </Section>
 
-      <Section action={editable && <Button icon="link" label="Link an event" onClick={() => setDialog('event')} />} title="Events together">
+      <Section action={editable && <AddButton icon="link" label="Link an event" onClick={() => setDialog('event')} />} title="Events together">
         {shown.events.length === 0 ? (
           <Empty title={emptyEvents.title}>{emptyEvents.hint}</Empty>
         ) : (
@@ -273,8 +273,8 @@ export function PersonPage() {
       {dialog === 'event' && (
         <LinkItemDialog
           busy={action.busy}
-          choices={agenda.data && events.filter((event) => !shown.events.some((linked) => linked.id === event.itemId)).map((event) => ({ value: event.itemId, label: event.title || 'Untitled', hint: event.start.slice(0, 10) }))}
-          empty="There are no other events in the next 100 days to link."
+          choices={agenda.error ? [] : agenda.data && events.filter((event) => !shown.events.some((linked) => linked.id === event.itemId)).map((event) => ({ value: event.itemId, label: event.title || 'Untitled', hint: formatDate(event.start.slice(0, 10)) }))}
+          empty={agenda.error ? 'Could not load your events. Close this and try again.' : 'There are no other events in the next 100 days to link.'}
           noun="event"
           onClose={() => setDialog(undefined)}
           onLink={(eventId) =>

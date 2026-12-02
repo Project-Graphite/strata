@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu, Button, Empty, Hint, ListRow } from '../ui';
+import { ActionsMenu, AddButton, Empty, Hint, ListRow } from '../ui';
 import { useAuth } from '../auth';
 import { DetailState, Page, Section } from '../components/Page';
 import { RecipeEditor } from '../components/RecipeEditor';
@@ -91,7 +91,7 @@ export function RecipePage() {
               ]}
               name={shown.title}
             />
-            <Button icon="pencil" label="Edit" large onClick={() => setDialog('edit')} primary />
+            <AddButton icon="pencil" label="Edit" large onClick={() => setDialog('edit')} primary />
           </>
         )
       }

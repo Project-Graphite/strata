@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ColorSwatches, ConfirmDialog, Icon, IconButton, ListRow, LoadError, Placeholder, SectionHeading, SegmentedControl, Select, TagChip, TextAreaField, TextField, Toggle } from '../../ui';
 import { useAuth } from '../../auth';
 import { boardTemplates } from '../../components/board-templates';
@@ -206,6 +206,7 @@ function EpicSettings({ list, space }: { list: { id: string | null; title: strin
 
 function Danger({ members, space }: { members: Member[]; space: Space }) {
   const auth = useAuth();
+  const navigate = useNavigate();
   const spaces = useAllSpaces();
   const actions = useSpaceActions();
   const { report } = useAction();
@@ -243,6 +244,7 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
             await auth.request(`/spaces/${space.id}/transfer`, { method: 'POST', body: JSON.stringify({ userId: chosen.userId }) });
+            navigate(spaceHref(space));
             replace({ role: 'editor' });
             report(`${chosen.displayName} owns ${space.name} now.`);
           }}

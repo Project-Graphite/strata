@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionsMenu, AddButton, Badge, Checkbox, ConfirmDialog, Empty, Fieldset, FormDialog, SecretDialog, Select, TextField } from '../../ui';
+import { ActionsMenu, AddButton, Badge, Banner, Checkbox, ConfirmDialog, Empty, Fieldset, FormDialog, SecretDialog, Select, TextField } from '../../ui';
 import { useAuth } from '../../auth';
 import { spaceOptions, useAllSpaces } from '../../spaces';
 import { formatMoment } from '../../time';
@@ -48,6 +48,7 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
   const form = useFormErrors();
   const [adding, setAdding] = useState(false);
   const [secret, setSecret] = useState('');
+  const [noEvent, setNoEvent] = useState(false);
   const [removing, setRemoving] = useState<Webhook>();
 
   const replace = (saved: Webhook) => webhooks.mutate((current) => current.map((webhook) => (webhook.id === saved.id ? saved : webhook)));
@@ -161,13 +162,16 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
         <FormDialog
           busy={action.busy}
           busyLabel="Creating…"
-          onClose={() => setAdding(false)}
+          onClose={() => {
+            setAdding(false);
+            setNoEvent(false);
+          }}
           onSubmit={(target) => {
             const values = new FormData(target);
             const events = values.getAll('events').map(String);
-            if (!form.check(target, { url: [required('Enter the address to send to.')] })) return;
+            setNoEvent(events.length === 0);
+            if (!form.check(target, { url: [required('Enter the address to send to.')] }) || events.length === 0) return;
             void action.run(async () => {
-              if (events.length === 0) throw new Error('Choose at least one event.');
               const spaceId = String(values.get('spaceId'));
               const created = await auth.request<Webhook & { secret: string }>('/me/webhooks', {
                 method: 'POST',
@@ -197,6 +201,7 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
                 value={event}
               />
             ))}
+            {noEvent && <Banner tone="danger">Choose at least one event.</Banner>}
           </Fieldset>
           <Select defaultValue="" label="In" name="spaceId" options={[{ value: '', label: 'All my spaces' }, ...spaceOptions(spaces.data ?? [])]} />
         </FormDialog>

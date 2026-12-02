@@ -122,21 +122,26 @@ function Matrix({ mine, push }: { mine: Resource<Me>; push: ReturnType<typeof us
                     </span>
                   </span>
                 </th>
-                {channels.map((channel) =>
-                  usable(entry, channel.key) ? (
-                    <Cell
-                      checked={channelOn(state, entry, channel.key)}
-                      disabled={saving.busy}
-                      key={channel.key}
-                      label={`${entry.label}, ${channel.label.toLowerCase()}`}
-                      onChange={(on) => change([{ entry, channel: channel.key, on }], `${entry.label} ${channel.label.toLowerCase()}: ${on ? 'on' : 'off'}.`)}
-                    />
-                  ) : (
-                    <td className="matrix-cell text-faint" key={channel.key} title={channel.key === 'email' ? 'Invitations to your address always come by email' : 'Turn on notifications for this device first'}>
-                      —
+                {channels.map((channel) => {
+                  if (usable(entry, channel.key)) {
+                    return (
+                      <Cell
+                        checked={channelOn(state, entry, channel.key)}
+                        disabled={saving.busy}
+                        key={channel.key}
+                        label={`${entry.label}, ${channel.label.toLowerCase()}`}
+                        onChange={(on) => change([{ entry, channel: channel.key, on }], `${entry.label} ${channel.label.toLowerCase()}: ${on ? 'on' : 'off'}.`)}
+                      />
+                    );
+                  }
+                  const reason = channel.key === 'email' ? 'Invitations to your address always come by email' : 'Turn on notifications for this device first';
+                  return (
+                    <td className="matrix-cell text-faint" key={channel.key} title={reason}>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">{reason}</span>
                     </td>
-                  ),
-                )}
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -163,8 +168,14 @@ function Matrix({ mine, push }: { mine: Resource<Me>; push: ReturnType<typeof us
                   <span className="truncate">{label}</span>
                 </span>
               </th>
-              <td className="matrix-cell text-faint">—</td>
-              <td className="matrix-cell text-faint">—</td>
+              <td className="matrix-cell text-faint">
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">Email only</span>
+              </td>
+              <td className="matrix-cell text-faint">
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">Email only</span>
+              </td>
               <Cell checked label={`${label}, email, always on to keep your account safe`} />
             </tr>
           ))}
@@ -188,7 +199,7 @@ function Devices({ current }: { current?: string[] | null }) {
         <ListRow
           key={device.id}
           lead={<Icon name="monitor" size={18} />}
-          meta={`${device.kinds.length} kinds · last used ${formatMoment(device.lastUsedAt)}`}
+          meta={`${device.kinds.length} notification type${device.kinds.length === 1 ? '' : 's'} · last used ${formatMoment(device.lastUsedAt)}`}
           title={device.browser}
           trail={
             <IconButton
@@ -232,7 +243,7 @@ export function NotificationSettings() {
           <DevicePush push={push} />
         </Section>
         <Section description="Every device that shows your notifications. Stop one you no longer use." title="Devices that get notifications">
-          <Devices current={push.kinds} />
+          <Devices current={push.kinds} key={String(push.kinds !== null)} />
         </Section>
       </div>
     </>

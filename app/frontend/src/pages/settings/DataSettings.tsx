@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ActionsMenu, Button, FormDialog, Hint, LoadError, Placeholder } from '../../ui';
+import { ActionsMenu, FormDialog, Hint, IconButton, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
 import { ProofFields, proofFrom } from '../../components/ProofFields';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
 import { required, useFormErrors } from '../../validation';
 import { Section } from '../../components/Page';
-import { ButtonSkeleton, IconButtonSkeleton } from '../../components/Skeletons';
+import { IconButtonSkeleton } from '../../components/Skeletons';
 import { SettingsRow, SettingsRowSkeleton, SettingsRows, type TwoStepStatus } from './SettingsLayout';
 import { saveBlob } from '../../files';
 
@@ -26,7 +26,7 @@ export function DataSettings() {
       <Placeholder label="Loading your data settings">
         <Section title="Your data">
           <SettingsRows>
-            <SettingsRowSkeleton action={<ButtonSkeleton width="w-18" />} />
+            <SettingsRowSkeleton action={<IconButtonSkeleton />} />
             <SettingsRowSkeleton action={<IconButtonSkeleton />} row={1} />
           </SettingsRows>
         </Section>
@@ -41,9 +41,10 @@ export function DataSettings() {
         <SettingsRows>
           <SettingsRow
             action={
-              <Button
+              <IconButton
                 disabled={exporting.busy}
-                label={exporting.busy ? 'Preparing…' : 'Export'}
+                icon="download"
+                label="Export your data"
                 onClick={() =>
                   void exporting.run(async () => {
                     const data = await auth.request<object>('/me/export');

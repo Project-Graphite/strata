@@ -26,7 +26,7 @@ export function TagsSettings() {
 
   return (
     <>
-    <Section action={<AddButton label="New tag" onClick={() => setEditing('new')} />} description="Labels you put on your own pages, tasks, boards, bookmarks, events, goals, people, recipes and files, so you can filter and find them later. Each space keeps its own tags." title="Your tags">
+    <Section action={<AddButton label="New tag" onClick={() => setEditing('new')} />} description="Labels you put on your own bookmarks, events, goals, people, recipes and files, so you can filter and find them later. Each space keeps its own tags." title="Your tags">
       {tags.error ? (
         <LoadError error={tags.error} onRetry={tags.reload} />
       ) : !tags.data ? (

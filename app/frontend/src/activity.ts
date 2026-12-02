@@ -17,7 +17,7 @@ export function describeActivity(event: ActivityEvent) {
   const title = `“${String(data.title || 'Untitled')}”`;
   switch (event.verb) {
     case 'space.updated':
-      return data.name ? `${who} renamed the space to “${String(data.name)}”` : `${who} changed the space colour`;
+      return data.name ? `${who} renamed the space to “${String(data.name)}”` : data.color ? `${who} changed the space colour` : `${who} changed the space settings`;
     case 'member.joined':
       return `${String(data.member)} joined as ${withArticle(data.role)}`;
     case 'member.left':
