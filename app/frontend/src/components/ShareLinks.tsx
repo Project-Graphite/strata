@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, ConfirmDialog, Copyable, Dialog, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, SectionHeading, Select, TextField } from '../ui';
+import { Button, ConfirmDialog, Copyable, Dialog, DialogActions, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, SectionHeading, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
+import { useAllSpaces } from '../spaces';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -37,8 +38,9 @@ const durationOptions = [
 
 const slugHint = 'Lowercase letters, numbers and dashes. Leave empty for a short random name.';
 
-export function ShareLinks({ editLinks, itemId, noun, onClose, page }: { editLinks: boolean; itemId: string; noun: string; onClose: () => void; page?: string }) {
+export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: { editLinks: boolean; itemId: string; noun: string; onClose: () => void; page?: string; spaceId?: string | null }) {
   const auth = useAuth();
+  const space = useAllSpaces().data?.find((candidate) => candidate.id === spaceId);
   const links = useResource<ShareLink[]>(`/items/${itemId}/share-links`, true);
   const action = useAction();
   const renaming = useAction();
@@ -101,26 +103,33 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page }: { editLin
         {page && <PagePeople href={page} itemId={itemId} />}
         <section aria-label="Anyone with the link" className={`grid gap-3 ${page ? 'border-t border-line pt-5' : ''}`}>
           <SectionHeading action={page && <Hint>This page only</Hint>} level={3} title="Anyone with the link" />
-          <div className={`grid grid-cols-1 items-stretch gap-3 ${editLinks ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'sm:grid-cols-[minmax(0,1fr)_auto]'}`}>
-            {editLinks && <Select label="Access" onChange={setAccess} options={accessOptions} value={access} />}
-            <Select label="Expires in" onChange={setMinutes} options={durationOptions} value={minutes} />
-            <Button
-              disabled={action.busy}
-              label={action.busy ? 'Creating…' : 'Create link'}
-              onClick={() =>
-                void action.run(async () => {
-                  const created = await auth.request<ShareLink>(`/items/${itemId}/share-links`, {
-                    method: 'POST',
-                    body: JSON.stringify({ access, expiresInMinutes: minutes === 'never' ? null : Number(minutes), ...(slug ? { slug } : {}) }),
-                  });
-                  links.mutate((current) => [created, ...current]);
-                  setSlug('');
-                  return 'Created the link.';
-                }, 'Could not create the link')
-              }
-            />
-          </div>
-          <TextField hint={slugHint} label="Link name (optional)" maxLength={40} onChange={(event) => setSlug(event.currentTarget.value.trim().toLowerCase())} value={slug} />
+          {space?.defaults?.access.sharers === 'owners' && space.role !== 'owner' ? (
+            <Hint>Only owners of this space can make links.</Hint>
+          ) : (
+            <>
+              <TextField hint={slugHint} label="Link name (optional)" maxLength={40} onChange={(event) => setSlug(event.currentTarget.value.trim().toLowerCase())} value={slug} />
+              <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 ${editLinks ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : ''}`}>
+                {editLinks && <div className="col-span-2 sm:col-span-1"><Select label="Access" onChange={setAccess} options={accessOptions} value={access} /></div>}
+                <Select label="Expires in" onChange={setMinutes} options={durationOptions} value={minutes} />
+                <IconButton
+                  disabled={action.busy}
+                  icon="plus"
+                  label="Create link"
+                  onClick={() =>
+                    void action.run(async () => {
+                      const created = await auth.request<ShareLink>(`/items/${itemId}/share-links`, {
+                        method: 'POST',
+                        body: JSON.stringify({ access, expiresInMinutes: minutes === 'never' ? null : Number(minutes), ...(slug ? { slug } : {}) }),
+                      });
+                      links.mutate((current) => [created, ...current]);
+                      setSlug('');
+                      return 'Created the link.';
+                    }, 'Could not create the link')
+                  }
+                />
+              </div>
+            </>
+          )}
           {links.error ? (
             <LoadError compact error={links.error} onRetry={links.reload} />
           ) : links.loading ? (
@@ -163,9 +172,12 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page }: { editLin
               ))}
             </ul>
           ) : (
-            <Hint>No links</Hint>
+            <Hint>No links.</Hint>
           )}
         </section>
+        <DialogActions>
+          <Button label="Done" large onClick={onClose} />
+        </DialogActions>
       </div>
     </Dialog>
   );

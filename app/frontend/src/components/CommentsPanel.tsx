@@ -27,16 +27,25 @@ export function CommentsPanel({ children, closeLabel = 'Close comments', docked 
   const [resizing, setResizing] = useState(false);
   const [drag, setDrag] = useState(0);
   const swipe = useRef<number>(undefined);
+  const panel = useRef<HTMLElement>(null);
   const closing = useRef(onClose);
   closing.current = onClose;
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement;
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) closing.current();
     };
     window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
+    const frame = window.requestAnimationFrame(() => {
+      if (!panel.current?.contains(document.activeElement)) panel.current?.querySelector<HTMLElement>('h2')?.focus();
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', escape);
+      if (opener instanceof HTMLElement && opener.isConnected && (document.activeElement === document.body || panel.current?.contains(document.activeElement))) opener.focus();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -60,6 +69,7 @@ export function CommentsPanel({ children, closeLabel = 'Close comments', docked 
         data-open={open}
         data-resizing={resizing || undefined}
         inert={!open}
+        ref={panel}
         style={{ '--comments-width': `${width}px`, '--comments-drag': `${drag}px` } as CSSProperties}
       >
         <div
@@ -108,7 +118,7 @@ export function CommentsPanel({ children, closeLabel = 'Close comments', docked 
           }}
         >
           <span aria-hidden="true" className="comments-panel-grabber" />
-          <h2 className="m-0 text-h3">{title}</h2>
+          <h2 className="m-0 text-h3 outline-none" tabIndex={-1}>{title}</h2>
           <IconButton icon="x" label={closeLabel} onClick={onClose} />
         </div>
         <div className="comments-panel-body">{children}</div>

@@ -56,6 +56,10 @@
   outline: none;
 }
 
+textarea.note-title {
+  white-space: pre-wrap;
+}
+
 .note-title-extras {
   display: flex;
   min-height: 1.75rem;
@@ -74,6 +78,7 @@
 }
 
 .note-title-extra {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -128,11 +133,6 @@
 
 .note-title::placeholder {
   color: var(--color-faint);
-}
-
-.note-bubble {
-  flex-wrap: wrap;
-  max-width: calc(100vw - 2rem);
 }
 
 .note-swatch {
@@ -190,7 +190,7 @@
     height: 2.75rem;
   }
 
-  .note-bubble .toolbar-button {
+  :is(.note-toolbar, .board-tools, .note-image-tools) .toolbar-button {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
@@ -510,9 +510,8 @@
 
 
 .board-canvas {
-  --sat: calc(var(--board-bar-height) + 0.5rem + env(safe-area-inset-top));
   position: absolute;
-  inset: 0;
+  inset: calc(var(--board-bar-height) + 1rem + env(safe-area-inset-top)) 0 0;
   overflow: hidden;
 }
 
@@ -570,15 +569,15 @@
   margin-top: 0.5em;
 }
 
-.note-content > :is(h1, h2, h3, h4):not(:first-child) {
+.note-content > :is(h1, h2, h3, h4, [data-level]):not(:first-child) {
   margin-top: 1.25em;
 }
 
-.note-content > :is(h1, h2, h3, h4) + * {
+.note-content > :is(h1, h2, h3, h4, [data-level]) + * {
   margin-top: 0.25em;
 }
 
-.note-content :is(h1, h2, h3, h4) {
+.note-content :is(h1, h2, h3, h4, [data-level]) {
   line-height: 1.25;
 }
 
@@ -586,23 +585,27 @@
   margin-top: 0.125em;
 }
 
-.note-content h1 {
+.note-content h1,
+.note-content [data-level='1'] {
   font-size: 1.6rem;
   font-weight: 640;
   letter-spacing: -0.02em;
 }
 
-.note-content h2 {
+.note-content h2,
+.note-content [data-level='2'] {
   font-size: 1.25rem;
   font-weight: 500;
 }
 
-.note-content h3 {
+.note-content h3,
+.note-content [data-level='3'] {
   font-size: 1.1rem;
   font-weight: 500;
 }
 
-.note-content h4 {
+.note-content h4,
+.note-content [data-level='4'] {
   font-size: 1rem;
   font-weight: 500;
 }
@@ -852,6 +855,10 @@
 
 .note-toggle summary::-webkit-details-marker {
   display: none;
+}
+
+.note-toggle summary::before {
+  content: none;
 }
 
 .note-content .tableWrapper {
@@ -3222,7 +3229,7 @@ header.backdrop-blur-md {
     position: relative;
   }
 
-  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day)::after {
+  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .board-pin, .note-title-extra)::after {
     position: absolute;
     top: 50%;
     left: 50%;

@@ -208,6 +208,8 @@ function JournalMoods({
   const all = yearDays(shown);
   const leading = (new Date(`${all[0]}T00:00:00Z`).getUTCDay() + 6) % 7;
   const yearGrid = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState<string>();
+  const anchor = [focused, openDay, today].find((day) => day && day <= today && all.includes(day)) ?? all[0];
 
   useLayoutEffect(() => {
     const grid = yearGrid.current!;
@@ -224,7 +226,20 @@ function JournalMoods({
         <Empty title={`No journal entries in ${shown}`}>Pick a mood or open a day to write its page, and the day lights up in the year below.</Empty>
       )}
       <div className="grid gap-3">
-        <div aria-label={`Moods in ${shown}`} className="journal-year" ref={yearGrid} role="group">
+        <div
+          aria-label={`Moods in ${shown}`}
+          className="journal-year"
+          onKeyDown={(event) => {
+            const step = ({ ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 } as Record<string, number>)[event.key];
+            const day = (event.target as HTMLElement).dataset.day;
+            if (!step || !day) return;
+            event.preventDefault();
+            const next = all[all.indexOf(day) + step];
+            if (next && next <= today) yearGrid.current!.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
+          }}
+          ref={yearGrid}
+          role="group"
+        >
           {Array.from({ length: leading }, (_, index) => (
             <span aria-hidden="true" className="journal-day is-blank" key={`blank-${index}`} />
           ))}
@@ -238,8 +253,11 @@ function JournalMoods({
                 aria-label={label}
                 aria-pressed={day === openDay}
                 className={`journal-day cursor-pointer ${entry?.mood ? `mood-${entry.mood}` : ''} ${entry?.noteId ? 'has-page' : ''}`}
+                data-day={day}
                 key={day}
                 onClick={() => onOpen(day)}
+                onFocus={() => setFocused(day)}
+                tabIndex={day === anchor ? 0 : -1}
                 title={label}
                 type="button"
               />

@@ -271,6 +271,7 @@ export class NotesService {
     return {
       ...present(row, await this.isDraft(noteId)),
       parentId: parentReadable ? parentId : null,
+      trashedAt: found.trashedAt,
       editable: found.permissions.edit,
       permissions: found.permissions,
       path: path.slice(path.findLastIndex((ancestor) => !ancestor.visible || !readable.has(ancestor.id)) + 1).map(({ id, slug, title }) => ({ id, slug, title })),

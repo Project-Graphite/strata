@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { ConfirmDialog, Icon, IconButton, LinesSkeleton, LoadError, NestedMenu, Skeleton, type NestedMenuItem } from '../ui';
+import { ConfirmDialog, Icon, IconButton, LinesSkeleton, LoadError, NestedMenu, Skeleton, useMediaQuery, type NestedMenuItem } from '../ui';
 import { useAuth } from '../auth';
 import { saveBlob, uploadFile } from '../files';
 import { readBlob } from '../api';
@@ -21,6 +21,7 @@ import { pageMarkdown } from '../components/page-markdown';
 import { DetailState, useDocumentTitle } from '../components/Page';
 import { ShareLinks } from '../components/ShareLinks';
 import { IconButtonSkeleton, rowsOf, SkeletonLine } from '../components/Skeletons';
+import { TrashedBanner } from '../components/TrashedBanner';
 import { useInArea } from '../navigation';
 import { usePageNavigation } from '../page-navigation';
 import { addressOf, announcePagesChanged, childPagesPath, noteAddress, noteArea, noteHref, noteParent, noteTitle, pageHref, pageNoun, type ChildPages, type Note, type NoteDetails, type PropertyValues } from '../notes';
@@ -29,6 +30,13 @@ import { useAction } from '../useAction';
 import { useLiveRefresh, useResource } from '../useResource';
 
 const NoteEditor = lazy(() => import('../components/NoteEditor'));
+
+function TrashedText({ noteId }: { noteId: string }) {
+  const content = useResource<{ text: string }>(`/notes/${noteId}/content`, true);
+  if (content.error) return <LoadError error={content.error} onRetry={content.reload} />;
+  if (!content.data) return <LinesSkeleton label="Loading the page" lines={6} />;
+  return <p className="m-0 whitespace-pre-wrap break-words text-body text-ink">{content.data.text || 'This page is empty.'}</p>;
+}
 
 function PageCover({ actions, cover, load }: { actions?: ReactNode; cover: { id: string; alt: string }; load: (fileId: string) => Promise<Blob> }) {
   const [url, setUrl] = useState('');
@@ -100,7 +108,7 @@ export function NotePage() {
   useLiveRefresh(note.reload, { live: ['page-details', 'items', 'spaces'], itemIds: [id] });
   useLiveRefresh(note.reload, { live: ['page-databases'], itemIds: [id, ...(note.data?.parentId ? [note.data.parentId] : [])], spaceId: note.data?.spaceId ?? undefined });
   const [quoting, setQuoting] = useState<QuotedBlock & { noteId: string }>();
-  const [commenting, setCommenting] = useState<string>();
+  const [composing, setComposing] = useState(0);
   const [statusSlot, setStatusSlot] = useState<HTMLElement | null>(null);
   const [describingCover, setDescribingCover] = useState<string>();
   const coverInput = useRef<HTMLInputElement>(null);
@@ -115,10 +123,12 @@ export function NotePage() {
   }, []);
   const inside = useResource<ChildPages>(note.data?.spaceId && !note.data.quick && note.data.permissions.spaceRole ? childPagesPath(note.data.spaceId, note.data.id) : null, true, { live: ['page-details', 'items'], spaceId: note.data?.spaceId ?? undefined });
   const members = useResource<Member[]>(
-    note.data?.permissions.spaceRole && (note.data.permissions.comment || note.data.row?.properties.some((property) => property.type === 'person')) ? `/spaces/${note.data.spaceId}/members` : null,
+    note.data?.spaceId && note.data.permissions.spaceRole && (note.data.permissions.comment || note.data.row?.properties.some((property) => property.type === 'person')) ? `/spaces/${note.data.spaceId}/members` : null,
     true,
   );
   const { report, run } = useAction();
+  const uploading = useAction();
+  const touch = useMediaQuery('(hover: none)', { noSsr: true });
   const [open, setOpen] = useState<'share' | 'history' | 'unconvert'>();
   const parent = note.data?.path.at(-1);
   useEffect(() => {
@@ -160,7 +170,19 @@ export function NotePage() {
   const pageOnly = !details.quick;
   const owned = details.spaceId === null;
   const decorate = details.permissions.organize || owned;
+  const coverable = pageOnly && (details.permissions.organize || (owned && !details.journal));
   const history = pageOnly && details.permissions.history;
+
+  if (details.trashedAt) {
+    return (
+      <article className="note-page page-enter grid min-w-0 grid-cols-1 gap-8 note-narrow">
+        <h1 className="sr-only">{noteTitle(details)}</h1>
+        <TrashedBanner details={details} onRestored={note.reload} />
+        <p className="note-title m-0">{noteTitle(details)}</p>
+        <TrashedText noteId={details.id} />
+      </article>
+    );
+  }
 
   function quote(block: QuotedBlock) {
     if (quoting && quoting.id !== block.id) tools?.removeComment(quoting.id);
@@ -172,11 +194,11 @@ export function NotePage() {
   }
 
   function chooseCover(file: File) {
-    void run(async () => {
+    void uploading.run(async () => {
       const uploaded = await uploadFile(auth.request, details.spaceId, file);
       const saved = await auth.request<Note>(`/notes/${details.id}`, { method: 'PATCH', body: JSON.stringify({ cover: uploaded.id, coverAlt: '' }) });
       note.mutate((current) => ({ ...current, ...saved }));
-      setDescribingCover(file.name);
+      setDescribingCover('');
       return '';
     }, 'Could not add the cover image');
   }
@@ -226,12 +248,12 @@ export function NotePage() {
       ? [{
           label: 'Comment',
           onSelect: () => {
-            setCommenting(details.id);
+            setComposing(composing + 1);
             setPanelOpen(true);
           },
         }]
       : []),
-    ...(pageOnly && decorate && !details.cover ? [{ label: 'Cover image', onSelect: () => coverInput.current?.click() }] : []),
+    ...(coverable && !details.cover ? [{ label: 'Cover image', onSelect: () => coverInput.current?.click() }] : []),
   ];
   const settings: NestedMenuItem[] = [
     ...(details.permissions.organize && details.quick
@@ -263,7 +285,15 @@ export function NotePage() {
       ? [{
           label: 'Export',
           items: [
-            { label: 'Markdown', onSelect: () => saveBlob(new Blob([pageMarkdown(tools.document(), { title: noteTitle(details), pageUrl: `${window.location.origin}${noteHref(details)}` })], { type: 'text/markdown;charset=utf-8' }), `${noteTitle(details).replace(/[\\/:*?"<>|]+/g, '-')}.md`) },
+            {
+              label: 'Markdown',
+              onSelect: () => void run(async () => {
+                const doc = tools.document();
+                const linked = await Promise.all([...new Set(JSON.stringify(doc).match(/(?<="pageId":")[^"]+/g))].map((id) => auth.request<Note>(`/notes/${id}`).then((page) => [id, noteTitle(page)] as const, () => [id, 'Page'] as const)));
+                saveBlob(new Blob([pageMarkdown(doc, { title: noteTitle(details), pageUrl: `${window.location.origin}${noteHref(details)}`, pageTitles: new Map(linked) })], { type: 'text/markdown;charset=utf-8' }), `${noteTitle(details).replace(/[\\/:*?"<>|]+/g, '-')}.md`);
+                return '';
+              }, `Could not export the ${pageNoun(details)}`),
+            },
             { label: 'Print or PDF', onSelect: () => window.print() },
           ],
         }]
@@ -274,7 +304,7 @@ export function NotePage() {
   return (
     <article className={`note-page page-enter grid min-w-0 grid-cols-1 gap-8 ${details.quick || (details.narrow && !details.database) ? 'note-narrow' : 'max-w-none'} ${details.database ? 'database-page' : ''}`}>
       <h1 className="sr-only">{noteTitle(details)}</h1>
-      {decorate && pageOnly && (
+      {coverable && (
         <input
           accept="image/jpeg,image/png,image/gif,image/webp"
           className="hidden"
@@ -291,9 +321,9 @@ export function NotePage() {
       {details.cover && pageOnly && (
         <PageCover
           actions={
-            decorate && (
+            coverable && (
               <>
-                <IconButton icon="upload" label="Change the cover" onClick={() => coverInput.current?.click()} />
+                <IconButton disabled={uploading.busy} icon="upload" label="Change the cover" onClick={() => coverInput.current?.click()} />
                 <IconButton icon="pencil" label="Describe the cover" onClick={() => setDescribingCover(details.cover!.alt)} />
                 <IconButton icon="trash" label="Remove the cover" onClick={() => save({ cover: null }, () => '', 'Could not remove the cover image')} />
               </>
@@ -311,7 +341,7 @@ export function NotePage() {
           {details.permissions.share && <IconButton icon="link" label="Share" onClick={() => setOpen('share')} />}
           {menu.length > 0 && <NestedMenu items={menu} label={`${noteTitle(details)} actions`} trigger={<Icon name="more" size={18} />} triggerClassName="toolbar-button page-menu-button" triggerLabel={`Actions for ${noteTitle(details)}`} />}
         </div>
-        {pageOnly && details.editable && (!details.icon || (decorate && !details.cover)) && (
+        {pageOnly && details.editable && (!details.icon || (coverable && !details.cover)) && (
           <div className="note-title-extras">
             {!details.icon && (
               <IconPicker
@@ -326,8 +356,8 @@ export function NotePage() {
                 onPick={(icon) => save({ icon }, () => '', 'Could not change the icon')}
               />
             )}
-            {decorate && !details.cover && (
-              <button className="note-title-extra" onClick={() => coverInput.current?.click()} type="button">
+            {coverable && !details.cover && (
+              <button className="note-title-extra" disabled={uploading.busy} onClick={() => coverInput.current?.click()} type="button">
                 <Icon name="upload" size={14} />
                 Add cover
               </button>
@@ -343,6 +373,7 @@ export function NotePage() {
               key={details.id}
               label={details.quick ? 'Note title' : 'Page title'}
               maxLength={200}
+              multiline={touch}
               onCommit={(title, expectedTitle) => save({ title, expectedTitle }, () => '', `Could not rename the ${pageNoun(details)}`)}
               onEnter={(input) => input.closest('article')?.querySelector<HTMLElement>('.note-content')?.focus()}
               placeholder="Untitled"
@@ -352,6 +383,7 @@ export function NotePage() {
           </TitleField>
         </div>
       </header>
+      {uploading.busy && <p className="m-0 text-small text-muted" role="status">Uploading the cover…</p>}
       {note.refreshError && <LoadError compact error={note.refreshError} onRetry={note.reload} />}
       {details.row && details.row.properties.length > 0 && (
         <dl aria-label="Properties" className="m-0 grid min-w-0 grid-cols-1 items-center gap-x-4 gap-y-1 text-body sm:grid-cols-[minmax(6rem,10rem)_minmax(0,1fr)]">
@@ -392,7 +424,7 @@ export function NotePage() {
             <CrashBoundary compact label="Comments">
             <NoteComments
               commentable={details.permissions.comment}
-              composing={commenting === details.id}
+              composing={composing}
               editable={details.editable}
               focused={thread}
               key={`comments-${details.id}`}
@@ -430,7 +462,7 @@ export function NotePage() {
           The pages inside stay, but the values of their properties are deleted.
         </ConfirmDialog>
       )}
-      {open === 'share' && <ShareLinks editLinks itemId={details.id} noun={pageNoun(details)} onClose={() => setOpen(undefined)} page={noteHref(details)} />}
+      {open === 'share' && <ShareLinks editLinks itemId={details.id} noun={pageNoun(details)} onClose={() => setOpen(undefined)} page={noteHref(details)} spaceId={details.spaceId} />}
       {open === 'history' && <CrashBoundary compact label="History"><NoteHistory editable={details.editable} noteId={details.id} onClose={() => setOpen(undefined)} /></CrashBoundary>}
     </article>
   );

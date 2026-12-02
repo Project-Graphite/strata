@@ -22,7 +22,7 @@ const prefixed = (text: string, first: string, rest = ' '.repeat(first.length)) 
     .map((line, index) => `${index === 0 ? first : line ? rest : rest.trimEnd()}${line}`)
     .join('\n');
 
-export function pageMarkdown(doc: JSONContent, { title, pageUrl }: { title: string; pageUrl: string }) {
+export function pageMarkdown(doc: JSONContent, { title, pageUrl, pageTitles }: { title: string; pageUrl: string; pageTitles?: ReadonlyMap<string, string> }) {
   const origin = new URL(pageUrl).origin;
   const headings: { level: number; text: string }[] = [];
   const collect = (node: JSONContent) => {
@@ -122,7 +122,7 @@ export function pageMarkdown(doc: JSONContent, { title, pageUrl }: { title: stri
         return `[Board](${origin}/boards/${String(node.attrs?.boardId ?? '')})`;
       case 'childPage':
       case 'pageLink':
-        return `[Page](${origin}/pages/${String(node.attrs?.pageId ?? '')})`;
+        return `[${escape(pageTitles?.get(String(node.attrs?.pageId)) ?? 'Page')}](${origin}/pages/${String(node.attrs?.pageId ?? '')})`;
       case 'tableOfContents':
         return headings.map((heading) => `${'  '.repeat(heading.level - top)}- ${escape(heading.text)}`).join('\n');
       default:

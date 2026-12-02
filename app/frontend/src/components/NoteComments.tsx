@@ -114,7 +114,7 @@ export function NoteComments({
   people,
   focused,
   onAnchorDropped,
-  composing = false,
+  composing = 0,
   onCount,
 }: {
   noteId: string;
@@ -128,7 +128,7 @@ export function NoteComments({
   people?: Member[];
   focused?: { id: string };
   onAnchorDropped?: (blockId: string) => void;
-  composing?: boolean;
+  composing?: number;
   onCount?: (open: number) => void;
 }) {
   const auth = useAuth();
@@ -259,7 +259,7 @@ export function NoteComments({
             />
           </div>
         ) : (
-          <CommentForm autoFocus={composing} label="Comment" onSave={(body) => add(body)} people={people} />
+          <CommentForm autoFocus={composing > 0} key={composing} label="Comment" onSave={(body) => add(body)} people={people} />
         ))}
         {deleting && (
           <ConfirmDialog

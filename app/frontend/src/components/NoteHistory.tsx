@@ -12,7 +12,7 @@ interface Version {
   createdBy: string | null;
 }
 
-export function NoteHistory({ editable, noteId, onClose }: { editable: boolean; noteId: string; onClose: () => void }) {
+export function NoteHistory({ editable, noteId, noun = 'page', onClose }: { editable: boolean; noteId: string; noun?: string; onClose: () => void }) {
   const auth = useAuth();
   const versions = useResource<Version[]>(`/notes/${noteId}/versions`, true);
   const [chosen, setChosen] = useState<string>();
@@ -21,7 +21,7 @@ export function NoteHistory({ editable, noteId, onClose }: { editable: boolean; 
   const [rows] = useRememberedShape('note-history', versions.data && [versions.data.length], [3]);
 
   return (
-    <Dialog onClose={onClose} title="Page history">
+    <Dialog onClose={onClose} title={`${capitalised(noun)} history`}>
       <div className="mt-5 grid gap-4">
         {versions.error ? (
           <LoadError error={versions.error} onRetry={versions.reload} />
@@ -75,7 +75,7 @@ export function NoteHistory({ editable, noteId, onClose }: { editable: boolean; 
                 void restoring
                   .run(async () => {
                     await auth.request(`/notes/${noteId}/versions/${chosen}/restore`, { method: 'POST' });
-                    return 'Restored. The page as it was just before is kept in the history.';
+                    return `Restored. The ${noun} as it was just before is kept in the history.`;
                   }, 'Could not restore that version')
                   .then((done) => done && onClose())
               }

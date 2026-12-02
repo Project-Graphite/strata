@@ -4,6 +4,7 @@ import { IconButton, LinesSkeleton } from '../ui';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { WatchButton } from '../components/WatchButton';
+import { BoardPreview } from '../components/BoardPreview';
 import { CommentsButton, CommentsPanel } from '../components/CommentsPanel';
 import { CommitInput } from '../components/CommitInput';
 import { CrashBoundary } from '../components/CrashBoundary';
@@ -14,6 +15,7 @@ import { NoteComments, type CommentAnchors, type QuotedBlock } from '../componen
 import { NoteHistory } from '../components/NoteHistory';
 import { DetailState, useDocumentTitle } from '../components/Page';
 import { ShareLinks } from '../components/ShareLinks';
+import { TrashedBanner } from '../components/TrashedBanner';
 import { addressOf, announcePagesChanged, noteHref, noteTitle, type Note, type NoteDetails } from '../notes';
 import { usePageNavigation } from '../page-navigation';
 import { useAllSpaces } from '../spaces';
@@ -65,6 +67,16 @@ export function BoardPage() {
   const details = loaded;
   if (noteHref(details) !== location.pathname) return <Navigate replace to={`${noteHref(details)}${location.search}${location.hash}`} />;
   const space = spaces.data?.find((candidate) => candidate.id === details.spaceId);
+  if (details.trashedAt) {
+    return (
+      <article className="note-page page-enter grid min-w-0 grid-cols-1 gap-8 note-narrow">
+        <h1 className="sr-only">{noteTitle(details)}</h1>
+        <TrashedBanner details={details} onRestored={note.reload} />
+        <p className="note-title m-0">{noteTitle(details)}</p>
+        <BoardPreview boardId={details.id} label={`Preview of ${noteTitle(details)}`} />
+      </article>
+    );
+  }
 
   function save(change: Partial<Note> & { expectedTitle?: string }, fallback: string) {
     return run(async () => {
@@ -154,8 +166,8 @@ export function BoardPage() {
         />
         </CrashBoundary>
       </CommentsPanel>
-      {open === 'share' && <ShareLinks editLinks itemId={details.id} noun="board" onClose={() => setOpen(undefined)} page={noteHref(details)} />}
-      {open === 'history' && <CrashBoundary compact label="History"><NoteHistory editable={details.editable} noteId={details.id} onClose={() => setOpen(undefined)} /></CrashBoundary>}
+      {open === 'share' && <ShareLinks editLinks itemId={details.id} noun="board" onClose={() => setOpen(undefined)} page={noteHref(details)} spaceId={details.spaceId} />}
+      {open === 'history' && <CrashBoundary compact label="History"><NoteHistory editable={details.editable} noteId={details.id} noun="board" onClose={() => setOpen(undefined)} /></CrashBoundary>}
     </div>
   );
 }

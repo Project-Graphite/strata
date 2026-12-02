@@ -5,11 +5,11 @@ import { useAuth } from '../auth';
 import { PageActionsMenu } from '../components/PageActionsMenu';
 import { Drafts } from '../components/Drafts';
 import { ImportPages } from '../components/ImportPages';
-import { useMovePageToTrash } from '../components/MovePageToTrash';
+import { useCanTrash, useMovePageToTrash } from '../components/MovePageToTrash';
 import { NoteMark, NoteTitle } from '../components/NoteMark';
 import { Page } from '../components/Page';
 import { IconSkeleton, RowsSkeleton, useRememberedShape } from '../components/Skeletons';
-import { announcePagesChanged, childPagesPath, nestedUnder, noteEdited, noteHref, noteTitle, onPagesChanged, pageIndent, pagesTabs, type ChildPages, type Note, type PagesSection } from '../notes';
+import { announcePagesChanged, childPagesPath, nestedUnder, noteEdited, noteHref, notesPath, noteTitle, onPagesChanged, pageIndent, pagesTabs, type ChildPages, type Note, type PagesSection } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { Reveal } from '../motion';
 import { useAction } from '../useAction';
@@ -105,7 +105,7 @@ function TreeLevel({ cursor, depth, parentId, spaceId, writable }: { cursor?: st
 
 function PagesTree({ firstRun }: { firstRun: ReactNode }) {
   const { spaceId = null, editable } = useCurrentSpace();
-  const notes = useResource<Note[]>('/me/notes?kind=note', true, { live: ['page-details', 'pages', 'items', 'spaces'] });
+  const notes = useResource<Note[]>(notesPath('note', spaceId), true, { live: ['page-details', 'pages', 'items', 'spaces'] });
   const navigate = useNavigate();
   const [open, setOpen] = useState(() => new Set<string>());
   const [inside, setInside] = useState(false);
@@ -185,7 +185,8 @@ function PagesTree({ firstRun }: { firstRun: ReactNode }) {
 }
 
 function PageSearch({ query }: { query: string }) {
-  const listed = useResource<Note[]>('/me/notes?kind=note', true, { live: ['page-details', 'pages', 'items', 'spaces'] });
+  const { spaceId } = useCurrentSpace();
+  const listed = useResource<Note[]>(notesPath('note', spaceId), true, { live: ['page-details', 'pages', 'items', 'spaces'] });
   const text = query.trim().toLocaleLowerCase();
   const found = listed.data?.filter((note) => noteTitle(note).toLocaleLowerCase().includes(text)) ?? [];
   if (listed.error) return <LoadError error={listed.error} onRetry={listed.reload} />;
@@ -207,8 +208,9 @@ function PageSearch({ query }: { query: string }) {
 }
 
 function NoteList({ firstRun, section }: { firstRun: ReactNode; section: 'quick-notes' }) {
-  const { editable } = useCurrentSpace();
-  const listed = useResource<Note[]>(`/me/notes?kind=${section === 'quick-notes' ? 'quick' : 'note'}`, true, { live: ['page-details', 'pages', 'items', 'spaces'] });
+  const { spaceId } = useCurrentSpace();
+  const canTrash = useCanTrash();
+  const listed = useResource<Note[]>(notesPath(section === 'quick-notes' ? 'quick' : 'note', spaceId), true, { live: ['page-details', 'pages', 'items', 'spaces'] });
   const pages = listed.data ?? [];
   const moveToTrash = useMovePageToTrash(listed.reload, listed.reload);
   const empty = emptyStates[section];
@@ -224,7 +226,7 @@ function NoteList({ firstRun, section }: { firstRun: ReactNode; section: 'quick-
         lead={<NoteMark note={note} />}
         meta={noteEdited(note)}
         title={<NoteTitle note={note} />}
-        trail={<PageActionsMenu note={note} onTrash={editable ? () => moveToTrash(note, nestedUnder(pages, note.id).length) : undefined} />}
+        trail={<PageActionsMenu note={note} onTrash={canTrash(note) ? () => moveToTrash(note, nestedUnder(pages, note.id).length) : undefined} />}
       />,
       ...rows(note.id, depth + 1),
     ]);
