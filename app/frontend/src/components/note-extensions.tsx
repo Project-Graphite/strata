@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Hint, Icon, Kbd, ListItemButton, Paper, type IconName } from '../ui';
-import { Extension, Mark, Node, type ChainedCommands, type Editor } from '@tiptap/core';
+import { Extension, Mark, Node, type Attributes, type ChainedCommands, type Editor } from '@tiptap/core';
 import { isChangeOrigin } from '@tiptap/extension-collaboration';
 import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
 import Highlight from '@tiptap/extension-highlight';
@@ -10,7 +10,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import { Color, TextStyle } from '@tiptap/extension-text-style';
 import UniqueID from '@tiptap/extension-unique-id';
 import StarterKit from '@tiptap/starter-kit';
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { DOMSerializer, type Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import Mention from '@tiptap/extension-mention';
@@ -18,7 +18,7 @@ import { NodeViewWrapper, ReactNodeViewRenderer, ReactRenderer, type NodeViewPro
 import Suggestion, { type SuggestionKeyDownProps, type SuggestionOptions, type SuggestionProps } from '@tiptap/suggestion';
 import { Link } from 'react-router';
 import type { useAuth } from '../auth';
-import { noteTitle, pageHref, type Note } from '../notes';
+import { noteTitle, pageHref, type NoteDetails } from '../notes';
 import { itemHref, itemKindName, type Member } from '../spaces';
 import { useResource } from '../useResource';
 import { BoardPreview } from './BoardPreview';
@@ -407,7 +407,7 @@ function BoardEmbed({ extension, node }: NodeViewProps) {
           </Link>
         </>
       ) : (
-        <Hint>This board is missing</Hint>
+        <Hint>This board is missing.</Hint>
       )}
     </NodeViewWrapper>
   );
@@ -431,12 +431,13 @@ export const BoardEmbedExtension = Node.create({
 });
 
 function PageTitleLink({ pageId }: { pageId: string }) {
-  const page = useResource<Note>(`/notes/${pageId}`, true, { live: ['page-details', 'items'], itemIds: [pageId] });
+  const page = useResource<NoteDetails>(`/notes/${pageId}`, true, { live: ['page-details', 'items'], itemIds: [pageId] });
   if (page.error) return <span className="note-page-link-missing">Page not found</span>;
   return (
     <Link className="note-page-link" contentEditable={false} draggable={false} to={pageHref(pageId)}>
       <NoteMark note={page.data ?? { icon: null, kind: 'note' }} />
       {page.data ? noteTitle(page.data) : 'Loading…'}
+      {page.data?.trashedAt && <span className="note-draft"> (in the trash)</span>}
     </Link>
   );
 }
@@ -555,12 +556,41 @@ export const CommentedBlocks = Extension.create({
 
 const blockTypes = ['paragraph', 'heading', 'blockquote', 'codeBlock', 'callout', 'details', 'table', 'bulletList', 'orderedList', 'taskList', 'listItem', 'taskItem', 'image', 'boardEmbed', 'childPage', 'horizontalRule', 'columns', 'fileAttachment', 'linkCard', 'youtube', 'tableOfContents'];
 
+const OutlinedHeadings = Extension.create({
+  name: 'outlinedHeadings',
+  addProseMirrorPlugins: () => [
+    new Plugin({
+      props: {
+        nodeViews: {
+          heading: (node) => {
+            const rendered = DOMSerializer.renderSpec(document, node.type.spec.toDOM!(node)).dom as HTMLElement;
+            const dom = document.createElement(`h${Math.min(6, Number(node.attrs.level) + 1)}`);
+            for (const { name, value } of rendered.attributes) dom.setAttribute(name, value);
+            dom.dataset.level = String(node.attrs.level);
+            return { dom, contentDOM: dom };
+          },
+        },
+      },
+    }),
+  ],
+});
+
 export function pageContent(request: Request | undefined, noteId: string, peopleSpaceId?: string) {
   return [
     StarterKit.configure({ undoRedo: false, link: { openOnClick: false, autolink: true, protocols: ['https', 'http', 'mailto'] } }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    Highlight.configure({ multicolor: true }),
+    Highlight.extend({
+      addAttributes() {
+        return {
+          color: {
+            ...(this.parent!() as Attributes).color,
+            renderHTML: ({ color }: { color?: string | null }) => (color ? { 'data-color': color, style: `background-color: ${/^#[0-9a-f]{6}$/i.test(color) ? `${color}59` : color}; color: inherit` } : {}),
+          },
+        };
+      },
+    }).configure({ multicolor: true }),
+    OutlinedHeadings,
     TextStyle,
     Color,
     Callout,

@@ -42,7 +42,7 @@ const blockKinds: Record<string, [string, Record<string, unknown>?]> = {
   callout: ['callout'],
 };
 const textColors = [
-  ['Gray', '#8b8b95'],
+  ['Grey', '#8b8b95'],
   ['Red', '#e5736b'],
   ['Orange', '#e0915a'],
   ['Yellow', '#d7b24a'],
@@ -415,6 +415,7 @@ export function CollaborativeEditor({
   const [blockLink, setBlockLink] = useState<string>();
   const [blocked, setBlocked] = useState(true);
   const [embedding, setEmbedding] = useState<Editor>();
+  const [uploading, setUploading] = useState<string>();
   const user = connection.guest ? { id: `guest-${connection.document.clientID}`, displayName: 'Guest' } : auth.user!;
   const handlers = useRef({ addBoard, addPage, copyBlock, insert, insertFiles, onThread });
   handlers.current = { addBoard, addPage, copyBlock, insert, insertFiles, onThread };
@@ -506,17 +507,19 @@ export function CollaborativeEditor({
           show({ message: `${file.name} is over 25 MB.`, tone: 'error' });
           continue;
         }
+        setUploading(file.name);
         try {
           const uploaded = await uploadFile(auth.request, spaceId, file);
           const mimeType = uploaded.file?.mimeType ?? file.type;
           const node = hasPreview(uploaded)
-            ? view.state.schema.nodes.image!.create({ fileId: uploaded.id, alt: file.name })
+            ? view.state.schema.nodes.image!.create({ fileId: uploaded.id, alt: '' })
             : view.state.schema.nodes.fileAttachment!.create({ fileId: uploaded.id, name: file.name, size: uploaded.file?.sizeBytes ?? file.size, mimeType, preview: mimeType === 'application/pdf' });
-          view.dispatch(view.state.tr.replaceSelectionWith(node));
+          if (!view.isDestroyed) view.dispatch(view.state.tr.replaceSelectionWith(node));
         } catch {
           show({ message: `Could not upload ${file.name}.`, tone: 'error' });
         }
       }
+      setUploading(undefined);
     })();
     return true;
   }
@@ -556,6 +559,7 @@ export function CollaborativeEditor({
       )}
       {editable && !blocked && <BlockHandle actions={actions} editor={editor} onComment={onComment} />}
       <PageBlockTarget editor={editor} provider={connection.provider} />
+      {uploading && <p className="m-0 text-small text-muted" role="status">Uploading {uploading}…</p>}
       <EditorContent editor={editor} />
       <LinkActions editor={editor} />
       {blockLink && <Dialog onClose={() => setBlockLink(undefined)} title="Link to block"><div className="mt-5"><Copyable value={blockLink} /></div></Dialog>}
