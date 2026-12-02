@@ -7,7 +7,8 @@ import { NoteTitle } from '../components/NoteMark';
 import { Drafts } from '../components/Drafts';
 import { useCanTrash, useMovePageToTrash } from '../components/MovePageToTrash';
 import { Page } from '../components/Page';
-import { boardsTabs, noteEdited, noteHref, notesPath, noteTitle, type Note } from '../notes';
+import { useSectionTabs } from '../navigation';
+import { noteEdited, noteHref, notesPath, noteTitle, type Note } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -75,7 +76,7 @@ export function BoardsIndex({ section }: { section: 'boards' | 'drafts' }) {
   const creating = useCreateBoard();
 
   return (
-    <Page actions={creating.create && <AddButton disabled={creating.busy} label="New board" large onClick={creating.create} primary />} tabs={boardsTabs(section)} title="Boards">
+    <Page actions={creating.create && <AddButton disabled={creating.busy} label="New board" large onClick={creating.create} primary />} tabs={useSectionTabs('boards')} title="Boards">
       {section === 'drafts' ? <Drafts kind="board" /> : <BoardGrid />}
     </Page>
   );

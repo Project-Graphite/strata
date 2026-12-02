@@ -1,4 +1,4 @@
-import { isAbortError } from './ui';
+import { isAbortError, sentence } from './ui';
 import { apiUrl } from './native-capture';
 
 export class ApiError extends Error {
@@ -7,7 +7,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly retryAfter?: number,
   ) {
-    super(message);
+    super(sentence(message));
   }
 }
 
@@ -91,7 +91,7 @@ export async function apiRequest<T>(
       response.status === 500
         ? undefined
         : Array.isArray(body?.message)
-          ? body.message.map((part) => (/[.!?]$/.test(part) ? part : `${part}.`)).join(' ')
+          ? body.message.map(sentence).join(' ')
           : body?.message;
     throw new ApiError(
       message ?? statusMessages[response.status] ?? `Something went wrong (error ${response.status}). Try again.`,

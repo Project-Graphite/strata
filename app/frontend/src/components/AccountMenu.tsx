@@ -17,9 +17,8 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
         </div>
       }
       items={[
-        { label: 'Settings', href: '/settings' },
-        ...(isAdmin(auth.user) ? [{ label: 'Admin', href: '/admin' }] : []),
-        { label: 'Sign out', onSelect: onSignOut, separated: true },
+        [{ label: 'Settings', href: '/settings' }, ...(isAdmin(auth.user) ? [{ label: 'Admin', href: '/admin' }] : [])],
+        [{ label: 'Sign out', onSelect: onSignOut }],
       ]}
       label="Account"
       trigger={picture ? <img alt="" className="avatar-button-picture" src={picture} /> : displayName.charAt(0).toUpperCase()}

@@ -1,14 +1,31 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import type { IconName, ShellTab, SidebarSection } from './ui';
+import { useLocation } from 'react-router';
+import type { IconName, ShellTab, TabItem } from './ui';
 import { appCatalogue, type AppEntry } from './apps';
+import { spaceHref, type Space } from './spaces';
 
-interface Area {
-  href: string;
+export interface NavNode {
+  id: string;
   label: string;
-  icon: IconName;
+  href: string;
+  icon?: IconName;
+  space?: Space;
+  badge?: number;
+  within?: string[];
+  keep?: string;
+  tab?: false;
+  children?: NavNode[];
+  tree?: { spaceId: string | null; kind: 'note' | 'board'; writable: boolean };
+  add?: { label: string; spaceId: string | null; kind: 'note' | 'board' | 'task' };
 }
 
-const home: Area = { href: '/', label: 'Home', icon: 'home' };
+export interface NavGroup {
+  id: 'yours' | 'spaces' | 'settings';
+  label?: string;
+  nodes: NavNode[];
+}
+
+const home = { href: '/', label: 'Home', icon: 'home' } as const;
 
 const otherAreas = ['/spaces', '/inbox', '/settings', '/admin', '/save', '/more', '/habits'];
 
@@ -25,6 +42,184 @@ export function areaOf(pathname: string) {
   const app = appCatalogue.find((candidate) => [candidate.href, ...(candidate.within ?? [])].some((href) => inside(pathname, href)));
   return app?.href ?? otherAreas.find((href) => inside(pathname, href)) ?? null;
 }
+
+function spaceNode(space: Space, features: string[]): NavNode {
+  const id = `space:${space.id}`;
+  const writable = space.role !== 'viewer';
+  const sections: (NavNode | false)[] = [
+    features.includes('pages') && {
+      id: `${id}:pages`,
+      label: 'Pages',
+      href: spaceHref(space),
+      icon: 'file',
+      tree: { spaceId: space.id, kind: 'note', writable },
+      add: writable ? { label: `Add a page to ${space.name}`, spaceId: space.id, kind: 'note' } : undefined,
+    },
+    features.includes('boards') && {
+      id: `${id}:boards`,
+      label: 'Boards',
+      href: spaceHref(space, 'boards'),
+      icon: 'board',
+      tree: { spaceId: space.id, kind: 'board', writable },
+      add: writable ? { label: `Add a board to ${space.name}`, spaceId: space.id, kind: 'board' } : undefined,
+    },
+    features.includes('tasks') && {
+      id: `${id}:tasks`,
+      label: 'Tasks',
+      href: spaceHref(space, 'tasks'),
+      icon: 'check-mark',
+      add: writable ? { label: `Add a task to ${space.name}`, spaceId: space.id, kind: 'task' } : undefined,
+    },
+    { id: `${id}:members`, label: 'Members', href: spaceHref(space, 'members'), icon: 'users' },
+    { id: `${id}:tags`, label: 'Tags', href: spaceHref(space, 'tags'), icon: 'tag' },
+    { id: `${id}:activity`, label: 'Activity', href: spaceHref(space, 'activity'), icon: 'clock' },
+    space.role === 'owner' && { id: `${id}:settings`, label: 'Settings', href: spaceHref(space, 'settings'), icon: 'settings' },
+  ];
+  return { id, label: space.name, href: spaceHref(space), space, children: sections.filter((section) => section !== false) };
+}
+
+export const spaceSections = (space: Space, features: string[]) => spaceNode(space, features).children!;
+
+export function navigationTree({
+  admin,
+  apps,
+  budgets,
+  dashboards,
+  invitations,
+  pathname = '',
+  spaces,
+}: {
+  admin: boolean;
+  apps: AppEntry[];
+  budgets: boolean;
+  dashboards: { id: string; name: string }[];
+  invitations: number;
+  pathname?: string;
+  spaces: Space[];
+}): NavGroup[] {
+  const features = apps.map((app) => app.key);
+  return [
+    {
+      id: 'yours',
+      nodes: [
+        {
+          id: 'home',
+          ...home,
+          children: dashboards.length > 1 ? dashboards.map((dashboard) => ({ id: `home:${dashboard.id}`, label: dashboard.name, href: `/?d=${dashboard.id}` })) : undefined,
+        },
+        ...apps.map(
+          (app): NavNode => ({
+            id: app.key,
+            label: app.label,
+            href: app.href,
+            icon: app.icon,
+            within: app.within,
+            keep: app.keep,
+            children: app.sections
+              ?.filter((section) => budgets || !section.budgets || inside(pathname, section.href))
+              .map((section) => ({ id: `${app.key}:${section.href}`, label: section.label, href: section.href, tab: section.tab })),
+            ...(app.key === 'pages' && {
+              tree: { spaceId: null, kind: 'note', writable: true },
+              add: { label: 'Add a page', spaceId: null, kind: 'note' },
+            }),
+          }),
+        ),
+        { id: 'habits', label: 'Habits', href: '/habits', icon: 'checklist' },
+      ],
+    },
+    {
+      id: 'spaces',
+      label: 'Spaces',
+      nodes: [
+        ...spaces.filter((space) => !space.archived || inside(pathname, spaceHref(space))).map((space) => spaceNode(space, features)),
+        { id: 'spaces:all', label: 'All spaces', href: '/spaces', icon: 'folder' },
+        { id: 'invitations', label: 'Invitations', href: '/spaces/invitations', icon: 'mail', badge: invitations || undefined },
+      ],
+    },
+    {
+      id: 'settings',
+      nodes: [
+        {
+          id: 'settings',
+          label: 'Settings',
+          href: '/settings',
+          icon: 'settings',
+          children: [
+            ['/settings', 'Profile'],
+            ['/settings/preferences', 'Preferences'],
+            ['/settings/notifications', 'Notifications'],
+            ['/settings/apps', 'Apps'],
+            ['/settings/tags', 'Your tags'],
+            ['/settings/security', 'Security'],
+            ['/settings/developer', 'Developer'],
+            ['/settings/data', 'Your data'],
+            ['/settings/trash', 'Trash'],
+            ['/settings/legal', 'Legal'],
+          ].map(([href, label]) => ({ id: `settings:${href}`, label, href })),
+        },
+        ...(admin ? [{ id: 'admin', label: 'Admin', href: '/admin', icon: 'shield' as const }] : []),
+      ],
+    },
+  ];
+}
+
+function score(node: NavNode, pathname: string, search: string) {
+  const [path, query] = node.href.split('?');
+  const wanted = new URLSearchParams(query);
+  if (query && [...wanted].some(([key, value]) => new URLSearchParams(search).get(key) !== value)) return -1;
+  if (pathname === path) return path.length + (query ? 1 : 0) + 0.5;
+  if (path !== '/' && pathname.startsWith(`${path}/`)) return path.length;
+  return node.within?.some((href) => inside(pathname, href)) ? 0 : -1;
+}
+
+function best(nodes: NavNode[] | undefined, pathname: string, search: string) {
+  let found: NavNode | undefined;
+  let top = -1;
+  for (const node of nodes ?? []) {
+    const value = score(node, pathname, search);
+    if (value > top) {
+      top = value;
+      found = node;
+    }
+  }
+  return found;
+}
+
+export const allNodes = (groups: NavGroup[]) => groups.flatMap((group) => group.nodes);
+
+export function locate(groups: NavGroup[], pathname: string, search: string, override?: string | null) {
+  const nodes = allNodes(groups);
+  const area = (override && nodes.find((node) => node.href === override)) || best(nodes, pathname, search);
+  return { area, section: area && best(area.children, pathname, search) };
+}
+
+export interface Navigation {
+  groups: NavGroup[];
+  area?: NavNode;
+  section?: NavNode;
+  sidebar: boolean;
+}
+
+export const NavigationContext = createContext<Navigation>({ groups: [], sidebar: false });
+
+export const useNavigation = () => useContext(NavigationContext);
+
+export function keptHref(href: string, keep: string | undefined, search: string) {
+  const value = keep && new URLSearchParams(search).get(keep);
+  return value ? `${href}?${new URLSearchParams({ [keep]: value })}` : href;
+}
+
+export function useSectionTabs(id: string, { current }: { current?: string } = {}): TabItem[] | undefined {
+  const { groups, section } = useNavigation();
+  const { pathname, search } = useLocation();
+  const parent = allNodes(groups).find((candidate) => candidate.id === id);
+  const sections = parent?.children ?? groups.find((group) => group.id === id)?.nodes.filter((node) => !node.space);
+  const shown = sections?.filter((child) => child.tab !== false);
+  return sectionTabs(shown, current ?? (section && sections?.includes(section) ? section.href : best(shown, pathname, search)?.href), (target) => keptHref(target, parent?.keep, search));
+}
+
+export const sectionTabs = (sections: NavNode[] | undefined, current: string | undefined, href: (target: string) => string = (target) => target) =>
+  sections && sections.length > 1 ? sections.map((section) => ({ active: section.href === current, href: href(section.href), label: section.label })) : undefined;
 
 function onNavigation(changed: () => void) {
   window.navigation?.addEventListener('currententrychange', changed);
@@ -55,17 +250,6 @@ export function useInArea(area: string | null) {
   }, [area, setArea]);
 }
 
-const toItem = (area: Area, active: string | null) => ({ active: area.href === active, href: area.href, icon: area.icon, label: area.label });
-
-export function sidebarSections(active: string | null, apps: AppEntry[]): SidebarSection[] {
-  return [{ items: [home, ...apps].map((area) => toItem(area, active)) }];
-}
-
-export function moreSections(active: string | null, apps: AppEntry[]): SidebarSection[] {
-  const tabbed = phoneApps(apps);
-  return [{ label: 'Yours', items: apps.filter((app) => !tabbed.includes(app)).map((app) => toItem(app, active)) }];
-}
-
 export function phoneTabBar(active: string | null, apps: AppEntry[]): ShellTab[] {
   const tab = (href: string, label: string, icon: IconName, current: boolean): ShellTab => ({ active: current, href, icon, label });
   const tabbed = phoneApps(apps);
@@ -82,31 +266,11 @@ export function phoneTabBar(active: string | null, apps: AppEntry[]): ShellTab[]
   ];
 }
 
-export function searchableAreas(apps: AppEntry[], admin: boolean): { href: string; label: string; hint?: string }[] {
-  return [
-    { href: home.href, label: home.label, hint: 'Account' },
-    ...apps.map((app) => ({ href: app.href, label: app.label, hint: 'Account' })),
-    ...[
-      { app: 'agenda', href: '/agenda/calendars', label: 'Calendars', hint: 'Agenda' },
-      { app: 'pages', href: '/pages/quick-notes', label: 'Quick notes', hint: 'Pages' },
-      { app: 'spending', href: '/spending/recurring', label: 'Recurring', hint: 'Spending' },
-      { app: 'spending', href: '/spending/budgets', label: 'Budgets', hint: 'Spending' },
-      { app: 'spending', href: '/spending/net-worth', label: 'Net worth', hint: 'Spending' },
-    ].filter((place) => apps.some((app) => app.key === place.app)),
-    { href: '/habits', label: 'Habits', hint: 'Account' },
-    { href: '/spaces', label: 'Spaces' },
-    { href: '/spaces/invitations', label: 'Invitations', hint: 'Spaces' },
-    { href: '/inbox', label: 'Inbox' },
-    { href: '/settings', label: 'Settings' },
-    { href: '/settings/preferences', label: 'Preferences', hint: 'Settings' },
-  { href: '/settings/notifications', label: 'Notifications', hint: 'Settings' },
-  { href: '/settings/apps', label: 'Apps', hint: 'Settings' },
-    { href: '/settings/tags', label: 'Your tags', hint: 'Settings' },
-    { href: '/settings/security', label: 'Security', hint: 'Settings' },
-    { href: '/settings/developer', label: 'Developer', hint: 'Settings' },
-    { href: '/settings/data', label: 'Your data', hint: 'Settings' },
-    { href: '/settings/trash', label: 'Trash', hint: 'Settings' },
-    { href: '/settings/legal', label: 'Legal', hint: 'Settings' },
-    ...(admin ? [{ href: '/admin', label: 'Admin' }] : []),
-  ];
+export function searchEntries(groups: NavGroup[]) {
+  return allNodes(groups).flatMap((node) => [
+    ...(node.space ? [] : [{ href: node.href, id: node.id, label: node.label, hint: undefined as string | undefined }]),
+    ...(node.children ?? [])
+      .filter((child) => child.href !== node.href)
+      .map((child) => ({ href: child.href, id: child.id, label: child.label, hint: node.label })),
+  ]);
 }

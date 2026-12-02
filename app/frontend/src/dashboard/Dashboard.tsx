@@ -7,6 +7,7 @@ import { uploadFile } from '../files';
 import { CrashBoundary } from '../components/CrashBoundary';
 import { FileButton } from '../components/FileButton';
 import { Page, useDocumentTitle } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { colorOptions } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -197,6 +198,7 @@ export function DashboardHome() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const dashboards = useResource<Dashboard[]>('/me/dashboards', true, { live: ['dashboards'] });
+  const tabs = useSectionTabs('home');
   const saving = useAction();
   const wide = useWide();
   const [draft, setDraft] = useState<{ of: string; layout: Layout }>();
@@ -302,9 +304,11 @@ export function DashboardHome() {
           <>
             <ActionsMenu
               items={[
-                { label: 'New dashboard…', onSelect: () => setAdding(true) },
-                { label: 'Reset to a layout…', onSelect: () => setResetting(true) },
-                { label: 'Wall display', separated: true, href: `/wall?d=${current.id}` },
+                [
+                  { label: 'New dashboard…', onSelect: () => setAdding(true) },
+                  { label: 'Reset to a layout…', onSelect: () => setResetting(true) },
+                ],
+                [{ label: 'Wall display', href: `/wall?d=${current.id}` }],
               ]}
               name={current.name}
             />
@@ -312,7 +316,7 @@ export function DashboardHome() {
           </>
         )
       }
-      tabs={dashboards.data.length > 1 ? dashboards.data.map((dashboard) => ({ active: dashboard.id === current.id, href: `/?d=${dashboard.id}`, label: dashboard.name })) : undefined}
+      tabs={tabs?.map((tab) => ({ ...tab, active: tab.href === `/?d=${current.id}` }))}
       title={editing ? name.trim() || current.name : current.name}
       toolbar={<Greeting />}
     >
@@ -345,20 +349,22 @@ export function DashboardHome() {
             const menu = editing && (
               <ActionsMenu
                 items={[
-                  { label: 'Settings', onSelect: () => setSettingsOpen(widget.id) },
-                  ...(wide
-                    ? [
-                        {
-                          label: 'Size',
-                          items: [
-                            ...(widget.x + widget.w < gridColumns ? [{ label: 'Wider', onSelect: () => update(widget.id, { w: widget.w + 1 }) }] : []),
-                            ...(widget.w > minColumns ? [{ label: 'Narrower', onSelect: () => update(widget.id, { w: widget.w - 1 }) }] : []),
-                            ...(widget.h ? [{ label: 'Fit height to content', onSelect: () => update(widget.id, { h: null }) }] : []),
-                          ],
-                        },
-                      ]
-                    : []),
-                  { label: 'Remove', separated: true, onSelect: () => change({ widgets: widgets.filter((shown) => shown.id !== widget.id) }) },
+                  [
+                    { label: 'Settings', onSelect: () => setSettingsOpen(widget.id) },
+                    ...(wide
+                      ? [
+                          {
+                            label: 'Size',
+                            items: [
+                              ...(widget.x + widget.w < gridColumns ? [{ label: 'Wider', onSelect: () => update(widget.id, { w: widget.w + 1 }) }] : []),
+                              ...(widget.w > minColumns ? [{ label: 'Narrower', onSelect: () => update(widget.id, { w: widget.w - 1 }) }] : []),
+                              ...(widget.h ? [{ label: 'Fit height to content', onSelect: () => update(widget.id, { h: null }) }] : []),
+                            ],
+                          },
+                        ]
+                      : []),
+                  ],
+                  [{ label: 'Remove', onSelect: () => change({ widgets: widgets.filter((shown) => shown.id !== widget.id) }) }],
                 ]}
                 name={cardTitle(widget)}
               />

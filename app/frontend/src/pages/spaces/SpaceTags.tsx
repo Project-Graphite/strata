@@ -56,8 +56,8 @@ export function SpaceTags() {
                 editable && (
                   <ActionsMenu
                     items={[
-                      { label: 'Edit', onSelect: () => setEditing(tag) },
-                      { label: 'Delete', onSelect: () => setDeleting(tag), separated: true },
+                      [{ label: 'Edit', onSelect: () => setEditing(tag) }],
+                      [{ label: 'Delete', onSelect: () => setDeleting(tag) }],
                     ]}
                     name={tag.name}
                   />

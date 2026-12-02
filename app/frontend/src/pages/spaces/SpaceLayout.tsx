@@ -7,6 +7,7 @@ import { useAction } from '../../useAction';
 import { CrashBoundary } from '../../components/CrashBoundary';
 import { NotFoundPage } from '../NotFoundPage';
 import { DetailState, Page } from '../../components/Page';
+import { useNavigation, useSectionTabs } from '../../navigation';
 import { IconButtonSkeleton, RowsSkeleton, SkeletonLine, SpaceMarkSkeleton } from '../../components/Skeletons';
 import { InviteToSpaceDialog } from './SpaceInvitations';
 
@@ -14,7 +15,7 @@ interface SpaceOutlet {
   space: Space;
   invite: () => void;
   invited: number;
-  setMenu: (items: NestedMenuItem[]) => void;
+  setMenu: (items: NestedMenuItem[][]) => void;
 }
 
 export function useSpace() {
@@ -43,14 +44,16 @@ export function useSpaceActions(onInvited?: () => void) {
   const [opened, setOpened] = useState<{ action: SpaceAction; space: Space }>();
   const close = () => setOpened(undefined);
 
-  function items(space: Space): NestedMenuItem[] {
+  function items(space: Space): NestedMenuItem[][] {
     const open = (action: SpaceAction) => () => setOpened({ action, space });
-    if (space.role !== 'owner') return [...(canInvite(space) ? [{ label: 'Invite people', onSelect: open('invite') }] : []), { label: 'Leave', onSelect: open('leave') }];
+    if (space.role !== 'owner') return [[...(canInvite(space) ? [{ label: 'Invite people', onSelect: open('invite') }] : []), { label: 'Leave', onSelect: open('leave') }]];
     return [
-      { label: 'Settings', onSelect: () => navigate(spaceHref(space, 'settings')) },
-      { label: 'Invite people', onSelect: open('invite') },
-      { label: 'Leave', onSelect: open('leave') },
-      { label: 'Delete', onSelect: open('delete'), separated: true },
+      [
+        { label: 'Settings', onSelect: () => navigate(spaceHref(space, 'settings')) },
+        { label: 'Invite people', onSelect: open('invite') },
+        { label: 'Leave', onSelect: open('leave') },
+      ],
+      [{ label: 'Delete', onSelect: open('delete') }],
     ];
   }
 
@@ -115,24 +118,12 @@ export function useSpaceActions(onInvited?: () => void) {
 export function SpaceLayout() {
   const { id } = useParams();
   const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
   const spaces = useAllSpaces();
   const [invited, setInvited] = useState(0);
-  const [menu, setMenu] = useState<NestedMenuItem[]>([]);
+  const [menu, setMenu] = useState<NestedMenuItem[][]>([]);
   const actions = useSpaceActions(() => setInvited((current) => current + 1));
   const base = `/spaces/${id}`;
-  const sections = [
-    [`${base}/members`, 'Members'],
-    [`${base}/tags`, 'Tags'],
-    [`${base}/activity`, 'Activity'],
-  ] as const;
-  const tabs = (
-    [
-      [base, 'Pages'],
-      [`${base}/boards`, 'Boards'],
-      [`${base}/tasks`, 'Tasks'],
-    ] as const
-  ).map(([href, label]) => ({ active: pathname === href, href, label }));
+  const tabs = useSectionTabs(useNavigation().area?.id ?? '');
 
   if (spaces.error) return <DetailState resource={spaces} thing="Space" />;
   if (!spaces.data) {
@@ -169,14 +160,11 @@ export function SpaceLayout() {
     <Page
       actions={
         <ActionsMenu
-          items={[
-            ...sections.map(([href, label]) => ({ label, onSelect: () => navigate(href) })),
-            ...[menu, actions.items(space)].flatMap((group) => group.map((item, index) => (index === 0 ? { ...item, separated: true } : item))),
-          ]}
+          items={[...menu, ...actions.items(space)]}
           name={space.name}
         />
       }
-      documentTitle={sections.find(([href]) => pathname === href)?.[1] ?? (pathname === `${base}/settings` ? 'Settings' : space.name)}
+      documentTitle={space.name}
       tabs={tabs}
       title={
         <span className="inline-flex items-center gap-3">

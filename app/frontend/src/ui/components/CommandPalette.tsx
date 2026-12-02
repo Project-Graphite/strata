@@ -78,12 +78,11 @@ export function CommandPalette({
 
   return (
     <MuiDialog
-      aria-label={label}
       disableAutoFocus
       fullWidth
       onClose={onClose}
       open
-      slotProps={{ container: { className: 'items-start' }, paper: { className: 'mt-[12vh]' } }}
+      slotProps={{ container: { className: 'items-start' }, paper: { 'aria-label': label, className: 'mt-[12vh]' } }}
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <span className="text-faint">

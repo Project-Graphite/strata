@@ -17,7 +17,7 @@ export function InboxPage() {
   const inbox = useInbox();
   const [params] = useSearchParams();
   const page = Number(params.get('page')) || 1;
-  const notifications = useResource<ResultPage<InboxNotification>>(`/me/inbox?page=${page}`, true);
+  const notifications = useResource<ResultPage<InboxNotification>>(`/me/inbox?page=${page}`, true, { live: ['inbox'] });
   const action = useAction();
   const [rows] = useRememberedShape('inbox', notifications.data && [notifications.data.results.length], [4]);
 

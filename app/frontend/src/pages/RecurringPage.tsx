@@ -74,7 +74,7 @@ export function RecurringPage() {
       trail={
         <>
           <Amount currency={subscription.currency} minor={subscription.amountMinor} />
-          <ActionsMenu items={[{ label: 'Delete', separated: true, onSelect: () => setDeleting(subscription) }]} name={subscription.name} />
+          <ActionsMenu items={[{ label: 'Delete', onSelect: () => setDeleting(subscription) }]} name={subscription.name} />
         </>
       }
     />

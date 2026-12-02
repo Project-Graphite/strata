@@ -62,7 +62,6 @@ export function MealPlanPage() {
   return (
     <RecipesArea
       menu={plan.data?.some((entry) => entry.recipe) ? [{ label: 'Make a shopping list', onSelect: () => setShopping(true) }] : undefined}
-      tab="plan"
       toolbar={
         <PeriodNav
           onShift={(step) => go({ week: addDays(start, step * 7) })}

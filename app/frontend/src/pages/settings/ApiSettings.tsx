@@ -113,24 +113,26 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
                     {!webhook.active && <Badge>Paused</Badge>}
                     <ActionsMenu
                       items={[
-                        {
-                          label: 'Send a test',
-                          onSelect: () =>
-                            void action.run(async () => {
-                              const sent = await auth.request<{ status: number | null; error: string | null }>(`/me/webhooks/${webhook.id}/ping`, { method: 'POST' });
-                              webhooks.reload();
-                              return sent.error ? `The test failed: ${sent.error}` : `The test was delivered (${sent.status}).`;
-                            }, 'Could not send the test'),
-                        },
-                        {
-                          label: webhook.active ? 'Pause' : 'Resume',
-                          onSelect: () =>
-                            void action.run(async () => {
-                              replace(await auth.request<Webhook>(`/me/webhooks/${webhook.id}`, { method: 'PATCH', body: JSON.stringify({ active: !webhook.active }) }));
-                              return webhook.active ? `Paused the webhook to ${webhook.host}.` : `Resumed the webhook to ${webhook.host}.`;
-                            }, 'Could not change the webhook'),
-                        },
-                        { label: 'Delete', onSelect: () => setRemoving(webhook), separated: true },
+                        [
+                          {
+                            label: 'Send a test',
+                            onSelect: () =>
+                              void action.run(async () => {
+                                const sent = await auth.request<{ status: number | null; error: string | null }>(`/me/webhooks/${webhook.id}/ping`, { method: 'POST' });
+                                webhooks.reload();
+                                return sent.error ? `The test failed: ${sent.error}` : `The test was delivered (${sent.status}).`;
+                              }, 'Could not send the test'),
+                          },
+                          {
+                            label: webhook.active ? 'Pause' : 'Resume',
+                            onSelect: () =>
+                              void action.run(async () => {
+                                replace(await auth.request<Webhook>(`/me/webhooks/${webhook.id}`, { method: 'PATCH', body: JSON.stringify({ active: !webhook.active }) }));
+                                return webhook.active ? `Paused the webhook to ${webhook.host}.` : `Resumed the webhook to ${webhook.host}.`;
+                              }, 'Could not change the webhook'),
+                          },
+                        ],
+                        [{ label: 'Delete', onSelect: () => setRemoving(webhook) }],
                       ]}
                       name={`the webhook to ${webhook.host}`}
                     />

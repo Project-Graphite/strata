@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router';
 import { ActionsMenu, AddButton, Empty, FormDialog, ListRow, LoadError, Placeholder } from '../../ui';
 import { useAuth } from '../../auth';
 import { Page } from '../../components/Page';
+import { useSectionTabs } from '../../navigation';
 import { RowsSkeleton, SpaceMarkSkeleton, useRememberedShape } from '../../components/Skeletons';
-import { NameAndColorFields, nameAndColorFrom, SpaceMark, spaceHref, spaceNameChecks, spacesTabs, useAllSpaces, type Space } from '../../spaces';
+import { NameAndColorFields, nameAndColorFrom, SpaceMark, spaceHref, spaceNameChecks, useAllSpaces, type Space } from '../../spaces';
 import { useAction } from '../../useAction';
 import { useFormErrors } from '../../validation';
 import { spaceDescription, useSpaceActions } from './SpaceLayout';
@@ -50,7 +51,7 @@ export function SpacesPage() {
   const [rows] = useRememberedShape('spaces', spaces.data && [spaces.data.length], [2]);
 
   return (
-    <Page actions={<NewSpace />} tabs={spacesTabs('spaces')} title="Spaces">
+    <Page actions={<NewSpace />} tabs={useSectionTabs('spaces')} title="Spaces">
       {spaces.error ? (
         <LoadError error={spaces.error} onRetry={spaces.reload} />
       ) : !spaces.data ? (

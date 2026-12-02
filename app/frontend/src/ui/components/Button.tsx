@@ -112,12 +112,16 @@ export function IconLink({ badge, icon, label, to }: { badge?: number; icon: Ico
 }
 
 export function TextButton({
+  'aria-controls': ariaControls,
+  'aria-expanded': ariaExpanded,
   danger = false,
   disabled,
   icon,
   label,
   onClick,
 }: {
+  'aria-controls'?: string;
+  'aria-expanded'?: boolean;
   danger?: boolean;
   disabled?: boolean;
   icon?: IconName;
@@ -125,7 +129,16 @@ export function TextButton({
   onClick: () => void;
 }) {
   return (
-    <BaseButton className={`w-fit ${danger ? 'text-danger' : ''}`} disabled={disabled} icon={icon} onClick={onClick} size="small" variant="text">
+    <BaseButton
+      aria-controls={ariaControls}
+      aria-expanded={ariaExpanded}
+      className={`w-fit ${danger ? 'text-danger' : ''}`}
+      disabled={disabled}
+      icon={icon}
+      onClick={onClick}
+      size="small"
+      variant="text"
+    >
       {label}
     </BaseButton>
   );

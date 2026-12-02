@@ -27,7 +27,7 @@ export function FormDialog({
   title: string;
 }) {
   return (
-    <Dialog onClose={onClose} title={title}>
+    <Dialog dismissible={!busy} onClose={onClose} title={title}>
       <form
         className="mt-5 grid min-w-0 grid-cols-1 gap-4"
         noValidate

@@ -277,28 +277,31 @@ export function NotePage() {
       ? [{ label: details.narrow ? 'Use full width' : 'Use narrow width', onSelect: () => save({ narrow: !details.narrow }, () => '', 'Could not change the width') }]
       : []),
   ];
-  const menu: NestedMenuItem[] = [
-    ...(add.length > 0 ? [{ label: 'Add', items: add }] : []),
-    ...(history ? [{ label: 'History', onSelect: () => setOpen('history') }] : []),
-    ...(settings.length > 0 ? [{ label: 'Page settings', items: settings, separated: true }] : []),
-    ...(tools
-      ? [{
-          label: 'Export',
-          items: [
-            {
-              label: 'Markdown',
-              onSelect: () => void run(async () => {
-                const doc = tools.document();
-                const linked = await Promise.all([...new Set(JSON.stringify(doc).match(/(?<="pageId":")[^"]+/g))].map((id) => auth.request<Note>(`/notes/${id}`).then((page) => [id, noteTitle(page)] as const, () => [id, 'Page'] as const)));
-                saveBlob(new Blob([pageMarkdown(doc, { title: noteTitle(details), pageUrl: `${window.location.origin}${noteHref(details)}`, pageTitles: new Map(linked) })], { type: 'text/markdown;charset=utf-8' }), `${noteTitle(details).replace(/[\\/:*?"<>|]+/g, '-')}.md`);
-                return '';
-              }, `Could not export the ${pageNoun(details)}`),
-            },
-            { label: 'Print or PDF', onSelect: () => window.print() },
-          ],
-        }]
-      : []),
-    ...(decorate ? [{ label: 'Move to trash', onSelect: () => moveToTrash(details, children.length), separated: true }] : []),
+  const exported = tools
+    ? [{
+        label: 'Export',
+        items: [
+          {
+            label: 'Markdown',
+            onSelect: () => void run(async () => {
+              const doc = tools.document();
+              const linked = await Promise.all([...new Set(JSON.stringify(doc).match(/(?<="pageId":")[^"]+/g))].map((id) => auth.request<Note>(`/notes/${id}`).then((page) => [id, noteTitle(page)] as const, () => [id, 'Page'] as const)));
+              saveBlob(new Blob([pageMarkdown(doc, { title: noteTitle(details), pageUrl: `${window.location.origin}${noteHref(details)}`, pageTitles: new Map(linked) })], { type: 'text/markdown;charset=utf-8' }), `${noteTitle(details).replace(/[\\/:*?"<>|]+/g, '-')}.md`);
+              return '';
+            }, `Could not export the ${pageNoun(details)}`),
+          },
+          { label: 'Print or PDF', onSelect: () => window.print() },
+        ],
+      }]
+    : [];
+  const menu: NestedMenuItem[][] = [
+    [
+      ...(add.length > 0 ? [{ label: 'Add', items: add }] : []),
+      ...(history ? [{ label: 'History', onSelect: () => setOpen('history') }] : []),
+      ...(settings.length > 0 ? [] : exported),
+    ],
+    settings.length > 0 ? [{ label: 'Page settings', items: settings }, ...exported] : [],
+    decorate ? [{ label: 'Move to trash', onSelect: () => moveToTrash(details, children.length) }] : [],
   ];
 
   return (
@@ -339,7 +342,7 @@ export function NotePage() {
           {details.spaceId && <WatchButton itemId={details.id} />}
           {pageOnly && (!owned || details.permissions.comment) && <CommentsButton count={threads} onClick={() => setPanelOpen(!panelOpen)} open={panelOpen} />}
           {details.permissions.share && <IconButton icon="link" label="Share" onClick={() => setOpen('share')} />}
-          {menu.length > 0 && <NestedMenu items={menu} label={`${noteTitle(details)} actions`} trigger={<Icon name="more" size={18} />} triggerClassName="toolbar-button page-menu-button" triggerLabel={`Actions for ${noteTitle(details)}`} />}
+          {menu.flat().length > 0 && <NestedMenu items={menu} label={`${noteTitle(details)} actions`} trigger={<Icon name="more" size={18} />} triggerClassName="toolbar-button page-menu-button" triggerLabel={`Actions for ${noteTitle(details)}`} />}
         </div>
         {pageOnly && details.editable && (!details.icon || (coverable && !details.cover)) && (
           <div className="note-title-extras">

@@ -97,7 +97,7 @@ function SaveShared() {
   }
 
   useEffect(() => {
-    void readShare().then(setShared);
+    void readShare().then(setShared, () => setShared(null));
   }, []);
 
   useEffect(() => {
@@ -135,7 +135,7 @@ function SaveShared() {
     );
   }
   const title = suggestedTitle(shared);
-  const noSpace = !editable && <Banner tone="danger">You can only view this space, so there is nowhere to save this.</Banner>;
+  const noSpace = !editable && <Banner tone="danger">You can only view this space, so you can’t add tasks to it.</Banner>;
 
   if (link) {
     return (
@@ -204,7 +204,7 @@ function SaveShared() {
         }}
       >
         {noSpace}
-        {(title || shared.files.length === 0) && (
+        {editable && (title || shared.files.length === 0) && (
           <TextField defaultValue={title} label={shared.files.length ? 'Also add a task (optional)' : 'Task'} maxLength={200} {...form.field('title')} />
         )}
         {shared.files.length > 0 && (
@@ -219,7 +219,7 @@ function SaveShared() {
         )}
         <DialogActions>
           <Button disabled={saving.busy} label="Discard" large onClick={() => void discard()} />
-          <Button disabled={saving.busy || !editable} label={saving.busy ? 'Saving…' : 'Save'} large primary submit />
+          <Button disabled={saving.busy || (!editable && shared.files.length === 0)} label={saving.busy ? 'Saving…' : 'Save'} large primary submit />
         </DialogActions>
       </form>
     </Page>

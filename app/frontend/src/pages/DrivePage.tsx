@@ -4,10 +4,11 @@ import { Empty, FormDialog, Icon, IconButton, LoadError, Placeholder, TextField 
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { connectGoogle, googleAllowed, pickDriveFiles, type GoogleStatus } from '../google';
-import { filesTabs, saveBlob, uploadFiles, type DriveEntry, type DriveListing } from '../files';
+import { saveBlob, uploadFiles, type DriveEntry, type DriveListing } from '../files';
 import { FileBrowser, type BrowserSort } from '../components/FileBrowser';
 import { FileButton } from '../components/FileButton';
 import { Page } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { ShareLinks } from '../components/ShareLinks';
 import { IconSkeleton, RowsSkeleton } from '../components/Skeletons';
 import { useAction } from '../useAction';
@@ -213,7 +214,7 @@ export function DrivePage() {
           </>
         )
       }
-      tabs={filesTabs('files')}
+      tabs={useSectionTabs('files')}
       title="Files"
     >
       <div
@@ -266,11 +267,13 @@ export function DrivePage() {
               const own = ownEntries(selection);
               const managed = !spaceId && own.length === selection.length;
               return [
-                ...(managed && selection.length === 1 ? [{ icon: 'link' as const, label: 'Share', onSelect: () => setDialog({ kind: 'share', entry: selection[0]! }) }] : []),
-                ...(own.some((entry) => entry.kind === 'file') ? [{ icon: 'download' as const, label: 'Download', onSelect: () => download(own) }] : []),
-                ...(managed && selection.length === 1 ? [{ label: 'Rename', onSelect: () => setDialog({ kind: 'rename', entry: selection[0]! }) }] : []),
-                ...(managed ? [{ icon: 'folder' as const, label: 'Move to…', onSelect: () => setDialog({ kind: 'move', entries: selection }) }] : []),
-                ...(writable && own.length > 0 ? [{ icon: 'trash' as const, label: 'Move to trash', separated: true, onSelect: () => trash(own) }] : []),
+                [
+                  ...(managed && selection.length === 1 ? [{ icon: 'link' as const, label: 'Share', onSelect: () => setDialog({ kind: 'share', entry: selection[0]! }) }] : []),
+                  ...(own.some((entry) => entry.kind === 'file') ? [{ icon: 'download' as const, label: 'Download', onSelect: () => download(own) }] : []),
+                  ...(managed && selection.length === 1 ? [{ label: 'Rename', onSelect: () => setDialog({ kind: 'rename', entry: selection[0]! }) }] : []),
+                  ...(managed ? [{ icon: 'folder' as const, label: 'Move to…', onSelect: () => setDialog({ kind: 'move', entries: selection }) }] : []),
+                ],
+                writable && own.length > 0 ? [{ icon: 'trash' as const, label: 'Move to trash', onSelect: () => trash(own) }] : [],
               ];
             }}
             onDelete={trash}

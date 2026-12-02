@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react';
-import { ActionsMenu, Button, ContextMenu, Dialog, DialogActions, FilterMenu, Hint, Icon, IconButton, NestedMenu, Tip, type FilterGroup, type IconName, type NestedMenuItem } from '../ui';
+import { ActionsMenu, Button, ContextMenu, Dialog, DialogActions, FilterMenu, Hint, Icon, IconButton, NestedMenu, Tip, type FilterGroup, type IconName, type MenuItems, type NestedMenuItem } from '../ui';
 import { FilePreview, fileSize, previewable } from '../files';
 import { formatMoment } from '../time';
 import { CrashBoundary } from './CrashBoundary';
@@ -83,7 +83,7 @@ export function FileBrowser<T extends BrowserEntry>({
   backgroundMenu?: NestedMenuItem[];
   idle?: ReactNode;
   label: string;
-  menu: (selection: T[]) => BrowserAction[];
+  menu: (selection: T[]) => BrowserAction[][];
   onDelete?: (selection: T[]) => void;
   onDownload: (files: T[]) => void;
   onOpenFolder?: (folder: T) => void;
@@ -96,14 +96,17 @@ export function FileBrowser<T extends BrowserEntry>({
   const anchor = useRef<string>(undefined);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [box, setBox] = useState<{ left: number; top: number; width: number; height: number }>();
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: NestedMenuItem[] }>();
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: MenuItems }>();
   const [preview, setPreview] = useState<T>();
   const ordered = sections.map((section) => ({ ...section, entries: [...section.entries].sort(compareEntries(sort)) }));
   const flat = ordered.flatMap((section) => section.entries);
   const chosen = flat.filter((entry) => selected.has(entry.id));
 
   const open = (entry: T) => (entry.kind === 'folder' ? onOpenFolder?.(entry) : setPreview(entry));
-  const actions = (selection: T[]): BrowserAction[] => [...(selection.length === 1 ? [{ label: 'Open', onSelect: () => open(selection[0]!) }] : []), ...menu(selection)];
+  const actions = (selection: T[]): BrowserAction[][] => {
+    const [first = [], ...rest] = menu(selection);
+    return [[...(selection.length === 1 ? [{ label: 'Open', onSelect: () => open(selection[0]!) }] : []), ...first], ...rest];
+  };
 
   function select(ids: string[], from?: T) {
     setSelected(new Set(ids));
@@ -179,7 +182,7 @@ export function FileBrowser<T extends BrowserEntry>({
     window.addEventListener('pointerup', stop);
   }
 
-  const quick = actions(chosen).filter((action): action is BrowserAction & { icon: IconName; onSelect: () => void } => Boolean(action.icon) && 'onSelect' in action);
+  const quick = actions(chosen).flat().filter((action): action is BrowserAction & { icon: IconName; onSelect: () => void } => Boolean(action.icon) && 'onSelect' in action);
 
   return (
     <>

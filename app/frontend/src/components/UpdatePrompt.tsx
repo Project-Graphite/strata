@@ -12,13 +12,15 @@ export function UpdatePrompt() {
       if (worker && serviceWorker.controller) setWaiting(worker);
     };
     const registered = serviceWorker.register('/sw.js');
-    void registered.then((registration) => {
-      offer(registration.waiting);
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        installing?.addEventListener('statechange', () => installing.state === 'installed' && offer(installing));
-      });
-    });
+    registered
+      .then((registration) => {
+        offer(registration.waiting);
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          installing?.addEventListener('statechange', () => installing.state === 'installed' && offer(installing));
+        });
+      })
+      .catch(() => undefined);
     const checkForUpdate = () => {
       if (document.visibilityState === 'visible') registered.then((registration) => registration.update()).catch(() => undefined);
     };
@@ -33,7 +35,7 @@ export function UpdatePrompt() {
 
   if (!waiting) return null;
   return (
-    <div className="snackbar-region" role="status">
+    <div className="snackbar-region update-prompt" role="status">
       <SnackbarContent
         action={
           <PlainButton

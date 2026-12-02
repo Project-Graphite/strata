@@ -2,7 +2,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
 import { appCatalogue, enabledApps, orderedApps } from '../../frontend/src/apps';
-import { moreSections, phoneTabBar, searchableAreas, sidebarSections } from '../../frontend/src/navigation';
+import { navigationTree, phoneTabBar, searchEntries } from '../../frontend/src/navigation';
 import { moved } from '../../frontend/src/reorder';
 import { UpdateProfileDto } from '../src/users/dto/users.dto';
 
@@ -24,10 +24,10 @@ describe('app order', () => {
 
   it('drives the sidebar, phone tabs, More page and search from the same order', () => {
     const apps = enabledApps(user);
-    expect(sidebarSections(null, apps)[0]!.items.map((item) => item.href)).toEqual(['/', '/spending', '/pages', '/agenda', '/tasks', '/files']);
+    const groups = navigationTree({ admin: false, apps, budgets: true, dashboards: [], invitations: 0, spaces: [] });
+    expect(groups[0]!.nodes.map((node) => node.href)).toEqual(['/', '/spending', '/pages', '/agenda', '/tasks', '/files', '/habits']);
     expect(phoneTabBar(null, apps).map((tab) => tab.href)).toEqual(['/', '/spending', '/pages', '/spaces', '/more']);
-    expect(moreSections(null, apps)[0]!.items.map((item) => item.href)).toEqual(['/agenda', '/tasks', '/files']);
-    expect(searchableAreas(apps, false).slice(1, 6).map((area) => area.href)).toEqual(['/spending', '/pages', '/agenda', '/tasks', '/files']);
+    expect(searchEntries(groups).filter((entry) => !entry.hint).slice(1, 6).map((entry) => entry.href)).toEqual(['/spending', '/pages', '/agenda', '/tasks', '/files']);
   });
 
   it('accepts only known apps, once each, as an order', async () => {

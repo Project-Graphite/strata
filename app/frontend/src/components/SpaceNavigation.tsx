@@ -1,31 +1,35 @@
 import { Fragment, useContext } from 'react';
 import { Icon, Menu, Skeleton, Tip, useLink } from '../ui';
 import { useLocation, useNavigate } from 'react-router';
-import { appCatalogue } from '../apps';
 import { collapseCrumbs } from '../breadcrumbs';
 import { HeaderTitleContext } from '../header-title';
+import { allNodes, useNavigation } from '../navigation';
 import { noteAddress, noteHref, noteTitle, pageHref } from '../notes';
 import { usePageNavigation } from '../page-navigation';
 import { findSpace, spaceHref, useAllSpaces, useCurrentSpace } from '../spaces';
 
-const areaNames: Record<string, string> = { '/': 'Home', '/spaces': 'Spaces', '/inbox': 'Inbox', '/settings': 'Settings', '/admin': 'Admin', '/save': 'Save', '/more': 'More' };
+const areaNames: Record<string, string> = { '/inbox': 'Inbox', '/save': 'Save', '/more': 'More' };
 
 export function SpaceNavigation({ active }: { active: string | null }) {
   const spaces = useAllSpaces();
   const { space } = useCurrentSpace();
+  const { groups, area, section } = useNavigation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const CrumbLink = useLink();
-  const heading =useContext(HeaderTitleContext)?.title;
+  const heading = useContext(HeaderTitleContext)?.title;
   const [currentPage] = usePageNavigation();
   const page = currentPage && pathname === noteHref(currentPage) ? currentPage : undefined;
   const home = space ?? findSpace(spaces.data, page?.spaceId ?? undefined);
-  const root = home ? { href: spaceHref(home), label: home.name } : (appCatalogue.find((app) => app.href === active) ?? { href: active ?? '/', label: areaNames[active ?? '/'] ?? 'Overview' });
+  const spaceNode = home && allNodes(groups).find((node) => node.id === `space:${home.id}`);
+  const rootNode = spaceNode ?? area;
+  const root = home ? { href: spaceHref(home), label: home.name } : rootNode ? { href: rootNode.href, label: rootNode.label } : { href: active ?? '/', label: areaNames[active ?? '/'] ?? 'Home' };
+  const sectionNode = page && spaceNode ? spaceNode.children?.find((node) => node.id === `${spaceNode.id}:${page.kind === 'board' ? 'boards' : 'pages'}`) : rootNode === area ? section : undefined;
+  const sectionCrumb = sectionNode && sectionNode.href !== root.href ? [{ href: sectionNode.href, label: sectionNode.label }] : [];
   const current = heading?.pathname === pathname ? heading : undefined;
-  const parents = page?.path.map((parent) => ({ href: pageHref(noteAddress(parent)), label: parent.title || 'Untitled' })) ?? (current?.back && current.back.to !== root.href ? [{ href: current.back.to, label: current.back.label }] : []);
-  const title = page ? noteTitle(page) : /^\/(?:pages\/(?!quick-notes$|journal$)|boards\/)[^/]+$/.test(pathname) ? undefined : current?.title !== root.label && current?.title !== space?.name ? current?.title : undefined;
-  const tab = !page && current?.tab && current.tab.href !== root.href && current.tab.label !== title ? current.tab : undefined;
-  const { shown, hidden } = collapseCrumbs([root, ...parents, ...(title ? [{ label: title }] : []), ...(tab ? [tab] : []), ...(current?.subpage ? [{ label: current.subpage }] : [])]);
+  const parents = page?.path.map((parent) => ({ href: pageHref(noteAddress(parent)), label: parent.title || 'Untitled' })) ?? (current?.back && current.back.to !== root.href && current.back.to !== sectionNode?.href ? [{ href: current.back.to, label: current.back.label }] : []);
+  const title = page ? noteTitle(page) : /^\/(?:pages|boards)\/(?!quick-notes$|drafts$)[^/]+$/.test(pathname) ? undefined : current?.title !== root.label && current?.title !== sectionNode?.label ? current?.title : undefined;
+  const { shown, hidden } = collapseCrumbs([root, ...sectionCrumb, ...parents, ...(title ? [{ label: title }] : []), ...(current?.subpage ? [{ label: current.subpage }] : [])]);
   const currentCrumb = shown.at(-1)!;
   if (spaces.loading) return <nav aria-label="Breadcrumb" className="space-navigation"><Skeleton className="h-8 w-36 max-w-full rounded-field" /></nav>;
   return (

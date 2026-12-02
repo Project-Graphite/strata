@@ -60,8 +60,8 @@ export function HabitsPage() {
               actions={
                 <ActionsMenu
                   items={[
-                    { label: 'Edit', onSelect: () => setEditing(habit) },
-                    { label: 'Delete', onSelect: () => setDeleting(habit), separated: true },
+                    [{ label: 'Edit', onSelect: () => setEditing(habit) }],
+                    [{ label: 'Delete', onSelect: () => setDeleting(habit) }],
                   ]}
                   name={habit.name}
                 />

@@ -63,7 +63,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
         <p className="m-0 text-muted">
           Sign-in and account security events also store the browser family, such as Firefox, and a
           hash of the network address made with a secret salt, never the address itself. The
-          server's logs of sign-in requests and refused requests record the same two things.
+          server’s logs of sign-in requests and refused requests record the same two things.
         </p>
       </Section>
       <Section level={level} title="Who can see it">
@@ -80,7 +80,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       </Section>
       <Section level={level} title="The Android app">
         <p className="m-0 text-muted">
-          The app reads transaction messages through Android's notification access. It looks only at
+          The app reads transaction messages through Android’s notification access. It looks only at
           notifications from the bank, wallet and payment apps you switch on, and at texts from the
           senders you list. Everything else is ignored, and nothing is read until you connect the
           phone and choose at least one app or sender.
@@ -90,7 +90,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
           waiting for a connection stay in encrypted storage on the phone.
         </p>
         <p className="m-0 text-muted">
-          The app from Strata's GitHub releases can also read past texts from your listed senders,
+          The app from Strata’s GitHub releases can also read past texts from your listed senders,
           up to 90 days back, but only after you allow SMS access and ask it to. The Google Play
           edition never asks for SMS access.
         </p>
@@ -103,7 +103,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       <Section level={level} title="Captured messages">
         <p className="m-0 text-muted">
           The text of each message is encrypted before it is stored, with a key kept outside the
-          database. The details read from it, such as the amount, the merchant and a card's last four
+          database. The details read from it, such as the amount, the merchant and a card’s last four
           digits, are encrypted the same way while the message is kept; messages stored by earlier
           versions with these details in the clear are encrypted by a background task. Once a
           message becomes a transaction, those details are stored with your spending like anything
@@ -126,7 +126,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
         <p className="m-0 text-muted">
           Sign-in cookies last 30 days and phone connections 90 days. The security log keeps sign-in
           and account security events for 365 days and other events for 90 days. When an account
-          is deleted, a note of the deletion with the account's internal id, the hashed address and
+          is deleted, a note of the deletion with the account’s internal id, the hashed address and
           the browser family is kept for 365 days. Captured message text is deleted after 90 days,
           and anything in the trash is deleted for good after 30 days. What you add stays until you
           delete it or your account.
@@ -135,23 +135,23 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       <Section level={level} title="Google">
         <p className="m-0 text-muted">
           Strata asks for each Google permission only when you use the feature that needs it.
-          Signing in with Google gives Strata your Google account's id, name and email address,
+          Signing in with Google gives Strata your Google account’s id, name and email address,
           used only to sign you in. With Google Calendar, Strata lists your calendars so you can
           choose which to sync, reads the events in the ones you choose to show them in your Agenda,
           and writes the events you create, change or delete in Strata to the Google calendar you pick
-          for new events. With Google Drive, Strata opens only the files you pick in Google's
+          for new events. With Google Drive, Strata opens only the files you pick in Google’s
           file picker and copies them into your Strata files.
         </p>
         <p className="m-0 text-muted">
-          Google's access key is stored encrypted. Events and files brought in from Google are
+          Google’s access key is stored encrypted. Events and files brought in from Google are
           kept like anything else you add. Strata never shares, sells or uses Google data for ads,
           and no person reads it unless you ask, it is needed for security, or the law requires it.
-          Unlinking Google in Settings, Security, or deleting your account revokes Strata's
+          Unlinking Google in Settings, Security, or deleting your account revokes Strata’s
           access and moves the events it brought in from Google to the trash; files you imported stay
-          until you delete them. You can also remove Strata's access from your Google Account.
+          until you delete them. You can also remove Strata’s access from your Google Account.
         </p>
         <p className="m-0 text-muted">
-          Strata's use and transfer to any other app of information received from Google APIs
+          Strata’s use and transfer to any other app of information received from Google APIs
           will adhere to the{' '}
           <External href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</External>,
           including the Limited Use requirements.
@@ -160,13 +160,13 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       <Section level={level} title="Other services">
         <p className="m-0 text-muted">
           There are no ads, no analytics and no tracking cookies. The only third-party script is
-          Google's file picker, which loads when you choose to import from Google Drive. Email is
+          Google’s file picker, which loads when you choose to import from Google Drive. Email is
           sent through an SMTP provider.
         </p>
         <p className="m-0 text-muted">
           When error reporting is switched on, an unexpected server error sends a report to Sentry
           with the error, the address that failed without its query string, the request headers
-          without cookies or sign-in tokens, a request id and your account's internal id. It never
+          without cookies or sign-in tokens, a request id and your account’s internal id. It never
           includes your email address, what you sent or anything you have written.
         </p>
       </Section>
