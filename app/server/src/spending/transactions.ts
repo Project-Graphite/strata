@@ -36,6 +36,7 @@ export function transactionsWhere(userId: string, query: Omit<TransactionsDto, '
     ...(query.category ? { category: query.category, direction: { in: ['spent', 'refund'] } } : {}),
     ...(query.kind ? { kind: query.kind } : {}),
     ...(query.direction ? { direction: query.direction } : {}),
+    ...(query.from || query.until ? { spentOn: { gte: query.from ? dateValue(query.from) : undefined, lte: query.until ? dateValue(query.until) : undefined } } : {}),
     ...(query.min !== undefined || query.max !== undefined ? { amountMinor: { gte: query.min, lte: query.max } } : {}),
     ...(search
       ? {

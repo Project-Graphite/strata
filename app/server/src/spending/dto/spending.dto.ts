@@ -207,6 +207,14 @@ export class TransactionsDto {
   @Type(() => Number)
   @AmountMinor(moneyCapMinor)
   max?: number;
+
+  @IsOptional()
+  @DayText()
+  from?: string;
+
+  @IsOptional()
+  @DayText()
+  until?: string;
 }
 
 export class ExpenseIdsDto {

@@ -51,6 +51,15 @@ describe('Transactions list', () => {
     expect(transactionsWhere('user', { direction: 'received', kind: 'salary' })).toEqual({ userId: 'user', trashedAt: null, direction: 'received', kind: 'salary' });
   });
 
+  it('keeps to the days of a period, inclusive at both ends', () => {
+    expect(transactionsWhere('user', { from: '2026-10-25', until: '2026-11-24' })).toEqual({
+      userId: 'user',
+      trashedAt: null,
+      spentOn: { gte: new Date('2026-10-25T00:00:00.000Z'), lte: new Date('2026-11-24T00:00:00.000Z') },
+    });
+    expect(transactionsWhere('user', { until: '2026-11-24' })).toEqual({ userId: 'user', trashedAt: null, spentOn: { gte: undefined, lte: new Date('2026-11-24T00:00:00.000Z') } });
+  });
+
   it('walks the balance back from the current one, newest first', () => {
     const flows = [
       { id: 'coffee', amountMinor: 5000, currency: 'EGP', direction: 'spent', accountId: 'cib', toAccountId: null },
@@ -68,6 +77,8 @@ describe('Transactions list', () => {
     expect(await problems(TransactionsDto, { limit: '500' })).toEqual(['Load at most 200 transactions at a time.']);
     expect(await problems(TransactionsDto, { card: '45' })).toEqual(['A card ending is its last 4 digits.']);
     expect(await problems(TransactionsDto, { kind: 'gift' })).toEqual(['Choose a kind of transaction from the list.']);
+    expect(await problems(TransactionsDto, { from: '2026-10-25', until: '2026-11-24' })).toEqual([]);
+    expect(await problems(TransactionsDto, { from: '25/10/2026' })).toEqual(['Dates look like 2026-10-31.']);
     expect(await problems(UpdateExpensesDto, { ids: [], category: 'groceries' })).toEqual(['Choose at least one transaction.']);
     expect(await problems(UpdateExpensesDto, { ids: ['nope'], accountId: null })).toEqual(['Choose transactions from the list.']);
     expect(await problems(UpdateExpensesDto, { ids: ['5d1f3c8e-2f1a-4c55-9b61-0d6f5a6c2e11'], accountId: null })).toEqual([]);
