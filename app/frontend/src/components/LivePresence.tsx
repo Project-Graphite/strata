@@ -62,7 +62,7 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
                   lead={<UserAvatar name={person.name} present={person.activity !== 'idle'} size="md" userId={accountOf(person)} />}
                   meta={[person.guest ? 'Guest' : person.link ? 'Through a link' : 'Member', person.access === 'edit' ? 'Can edit' : 'Can view', { reading: 'Reading', editing: 'Editing', idle: 'Idle' }[person.activity]].join(' · ')}
                   title={person.name}
-                  trail={items.flat().length > 0 &&<ActionsMenu items={items} name={person.name} />}
+                  trail={items.flat().length > 0 && <ActionsMenu items={items} name={person.name} />}
                 />
               );
             })}
