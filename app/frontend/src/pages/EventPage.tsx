@@ -46,7 +46,7 @@ export function EventPage() {
       actions={
         editable && (
           <>
-            <ActionsMenu items={[{ label: 'Move to trash', separated: true, onSelect: () => trash(details) }]} name={details.title} />
+            <ActionsMenu items={[{ label: 'Move to trash', onSelect: () => trash(details) }]} name={details.title} />
             <AddButton icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
           </>
         )

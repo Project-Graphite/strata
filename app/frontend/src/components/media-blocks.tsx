@@ -176,8 +176,8 @@ function StoredImage({ editor, node, selected, updateAttributes }: NodeViewProps
               <NestedMenu
                 align="start"
                 items={[
-                  ...imageSizes.map(([size, label]) => ({ label, selected: width === size, onSelect: () => updateAttributes({ width: size }) })),
-                  { label: 'Original size', selected: width === null, separated: true, onSelect: () => updateAttributes({ width: null }) },
+                  imageSizes.map(([size, label]) => ({ label, selected: width === size, onSelect: () => updateAttributes({ width: size }) })),
+                  [{ label: 'Original size', selected: width === null, onSelect: () => updateAttributes({ width: null }) }],
                 ]}
                 label="Size"
                 trigger={<ExpandGlyph />}

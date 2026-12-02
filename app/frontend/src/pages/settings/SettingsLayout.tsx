@@ -5,6 +5,7 @@ import { ListRow } from '../../ui';
 import { CrashBoundary } from '../../components/CrashBoundary';
 import { Page } from '../../components/Page';
 import { SkeletonLine } from '../../components/Skeletons';
+import { useNavigation, useSectionTabs } from '../../navigation';
 
 export interface Me {
   id: string;
@@ -32,19 +33,6 @@ export interface TwoStepStatus {
   recoveryCodesLeft: number;
 }
 
-const tabs = [
-  ['/settings', 'Profile'],
-  ['/settings/preferences', 'Preferences'],
-  ['/settings/notifications', 'Notifications'],
-  ['/settings/apps', 'Apps'],
-  ['/settings/tags', 'Tags'],
-  ['/settings/security', 'Security'],
-  ['/settings/developer', 'Developer'],
-  ['/settings/data', 'Your data'],
-  ['/settings/trash', 'Trash'],
-  ['/settings/legal', 'Legal'],
-] as const;
-
 export const legalPages = { terms: 'Terms', privacy: 'Privacy', licenses: 'Licences', support: 'Support' };
 
 export function SettingsRows({ children }: { children: ReactNode }) {
@@ -68,11 +56,11 @@ export function SettingsLayout() {
   return (
     <Page
       subpage={legalPages[pathname.split('/settings/legal/')[1] as keyof typeof legalPages]}
-      tabs={tabs.map(([href, label]) => ({ active: pathname === href || (href === '/settings/legal' && pathname.startsWith(`${href}/`)), href, label }))}
+      tabs={useSectionTabs('settings')}
       title="Settings"
     >
       <div className="settings-tab">
-        <CrashBoundary label={tabs.find(([href]) => href === pathname)?.[1]} resetKey={pathname}>
+        <CrashBoundary label={useNavigation().section?.label} resetKey={pathname}>
           <Outlet />
         </CrashBoundary>
       </div>

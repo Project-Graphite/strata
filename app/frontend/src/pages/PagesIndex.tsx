@@ -8,8 +8,9 @@ import { ImportPages } from '../components/ImportPages';
 import { useCanTrash, useMovePageToTrash } from '../components/MovePageToTrash';
 import { NoteMark, NoteTitle } from '../components/NoteMark';
 import { Page } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { IconSkeleton, RowsSkeleton, useRememberedShape } from '../components/Skeletons';
-import { announcePagesChanged, childPagesPath, nestedUnder, noteEdited, noteHref, notesPath, noteTitle, onPagesChanged, pageIndent, pagesTabs, type ChildPages, type Note, type PagesSection } from '../notes';
+import { announcePagesChanged, childPagesPath, nestedUnder, noteEdited, noteHref, notesPath, noteTitle, onPagesChanged, pageIndent, type ChildPages, type Note, type PagesSection } from '../notes';
 import { homePath, useCurrentSpace } from '../spaces';
 import { Reveal } from '../motion';
 import { useAction } from '../useAction';
@@ -289,7 +290,7 @@ export function PagesIndex({ section }: { section: PagesSection }) {
           </>
         )
       }
-      tabs={pagesTabs(section)}
+      tabs={useSectionTabs('pages')}
       title="Pages"
       toolbar={
         section === 'pages' && (

@@ -538,17 +538,21 @@ function ReviewCard({
           <span className="ms-auto">
             <ActionsMenu
               items={[
-                { label: 'Edit and add', onSelect: () => onEdit(false) },
-                { label: 'Report parsing', onSelect: () => onEdit(true) },
-                { label: 'Ignore', separated: true, onSelect: () => onIgnore() },
-                {
-                  label: 'Always ignore',
-                  items: [
-                    ...(suggested.merchant ? [{ label: suggested.merchant, onSelect: () => onIgnore('merchant') }] : []),
-                    ...(suggested.cardDigits ? [{ label: `Card •••• ${suggested.cardDigits}`, onSelect: () => onIgnore('card') }] : []),
-                    { label: message.sender, onSelect: () => onIgnore('sender') },
-                  ],
-                },
+                [
+                  { label: 'Edit and add', onSelect: () => onEdit(false) },
+                  { label: 'Report parsing', onSelect: () => onEdit(true) },
+                ],
+                [
+                  { label: 'Ignore', onSelect: () => onIgnore() },
+                  {
+                    label: 'Always ignore',
+                    items: [
+                      ...(suggested.merchant ? [{ label: suggested.merchant, onSelect: () => onIgnore('merchant') }] : []),
+                      ...(suggested.cardDigits ? [{ label: `Card •••• ${suggested.cardDigits}`, onSelect: () => onIgnore('card') }] : []),
+                      { label: message.sender, onSelect: () => onIgnore('sender') },
+                    ],
+                  },
+                ],
               ]}
               name={name}
             />
@@ -797,8 +801,8 @@ function CategoryRows({
                   {onEdit && onDelete && (
                     <ActionsMenu
                       items={[
-                        { label: 'Edit budget', onSelect: () => onEdit(row.category) },
-                        { label: 'Delete', separated: true, onSelect: () => onDelete(row.category) },
+                        [{ label: 'Edit budget', onSelect: () => onEdit(row.category) }],
+                        [{ label: 'Delete', onSelect: () => onDelete(row.category) }],
                       ]}
                       name={name}
                     />

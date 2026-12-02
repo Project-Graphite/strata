@@ -556,9 +556,7 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
       },
     ],
     bar.menu ?? [],
-  ]
-    .filter((group) => group.length > 0)
-    .flatMap((group, index) => group.map((item, position) => ({ ...item, separated: index > 0 && position === 0 })));
+  ];
 
   return (
     <div className="board-stage">

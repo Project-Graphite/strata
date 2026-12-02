@@ -117,7 +117,7 @@ export function AppShell({
               {sidebar}
             </aside>
             <div className="flex min-w-0 flex-1 flex-col justify-between">
-              <main className="shell py-8 sm:py-14" id="content">
+              <main className="shell pt-6 pb-8 sm:pt-8 sm:pb-14" id="content">
                 {children}
               </main>
               {footer}

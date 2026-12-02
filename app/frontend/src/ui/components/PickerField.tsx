@@ -63,6 +63,7 @@ export function PickerField({
             }
           },
           readOnly: true,
+          role: 'combobox',
         },
         input: {
           endAdornment: (

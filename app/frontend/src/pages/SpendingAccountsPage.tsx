@@ -171,8 +171,8 @@ export function SpendingAccountsPage() {
                       (
                         <ActionsMenu
                           items={[
-                            { label: 'Edit card', onSelect: () => setDialog({ card, owner }) },
-                            { label: 'Remove card', separated: true, onSelect: () => setDialog({ deleteCard: card, owner }) },
+                            [{ label: 'Edit card', onSelect: () => setDialog({ card, owner }) }],
+                            [{ label: 'Remove card', onSelect: () => setDialog({ deleteCard: card, owner }) }],
                           ]}
                           name={`Card ending in ${card.last4}`}
                         />
@@ -198,10 +198,10 @@ export function SpendingAccountsPage() {
                         {
                           <ActionsMenu
                             items={[
-                              ...(cardAccounts.length > 0
+                              cardAccounts.length > 0
                                 ? [{ label: 'Save to an account', onSelect: () => saveSeen(card) }]
-                                : []),
-                              { label: 'Forget card', separated: true, onSelect: () => setDialog({ forgetCard: card }) },
+                                : [],
+                              [{ label: 'Forget card', onSelect: () => setDialog({ forgetCard: card }) }],
                             ]}
                             name={`Card ending in ${card.digits}`}
                           />
@@ -242,7 +242,7 @@ export function SpendingAccountsPage() {
                         {
                           <ActionsMenu
                             items={[
-                              ...(plan.status === 'done'
+                              plan.status === 'done'
                                 ? []
                                 : [
                                     {
@@ -254,8 +254,8 @@ export function SpendingAccountsPage() {
                                           return `Marked a ${plan.name} payment paid.`;
                                         }, 'Could not mark the payment'),
                                     },
-                                  ]),
-                              { label: 'Delete', separated: true, onSelect: () => setDialog({ deletePlan: plan }) },
+                                  ],
+                              [{ label: 'Delete', onSelect: () => setDialog({ deletePlan: plan }) }],
                             ]}
                             name={plan.name}
                           />
@@ -389,11 +389,13 @@ function AccountRows({
           {
             <ActionsMenu
               items={[
-                { label: 'Show transactions', href: `${spendingHref('transactions')}?account=${account.id}` },
-                { label: 'Reconcile balance', onSelect: () => onDialog({ reconcile: account }) },
-                ...(account.kind === 'cash' || account.archivedAt ? [] : [{ label: 'Add a card', onSelect: () => onDialog({ card: null, owner: account }) }]),
-                account.archivedAt ? { label: 'Restore', onSelect: () => onArchive(false) } : { label: 'Archive', onSelect: () => onArchive(true) },
-                { label: 'Delete', separated: true, onSelect: () => onDialog({ deleteAccount: account }) },
+                [
+                  { label: 'Show transactions', href: `${spendingHref('transactions')}?account=${account.id}` },
+                  { label: 'Reconcile balance', onSelect: () => onDialog({ reconcile: account }) },
+                  ...(account.kind === 'cash' || account.archivedAt ? [] : [{ label: 'Add a card', onSelect: () => onDialog({ card: null, owner: account }) }]),
+                  account.archivedAt ? { label: 'Restore', onSelect: () => onArchive(false) } : { label: 'Archive', onSelect: () => onArchive(true) },
+                ],
+                [{ label: 'Delete', onSelect: () => onDialog({ deleteAccount: account }) }],
               ]}
               name={account.name}
             />

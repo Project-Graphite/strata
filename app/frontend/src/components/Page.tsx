@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { Hint, Icon, LoadError, PageActionsRow, PageHeader, Placeholder, SectionHeading, Tabs, Tip, type TabItem } from '../ui';
-import { ButtonSkeleton, IconButtonSkeleton, SkeletonLine } from './Skeletons';
+import { Hint, Icon, LoadError, PageActionsRow, PageHeader, Placeholder, SectionHeading, Tabs, Tip, useMediaQuery, useShell, type TabItem } from '../ui';
+import { AddButtonSkeleton, ButtonSkeleton, IconButtonSkeleton, SkeletonLine } from './Skeletons';
 import { HeaderTitleContext } from '../header-title';
-import { areaOf } from '../navigation';
+import { areaOf, useNavigation } from '../navigation';
 
 export interface Back {
   to: string;
@@ -211,6 +211,10 @@ export function Page({
 }) {
   const named = documentTitle ?? (typeof title === 'string' ? title : undefined);
   const tab = tabs?.find((item) => item.active);
+  const { sidebar } = useNavigation();
+  const { collapsed } = useShell();
+  const wide = useMediaQuery('(min-width: 64rem)', { noSsr: true });
+  const shownTabs = sidebar && !collapsed && wide ? undefined : tabs;
   const titleInHeader = Boolean(useContext(HeaderTitleContext)?.enabled && named) && variant === 'app';
   const { motion, surface, content } = usePageMotion(tabs);
   useTabSwipe(tabs, surface, content);
@@ -244,7 +248,7 @@ export function Page({
         <>
           <PageActionsRow
             actions={rowActions}
-            tabs={tabs}
+            tabs={shownTabs}
             tabsLabel={named}
             title={title}
             toolbar={toolbar}
@@ -257,7 +261,7 @@ export function Page({
           <PageHeader actions={rowActions} eyebrow={back && <BackLink back={back} />} title={title}>
             {description}
           </PageHeader>
-          {tabs && <Tabs items={tabs} label={named ?? 'Sections'} />}
+          {shownTabs && <Tabs items={shownTabs} label={named ?? 'Sections'} />}
           {(toolbar || toolbarEnd) && <Toolbar actions={toolbarEnd}>{toolbar}</Toolbar>}
         </div>
       )}
@@ -269,8 +273,6 @@ export function Page({
     </section>
   );
 }
-
-const primaryWidths = { Edit: 'w-19.5', 'Open original': 'w-29.75' };
 
 export function DetailState({
   back,
@@ -285,14 +287,14 @@ export function DetailState({
   children?: ReactNode;
   description?: ReactNode;
   menu?: boolean;
-  primary?: keyof typeof primaryWidths | false;
+  primary?: 'Edit' | 'Open original' | false;
   resource: { error: string; status?: number; reload: () => void };
   thing: string;
 }) {
   if (resource.status === 404) {
     return (
       <Page back={back} title={`${thing} not found`}>
-        <Hint>It may have been deleted, or you’re not a member of its space.</Hint>
+        <Hint>It may have been deleted, or you no longer have access to it.</Hint>
       </Page>
     );
   }
@@ -309,7 +311,7 @@ export function DetailState({
         (menu || primary) && (
           <>
             {menu && <IconButtonSkeleton />}
-            {primary && <ButtonSkeleton large width={primaryWidths[primary]} />}
+            {primary === 'Edit' ? <AddButtonSkeleton large /> : primary && <ButtonSkeleton large width="w-29.75" />}
           </>
         )
       }

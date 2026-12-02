@@ -10,6 +10,7 @@ import { useResource, type Resource } from '../useResource';
 import { FolderScan } from './FolderScan';
 import { NotificationsLink } from '../components/NotificationsLink';
 import { Page, Section } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { ButtonSkeleton, RowsSkeleton, SkeletonLine, StatsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { capitalised, clockTime, formatDate, formatMoment } from '../time';
 
@@ -325,12 +326,7 @@ function TidyHistory() {
 export function TidyPage({ section }: { section: 'suggestions' | 'yours' | 'folder' | 'history' }) {
   return (
     <Page
-      tabs={[
-        { active: section === 'suggestions', href: '/tidy', label: 'In spaces' },
-        { active: section === 'yours', href: '/tidy/yours', label: 'Yours' },
-        { active: section === 'folder', href: '/tidy/folder', label: 'This computer' },
-        { active: section === 'history', href: '/tidy/history', label: 'History' },
-      ]}
+      tabs={useSectionTabs('tidy')}
       description={
         section === 'folder' &&
         'Strata looks through a folder on this computer for duplicate, large and old files. Nothing is uploaded, and the results are gone when you leave this page.'

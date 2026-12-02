@@ -108,7 +108,7 @@ function relocate(doc: BlockNode, block: Block, mapping: Mapping): Block | undef
   return node ? { node, pos: mapped.pos } : undefined;
 }
 
-function blockItems(editor: Editor, actions: BlockActions, block: Block | undefined, onComment?: (block: QuotedBlock) => void): NestedMenuItem[] {
+function blockItems(editor: Editor, actions: BlockActions, block: Block | undefined, onComment?: (block: QuotedBlock) => void): NestedMenuItem[][] {
   if (!block) return [];
   const at = (pos: number, bias: 1 | -1 = 1) =>
     editor.chain().focus().command(({ tr }) => {
@@ -125,56 +125,62 @@ function blockItems(editor: Editor, actions: BlockActions, block: Block | undefi
   const comment = onComment && quoted(block);
   const kind = block.node.type.name;
   return [
-    ...(comment ? [{ label: 'Comment', onSelect: () => onComment!(comment) }] : []),
-    ...(typeof block.node.attrs.id === 'string' && actions.onCopyBlock ? [{ label: 'Copy link to block', onSelect: () => actions.onCopyBlock!(block.node.attrs.id as string) }] : []),
-    { label: 'Duplicate', onSelect: () => editor.chain().focus().insertContentAt(end, block.node.toJSON()).run() },
-    ...(previous || next
-      ? [{
-          label: 'Move',
-          items: [
-            ...(previous ? [{ label: 'Up', onSelect: () => moveBlock(editor, block, -1) }] : []),
-            ...(next ? [{ label: 'Down', onSelect: () => moveBlock(editor, block, 1) }] : []),
-          ],
-        }]
-      : []),
-    ...(kind !== 'table' && kind !== 'columns'
-      ? [{
-          label: 'Turn into',
-          separated: true,
-          items: blockChoices(actions)
-            .filter((choice) => turnInto.has(choice.id))
-            .map((choice) => ({ label: choice.label, onSelect: () => choice.run(at(block.pos + 1).clearNodes(), editor) })),
-        }]
-      : []),
-    ...(kind === 'callout'
-      ? [{
-          label: 'Callout colour',
-          items: calloutTints.filter(([tint]) => tint !== block.node.attrs.tint).map(([tint, name]) => ({ label: name, onSelect: change((tr) => tr.setNodeAttribute(block.pos, 'tint', tint)) })),
-        }]
-      : []),
-    ...(kind === 'table'
-      ? [{
-          label: 'Table',
-          separated: true,
-          items: [
-            { label: 'Add a row', onSelect: () => at(end - 2, -1).addRowAfter().run() },
-            { label: 'Add a column', onSelect: () => at(end - 2, -1).addColumnAfter().run() },
-            { label: 'Delete row', onSelect: () => cell().deleteRow().run(), separated: true },
-            { label: 'Delete column', onSelect: () => cell().deleteColumn().run() },
-          ],
-        }]
-      : []),
-    ...(columns
-      ? [{
-          label: 'Columns',
-          items: [
-            ...(columns.node.childCount < 3 ? [{ label: 'Add a third column', onSelect: change((tr) => addColumn(tr, columns.pos, columns.node)) }] : []),
-            ...(columns.node.childCount > 2 ? [{ label: 'Merge the third column', onSelect: change((tr) => mergeLastColumn(tr, columns.pos, columns.node)) }] : []),
-            { label: 'Unwrap the columns', onSelect: change((tr) => unwrapColumns(tr, columns.pos, columns.node)) },
-          ],
-        }]
-      : []),
-    { label: 'Delete', onSelect: () => editor.chain().focus().deleteRange({ from: block.pos, to: end }).run(), separated: true },
+    [
+      ...(comment ? [{ label: 'Comment', onSelect: () => onComment!(comment) }] : []),
+      ...(typeof block.node.attrs.id === 'string' && actions.onCopyBlock ? [{ label: 'Copy link to block', onSelect: () => actions.onCopyBlock!(block.node.attrs.id as string) }] : []),
+      { label: 'Duplicate', onSelect: () => editor.chain().focus().insertContentAt(end, block.node.toJSON()).run() },
+      ...(previous || next
+        ? [{
+            label: 'Move',
+            items: [
+              ...(previous ? [{ label: 'Up', onSelect: () => moveBlock(editor, block, -1) }] : []),
+              ...(next ? [{ label: 'Down', onSelect: () => moveBlock(editor, block, 1) }] : []),
+            ],
+          }]
+        : []),
+    ],
+    [
+      ...(kind !== 'table' && kind !== 'columns'
+        ? [{
+            label: 'Turn into',
+            items: blockChoices(actions)
+              .filter((choice) => turnInto.has(choice.id))
+              .map((choice) => ({ label: choice.label, onSelect: () => choice.run(at(block.pos + 1).clearNodes(), editor) })),
+          }]
+        : []),
+      ...(kind === 'callout'
+        ? [{
+            label: 'Callout colour',
+            items: calloutTints.filter(([tint]) => tint !== block.node.attrs.tint).map(([tint, name]) => ({ label: name, onSelect: change((tr) => tr.setNodeAttribute(block.pos, 'tint', tint)) })),
+          }]
+        : []),
+      ...(kind === 'table'
+        ? [{
+            label: 'Table',
+            items: [
+              [
+                { label: 'Add a row', onSelect: () => at(end - 2, -1).addRowAfter().run() },
+                { label: 'Add a column', onSelect: () => at(end - 2, -1).addColumnAfter().run() },
+              ],
+              [
+                { label: 'Delete row', onSelect: () => cell().deleteRow().run() },
+                { label: 'Delete column', onSelect: () => cell().deleteColumn().run() },
+              ],
+            ],
+          }]
+        : []),
+      ...(columns
+        ? [{
+            label: 'Columns',
+            items: [
+              ...(columns.node.childCount < 3 ? [{ label: 'Add a third column', onSelect: change((tr) => addColumn(tr, columns.pos, columns.node)) }] : []),
+              ...(columns.node.childCount > 2 ? [{ label: 'Merge the third column', onSelect: change((tr) => mergeLastColumn(tr, columns.pos, columns.node)) }] : []),
+              { label: 'Unwrap the columns', onSelect: change((tr) => unwrapColumns(tr, columns.pos, columns.node)) },
+            ],
+          }]
+        : []),
+    ],
+    [{ label: 'Delete', onSelect: () => editor.chain().focus().deleteRange({ from: block.pos, to: end }).run() }],
   ];
 }
 
@@ -323,10 +329,12 @@ function PageToolbar({ actions, editor, onComment }: { actions: BlockActions; ed
       <NestedMenu
         align="start"
         items={[
-          { label: 'Underline', onSelect: () => editor.chain().focus().toggleUnderline().run() },
-          { label: 'Strikethrough', onSelect: () => editor.chain().focus().toggleStrike().run() },
-          { label: 'Inline code', onSelect: () => editor.chain().focus().toggleCode().run() },
-          { label: 'Clear formatting', onSelect: () => editor.chain().focus().unsetAllMarks().run(), separated: true },
+          [
+            { label: 'Underline', onSelect: () => editor.chain().focus().toggleUnderline().run() },
+            { label: 'Strikethrough', onSelect: () => editor.chain().focus().toggleStrike().run() },
+            { label: 'Inline code', onSelect: () => editor.chain().focus().toggleCode().run() },
+          ],
+          [{ label: 'Clear formatting', onSelect: () => editor.chain().focus().unsetAllMarks().run() }],
         ]}
         label="More formatting"
         trigger={<Icon name="more" size={16} />}

@@ -77,13 +77,14 @@ export function LinkActions({ editor }: { editor: Editor }) {
       <ContextMenu
         at={link.at}
         items={[
-          { label: 'Open link', onSelect: open },
-          { label: 'Copy link', onSelect: copy },
-          ...(editable
+          [
+            { label: 'Open link', onSelect: open },
+            { label: 'Copy link', onSelect: copy },
+          ],
+          editable
             ? [
                 {
                   label: 'Edit link',
-                  separated: true,
                   onSelect: () => {
                     setLink({ ...link, at: undefined });
                     setEditing(true);
@@ -91,7 +92,7 @@ export function LinkActions({ editor }: { editor: Editor }) {
                 },
                 { label: 'Remove link', onSelect: remove },
               ]
-            : []),
+            : [],
         ]}
         label="Link actions"
         onClose={close}

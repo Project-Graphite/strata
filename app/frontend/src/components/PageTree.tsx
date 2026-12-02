@@ -1,22 +1,20 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Icon, TextButton, Tip, useLink, useMediaQuery, useShell, type IconName } from '../ui';
+import { Icon, TextButton, useLink } from '../ui';
 import { useAuth } from '../auth';
 import { Reveal } from '../motion';
 import { childPagesPath, noteHref, noteTitle, onPagesChanged, type ChildPages, type Note } from '../notes';
 import { usePageNavigation } from '../page-navigation';
-import { homePath, SpaceMark, spaceHref, useAllSpaces, type Space } from '../spaces';
+import { homePath, spaceHref, useAllSpaces } from '../spaces';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { CrashBoundary } from './CrashBoundary';
 import { NoteMark, NoteTitle } from './NoteMark';
-import { SidebarResize } from './SidebarResize';
 
 type Place = 'before' | 'inside' | 'after';
 type Move = { parentId: string | null } | { relativeTo: string; placement: 'before' | 'after' };
 type Target = { id: string; place: Place; expandable?: boolean };
 
-interface TreeControls {
+export interface TreeControls {
   open: Set<string>;
   reveal?: { spaceId: string | null; path: string[] };
   dragged?: Note;
@@ -24,18 +22,20 @@ interface TreeControls {
   busy: boolean;
   toggle(id: string, open?: boolean): void;
   move(note: Note, change: Move): void;
-  create(spaceId: string | null, kind: 'note' | 'board'): void;
+  create(spaceId: string | null, kind: 'note' | 'board' | 'task'): void;
   drag(note?: Note): void;
   aim(target?: Target): void;
 }
 
 const TreeContext = createContext<TreeControls>(null!);
-const openKey = 'strata-page-tree-open';
-const indentOf = (depth: number) => `${0.75 + Math.min(depth, 5) * 0.875}rem`;
+const openKey = 'strata-navigation-open';
+const indentOf = (depth: number) => `${0.75 + Math.min(depth, 8) * 0.875}rem`;
 
-function readOpen() {
+export const useTree = () => useContext(TreeContext);
+
+function readOpen(key: string) {
   try {
-    return new Set<string>(JSON.parse(localStorage.getItem(openKey) ?? '[]') as string[]);
+    return new Set<string>(JSON.parse(localStorage.getItem(key) ?? '[]') as string[]);
   } catch {
     return new Set<string>();
   }
@@ -53,7 +53,7 @@ function TreeLabel({ children }: { children: ReactNode }) {
   return <span className="min-w-0 flex-1 truncate">{children}</span>;
 }
 
-function TreeBranch({ spaceId, parentId, depth, kind = 'note', writable, cursor, searching = true }: { spaceId: string | null; parentId: string | null; depth: number; kind?: 'note' | 'board'; writable: boolean; cursor?: string; searching?: boolean }) {
+export function TreeBranch({ spaceId, parentId, depth, kind = 'note', writable, cursor, searching = true }: { spaceId: string | null; parentId: string | null; depth: number; kind?: 'note' | 'board'; writable: boolean; cursor?: string; searching?: boolean }) {
   const tree = useContext(TreeContext);
   const RowLink = useLink();
   const { pathname } = useLocation();
@@ -154,120 +154,17 @@ function TreeBranch({ spaceId, parentId, depth, kind = 'note', writable, cursor,
   );
 }
 
-function GroupRow({ add, branch, children, depth, href, icon, label }: { add?: { label: string; onAdd: () => void }; branch?: string; children?: ReactNode; depth: number; href: string; icon: IconName; label: string }) {
-  const tree = useContext(TreeContext);
-  const RowLink = useLink();
-  const { pathname } = useLocation();
-  const expanded = branch ? tree.open.has(branch) : false;
-  return (
-    <div>
-      <div className="page-tree-row" style={{ paddingLeft: indentOf(depth) }}>
-        {branch ? (
-          <button aria-expanded={expanded} aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`} className="page-tree-slot page-tree-expand cursor-pointer" onClick={() => tree.toggle(branch)} type="button">
-            <Icon name={icon} size={16} />
-            <span aria-hidden="true" className="page-tree-chevron">
-              <Icon name="chevron-right" size={16} />
-            </span>
-          </button>
-        ) : null}
-        <RowLink aria-current={pathname === href ? 'page' : undefined} className="page-tree-link" href={href} title={label}>
-          {!branch && (
-            <span className="page-tree-slot">
-              <Icon name={icon} size={16} />
-            </span>
-          )}
-          <TreeLabel>{label}</TreeLabel>
-        </RowLink>
-        {add && (
-          <Tip title={add.label}>
-            <button aria-label={add.label} className="page-tree-add enabled:cursor-pointer" disabled={tree.busy} onClick={add.onAdd} type="button">
-              <Icon name="plus" size={16} />
-            </button>
-          </Tip>
-        )}
-      </div>
-      {branch && <Reveal open={expanded}>{children}</Reveal>}
-    </div>
-  );
-}
-
-function SpaceBranch({ space }: { space: Space }) {
-  const tree = useContext(TreeContext);
+export function TreeProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
-  const navigate = useNavigate();
-  const RowLink = useLink();
-  const { pathname } = useLocation();
-  const features = auth.user?.features ?? [];
-  const branch = `space:${space.id}`;
-  const expanded = tree.open.has(branch);
-  const writable = space.role !== 'viewer';
-
-  return (
-    <div>
-      <div className="page-tree-row" style={{ paddingLeft: indentOf(0) }}>
-        <button aria-expanded={expanded} aria-label={expanded ? `Collapse ${space.name}` : `Expand ${space.name}`} className="page-tree-slot page-tree-expand cursor-pointer" onClick={() => tree.toggle(branch)} type="button">
-          <SpaceMark space={space} />
-          <span aria-hidden="true" className="page-tree-chevron">
-            <Icon name="chevron-right" size={16} />
-          </span>
-        </button>
-        <RowLink aria-current={pathname === spaceHref(space) ? 'page' : undefined} className="page-tree-link" href={spaceHref(space)} title={space.name}>
-          <TreeLabel>{space.name}</TreeLabel>
-        </RowLink>
-      </div>
-      <Reveal open={expanded}>
-        {features.includes('pages') && (
-          <GroupRow
-            add={writable ? { label: `Add a page to ${space.name}`, onAdd: () => tree.create(space.id, 'note') } : undefined}
-            branch={`${branch}:pages`}
-            depth={1}
-            href={spaceHref(space)}
-            icon="file"
-            label="Pages"
-          >
-            <TreeBranch depth={2} parentId={null} spaceId={space.id} writable={writable} />
-          </GroupRow>
-        )}
-        {features.includes('boards') && (
-          <GroupRow
-            add={writable ? { label: `Add a board to ${space.name}`, onAdd: () => tree.create(space.id, 'board') } : undefined}
-            branch={`${branch}:boards`}
-            depth={1}
-            href={spaceHref(space, 'boards')}
-            icon="board"
-            label="Boards"
-          >
-            <TreeBranch depth={2} kind="board" parentId={null} spaceId={space.id} writable={writable} />
-          </GroupRow>
-        )}
-        {features.includes('tasks') && (
-          <GroupRow
-            add={writable ? { label: `Add a task to ${space.name}`, onAdd: () => navigate(`${spaceHref(space, 'tasks')}?new=task`) } : undefined}
-            depth={1}
-            href={spaceHref(space, 'tasks')}
-            icon="check-mark"
-            label="Tasks"
-          />
-        )}
-      </Reveal>
-    </div>
-  );
-}
-
-function SidebarTrees() {
-  const { collapsed } = useShell();
-  const shown = useMediaQuery('(min-width: 48rem)') && !collapsed;
-  const auth = useAuth();
-  const RowLink = useLink();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [currentPage] = usePageNavigation();
   const spaces = useAllSpaces();
   const action = useAction();
-  const [open, setOpen] = useState(readOpen);
+  const key = `${openKey}:${auth.user?.id ?? ''}`;
+  const [open, setOpen] = useState(() => readOpen(key));
   const [dragged, setDragged] = useState<Note>();
   const [target, setTarget] = useState<Target>();
-  const pagesOn = auth.user?.features.includes('pages');
   const reveal =
     currentPage && pathname === noteHref(currentPage) && !currentPage.quick && !currentPage.template
       ? { spaceId: currentPage.spaceId, path: [...currentPage.path.map((page) => page.id), currentPage.id] }
@@ -277,7 +174,7 @@ function SidebarTrees() {
   useEffect(() => {
     if (!revealKey) return;
     const [spaceId, kind, ...path] = revealKey.split('|');
-    const groups = spaceId ? [`space:${spaceId}`, `space:${spaceId}:${kind === 'board' ? 'boards' : 'pages'}`] : [];
+    const groups = spaceId ? [`space:${spaceId}`, `space:${spaceId}:${kind === 'board' ? 'boards' : 'pages'}`] : ['pages'];
     setOpen((current) => new Set([...current, ...groups, ...path.slice(0, -1)]));
   }, [revealKey]);
 
@@ -289,11 +186,12 @@ function SidebarTrees() {
 
   function toggle(id: string, opened?: boolean) {
     setOpen((current) => {
+      if ((opened ?? !current.has(id)) === current.has(id)) return current;
       const next = new Set(current);
-      if (opened ?? !next.has(id)) next.add(id);
-      else next.delete(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       try {
-        localStorage.setItem(openKey, JSON.stringify([...next]));
+        localStorage.setItem(key, JSON.stringify([...next]));
       } catch (error) {
         if (!(error instanceof DOMException)) throw error;
       }
@@ -318,67 +216,20 @@ function SidebarTrees() {
         return '';
       }, 'Could not move the page');
     },
-    create: (spaceId, kind) =>
+    create: (spaceId, kind) => {
+      const space = spaces.data?.find((candidate) => candidate.id === spaceId);
+      if (kind === 'task') {
+        if (space) navigate(`${spaceHref(space, 'tasks')}?new=task`);
+        return;
+      }
       void action.run(async () => {
         const created = await auth.request<Note>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify(kind === 'board' ? { board: true } : {}) });
-        if (spaceId) toggle(`space:${spaceId}:${kind === 'board' ? 'boards' : 'pages'}`, true);
+        toggle(spaceId ? `space:${spaceId}:${kind === 'board' ? 'boards' : 'pages'}` : 'pages', true);
         navigate(noteHref(created));
         return '';
-      }, kind === 'board' ? 'Could not add the board' : 'Could not add the page'),
+      }, kind === 'board' ? 'Could not add the board' : 'Could not add the page');
+    },
   };
 
-  return (
-    <TreeContext.Provider value={tree}>
-      <div className="sidebar-trees" hidden={collapsed}>
-        <section aria-label="Spaces" className="page-tree">
-          <div className="page-tree-head">
-            <p className="sidebar-section-label">Spaces</p>
-            <Tip title="All spaces">
-              <RowLink aria-current={pathname === '/spaces' ? 'page' : undefined} aria-label="All spaces" className="page-tree-add" href="/spaces">
-                <Icon name="folder" size={16} />
-              </RowLink>
-            </Tip>
-          </div>
-          {shown && spaces.data?.filter((space) => !space.archived).map((space) => <SpaceBranch key={space.id} space={space} />)}
-        </section>
-        {pagesOn && (
-          <section aria-label="Your pages" className="page-tree">
-            <div
-              className="page-tree-head"
-              data-drop={target?.id === 'root' ? 'inside' : undefined}
-              onDragOver={(event) => {
-                if (dragged && dragged.spaceId === null) {
-                  event.preventDefault();
-                  tree.aim({ id: 'root', place: 'inside' });
-                }
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (dragged && dragged.spaceId === null) tree.move(dragged, { parentId: null });
-                setDragged(undefined);
-                setTarget(undefined);
-              }}
-            >
-              <p className="sidebar-section-label">Pages</p>
-              <Tip title="Add a page">
-                <button aria-label="Add a page" className="page-tree-add enabled:cursor-pointer" disabled={action.busy} onClick={() => tree.create(null, 'note')} type="button">
-                  <Icon name="plus" size={16} />
-                </button>
-              </Tip>
-            </div>
-            {shown && <TreeBranch depth={0} parentId={null} spaceId={null} writable />}
-          </section>
-        )}
-      </div>
-      {!collapsed && <SidebarResize />}
-    </TreeContext.Provider>
-  );
-}
-
-export function PageTree() {
-  return (
-    <CrashBoundary compact label="The sidebar tree">
-      <SidebarTrees />
-    </CrashBoundary>
-  );
+  return <TreeContext.Provider value={tree}>{children}</TreeContext.Provider>;
 }

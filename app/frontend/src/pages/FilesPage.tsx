@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { Card, Hint, LoadError, Meter, Placeholder, Skeleton } from '../ui';
-import { fileSize, filesTabs, maxUploadBytes } from '../files';
+import { fileSize, maxUploadBytes } from '../files';
 import { Page } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { useAllSpaces, type Space } from '../spaces';
 import { useResource } from '../useResource';
 import { HintSkeleton, SkeletonLine } from '../components/Skeletons';
@@ -26,7 +27,7 @@ export function FilesPage() {
   const storage = useResource<Storage>('/me/storage', true, { live: ['items'] });
 
   return (
-    <Page tabs={filesTabs('storage')} title="Files">
+    <Page tabs={useSectionTabs('files')} title="Files">
       {storage.error ? (
         <LoadError error={storage.error} onRetry={storage.reload} />
       ) : !storage.data ? (

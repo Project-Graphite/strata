@@ -52,9 +52,9 @@ export function SpaceItems() {
     }, 'Could not upload those files');
   }
 
-  function actionsFor(item: Item): MenuItem[] {
+  function actionsFor(item: Item): MenuItem[][] {
     return [
-      ...(item.file
+      item.file
         ? [
             {
               label: 'Download',
@@ -65,12 +65,11 @@ export function SpaceItems() {
                 }, 'Could not download that file'),
             },
           ]
-        : []),
-      ...(editable
+        : [],
+      editable
         ? [
             {
               label: 'Move to trash',
-              separated: Boolean(item.file),
               onSelect: () =>
                 void action.run(async () => {
                   await auth.request(`/items/${item.id}/trash`, { method: 'POST' });
@@ -86,7 +85,7 @@ export function SpaceItems() {
                 }, 'Could not move that to the trash'),
             },
           ]
-        : []),
+        : [],
     ];
   }
 
@@ -127,7 +126,7 @@ export function SpaceItems() {
           <ItemList
             actions={(item) => {
               const menu = actionsFor(item);
-              return menu.length > 0 && <ActionsMenu items={menu} name={item.title || 'Untitled'} />;
+              return menu.flat().length > 0 && <ActionsMenu items={menu} name={item.title || 'Untitled'} />;
             }}
             detail={(item) => capitalised([item.file && fileSize(item.file.sizeBytes), `updated ${formatMoment(item.updatedAt)}`].filter(Boolean).join(' · '))}
             items={items.data.results}

@@ -7,22 +7,24 @@ export function PageActionsMenu({ note, onTrash }: { note: Note; onTrash?: () =>
   return (
     <ActionsMenu
       items={[
-        {
-          label: 'Open',
-          items: [
-            { label: 'Here', href },
-            { label: 'In a new tab', onSelect: () => window.open(href, '_blank', 'noopener,noreferrer') },
-          ],
-        },
-        {
-          label: 'Copy link',
-          onSelect: () =>
-            void navigator.clipboard.writeText(new URL(href, window.location.origin).href).then(
-              () => show({ message: 'Copied the link.' }),
-              () => show({ message: 'Could not copy the link', tone: 'error' }),
-            ),
-        },
-        ...(onTrash ? [{ label: 'Move to trash', separated: true, onSelect: onTrash }] : []),
+        [
+          {
+            label: 'Open',
+            items: [
+              { label: 'Here', href },
+              { label: 'In a new tab', onSelect: () => window.open(href, '_blank', 'noopener,noreferrer') },
+            ],
+          },
+          {
+            label: 'Copy link',
+            onSelect: () =>
+              void navigator.clipboard.writeText(new URL(href, window.location.origin).href).then(
+                () => show({ message: 'Copied the link.' }),
+                () => show({ message: 'Could not copy the link', tone: 'error' }),
+              ),
+          },
+        ],
+        onTrash ? [{ label: 'Move to trash', onSelect: onTrash }] : [],
       ]}
       name={noteTitle(note)}
     />

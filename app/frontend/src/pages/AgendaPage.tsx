@@ -7,6 +7,7 @@ import { AgendaEntryLink, AgendaRow, CalendarEventDialog, EntryPeek } from '../c
 import { EventSheet } from '../components/EventDetails';
 import { Page, Section, Subheading } from '../components/Page';
 import { PeriodNav } from '../components/PeriodNav';
+import { useSectionTabs } from '../navigation';
 import { AgendaRowsSkeleton, SkeletonLine, TaskRowsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { OpenTask } from '../components/OpenTask';
 import { DayNumber, TimeGrid, type Reschedule, type Slot } from '../components/TimeGrid';
@@ -534,7 +535,7 @@ function Agenda({ view }: { view: View }) {
           <AddButton disabled={!canCreate} label="New event" large onClick={() => setCreating({ startsOn: anchor })} primary />
         </>
       }
-      tabs={(Object.keys(views) as View[]).map((option) => ({ active: view === option, href: link({ view: option }), label: views[option] }))}
+      tabs={useSectionTabs('agenda', { current: `/agenda/${view}` })}
       title="Agenda"
       toolbar={
         <PeriodNav

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fileSize, previewable, saveBlob } from '../files';
 import { useAction } from '../useAction';
-import { Button } from '../ui';
+import { AddButton, Hint } from '../ui';
 import { sharedFiles } from './file-source';
 import { Page } from './Page';
 
@@ -16,14 +16,18 @@ export function SharedFile({ code, file }: { code: string; file: SharedFileDetai
   const load = useMemo(() => sharedFiles(code), [code]);
   const download = useAction();
   const [url, setUrl] = useState('');
+  const [unseen, setUnseen] = useState(false);
 
   useEffect(() => {
     if (!previewable(file.mimeType)) return;
     let created = '';
-    void load(file.id).then((blob) => {
-      created = URL.createObjectURL(blob);
-      setUrl(created);
-    });
+    void load(file.id).then(
+      (blob) => {
+        created = URL.createObjectURL(blob);
+        setUrl(created);
+      },
+      () => setUnseen(true),
+    );
     return () => {
       if (created) URL.revokeObjectURL(created);
     };
@@ -31,11 +35,14 @@ export function SharedFile({ code, file }: { code: string; file: SharedFileDetai
 
   return (
     <Page description={`Shared file · ${fileSize(file.sizeBytes)}`} title={file.name} variant="panel">
+      {unseen && <Hint>The preview couldn’t load. You can still download the file.</Hint>}
       {url && <img alt={file.name} className="mt-6 max-h-[70vh] w-full rounded-field border border-line object-contain" src={url} />}
       <div className="mt-6">
-        <Button
+        <AddButton
           disabled={download.busy}
+          icon="download"
           label={download.busy ? 'Downloading…' : 'Download'}
+          large
           onClick={() =>
             void download.run(async () => {
               saveBlob(await load(file.id), file.name);

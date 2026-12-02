@@ -268,7 +268,7 @@ export function TaskBoard({
   tasks,
   where,
 }: ViewProps & {
-  columnActions?: (column: TaskColumn) => NestedMenuItem[];
+  columnActions?: (column: TaskColumn) => NestedMenuItem[][];
   columns: TaskColumn[];
   finished?: { shown: number; total: number; href: string };
   onAdd?: (status: Task['status']) => void;

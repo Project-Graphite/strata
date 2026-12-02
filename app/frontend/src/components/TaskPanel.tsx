@@ -30,7 +30,7 @@ export function TaskPanel({
   where,
 }: {
   addTo?: { spaceId: string | null; listId?: string };
-  columnActions?: (column: TaskColumn) => NestedMenuItem[];
+  columnActions?: (column: TaskColumn) => NestedMenuItem[][];
   columns: TaskColumn[];
   completed: boolean;
   creating: boolean;

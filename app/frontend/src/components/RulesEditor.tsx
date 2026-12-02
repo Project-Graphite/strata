@@ -163,8 +163,8 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
                   trail={
                     <ActionsMenu
                       items={[
-                        { label: 'Edit', onSelect: () => edit({ merchant: rule }) },
-                        { label: 'Delete', separated: true, onSelect: () => setEditing({ deleteMerchant: rule }) },
+                        [{ label: 'Edit', onSelect: () => edit({ merchant: rule }) }],
+                        [{ label: 'Delete', onSelect: () => setEditing({ deleteMerchant: rule }) }],
                       ]}
                       name={rule.match}
                     />
@@ -193,8 +193,8 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
                   trail={
                     <ActionsMenu
                       items={[
-                        ...(rule.ignore ? [] : [{ label: 'Edit', onSelect: () => edit({ sender: rule }) }]),
-                        { label: 'Delete', separated: true, onSelect: () => setEditing({ deleteSender: rule }) },
+                        rule.ignore ? [] : [{ label: 'Edit', onSelect: () => edit({ sender: rule }) }],
+                        [{ label: 'Delete', onSelect: () => setEditing({ deleteSender: rule }) }],
                       ]}
                       name={rule.sender}
                     />

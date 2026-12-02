@@ -11,9 +11,13 @@ import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'r
 import { Link } from 'react-router';
 import { Icon } from './Icon';
 
-export type NestedMenuItem = { label: string; separated?: boolean; disabled?: boolean; selected?: boolean } & ({ onSelect: () => void } | { href: string } | { items: NestedMenuItem[] });
+export type NestedMenuItem = { label: string; disabled?: boolean; selected?: boolean } & ({ onSelect: () => void } | { href: string } | { items: MenuItems });
 
-type Parent = NestedMenuItem & { items: NestedMenuItem[] };
+export type MenuItems = NestedMenuItem[] | NestedMenuItem[][];
+
+type Parent = NestedMenuItem & { items: MenuItems };
+
+export const menuGroups = <Item,>(items: Item[] | Item[][]) => (items.some(Array.isArray) ? (items as Item[][]) : [items as Item[]]).filter((group) => group.length > 0);
 
 interface Flyout {
   item: Parent;
@@ -22,15 +26,20 @@ interface Flyout {
   focus: boolean;
 }
 
-function entries(items: NestedMenuItem[], { close, open, leave, expanded, hover = true }: { close: () => void; open: (item: Parent, target: HTMLElement, focus: boolean) => void; leave?: () => void; expanded?: string; hover?: boolean }) {
-  return items.flatMap((item) => [
-    ...(item.separated ? [<Divider key={`${item.label}-divider`} />] : []),
-    'items' in item ? (
+function entries(items: MenuItems, { close, open, leave, expanded, hover = true }: { close: () => void; open: (item: Parent, target: HTMLElement, focus: boolean) => void; leave?: () => void; expanded?: string; hover?: boolean }) {
+  return menuGroups(items).flatMap((group, index) => [
+    ...(index > 0 ? [<Divider key={`divider-${index}`} />] : []),
+    ...group.map((item) => entry(item, { close, open, leave, expanded, hover })),
+  ]);
+}
+
+function entry(item: NestedMenuItem, { close, open, leave, expanded, hover }: { close: () => void; open: (item: Parent, target: HTMLElement, focus: boolean) => void; leave?: () => void; expanded?: string; hover: boolean }) {
+  return 'items' in item ? (
       <MenuItem
         aria-expanded={expanded === item.label}
         aria-haspopup="menu"
         className="nested-menu-parent"
-        disabled={item.disabled || item.items.length === 0}
+        disabled={item.disabled || menuGroups(item.items).length === 0}
         key={item.label}
         onClick={(event) => open(item, event.currentTarget, event.detail === 0)}
         onKeyDown={(event) => {
@@ -60,11 +69,10 @@ function entries(items: NestedMenuItem[], { close, open, leave, expanded, hover 
       >
         {item.label}
       </MenuItem>
-    ),
-  ]);
+    );
 }
 
-export function ContextMenu({ at, items, label, onClose }: { at: { x: number; y: number }; items: NestedMenuItem[]; label: string; onClose: () => void }) {
+export function ContextMenu({ at, items, label, onClose }: { at: { x: number; y: number }; items: MenuItems; label: string; onClose: () => void }) {
   const [path, setPath] = useState<Parent[]>([]);
   const level = path.at(-1);
   return (
@@ -91,7 +99,7 @@ export function ContextMenu({ at, items, label, onClose }: { at: { x: number; y:
   );
 }
 
-export function NestedMenu({ align = 'end', header, items, keepFocus = true, label, trigger, triggerClassName, triggerLabel }: { align?: 'start' | 'end'; header?: ReactNode; items: NestedMenuItem[]; keepFocus?: boolean; label: string; trigger: ReactNode; triggerClassName?: string; triggerLabel: string }) {
+export function NestedMenu({ align = 'end', header, items, keepFocus = true, label, trigger, triggerClassName, triggerLabel }: { align?: 'start' | 'end'; header?: ReactNode; items: MenuItems; keepFocus?: boolean; label: string; trigger: ReactNode; triggerClassName?: string; triggerLabel: string }) {
   const drill = useMediaQuery('(pointer: coarse), (max-width: 47.99rem)');
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [path, setPath] = useState<Parent[]>([]);

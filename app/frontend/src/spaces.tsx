@@ -104,11 +104,6 @@ export function itemHref(item: { id: string; kind: string }) {
 
 const itemKindNames: Record<string, string> = { note: 'page', list: 'epic' };
 
-export const spacesTabs = (active: 'spaces' | 'invitations') => [
-  { active: active === 'spaces', href: '/spaces', label: 'Spaces' },
-  { active: active === 'invitations', href: '/spaces/invitations', label: 'Invitations' },
-];
-
 export const itemKindName = (item: { kind: string; quick: boolean }) => (item.quick ? 'quick note' : (itemKindNames[item.kind] ?? item.kind));
 
 export function SpaceMark({ large = false, space }: { large?: boolean; space: Pick<Space, 'color' | 'name'> }) {
