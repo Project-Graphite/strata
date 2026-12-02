@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { readBlob } from './api';
 import { useAuth } from './auth';
 import type { TagColor } from './ui';
@@ -98,8 +98,20 @@ export function hasPreview(item: Item) {
 export function FilePreview({ className = 'h-14 w-14 shrink-0 rounded-field border border-line object-cover', item }: { className?: string; item: Pick<Item, 'id'> }) {
   const { request } = useAuth();
   const [url, setUrl] = useState('');
+  const [visible, setVisible] = useState(false);
+  const placeholder = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (visible) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setVisible(true);
+    }, { rootMargin: '200px' });
+    observer.observe(placeholder.current!);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
     const controller = new AbortController();
     let created = '';
     void request<Blob>(`/files/${item.id}`, { signal: controller.signal }, readBlob)
@@ -112,12 +124,12 @@ export function FilePreview({ className = 'h-14 w-14 shrink-0 rounded-field bord
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [item.id, request]);
+  }, [item.id, request, visible]);
 
   return url ? (
     <img alt="" className={className} src={url} />
   ) : (
-    <span aria-hidden="true" className={`${className} bg-surface`} />
+    <span aria-hidden="true" className={`${className} bg-surface`} ref={placeholder} />
   );
 }
 

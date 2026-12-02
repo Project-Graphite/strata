@@ -15,6 +15,7 @@ import { JwtStrategy, type AccessTokenPayload } from '../auth/jwt.strategy';
 import { ChangesService } from '../changes/changes.service';
 import { liveShareLink, unexpiredLink } from '../share-links/live-share-link';
 import { boardElementsKey, documentLinks, documentText, pageKinds, updateLinks } from '../notes/document-text';
+import { fillBlockIds } from '../notes/block-ids';
 import { boardThumbnail } from '../notes/board-thumbnail';
 import { maxDocumentBytes } from '../notes/document-limits';
 import { editorFormat } from '../notes/editor-format';
@@ -128,6 +129,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
       onLoadDocument: async ({ document, documentName }) => {
         const stored = await this.prisma.noteDocument.findUnique({ where: { itemId: documentName }, select: { state: true } });
         if (stored) Y.applyUpdate(document, new Uint8Array(stored.state));
+        fillBlockIds(document.getXmlFragment('default'), documentName);
         this.savedSnapshots.set(documentName, Y.snapshot(document));
         return document;
       },
@@ -409,6 +411,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
             .filter((node): node is Y.XmlElement | Y.XmlText => !(node instanceof Y.XmlHook))
             .map((node) => node.clone()),
         );
+        fillBlockIds(target, crypto.randomUUID());
         const board = document.getMap<BoardVersion>(boardElementsKey);
         const restored = snapshot.getMap<BoardVersion>(boardElementsKey);
         const bumped = (id: string, element: BoardVersion, isDeleted: boolean) => ({

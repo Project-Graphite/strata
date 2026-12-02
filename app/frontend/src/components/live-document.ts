@@ -135,14 +135,13 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
   const draftStatus = useSyncExternalStore(connection.drafts?.subscribe ?? (() => () => {}), () => connection.drafts?.status);
   const [people, setPeople] = useState<Person[]>([]);
   const [status, setStatus] = useState<'connecting' | 'connected' | 'disconnected'>(connection.provider.isSynced ? 'connected' : 'connecting');
-  const [unsynced, setUnsynced] = useState(connection.provider.unsyncedChanges);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(true);
   const [failure, setFailure] = useState<'save-failed' | 'too-large'>();
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     const { document, provider } = connection;
-    const onUpdate = () => setSaved(false);
+    const onUpdate = (_update: Uint8Array, origin: unknown) => origin !== provider && setSaved(false);
     const onStatus = ({ status: next }: { status: 'connecting' | 'connected' | 'disconnected' }) => {
       if (next !== 'connected') {
         setPeople([]);
@@ -150,7 +149,6 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
       }
       setStatus((current) => (next === 'connecting' && current !== 'connecting' ? 'disconnected' : next));
     };
-    const onUnsynced = ({ number }: { number: number }) => setUnsynced(number);
     const onStateless = ({ payload }: { payload: string }) => {
       const message = JSON.parse(payload);
       if (message.type === 'presence') setPeople(message.people);
@@ -159,8 +157,8 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
         if (current) {
           setFailure(undefined);
           setRetrying(false);
+          setSaved(true);
         }
-        setSaved(current);
       }
       if (message.type === 'too-large' || message.type === 'save-failed') {
         setFailure(message.type);
@@ -173,14 +171,12 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
     };
     document.on('update', onUpdate);
     provider.on('status', onStatus);
-    provider.on('unsyncedChanges', onUnsynced);
     provider.on('stateless', onStateless);
     provider.on('synced', onSynced);
     if (provider.isSynced) onSynced();
     return () => {
       document.off('update', onUpdate);
       provider.off('status', onStatus);
-      provider.off('unsyncedChanges', onUnsynced);
       provider.off('stateless', onStateless);
       provider.off('synced', onSynced);
     };
@@ -236,7 +232,7 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
         : 'Offline'
       : status === 'connecting'
         ? 'Connecting…'
-        : editable && (unsynced > 0 || !saved)
+        : editable && !saved
           ? 'Saving…'
           : editable
             ? 'Saved'

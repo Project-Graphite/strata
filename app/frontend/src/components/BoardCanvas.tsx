@@ -4,7 +4,7 @@ import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, exportToB
 import type { RemoteExcalidrawElement } from '@excalidraw/excalidraw/data/reconcile';
 import type { ExcalidrawElement, ExcalidrawTextElement, FileId } from '@excalidraw/excalidraw/element/types';
 import type { AppState, Collaborator, ExcalidrawImperativeAPI, ExcalidrawProps, SocketId } from '@excalidraw/excalidraw/types';
-import { ActionsMenu, Banner, Button, FloatingToolbar, IconButton, IconLink, LinesSkeleton, ToolbarButton, ToolbarSeparator, useSnackbar, type MenuItem } from '../ui';
+import { ActionsMenu, AddButton, Banner, FloatingToolbar, IconButton, IconLink, LinesSkeleton, ToolbarButton, ToolbarSeparator, useSnackbar, type MenuItem } from '../ui';
 import type * as Y from 'yjs';
 import { useAuth } from '../auth';
 import { fileSize, uploadFile } from '../files';
@@ -128,6 +128,7 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
   const [api, setApi] = useState<ExcalidrawImperativeAPI>();
   const [picked, setPicked] = useState<string[]>([]);
   const [making, setMaking] = useState(false);
+  const [uploading, setUploading] = useState(0);
   const [single, setSingle] = useState<string>();
   const [pins, setPins] = useState<Pin[]>([]);
   const [warning, setWarning] = useState<string>();
@@ -411,8 +412,13 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
         show({ message: `Images on a board can add up to ${fileSize(maxBoardImageBytes)}. ${file.name} does not fit.`, tone: 'error' });
         throw new Error('Too large');
       }
-      const uploaded = await uploadFile(auth.request, spaceId ?? null, file);
-      return uploaded.id as FileId;
+      setUploading((count) => count + 1);
+      try {
+        const uploaded = await uploadFile(auth.request, spaceId ?? null, file);
+        return uploaded.id as FileId;
+      } finally {
+        setUploading((count) => count - 1);
+      }
     },
     [auth.request, homed, show, spaceId],
   );
@@ -509,10 +515,10 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
   const onComment = member?.comments.onComment;
   const renderTopRightUI = useCallback(
     () =>
-      homed && editable && !blocked ? (
+      editable && !blocked ? (
         <div className="flex gap-2">
-          {single && onComment && <Button label="Comment" onClick={() => api && onComment({ id: single, excerpt: shapeLabel(api.getSceneElements(), single) })} primary />}
-          {picked.length > 0 && <Button disabled={making} label={`Make ${picked.length === 1 ? 'a task' : `${picked.length} tasks`}`} onClick={() => void makeTasks(spaceId ?? null)} primary />}
+          {single && onComment && <AddButton icon="quote" label="Comment" onClick={() => api && onComment({ id: single, excerpt: shapeLabel(api.getSceneElements(), single) })} primary />}
+          {homed && picked.length > 0 && <AddButton disabled={making} icon="checklist" label={`Make ${picked.length === 1 ? 'a task' : `${picked.length} tasks`}`} onClick={() => void makeTasks(spaceId ?? null)} primary />}
         </div>
       ) : null,
     [api, blocked, editable, homed, makeTasks, making, onComment, picked.length, single, spaceId],
@@ -572,11 +578,11 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
         <ActionsMenu items={menu} name="Board" />
       </div>
       <div aria-label="Board" className="board-canvas" role="region">
-        {warning && (
+        {warning ? (
           <Banner className="board-limit" tone="warning">
             {warning}
           </Banner>
-        )}
+        ) : uploading > 0 && <Banner className="board-limit">Uploading the image…</Banner>}
         {drawing && (
           <FloatingToolbar className="board-tools" label="Board tools">
             <ToolbarButton active={tool === 'sticky'} icon="file" label="Sticky note" onClick={() => (tool === 'sticky' ? api?.setActiveTool({ type: 'selection' }) : pickSticky(stickyColor))} />

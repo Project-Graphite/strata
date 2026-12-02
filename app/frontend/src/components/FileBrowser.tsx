@@ -239,7 +239,7 @@ export function FileBrowser<T extends BrowserEntry>({
             section.entries.length === 0 ? (
               section.empty
             ) : (
-              <ul aria-label={label} aria-multiselectable="true" className="panel-rows" role="listbox">
+              <ul aria-label={label} aria-multiselectable="true" className="panel-rows" role="grid">
                 {section.entries.map((entry) => (
                   <li
                     aria-selected={selected.has(entry.id)}
@@ -263,11 +263,11 @@ export function FileBrowser<T extends BrowserEntry>({
                       } else if (event.key === 'ArrowDown') step(entry, 1, event);
                       else if (event.key === 'ArrowUp') step(entry, -1, event);
                     }}
-                    role="option"
+                    role="row"
                     tabIndex={0}
                     {...rowProps?.(entry, chosen)}
                   >
-                    <span className="drive-name">
+                    <span className="drive-name" role="gridcell">
                       <span className="drive-icon">
                         {entry.kind === 'folder' ? <Icon name="folder" size={18} /> : entry.mimeType && previewable(entry.mimeType) ? <FilePreview item={entry} /> : <Icon name="file" size={18} />}
                       </span>
@@ -286,9 +286,9 @@ export function FileBrowser<T extends BrowserEntry>({
                         <span className="list-row-meta drive-narrow">{[entry.updatedAt && formatMoment(entry.updatedAt), entry.sizeBytes !== null && fileSize(entry.sizeBytes)].filter(Boolean).join(' · ')}</span>
                       </span>
                     </span>
-                    <span className="drive-cell">{formatMoment(entry.updatedAt)}</span>
-                    <span className="drive-cell">{entry.sizeBytes === null ? '—' : fileSize(entry.sizeBytes)}</span>
-                    <span className="drive-trail" {...contained}>
+                    <span className="drive-cell" role="gridcell">{formatMoment(entry.updatedAt)}</span>
+                    <span className="drive-cell" role="gridcell">{entry.sizeBytes === null ? '—' : fileSize(entry.sizeBytes)}</span>
+                    <span className="drive-trail" role="gridcell" {...contained}>
                       <ActionsMenu items={actions([entry])} name={entry.name} />
                     </span>
                   </li>
