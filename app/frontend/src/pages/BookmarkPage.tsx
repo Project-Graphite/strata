@@ -146,25 +146,28 @@ export function BookmarkPage() {
           {(
             <ActionsMenu
               items={[
-                { label: details.readAt ? 'Move back to read later' : 'Mark read', onSelect: () => setRead(details, !details.readAt) },
-                { label: 'Fetch again', onSelect: () => fetchAgain(details) },
-                {
-                  label: 'Move to trash',
-                  separated: true,
-                  onSelect: () =>
-                    void run(async () => {
-                      await auth.request(`/items/${details.id}/trash`, { method: 'POST' });
-                      navigate(back.to);
-                      return {
-                        message: `Moved ${details.title} to the trash.`,
-                        undo: async () => {
-                          await auth.request(`/items/${details.id}/restore`, { method: 'POST' });
-                          navigate(`/bookmarks/${details.id}`);
-                          return '';
-                        },
-                      };
-                    }, 'Could not move the bookmark to the trash'),
-                },
+                [
+                  { label: details.readAt ? 'Move back to read later' : 'Mark read', onSelect: () => setRead(details, !details.readAt) },
+                  { label: 'Fetch again', onSelect: () => fetchAgain(details) },
+                ],
+                [
+                  {
+                    label: 'Move to trash',
+                    onSelect: () =>
+                      void run(async () => {
+                        await auth.request(`/items/${details.id}/trash`, { method: 'POST' });
+                        navigate(back.to);
+                        return {
+                          message: `Moved ${details.title} to the trash.`,
+                          undo: async () => {
+                            await auth.request(`/items/${details.id}/restore`, { method: 'POST' });
+                            navigate(`/bookmarks/${details.id}`);
+                            return '';
+                          },
+                        };
+                      }, 'Could not move the bookmark to the trash'),
+                  },
+                ],
               ]}
               name={details.title}
             />

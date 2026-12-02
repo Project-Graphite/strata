@@ -3,9 +3,10 @@ import MuiMenu from '@mui/material/Menu';
 import MenuItemBase from '@mui/material/MenuItem';
 import { useState, type ReactNode } from 'react';
 import { useLink } from '../UiProvider';
+import { menuGroups } from './NestedMenu';
 import { Trigger, type TriggerVariant } from './Trigger';
 
-export type MenuItem = { label: string; separated?: boolean } & (
+export type MenuItem = { label: string } & (
   | { href: string }
   | { onSelect: () => void }
 );
@@ -20,7 +21,7 @@ export function Menu({
   triggerVariant,
 }: {
   header?: ReactNode;
-  items: MenuItem[];
+  items: MenuItem[] | MenuItem[][];
   label: string;
   trigger: ReactNode;
   triggerClassName?: string;
@@ -51,13 +52,14 @@ export function Menu({
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         onClose={close}
         open={Boolean(anchor)}
-        slotProps={{ list: { 'aria-label': label }, paper: { className: 'min-w-60' } }}
+        slotProps={{ list: { 'aria-label': label }, paper: { className: 'nested-menu min-w-60' } }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         variant="menu"
       >
         {header && <li role="none">{header}</li>}
-        {items.flatMap((item) => [
-          ...(item.separated ? [<Divider key={`${item.label}-divider`} />] : []),
+        {menuGroups(items).flatMap((group, index) => [
+          ...(index > 0 ? [<Divider key={`divider-${index}`} />] : []),
+          ...group.map((item) =>
           'href' in item ? (
             <MenuItemBase component={Link} href={item.href} key={item.label} onClick={close}>
               {item.label}
@@ -72,6 +74,7 @@ export function Menu({
             >
               {item.label}
             </MenuItemBase>
+          ),
           ),
         ])}
       </MuiMenu>

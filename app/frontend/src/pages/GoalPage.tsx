@@ -117,33 +117,36 @@ export function GoalPage() {
     goal.reload();
   }
 
-  const statusItems: NestedMenuItem[] = [
-    {
-      label: 'Change status',
-      items: (['active', 'done', 'dropped'] as GoalStatus[])
-        .filter((status) => status !== shown.status)
-        .map((status) => ({
-          label: status === 'active' ? 'Make active again' : status === 'done' ? 'Mark as done' : 'Drop this goal',
-          onSelect: () => void patch({ status }, status === 'done' ? `Marked ${shown.title} as done.` : status === 'dropped' ? `Dropped ${shown.title}.` : `Made ${shown.title} active again.`),
-        })),
-    },
-    {
-      label: 'Move to trash',
-      separated: true,
-      onSelect: () =>
-        void action.run(async () => {
-          await auth.request(`/items/${shown.id}/trash`, { method: 'POST' });
-          navigate('/goals');
-          return {
-            message: `Moved ${shown.title} to the trash.`,
-            undo: async () => {
-              await auth.request(`/items/${shown.id}/restore`, { method: 'POST' });
-              navigate(`/goals/${shown.id}`);
-              return '';
-            },
-          };
-        }, 'Could not move the goal to the trash'),
-    },
+  const statusItems: NestedMenuItem[][] = [
+    [
+      {
+        label: 'Change status',
+        items: (['active', 'done', 'dropped'] as GoalStatus[])
+          .filter((status) => status !== shown.status)
+          .map((status) => ({
+            label: status === 'active' ? 'Make active again' : status === 'done' ? 'Mark as done' : 'Drop this goal',
+            onSelect: () => void patch({ status }, status === 'done' ? `Marked ${shown.title} as done.` : status === 'dropped' ? `Dropped ${shown.title}.` : `Made ${shown.title} active again.`),
+          })),
+      },
+    ],
+    [
+      {
+        label: 'Move to trash',
+        onSelect: () =>
+          void action.run(async () => {
+            await auth.request(`/items/${shown.id}/trash`, { method: 'POST' });
+            navigate('/goals');
+            return {
+              message: `Moved ${shown.title} to the trash.`,
+              undo: async () => {
+                await auth.request(`/items/${shown.id}/restore`, { method: 'POST' });
+                navigate(`/goals/${shown.id}`);
+                return '';
+              },
+            };
+          }, 'Could not move the goal to the trash'),
+      },
+    ],
   ];
 
   return (

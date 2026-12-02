@@ -72,9 +72,9 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
     rename: (column: TaskColumn) => setEditing({ column }),
     remove: setRemoving,
     actions: editable
-      ? (column: TaskColumn): NestedMenuItem[] => [
-          { label: 'Rename column', onSelect: () => setEditing({ column }) },
-          { label: 'Remove column', separated: true, onSelect: () => setRemoving(column) },
+      ? (column: TaskColumn): NestedMenuItem[][] => [
+          [{ label: 'Rename column', onSelect: () => setEditing({ column }) }],
+          [{ label: 'Remove column', onSelect: () => setRemoving(column) }],
         ]
       : undefined,
     dialogs,

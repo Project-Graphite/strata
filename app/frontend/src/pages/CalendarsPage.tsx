@@ -65,15 +65,17 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
                   (
                     <ActionsMenu
                       items={[
-                        {
-                          label: 'Check now',
-                          onSelect: () =>
-                            void action.run(async () => {
-                              replace(await auth.request<FollowedCalendar>(`/calendars/${calendar.id}/refresh`, { method: 'POST' }));
-                              return `Checked ${calendar.name}.`;
-                            }, 'Could not check the calendar'),
-                        },
-                        { label: 'Stop following', separated: true, onSelect: () => setStopping(calendar) },
+                        [
+                          {
+                            label: 'Check now',
+                            onSelect: () =>
+                              void action.run(async () => {
+                                replace(await auth.request<FollowedCalendar>(`/calendars/${calendar.id}/refresh`, { method: 'POST' }));
+                                return `Checked ${calendar.name}.`;
+                              }, 'Could not check the calendar'),
+                          },
+                        ],
+                        [{ label: 'Stop following', onSelect: () => setStopping(calendar) }],
                       ]}
                       name={calendar.name}
                     />
@@ -222,10 +224,10 @@ function GoogleCalendarsSection() {
                   calendar.id ? (
                     <ActionsMenu
                       items={[
-                        ...(calendar.writable && !calendar.isDefault
+                        calendar.writable && !calendar.isDefault
                           ? [{ label: 'Send new Strata events here', onSelect: () => save(`/me/google/calendars/${calendar.id}/default`, 'POST', null, `New Strata events now go to ${calendar.name}.`) }]
-                          : []),
-                        { label: 'Stop syncing', separated: true, onSelect: () => setStopping(calendar) },
+                          : [],
+                        [{ label: 'Stop syncing', onSelect: () => setStopping(calendar) }],
                       ]}
                       name={calendar.name}
                     />

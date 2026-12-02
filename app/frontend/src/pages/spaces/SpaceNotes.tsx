@@ -57,20 +57,22 @@ export function SpaceNotes() {
   useEffect(() => {
     if (!editable) return;
     setMenu([
-      {
-        label: 'New',
-        items: [
-          { label: 'Page', onSelect: () => create({}) },
-          { label: 'Board', onSelect: () => create({ board: true }) },
-          {
-            label: 'From a template',
-            items: [
-              ...builtInTemplates.map(([template, label]) => ({ label, onSelect: () => create({ template, title: label }) })),
-              ...(notes.data ?? []).filter((note) => note.template).map((note) => ({ label: noteTitle(note), onSelect: () => create({ fromNoteId: note.id, title: note.title }) })),
-            ],
-          },
-        ],
-      },
+      [
+        {
+          label: 'New',
+          items: [
+            { label: 'Page', onSelect: () => create({}) },
+            { label: 'Board', onSelect: () => create({ board: true }) },
+            {
+              label: 'From a template',
+              items: [
+                ...builtInTemplates.map(([template, label]) => ({ label, onSelect: () => create({ template, title: label }) })),
+                ...(notes.data ?? []).filter((note) => note.template).map((note) => ({ label: noteTitle(note), onSelect: () => create({ fromNoteId: note.id, title: note.title }) })),
+              ],
+            },
+          ],
+        },
+      ],
     ]);
     return () => setMenu([]);
   }, [editable, notes.data, setMenu]);

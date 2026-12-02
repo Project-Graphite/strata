@@ -93,8 +93,8 @@ export function TokensSettings({ tokens, twoStep }: { tokens: Resource<AccessTok
                 action={
                   <ActionsMenu
                     items={[
-                      { label: 'Edit permissions', onSelect: () => setEditing(token) },
-                      { label: 'Revoke', onSelect: () => setRevoking(token), separated: true },
+                      [{ label: 'Edit permissions', onSelect: () => setEditing(token) }],
+                      [{ label: 'Revoke', onSelect: () => setRevoking(token) }],
                     ]}
                     name={token.name}
                   />

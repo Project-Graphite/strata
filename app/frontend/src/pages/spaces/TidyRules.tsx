@@ -107,9 +107,11 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
                 editable && (
                   <ActionsMenu
                     items={[
-                      { label: 'Tag existing items', onSelect: () => findMatches(rule) },
-                      { label: rule.enabled ? 'Pause' : 'Resume', onSelect: () => toggle(rule) },
-                      { label: 'Delete', onSelect: () => setDeleting(rule), separated: true },
+                      [
+                        { label: 'Tag existing items', onSelect: () => findMatches(rule) },
+                        { label: rule.enabled ? 'Pause' : 'Resume', onSelect: () => toggle(rule) },
+                      ],
+                      [{ label: 'Delete', onSelect: () => setDeleting(rule) }],
                     ]}
                     name={ruleText(rule)}
                   />

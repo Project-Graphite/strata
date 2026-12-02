@@ -131,8 +131,8 @@ export function NetWorthPage() {
                         {
                           <ActionsMenu
                             items={[
-                              ...(goal.accountId ? [] : [{ label: 'Add or take out', onSelect: () => setDialog({ add: goal }) }]),
-                              { label: 'Delete', separated: true, onSelect: () => setDialog({ deleteGoal: goal }) },
+                              goal.accountId ? [] : [{ label: 'Add or take out', onSelect: () => setDialog({ add: goal }) }],
+                              [{ label: 'Delete', onSelect: () => setDialog({ deleteGoal: goal }) }],
                             ]}
                             name={goal.name}
                           />
@@ -170,7 +170,7 @@ export function NetWorthPage() {
                     trail={
                       <>
                         <Amount currency={asset.currency} minor={asset.valueMinor} />
-                        {<ActionsMenu items={[{ label: 'Delete', separated: true, onSelect: () => setDialog({ deleteAsset: asset }) }]} name={asset.name} />}
+                        {<ActionsMenu items={[{ label: 'Delete', onSelect: () => setDialog({ deleteAsset: asset }) }]} name={asset.name} />}
                       </>
                     }
                   />

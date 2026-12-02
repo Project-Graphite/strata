@@ -70,24 +70,25 @@ export function RecipePage() {
           <>
             <ActionsMenu
               items={[
-                { label: 'Plan a meal…', onSelect: () => setDialog('plan') },
-                {
-                  label: 'Move to trash',
-                  separated: true,
-                  onSelect: () =>
-                    void action.run(async () => {
-                      await auth.request(`/items/${shown.id}/trash`, { method: 'POST' });
-                      navigate('/recipes');
-                      return {
-                        message: `Moved ${shown.title} to the trash.`,
-                        undo: async () => {
-                          await auth.request(`/items/${shown.id}/restore`, { method: 'POST' });
-                          navigate(`/recipes/${shown.id}`);
-                          return '';
-                        },
-                      };
-                    }, 'Could not move the recipe to the trash'),
-                },
+                [{ label: 'Plan a meal…', onSelect: () => setDialog('plan') }],
+                [
+                  {
+                    label: 'Move to trash',
+                    onSelect: () =>
+                      void action.run(async () => {
+                        await auth.request(`/items/${shown.id}/trash`, { method: 'POST' });
+                        navigate('/recipes');
+                        return {
+                          message: `Moved ${shown.title} to the trash.`,
+                          undo: async () => {
+                            await auth.request(`/items/${shown.id}/restore`, { method: 'POST' });
+                            navigate(`/recipes/${shown.id}`);
+                            return '';
+                          },
+                        };
+                      }, 'Could not move the recipe to the trash'),
+                  },
+                ],
               ]}
               name={shown.title}
             />

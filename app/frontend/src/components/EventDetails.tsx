@@ -191,7 +191,7 @@ export function EventSections({
                   key={guest.id}
                   meta={guest.note ? `${responseLabels[guest.response]} · “${guest.note}”` : responseLabels[guest.response]}
                   title={guest.name}
-                  trail={editable && <ActionsMenu items={[{ label: 'Remove', separated: true, onSelect: () => setRemoving(guest) }]} name={guest.name} />}
+                  trail={editable && <ActionsMenu items={[{ label: 'Remove', onSelect: () => setRemoving(guest) }]} name={guest.name} />}
                 />
               ))}
             </ul>
@@ -350,8 +350,8 @@ export function EventSheet({ id, onClose, onOpen }: { id: string; onClose: () =>
       actions={
         <ActionsMenu
           items={[
-            { label: 'Open the full page', href: `/events/${id}` },
-            ...(details && editable ? [{ label: 'Move to trash', separated: true, onSelect: () => trash(details) }] : []),
+            [{ label: 'Open the full page', href: `/events/${id}` }],
+            details && editable ? [{ label: 'Move to trash', onSelect: () => trash(details) }] : [],
           ]}
           name={details?.title ?? 'Event'}
         />

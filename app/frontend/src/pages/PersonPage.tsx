@@ -163,7 +163,6 @@ export function PersonPage() {
               items={[
                 {
                   label: 'Move to trash',
-                  separated: true,
                   onSelect: () =>
                     void action.run(async () => {
                       await auth.request(`/items/${shown.id}/trash`, { method: 'POST' });

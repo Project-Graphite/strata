@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ActionsMenu, AddButton, FilterMenu, FormDialog, TagChip, TextField, type NestedMenuItem } from '../ui';
+import { ActionsMenu, AddButton, FilterMenu, FormDialog, TagChip, TextField, type MenuItems, type NestedMenuItem } from '../ui';
 import { useAuth } from '../auth';
 import { homePath } from '../spaces';
 import { noFilterChoices, shownTaskView, taskFilterQuery, taskFilters, taskFilterState, taskLink, taskViews, type Task, type TaskFilterChoices, type TaskList, type TaskView } from '../tasks';
@@ -12,24 +12,28 @@ import { IconButtonSkeleton } from './Skeletons';
 import { useTaskColumns } from './TaskColumns';
 import { TaskPanel } from './TaskPanel';
 
-function relayed(items: NestedMenuItem[], latest: RefObject<NestedMenuItem[]>, path: number[] = []): NestedMenuItem[] {
-  return items.map((item, index) => {
-    const at = [...path, index];
-    if ('items' in item) return { ...item, items: relayed(item.items, latest, at) };
-    if (!('onSelect' in item)) return item;
-    return {
-      ...item,
-      onSelect: () => {
-        let found: NestedMenuItem | undefined;
-        let level = latest.current;
-        for (const step of at) {
-          found = level[step];
-          level = found && 'items' in found ? found.items : [];
-        }
-        if (found && 'onSelect' in found) found.onSelect();
-      },
-    };
-  });
+const groupsOf = (items: MenuItems) => (items.some(Array.isArray) ? (items as NestedMenuItem[][]) : [items as NestedMenuItem[]]);
+
+function relayed(groups: NestedMenuItem[][], latest: RefObject<NestedMenuItem[][]>, path: number[] = []): NestedMenuItem[][] {
+  return groups.map((group, groupIndex) =>
+    group.map((item, index) => {
+      const at = [...path, groupIndex, index];
+      if ('items' in item) return { ...item, items: relayed(groupsOf(item.items), latest, at) };
+      if (!('onSelect' in item)) return item;
+      return {
+        ...item,
+        onSelect: () => {
+          let found: NestedMenuItem | undefined;
+          let level = latest.current;
+          for (let step = 0; step < at.length; step += 2) {
+            found = level[at[step]!]?.[at[step + 1]!];
+            level = found && 'items' in found ? groupsOf(found.items) : [];
+          }
+          if (found && 'onSelect' in found) found.onSelect();
+        },
+      };
+    }),
+  );
 }
 
 export function TaskWorkspace({
@@ -54,7 +58,7 @@ export function TaskWorkspace({
   failed?: { error: string; reload: () => void };
   linked?: boolean;
   listsPath: string;
-  menuInto?: (items: NestedMenuItem[]) => void;
+  menuInto?: (items: NestedMenuItem[][]) => void;
   ready: boolean;
   shape: string;
   spaceId: string | null;
@@ -135,16 +139,18 @@ export function TaskWorkspace({
     }, 'Could not move the epic to the trash');
   }
 
-  const menu: NestedMenuItem[] = [
-    ...(editable ? [{ label: 'New epic', onSelect: () => setListDialog('new') }] : []),
-    { label: 'View', items: taskViews.map((option) => ({ label: option.label, selected: view === option.value, onSelect: () => chooseView(option.value) })) },
-    ...(columns.add && view === 'board' ? [{ label: 'Add column', onSelect: columns.add }] : []),
-    ...(editable && shownList
+  const menu: NestedMenuItem[][] = [
+    [
+      ...(editable ? [{ label: 'New epic', onSelect: () => setListDialog('new') }] : []),
+      { label: 'View', items: taskViews.map((option) => ({ label: option.label, selected: view === option.value, onSelect: () => chooseView(option.value) })) },
+      ...(columns.add && view === 'board' ? [{ label: 'Add column', onSelect: columns.add }] : []),
+    ],
+    editable && shownList
       ? [
-          { label: 'Rename epic', separated: true, onSelect: () => setListDialog('rename') },
+          { label: 'Rename epic', onSelect: () => setListDialog('rename') },
           { label: 'Move epic to trash', onSelect: () => trashList(shownList) },
         ]
-      : []),
+      : [],
   ];
 
   const latestMenu = useRef(menu);

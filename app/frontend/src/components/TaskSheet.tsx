@@ -155,7 +155,6 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
             items={[
               {
                 label: 'Move to trash',
-                separated: true,
                 onSelect: () =>
                   void action
                     .run(async () => {

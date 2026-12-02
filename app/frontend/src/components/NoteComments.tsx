@@ -195,17 +195,18 @@ export function NoteComments({
       ...(!comment.parentId && editable ? [{ label: comment.resolvedAt ? 'Reopen' : 'Resolve', onSelect: () => void resolve(comment.id, !comment.resolvedAt) }] : []),
       ...(commentable && mine ? [{ label: 'Edit', onSelect: () => setEditing(comment.id) }] : []),
     ];
-    const actions: MenuItem[] =
+    const actions: MenuItem[][] =
       commentable && (mine || owner)
         ? [
-            ...changes,
-            {
-              label: 'Delete…',
-              onSelect: () => setDeleting({ id: comment.id, replies: all.filter((reply) => reply.parentId === comment.id).length, blockId: comment.parentId ? null : comment.blockId }),
-              separated: changes.length > 0,
-            },
+            changes,
+            [
+              {
+                label: 'Delete…',
+                onSelect: () => setDeleting({ id: comment.id, replies: all.filter((reply) => reply.parentId === comment.id).length, blockId: comment.parentId ? null : comment.blockId }),
+              },
+            ],
           ]
-        : changes;
+        : [changes];
     return (
       <div className="task-comment comment-entry" data-posted={posted === comment.id || undefined} key={comment.id}>
         <UserAvatar name={author} size="sm" userId={comment.author?.id} />
@@ -222,7 +223,7 @@ export function NoteComments({
           <p className="m-0 whitespace-pre-wrap break-words text-body text-ink">{comment.body}</p>
           <div className="flex flex-wrap items-center gap-3">
             {commentable && !comment.parentId && !comment.resolvedAt && <TextButton label="Reply" onClick={() => setReplying(comment.id)} />}
-            {actions.length > 0 && <ActionsMenu items={actions} name={`comment by ${author}`} />}
+            {actions.flat().length > 0 && <ActionsMenu items={actions} name={`comment by ${author}`} />}
           </div>
         </div>
       </div>
