@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TextButton } from '../ui';
+import { IconButton, TextButton } from '../ui';
 import type { useLiveStatus } from './live-document';
 import { LivePresence, type PresenceActions } from './LivePresence';
 
@@ -27,8 +27,8 @@ export function LiveDocumentStatus({ onDownload, onDownloadDraft, presenceAction
       {(status.deviceUnavailable || status.canRetry || status.canDownload) && <div className="live-document-actions">
         {status.deviceUnavailable && <TextButton label="Retry device storage" onClick={status.retryDevice} />}
         {status.canRetry && <TextButton disabled={status.retrying} label={status.retrying ? 'Retrying…' : 'Retry save'} onClick={status.retry} />}
-        {status.canDownload && onDownload && <TextButton label="Download text" onClick={onDownload} />}
-        {status.canDownload && onDownloadDraft && <TextButton label="Download draft" onClick={onDownloadDraft} />}
+        {status.canDownload && onDownload && <IconButton icon="download" label="Download text" onClick={onDownload} />}
+        {status.canDownload && onDownloadDraft && <IconButton icon="download" label="Download draft" onClick={onDownloadDraft} />}
       </div>}
     </div>
   );
