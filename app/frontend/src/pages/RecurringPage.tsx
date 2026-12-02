@@ -82,6 +82,7 @@ export function RecurringPage() {
 
   return (
     <SpendingFrame currency={currency} tab="recurring">
+      {linked.error && <LoadError compact error={linked.error} onRetry={linked.reload} />}
       {summary.error ? (
         <LoadError error={summary.error} onRetry={summary.reload} />
       ) : !summary.data ? (
@@ -240,7 +241,7 @@ export function RecurringPage() {
       {deleting && (
         <ConfirmDialog
           busyLabel="Deleting…"
-          confirmLabel="Delete"
+          confirmLabel="Delete subscription"
           errorFallback="Could not delete the subscription"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {

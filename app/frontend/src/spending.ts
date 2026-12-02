@@ -11,6 +11,8 @@ export interface SpendingCategory {
 
 export const expenseCategories = (categories: SpendingCategory[] | undefined) => (categories ?? []).filter((category) => category.kind !== 'income');
 
+export const incomeCategories = (categories: SpendingCategory[] | undefined) => (categories ?? []).filter((category) => category.kind === 'income');
+
 export const mostUsedCategory = (categories: SpendingCategory[]) => [...categories].sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0))[0]?.name ?? 'other';
 
 export interface MerchantRule {
@@ -53,6 +55,8 @@ export const accountKindOptions: { value: AccountKind; label: string; plural: st
   { value: 'cash', label: 'Cash', plural: 'Cash', icon: 'wallet' },
   { value: 'investment', label: 'Investment', plural: 'Investments', icon: 'target' },
 ];
+
+export const owedKinds: AccountKind[] = ['credit_card', 'loan', 'bnpl'];
 
 export type CardNetwork = 'visa' | 'mastercard' | 'meeza';
 export type CardKind = 'debit' | 'credit' | 'prepaid' | 'virtual';
@@ -127,7 +131,7 @@ export const expenseKindOptions: { value: ExpenseKind; label: string }[] = [
   { value: 'bill', label: 'Bill' },
   { value: 'atm', label: 'Cash withdrawal' },
   { value: 'fee', label: 'Fee' },
-  { value: 'installment', label: 'Installment' },
+  { value: 'installment', label: 'Instalment' },
   { value: 'card_payment', label: 'Card payment' },
   { value: 'transfer', label: 'Transfer' },
   { value: 'refund', label: 'Refund' },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionsMenu, Checkbox, ConfirmDialog, Dialog, Empty, FormDialog, Hint, ListRow, LoadError, Select, TextField } from '../ui';
+import { ActionsMenu, Button, Checkbox, ConfirmDialog, Dialog, DialogActions, Empty, FormDialog, Hint, ListRow, LoadError, Select, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { categoryName, expenseCategories, useCategories, type MerchantRule, type MoneyAccount, type SenderRule } from '../spending';
 import { useAction } from '../useAction';
@@ -18,7 +18,6 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
   const [editing, setEditing] = useState<Editing>();
   const [chosen, setChosen] = useState<{ category: string; accountId: string; toAccountId: string }>({ category: '', accountId: '', toAccountId: '' });
   const accountName = (id: string | null) => accounts.find((account) => account.id === id)?.name ?? 'Removed account';
-  const accountOptions = accounts.map((account) => ({ value: account.id, label: account.name }));
   const senderMeta = (rule: SenderRule) =>
     rule.ignore
       ? rule.cardDigits
@@ -71,6 +70,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
 
   if (editing && 'sender' in editing) {
     const rule = editing.sender;
+    const accountOptions = accounts.filter((account) => !account.archivedAt || account.id === rule.accountId || account.id === rule.toAccountId).map((account) => ({ value: account.id, label: account.name }));
     return (
       <FormDialog
         busy={saving.busy}
@@ -204,6 +204,9 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
             </ul>
           )}
         </Section>
+        <DialogActions>
+          <Button label="Done" large onClick={onClose} primary />
+        </DialogActions>
       </div>
     </Dialog>
   );

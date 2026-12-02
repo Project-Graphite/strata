@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Select } from '../ui';
 import { dateOrder, guessColumns, parseCsv, readCharges, readEntries, statementCurrency, withoutPreamble, type DateOrder, type StatementColumns } from '../statement';
 import { FileButton } from './FileButton';
@@ -35,6 +35,8 @@ export function useStatementFile(onCurrency: (code: string) => void) {
     setOrder(dateOrder(parsed.slice(1, 50).map((row) => row[guessed.date] ?? '')));
   }
 
+  const entries = useMemo(() => (rows ? readEntries(rows, columns, order) : []), [rows, columns, order]);
+  const charges = useMemo(() => (rows ? readCharges(rows, columns, order) : []), [rows, columns, order]);
   const options = (rows?.[0] ?? []).map((title, index) => ({ value: String(index), label: title || `Column ${index + 1}` }));
   const columnSelect = (label: string, key: 'date' | 'description' | 'amount') => (
     <Select label={label} onChange={(index) => setColumns({ ...columns, [key]: Number(index) })} options={options} value={String(columns[key])} />
@@ -49,8 +51,8 @@ export function useStatementFile(onCurrency: (code: string) => void) {
   );
 
   return {
-    charges: rows ? readCharges(rows, columns, order) : [],
-    entries: rows ? readEntries(rows, columns, order) : [],
+    charges,
+    entries,
     loaded: Boolean(rows),
     picker: (
       <div className="grid gap-2">
