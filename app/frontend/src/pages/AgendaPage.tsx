@@ -535,7 +535,7 @@ function Agenda({ view }: { view: View }) {
           <AddButton disabled={!canCreate} label="New event" large onClick={() => setCreating({ startsOn: anchor })} primary />
         </>
       }
-      tabs={useSectionTabs('agenda', { current: `/agenda/${view}`, href: (target) => link({ view: target.split('/')[2] as View }) })}
+      tabs={useSectionTabs('agenda', { current: `/agenda/${view}` })}
       title="Agenda"
       toolbar={
         <PeriodNav

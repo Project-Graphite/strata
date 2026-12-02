@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { ActionsMenu, AddButton, Banner, Button, DatePicker, Empty, FormDialog, Hint, Icon } from '../ui';
-import { useSearchParams } from 'react-router';
 import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { saveBlob } from '../files';
@@ -50,7 +49,6 @@ export function SpendingFrame({
   tab: SpendingTab;
   toolbar?: ReactNode;
 }) {
-  const [params] = useSearchParams();
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | 'phone' | 'categories' | 'rules'>();
   const loadedAccounts = useResource<MoneyAccount[]>((dialog === 'new' || dialog === 'import' || dialog === 'phone' || dialog === 'rules') && !accounts ? '/me/accounts' : null, true);
   const loadedCategories = useCategories(dialog === 'categories' && !categories);
@@ -88,7 +86,7 @@ export function SpendingFrame({
           </span>
         </>
       }
-      tabs={useSectionTabs('spending', { current: spendingHref(tab), href: (target) => (params.has('month') ? `${target}?month=${params.get('month')}` : target) })}
+      tabs={useSectionTabs('spending', { current: spendingHref(tab) })}
       title="Spending"
       toolbar={toolbar}
     >

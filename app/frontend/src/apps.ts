@@ -15,6 +15,7 @@ export interface AppEntry {
   href: string;
   within?: string[];
   sections?: Section[];
+  keep?: string;
 }
 
 export const appCatalogue: AppEntry[] = [
@@ -32,6 +33,7 @@ export const appCatalogue: AppEntry[] = [
     icon: 'calendar',
     href: '/agenda',
     within: ['/events'],
+    keep: 'date',
     sections: [
       { href: '/agenda/day', label: 'Day' },
       { href: '/agenda/week', label: 'Week' },
@@ -95,6 +97,7 @@ export const appCatalogue: AppEntry[] = [
     description: 'Accounts, transactions, budgets, recurring payments and your net worth over time.',
     icon: 'wallet',
     href: '/spending',
+    keep: 'month',
     sections: [
       { href: '/spending', label: 'Overview' },
       { href: '/spending/transactions', label: 'Transactions' },

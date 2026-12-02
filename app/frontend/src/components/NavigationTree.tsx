@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { useLocation } from 'react-router';
 import { Icon, Skeleton, Tip, useLink, useShell } from '../ui';
 import { Reveal } from '../motion';
-import { allNodes, useNavigation, type NavNode } from '../navigation';
+import { allNodes, keptHref, useNavigation, type NavNode } from '../navigation';
 import { SpaceMark } from '../spaces';
 import { CrashBoundary } from './CrashBoundary';
 import { TreeBranch, TreeProvider, useTree } from './PageTree';
@@ -20,6 +20,12 @@ function useCurrent() {
   };
 }
 
+function useSectionHref() {
+  const { area } = useNavigation();
+  const { search } = useLocation();
+  return (parent: NavNode, child: NavNode) => (parent === area && child.tab !== false ? keptHref(child.href, parent.keep, search) : child.href);
+}
+
 function NodeIcon({ node }: { node: NavNode }) {
   if (node.space) return <SpaceMark space={node.space} />;
   return node.icon ? <Icon name={node.icon} size={18} /> : null;
@@ -29,13 +35,14 @@ function Badge({ count }: { count?: number }) {
   return count ? <span className="mono-sm text-faint">{count > 99 ? '99+' : count}</span> : null;
 }
 
-function NavItem({ depth, node }: { depth: number; node: NavNode }) {
+function NavItem({ depth, node, href = node.href }: { depth: number; node: NavNode; href?: string }) {
   const tree = useTree();
   const Link = useLink();
   const isCurrent = useCurrent();
+  const sectionHref = useSectionHref();
   const { area, section } = useNavigation();
   const listId = useId();
-  const children = node.children?.filter((child) => child.href !== node.href || child.label !== node.label) ?? [];
+  const children = node.children?.filter((child) => child.href !== node.href || child.label !== node.label || child.tree || child.children?.length) ?? [];
   const expandable = children.length > 0 || Boolean(node.tree);
   const open = expandable && tree.open.has(node.id);
   const current = isCurrent(node) && !(open && children.some(isCurrent));
@@ -47,7 +54,7 @@ function NavItem({ depth, node }: { depth: number; node: NavNode }) {
         <Link
           aria-current={current ? 'page' : undefined}
           className="nav-entry"
-          href={node.href}
+          href={href}
           onClick={() => {
             if (expandable) tree.toggle(node.id, true);
           }}
@@ -77,7 +84,7 @@ function NavItem({ depth, node }: { depth: number; node: NavNode }) {
         <Reveal open={open}>
           <ul className="nav-list" id={listId}>
             {children.map((child) => (
-              <NavItem depth={depth + 1} key={child.id} node={child} />
+              <NavItem depth={depth + 1} href={sectionHref(node, child)} key={child.id} node={child} />
             ))}
             {node.tree && (
               <li className="nav-pages">
@@ -94,6 +101,7 @@ function NavItem({ depth, node }: { depth: number; node: NavNode }) {
 function RailItem({ node }: { node: NavNode }) {
   const Link = useLink();
   const isCurrent = useCurrent();
+  const sectionHref = useSectionHref();
   const { area } = useNavigation();
   const [top, setTop] = useState<number>();
   const item = useRef<HTMLLIElement>(null);
@@ -160,7 +168,7 @@ function RailItem({ node }: { node: NavNode }) {
           <ul className="nav-list">
             {children.map((child) => (
               <li key={child.id}>
-                <Link aria-current={isCurrent(child) ? 'page' : undefined} className="nav-entry" href={child.href} onClick={hide}>
+                <Link aria-current={isCurrent(child) ? 'page' : undefined} className="nav-entry" href={sectionHref(node, child)} onClick={hide}>
                   <span className="nav-label">{child.label}</span>
                   <Badge count={child.badge} />
                 </Link>
@@ -209,9 +217,17 @@ function Tree({ variant }: { variant: Variant }) {
 
   useEffect(() => {
     if (variant !== 'sidebar') return;
-    const timer = window.setTimeout(() => nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }), 300);
+    const timer = window.setTimeout(() => {
+      const scroller = nav.current?.parentElement;
+      const target = nav.current?.querySelector('[aria-current="page"]') ?? nav.current?.querySelector('[data-holds]');
+      if (!scroller || !target) return;
+      const view = scroller.getBoundingClientRect();
+      const box = target.getBoundingClientRect();
+      const by = box.top < view.top ? box.top - view.top : box.bottom > view.bottom ? box.bottom - view.bottom : 0;
+      if (by) scroller.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }, 350);
     return () => window.clearTimeout(timer);
-  }, [pathname, search, variant]);
+  }, [area?.id, pathname, search, variant]);
 
   return (
     <nav aria-label="Navigation" className="nav-tree" data-rail={rail || undefined} data-variant={variant} ref={nav}>

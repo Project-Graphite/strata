@@ -12,6 +12,7 @@ export interface NavNode {
   space?: Space;
   badge?: number;
   within?: string[];
+  keep?: string;
   tab?: false;
   children?: NavNode[];
   tree?: { spaceId: string | null; kind: 'note' | 'board'; writable: boolean };
@@ -85,6 +86,7 @@ export function navigationTree({
   budgets,
   dashboards,
   invitations,
+  pathname = '',
   spaces,
 }: {
   admin: boolean;
@@ -92,6 +94,7 @@ export function navigationTree({
   budgets: boolean;
   dashboards: { id: string; name: string }[];
   invitations: number;
+  pathname?: string;
   spaces: Space[];
 }): NavGroup[] {
   const features = apps.map((app) => app.key);
@@ -111,8 +114,9 @@ export function navigationTree({
             href: app.href,
             icon: app.icon,
             within: app.within,
+            keep: app.keep,
             children: app.sections
-              ?.filter((section) => budgets || !section.budgets)
+              ?.filter((section) => budgets || !section.budgets || inside(pathname, section.href))
               .map((section) => ({ id: `${app.key}:${section.href}`, label: section.label, href: section.href, tab: section.tab })),
             ...(app.key === 'pages' && {
               tree: { spaceId: null, kind: 'note', writable: true },
@@ -127,7 +131,7 @@ export function navigationTree({
       id: 'spaces',
       label: 'Spaces',
       nodes: [
-        ...spaces.filter((space) => !space.archived).map((space) => spaceNode(space, features)),
+        ...spaces.filter((space) => !space.archived || inside(pathname, spaceHref(space))).map((space) => spaceNode(space, features)),
         { id: 'spaces:all', label: 'All spaces', href: '/spaces', icon: 'folder' },
         { id: 'invitations', label: 'Invitations', href: '/spaces/invitations', icon: 'mail', badge: invitations || undefined },
       ],
@@ -200,12 +204,18 @@ export const NavigationContext = createContext<Navigation>({ groups: [], sidebar
 
 export const useNavigation = () => useContext(NavigationContext);
 
-export function useSectionTabs(id: string, { current, href = (target) => target }: { current?: string; href?: (target: string) => string } = {}): TabItem[] | undefined {
+export function keptHref(href: string, keep: string | undefined, search: string) {
+  const value = keep && new URLSearchParams(search).get(keep);
+  return value ? `${href}?${new URLSearchParams({ [keep]: value })}` : href;
+}
+
+export function useSectionTabs(id: string, { current }: { current?: string } = {}): TabItem[] | undefined {
   const { groups, section } = useNavigation();
   const { pathname, search } = useLocation();
-  const sections = allNodes(groups).find((candidate) => candidate.id === id)?.children ?? groups.find((group) => group.id === id)?.nodes.filter((node) => !node.space);
+  const parent = allNodes(groups).find((candidate) => candidate.id === id);
+  const sections = parent?.children ?? groups.find((group) => group.id === id)?.nodes.filter((node) => !node.space);
   const shown = sections?.filter((child) => child.tab !== false);
-  return sectionTabs(shown, current ?? (section && sections?.includes(section) ? section.href : best(shown, pathname, search)?.href), href);
+  return sectionTabs(shown, current ?? (section && sections?.includes(section) ? section.href : best(shown, pathname, search)?.href), (target) => keptHref(target, parent?.keep, search));
 }
 
 export const sectionTabs = (sections: NavNode[] | undefined, current: string | undefined, href: (target: string) => string = (target) => target) =>
