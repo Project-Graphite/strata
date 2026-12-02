@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ActionsMenu, AddButton, Button, ButtonLink, Card, ConfirmDialog, Empty, formatDay, FormDialog, Icon, ListRow, LoadError, Meter, Placeholder, Skeleton, Stat, StatGrid, TextButton, TextField, TextLink, Toggle } from '../ui';
+import { ActionsMenu, AddButton, ButtonLink, Card, ConfirmDialog, Empty, formatDay, FormDialog, Icon, IconButton, ListRow, LoadError, Meter, Placeholder, Skeleton, Stat, StatGrid, tagColors, TextButton, TextField, TextLink, Toggle } from '../ui';
 import { dayKey, shiftMonth } from '../agenda';
 import { useAuth } from '../auth';
 import { AccountBalance, Amount } from '../components/Amount';
@@ -67,6 +67,7 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
   const toggleMessage = (id: string) => setOpened((current) => (current.includes(id) ? current.filter((shown) => shown !== id) : [...current, id]));
   const shown = summary.data;
   const currency = shown?.currency ?? 'EGP';
+  const period = shown ? `from=${shown.from}&until=${shown.until}` : '';
   const budgeted = Boolean(shown?.budgetsEnabled && shown.budgetMinor !== null);
   const openAccounts = accounts.data?.filter((account) => !account.archivedAt);
   const accountName = (id: string | null) => accounts.data?.find((account) => account.id === id)?.name;
@@ -187,6 +188,12 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
           )}
           <MissingRates currencies={shown.missing} />
 
+          {tab === 'overview' && captures.error && (
+            <Section title="To review">
+              <LoadError compact error={captures.error} onRetry={captures.reload} />
+            </Section>
+          )}
+
           {tab === 'overview' && Boolean(captures.data?.length) && (
             <Section action={<span className="text-small text-muted tabular-nums">{captures.data!.length}</span>} title="To review">
               <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
@@ -248,7 +255,7 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
           {tab === 'overview' && (
             <Section title="By category">
               {shown.categories.some((row) => row.spentMinor > 0) ? (
-                <CategoryChart colourOf={colourOf} currency={currency} rows={shown.categories} />
+                <CategoryChart categories={categories.data ?? []} currency={currency} period={period} rows={shown.categories} />
               ) : (
                 <Empty level={3} title={emptyCategories.title}>
                   {emptyCategories.hint}
@@ -259,7 +266,7 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
 
           {tab === 'budgets' && !shown.budgetsEnabled && (
             <Empty title="Budgets are off">
-              Turn them on in <TextLink href="/settings">Settings › Profile</TextLink> to see what’s left this month and your pace.
+              Turn them on in <TextLink href="/settings/preferences">Settings › Preferences</TextLink> to see what’s left this month and your pace.
             </Empty>
           )}
 
@@ -319,11 +326,11 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
                 <CategoryRows
                   colourOf={colourOf}
                   currency={currency}
-                 
                   expenses={shown.expenses}
                   onDelete={(category) => setDialog({ deleteBudget: category })}
                   onEdit={(category) => setDialog({ budget: category })}
                   onExpense={(expense) => setDialog({ expense })}
+                  period={period}
                   rows={shown.categories.filter((row) => row.budgetMinor !== null)}
                 />
               )}
@@ -335,16 +342,16 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
               <CategoryRows
                 colourOf={colourOf}
                 currency={currency}
-               
                 expenses={shown.expenses}
                 onExpense={(expense) => setDialog({ expense })}
+                period={period}
                 rows={shown.categories.filter((row) => row.budgetMinor === null && row.spentMinor !== 0)}
               />
             </Section>
           )}
 
           {tab === 'overview' && (
-            <Section action={shown.expenses.length > recentCount && <ButtonLink label={`Show all ${shown.expenses.length}`} to={spendingHref('transactions', params)} />} title="Recent">
+            <Section action={shown.expenses.length > recentCount && <ButtonLink label={`Show all ${shown.expenses.length}`} to={`${spendingHref('transactions')}?${period}`} />} title="Recent">
               {shown.expenses.length === 0 ? (
                 <Empty level={3} title={emptyRecent.title}>
                   {emptyRecent.hint}
@@ -525,7 +532,7 @@ function ReviewCard({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {<Button label={ready ? 'Add' : 'Review and add'} onClick={() => (ready ? onAdd(ready) : onEdit(false))} primary={Boolean(ready)} />}
+        {ready ? <AddButton label="Add" onClick={() => onAdd(ready)} primary /> : <IconButton icon="pencil" label="Review and add" onClick={() => onEdit(false)} />}
         <TextButton label={opened ? 'Hide message' : 'Show message'} onClick={onToggleMessage} />
         {
           <span className="ms-auto">
@@ -679,12 +686,23 @@ function SpendingSkeleton({ shape, tab }: { shape: number[]; tab: 'overview' | '
   );
 }
 
-function CategoryChart({ colourOf, currency, rows }: { colourOf: (category: string) => string; currency: string; rows: SpendingMonth['categories'] }) {
+function CategoryChart({ categories, currency, period, rows }: { categories: SpendingCategory[]; currency: string; period: string; rows: SpendingMonth['categories'] }) {
   const spent = rows.filter((row) => row.spentMinor > 0).sort((a, b) => b.spentMinor - a.spentMinor);
   const total = spent.reduce((sum, row) => sum + row.spentMinor, 0);
+  const charted = spent.slice(0, chartedCount);
   const rest = spent.slice(chartedCount);
+  const taken = new Set<string>(rest.length ? ['gray'] : []);
+  const colours = new Map(
+    categories
+      .filter((known) => charted.some((row) => row.category === known.name))
+      .map((known) => {
+        const colour = taken.has(known.colour) ? (tagColors.find((free) => !taken.has(free)) ?? known.colour) : known.colour;
+        taken.add(colour);
+        return [known.name, colour];
+      }),
+  );
   const parts = [
-    ...spent.slice(0, chartedCount).map((row) => ({ key: row.category, label: categoryName(row.category), colour: colourOf(row.category), spentMinor: row.spentMinor })),
+    ...charted.map((row) => ({ key: row.category, label: categoryName(row.category), colour: colours.get(row.category) ?? 'gray', spentMinor: row.spentMinor })),
     ...(rest.length ? [{ key: 'rest', label: `${rest.length} more`, colour: 'gray', spentMinor: rest.reduce((sum, row) => sum + row.spentMinor, 0) }] : []),
   ];
   const share = (minor: number) => `${Math.round((minor / total) * 100)}%`;
@@ -704,7 +722,7 @@ function CategoryChart({ colourOf, currency, rows }: { colourOf: (category: stri
       <ul className="panel-rows">
         {parts.map((part) => (
           <ListRow
-            href={part.key === 'rest' ? undefined : `${spendingHref('transactions')}?category=${encodeURIComponent(part.key)}`}
+            href={part.key === 'rest' ? undefined : `${spendingHref('transactions')}?${period}&category=${encodeURIComponent(part.key)}`}
             key={part.key}
             lead={<span aria-hidden="true" className={`swatch-dot tag-${part.colour}`} />}
             meta={share(part.spentMinor)}
@@ -731,6 +749,7 @@ function CategoryRows({
   onDelete,
   onEdit,
   onExpense,
+  period,
   rows,
 }: {
   colourOf: (category: string) => string;
@@ -739,6 +758,7 @@ function CategoryRows({
   onDelete?: (category: string) => void;
   onEdit?: (category: string) => void;
   onExpense: (expense: Expense) => void;
+  period: string;
   rows: SpendingMonth['categories'];
 }) {
   const [open, setOpen] = useState<string>();
@@ -803,7 +823,7 @@ function CategoryRows({
                   ))}
                   <ListRow
                     className="ps-12"
-                    href={`${spendingHref('transactions')}?category=${encodeURIComponent(row.category)}`}
+                    href={`${spendingHref('transactions')}?${period}&category=${encodeURIComponent(row.category)}`}
                     title={`All ${name.toLowerCase()} transactions`}
                     trail={<Icon name="chevron-right" size={16} />}
                   />
@@ -850,14 +870,23 @@ function BudgetDialog({
           .run(async () => {
             await auth.request(`/me/budgets/${encodeURIComponent(chosen)}`, { method: 'PUT', body: JSON.stringify({ amountMinor, currency: chosenCurrency }) });
             onSaved();
-            return `${category ? 'Saved' : 'Added'} the ${categoryName(chosen).toLowerCase()} budget.`;
+            return `${category || existing ? 'Saved' : 'Added'} the ${categoryName(chosen).toLowerCase()} budget.`;
           }, 'Could not save the budget')
           .then((done) => done && onClose());
       }}
       submitLabel={category ? 'Save changes' : 'Add budget'}
       title={category ? 'Edit budget' : 'New budget'}
     >
-      {!category && <CategoryChips categories={categories} onChange={setChosen} value={chosen} />}
+      {!category && (
+        <CategoryChips
+          categories={categories}
+          onChange={(next) => {
+            setChosen(next);
+            setChosenCurrency(summary.budgets.find((budget) => budget.category === next)?.currency ?? currency);
+          }}
+          value={chosen}
+        />
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           autoFocus

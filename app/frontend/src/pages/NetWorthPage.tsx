@@ -102,10 +102,11 @@ export function NetWorthPage() {
               <Stat label="Net worth" value={<Amount currency={worth.data.currency} minor={worth.data.totalMinor} />} />
               <Stat label="Accounts" value={<Amount currency={worth.data.currency} minor={worth.data.accountsMinor} />} />
               <Stat label="Assets" value={<Amount currency={worth.data.currency} minor={worth.data.assetsMinor} />} />
-              <Stat label="Installments owed" value={<Amount currency={worth.data.currency} minor={worth.data.installmentsMinor} />} />
+              <Stat label="Instalments owed" value={<Amount currency={worth.data.currency} minor={worth.data.installmentsMinor} />} />
             </StatGrid>
           )}
           <MissingRates currencies={worth.data.missing} />
+          {accounts.error && <LoadError compact error={accounts.error} onRetry={accounts.reload} />}
 
           <Section action={<AddButton label="New savings goal" onClick={() => setDialog({ goal: null })} />} title="Savings goals">
             {goals.data.length === 0 ? (
@@ -301,6 +302,7 @@ function SavingsGoalEditor({
   const [chosenCurrency, setChosenCurrency] = useState(goal?.currency ?? currency);
   const [dueOn, setDueOn] = useState(goal?.dueOn ?? '');
   const [accountId, setAccountId] = useState(goal?.accountId ?? '');
+  const followable = accounts.filter((account) => !account.archivedAt || account.id === goal?.accountId);
 
   return (
     <FormDialog
@@ -328,8 +330,8 @@ function SavingsGoalEditor({
         <TextField defaultValue={goal ? fromMinor(goal.targetMinor, goal.currency) : ''} inputMode="decimal" label="Target" {...form.field('target')} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
         <DatePicker label="By (optional)" onChange={setDueOn} value={dueOn} />
-        {accounts.length > 0 && (
-          <Select label="Follow an account" onChange={setAccountId} options={[{ value: '', label: 'No, I add to it' }, ...accounts.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
+        {followable.length > 0 && (
+          <Select label="Follow an account" onChange={setAccountId} options={[{ value: '', label: 'No, I add to it' }, ...followable.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
         )}
       </div>
     </FormDialog>

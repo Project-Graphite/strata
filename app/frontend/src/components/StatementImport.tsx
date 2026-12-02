@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Choice, Dialog, DialogActions, Hint, toggled } from '../ui';
+import { Button, Choice, Dialog, DialogActions, errorMessage, Hint, toggled } from '../ui';
 import { useAuth } from '../auth';
 import { merchantKey, suggestRecurring } from '../statement';
 import { cycleLabel, money, toMinor, type Subscription } from '../subscriptions';
@@ -23,7 +23,7 @@ export function StatementImport({ defaultCurrency, onClose, onAdded }: { default
   return (
     <Dialog onClose={onClose} title="Import subscriptions from a statement">
       <div className="mt-5 grid gap-4">
-        <Hint>Choose a CSV export from your bank or card. It is read on this device and never uploaded.</Hint>
+        <Hint>Choose a CSV export or a PDF statement from your bank, card or wallet. It is read on this device, and only the subscriptions you keep are saved.</Hint>
         {statement.picker}
         {statement.loaded && (
           <>
@@ -65,19 +65,28 @@ export function StatementImport({ defaultCurrency, onClose, onAdded }: { default
               void adding
                 .run(async () => {
                   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Currencies are three-letter codes such as EUR or USD.');
-                  for (const suggestion of chosen) {
-                    await auth.request(`/me/subscriptions`, {
-                      method: 'POST',
-                      body: JSON.stringify({
-                        name: suggestion.name,
-                        amountMinor: toMinor(String(suggestion.amount), currency),
-                        currency,
-                        repeatRule: suggestion.repeatRule,
-                        startDate: suggestion.lastDate,
-                        category: suggestion.category,
-                        ...(suggestion.cancelUrl ? { cancelUrl: suggestion.cancelUrl } : {}),
-                      }),
-                    });
+                  let added = 0;
+                  try {
+                    for (const suggestion of chosen) {
+                      await auth.request(`/me/subscriptions`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          name: suggestion.name,
+                          amountMinor: toMinor(String(suggestion.amount), currency),
+                          currency,
+                          repeatRule: suggestion.repeatRule,
+                          startDate: suggestion.lastDate,
+                          category: suggestion.category,
+                          ...(suggestion.cancelUrl ? { cancelUrl: suggestion.cancelUrl } : {}),
+                        }),
+                      });
+                      added += 1;
+                    }
+                  } catch (reason) {
+                    if (!added) throw reason;
+                    onAdded();
+                    existing.reload();
+                    throw new Error(`Added ${added} of ${chosen.length} subscriptions. ${errorMessage(reason, 'Could not add the rest.')}`);
                   }
                   onAdded();
                   return `Added ${chosen.length} subscription${chosen.length === 1 ? '' : 's'}.`;

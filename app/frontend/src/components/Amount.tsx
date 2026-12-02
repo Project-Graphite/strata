@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { ExpenseDirection, MoneyAccount } from '../spending';
+import { owedKinds, type ExpenseDirection, type MoneyAccount } from '../spending';
 import { money } from '../subscriptions';
 
 function useTween(target: number, enabled: boolean) {
@@ -36,9 +36,10 @@ export function Amount({ children, currency, danger, direction, minor, tween = f
 }
 
 export function AccountBalance({ account }: { account: MoneyAccount }) {
+  const owed = owedKinds.includes(account.kind);
   return (
-    <Amount currency={account.currency} minor={account.kind === 'credit_card' ? Math.max(0, -account.balanceMinor) : account.balanceMinor}>
-      {account.kind === 'credit_card' && ' owed'}
+    <Amount currency={account.currency} minor={owed ? Math.abs(account.balanceMinor) : account.balanceMinor}>
+      {owed && (account.balanceMinor > 0 ? ' in credit' : ' owed')}
     </Amount>
   );
 }

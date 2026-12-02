@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FormDialog, Icon, Select, tagColors, TextField, type IconName, type TagColor } from '../ui';
 import { useAuth } from '../auth';
-import { accountKindOptions, categoryName, type AccountKind, type MoneyAccount } from '../spending';
+import { accountKindOptions, categoryName, owedKinds, type AccountKind, type MoneyAccount } from '../spending';
 import { fromMinor, toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { atMost, moneyAmount, required, useFormErrors, type Check } from '../validation';
@@ -44,7 +44,7 @@ export function AccountEditor({
   const [fundedBy, setFundedBy] = useState(account?.fundedByAccountId ?? '');
   const [colour, setColour] = useState<TagColor | ''>(account?.colour ?? '');
   const [icon, setIcon] = useState<IconName | ''>(account?.icon ?? '');
-  const owed = kind === 'credit_card';
+  const owed = owedKinds.includes(kind);
   const shownBalance = account ? fromMinor(Math.abs(account.balanceMinor), account.currency) : '';
   const funders = accounts.filter((other) => other.id !== account?.id && (!other.archivedAt || other.id === fundedBy));
 
@@ -80,9 +80,9 @@ export function AccountEditor({
           icon: icon || null,
           ...(account ? {} : { cardDigits: listOf(text('cardDigits')) }),
           senders: listOf(text('senders')),
-          creditLimitMinor: owed && text('creditLimit') ? toMinor(text('creditLimit'), chosenCurrency) : null,
-          dueDay: owed && text('dueDay') ? Number(text('dueDay')) : null,
-          ...(balance === shownBalance && account?.currency === chosenCurrency ? {} : { balanceMinor: (owed ? -1 : 1) * toMinor(balance || '0', chosenCurrency) }),
+          creditLimitMinor: kind === 'credit_card' && text('creditLimit') ? toMinor(text('creditLimit'), chosenCurrency) : null,
+          dueDay: kind === 'credit_card' && text('dueDay') ? Number(text('dueDay')) : null,
+          ...(balance === shownBalance && account?.currency === chosenCurrency && owedKinds.includes(account.kind) === owed ? {} : { balanceMinor: (owed ? -1 : 1) * toMinor(balance || '0', chosenCurrency) }),
         };
         void saving
           .run(async () => {
@@ -100,10 +100,10 @@ export function AccountEditor({
         <Select label="Type" onChange={setKind} options={accountKindOptions} value={kind} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
         <TextField defaultValue={shownBalance} inputMode="decimal" label={owed ? 'Owed today' : 'Balance today'} {...form.field('balance')} />
-        {owed && (
+        {kind === 'credit_card' && (
           <TextField defaultValue={account?.creditLimitMinor ? fromMinor(account.creditLimitMinor, account.currency) : ''} inputMode="decimal" label="Credit limit (optional)" {...form.field('creditLimit')} />
         )}
-        {owed && (
+        {kind === 'credit_card' && (
           <DayOfMonthField
             defaultValue={account?.dueDay ? String(account.dueDay) : ''}
             emptyLabel="Not set"

@@ -29,6 +29,7 @@ export function InstallmentEditor({
   const [chosenCurrency, setChosenCurrency] = useState(plan?.currency ?? currency);
   const [firstDueOn, setFirstDueOn] = useState(plan?.firstDueOn ?? dayKey(new Date()));
   const [accountId, setAccountId] = useState(plan?.accountId ?? '');
+  const payers = accounts.filter((account) => !account.archivedAt || account.id === plan?.accountId);
 
   return (
     <FormDialog
@@ -64,7 +65,7 @@ export function InstallmentEditor({
           .then((saved) => saved && onClose());
       }}
       submitLabel={plan ? 'Save changes' : 'Add plan'}
-      title={plan ? 'Edit installment plan' : 'New installment plan'}
+      title={plan ? 'Edit instalment plan' : 'New instalment plan'}
     >
       <TextField autoComplete="off" autoFocus defaultValue={plan?.name} label="Name" maxLength={120} {...form.field('name')} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -73,8 +74,8 @@ export function InstallmentEditor({
         <TextField defaultValue={plan ? String(plan.count) : '12'} inputMode="numeric" label="Months" {...form.field('count')} />
         <DatePicker label="First payment" onChange={setFirstDueOn} optional={false} value={firstDueOn} />
       </div>
-      {accounts.length > 0 && (
-        <Select label="Paid from" onChange={setAccountId} options={[{ value: '', label: 'None' }, ...accounts.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
+      {payers.length > 0 && (
+        <Select label="Paid from" onChange={setAccountId} options={[{ value: '', label: 'None' }, ...payers.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
       )}
     </FormDialog>
   );

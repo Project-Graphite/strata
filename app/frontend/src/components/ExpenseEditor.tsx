@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BaseButton, Button, Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, TextAreaField, TextButton, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { dayKey } from '../agenda';
-import { expenseCategories, mostUsedCategory, paymentMethods, useCategories, type CapturedMessage, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount } from '../spending';
+import { expenseCategories, incomeCategories, mostUsedCategory, paymentMethods, useCategories, type CapturedMessage, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount } from '../spending';
 import { fromMinor, toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -43,10 +43,9 @@ export function ExpenseEditor({
   const auth = useAuth();
   const saving = useAction();
   const form = useFormErrors();
-  const categories = expenseCategories(useCategories().data);
+  const allCategories = useCategories().data;
   const suggested = capture?.suggestion;
   const [category, setCategory] = useState(expense?.category ?? suggested?.category ?? '');
-  const chosenCategory = category || mostUsedCategory(categories);
   const [spentOn, setSpentOn] = useState(expense?.spentOn ?? suggested?.occurredOn ?? dayKey(capture ? new Date(capture.receivedAt) : new Date()));
   const startDirection = expense?.direction ?? (suggested?.transfer ? 'transfer' : suggested?.direction) ?? 'spent';
   const [direction, setDirection] = useState<Exclude<ExpenseDirection, 'refund'>>(startDirection === 'refund' ? 'spent' : startDirection);
@@ -54,6 +53,8 @@ export function ExpenseEditor({
   const [accountId, setAccountId] = useState(expense?.accountId ?? suggested?.transfer?.fromAccountId ?? suggested?.accountId ?? '');
   const [toAccountId, setToAccountId] = useState(expense?.toAccountId ?? suggested?.transfer?.toAccountId ?? '');
   const transfer = direction === 'transfer';
+  const categories = (direction === 'received' ? incomeCategories : expenseCategories)(allCategories);
+  const chosenCategory = categories.length > 0 && !categories.some((known) => known.name === category) ? mostUsedCategory(categories) : category || 'other';
   const chosenDirection = direction === 'spent' && refund ? 'refund' : direction;
   const words = directionWords[chosenDirection];
   const accountChips = (value: string, onChange: (value: string) => void, exclude?: string) =>
@@ -94,12 +95,12 @@ export function ExpenseEditor({
                 onClick={() =>
                   void saving
                     .run(async () => {
-                      await auth.request(`/items/${expense.id}/trash`, { method: 'POST' });
+                      await auth.request(`/me/expenses/trash`, { method: 'POST', body: JSON.stringify({ ids: [expense.id] }) });
                       onTrashed();
                       return {
                         message: `Moved ${expense.title} to the trash.`,
                         undo: async () => {
-                          await auth.request(`/items/${expense.id}/restore`, { method: 'POST' });
+                          await auth.request(`/me/expenses/restore`, { method: 'POST', body: JSON.stringify({ ids: [expense.id] }) });
                           onRestored?.();
                           return '';
                         },
@@ -144,7 +145,7 @@ export function ExpenseEditor({
             amountMinor: toMinor(text('amount'), chosen),
             currency: chosen,
             spentOn,
-            category: chosenCategory,
+            ...(transfer ? {} : { category: chosenCategory }),
             paymentLabel: paidWith.startsWith('method:') ? paidWith.slice('method:'.length) : null,
             cardDigits: paidWith.startsWith('card:') ? paidWith.slice('card:'.length) : paidWith === 'new-card' ? text('cardDigits') : null,
             note: text('note'),
@@ -176,7 +177,7 @@ export function ExpenseEditor({
           options={[
             { value: 'spent', label: 'Spent' },
             { value: 'received', label: 'Received' },
-            ...(accounts.length > 1 || transfer ? [{ value: 'transfer' as const, label: 'Transfer' }] : []),
+            ...(accounts.filter((account) => !account.archivedAt).length > 1 || transfer ? [{ value: 'transfer' as const, label: 'Transfer' }] : []),
           ]}
           value={direction}
         />
@@ -207,7 +208,7 @@ export function ExpenseEditor({
             )}
           </Fieldset>
         )}
-        {direction === 'spent' && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
+        {!transfer && categories.length > 0 && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
         {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
         {capture && <Checkbox defaultChecked label={`Remember these choices for ${suggested?.merchant ?? capture.sender}`} name="remember" />}
         {!transfer && (

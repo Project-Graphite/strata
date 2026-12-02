@@ -11,6 +11,7 @@ import {
   accountKindOptions,
   cardKindOptions,
   cardNetworkOptions,
+  owedKinds,
   spendingHref,
   spendingLive,
   type AccountCard,
@@ -27,7 +28,7 @@ import { useResource } from '../useResource';
 import { amountText, atMost, moneyAmount, required, useFormErrors } from '../validation';
 
 const emptyAccounts = { title: 'No accounts yet', hint: 'Add your bank accounts, cards, wallets and cash to follow their balances and move money between them.' };
-const emptyPlans = { title: 'No installment plans yet', hint: 'Add a plan to track what is left to pay and get reminded before each payment.' };
+const emptyPlans = { title: 'No instalment plans yet', hint: 'Add a plan to track what is left to pay and get reminded before each payment.' };
 const emptyCards = { title: 'No cards yet', hint: 'Save the cards on your accounts so texts and transactions land on the right account. Card endings found on transactions show here too.' };
 const kindOf = (account: MoneyAccount) => accountKindOptions.find((option) => option.value === account.kind)!;
 const cardName = (card: AccountCard) => {
@@ -35,7 +36,7 @@ const cardName = (card: AccountCard) => {
   const network = card.network && cardNetworkOptions.find((option) => option.value === card.network)!.label;
   return `${network ? `${network} ${kind.toLowerCase()}` : kind} •••• ${card.last4}`;
 };
-const owedSign = (account: MoneyAccount) => (account.kind === 'credit_card' ? -1 : 1);
+const owedSign = (account: MoneyAccount) => (owedKinds.includes(account.kind) ? -1 : 1);
 const signed = (minor: number, currency: string) => `${minor > 0 ? '+' : minor < 0 ? '−' : ''}${money(Math.abs(minor), currency)}`;
 
 type Dialog =
@@ -118,7 +119,7 @@ export function SpendingAccountsPage() {
               </Empty>
             )}
           </Section>
-          <Section action={<AddButtonSkeleton />} title="Installments">
+          <Section action={<AddButtonSkeleton />} title="Instalments">
             {planRows ? (
               <AmountRowsSkeleton metered={planRows} rows={planRows} />
             ) : (
@@ -132,9 +133,13 @@ export function SpendingAccountsPage() {
         <>
           {groups.length === 0 ? (
             <Section action={newAccount} title="Accounts">
-              <Empty level={3} title={emptyAccounts.title}>
-                {emptyAccounts.hint}
-              </Empty>
+              {archived.length > 0 ? (
+                <Hint>All your accounts are archived. Restore one from Archived below, or add a new one.</Hint>
+              ) : (
+                <Empty level={3} title={emptyAccounts.title}>
+                  {emptyAccounts.hint}
+                </Empty>
+              )}
             </Section>
           ) : (
             groups.map((group, index) => (
@@ -209,7 +214,7 @@ export function SpendingAccountsPage() {
             )}
           </Section>
 
-          <Section action={<AddButton label="New plan" onClick={() => setDialog({ installment: null })} />} title="Installments">
+          <Section action={<AddButton label="New plan" onClick={() => setDialog({ installment: null })} />} title="Instalments">
             {installments.error ? (
               <LoadError compact error={installments.error} onRetry={installments.reload} />
             ) : !installments.data?.length ? (
@@ -503,7 +508,7 @@ function ReconcileDialog({ account, onClose, onSaved }: { account: MoneyAccount;
   const form = useFormErrors();
   const [entered, setEntered] = useState('');
   const enteredMinor = amountText(entered) === null ? null : owedSign(account) * toMinor(entered, account.currency);
-  const owed = account.kind === 'credit_card';
+  const owed = owedKinds.includes(account.kind);
 
   return (
     <FormDialog
