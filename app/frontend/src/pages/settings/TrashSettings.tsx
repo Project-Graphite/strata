@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { ActionsMenu, Button, ConfirmDialog, Empty, ListRow, LoadError, Pagination, Placeholder } from '../../ui';
+import { ActionsMenu, ConfirmDialog, Empty, IconButton, ListRow, LoadError, Pagination, Placeholder } from '../../ui';
 import type { Page as ResultPage } from '../../api';
 import { useAuth } from '../../auth';
 import { announcePagesChanged } from '../../notes';
@@ -85,9 +85,10 @@ export function TrashSettings() {
                 <ItemList
                   actions={(item) => (
                     <div className="flex shrink-0 items-center gap-2">
-                      <Button
+                      <IconButton
                         disabled={action.busy}
-                        label="Restore"
+                        icon="undo"
+                        label={`Restore ${item.title || 'Untitled'}`}
                         onClick={() =>
                           void action.run(async () => {
                             await auth.request(`/items/${item.id}/restore`, { method: 'POST' });
@@ -128,38 +129,43 @@ export function TrashSettings() {
         )}
       </Section>
 
-      {expenses.data && expenses.data.length > 0 && (
+      {(expenses.error || (expenses.data && expenses.data.length > 0)) && (
         <Section description={`Newest first. Trashed transactions are deleted for good ${keptDays} days after they were trashed.`} title="Transactions">
-          <Periods rows={expenses.data}>
-            {(rows) => (
-              <ul className="panel-rows">
-                {rows.map((expense) => (
-                  <ListRow
-                    key={expense.id}
-                    meta={`transaction · Spending · ${timeLeft(expense.trashedAt!)}`}
-                    title={expense.title}
-                    trail={
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Amount currency={expense.currency} direction={expense.direction} minor={expense.amountMinor} />
-                        <Button
-                          disabled={action.busy}
-                          label="Restore"
-                          onClick={() =>
-                            void action.run(async () => {
-                              await auth.request('/me/expenses/restore', { method: 'POST', body: JSON.stringify({ ids: [expense.id] }) });
-                              expenses.reload();
-                              return `${expense.title} is back in Spending.`;
-                            }, 'Could not restore that')
-                          }
-                        />
-                        <ActionsMenu items={[{ label: 'Delete for good', onSelect: () => setDeletingExpense(expense) }]} name={expense.title} />
-                      </div>
-                    }
-                  />
-                ))}
-              </ul>
-            )}
-          </Periods>
+          {expenses.error ? (
+            <LoadError compact error={expenses.error} onRetry={expenses.reload} />
+          ) : (
+            <Periods rows={expenses.data!}>
+              {(rows) => (
+                <ul className="panel-rows">
+                  {rows.map((expense) => (
+                    <ListRow
+                      key={expense.id}
+                      meta={`transaction · Spending · ${timeLeft(expense.trashedAt!)}`}
+                      title={expense.title}
+                      trail={
+                        <div className="flex shrink-0 items-center gap-2">
+                          <Amount currency={expense.currency} direction={expense.direction} minor={expense.amountMinor} />
+                          <IconButton
+                            disabled={action.busy}
+                            icon="undo"
+                            label={`Restore ${expense.title}`}
+                            onClick={() =>
+                              void action.run(async () => {
+                                await auth.request('/me/expenses/restore', { method: 'POST', body: JSON.stringify({ ids: [expense.id] }) });
+                                expenses.reload();
+                                return `${expense.title} is back in Spending.`;
+                              }, 'Could not restore that')
+                            }
+                          />
+                          <ActionsMenu items={[{ label: 'Delete for good', onSelect: () => setDeletingExpense(expense) }]} name={expense.title} />
+                        </div>
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+            </Periods>
+          )}
           {deletingExpense && (
             <ConfirmDialog
               busyLabel="Deleting…"

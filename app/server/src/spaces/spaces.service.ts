@@ -114,9 +114,13 @@ export class SpacesService {
 
   async updateSettings(userId: string, spaceId: string, input: UpdateSpaceSettingsDto) {
     await this.assertOwner(userId, spaceId);
-    const current = await this.prisma.space.findUniqueOrThrow({ where: { id: spaceId }, select: { defaults: true } });
+    const current = await this.prisma.space.findUniqueOrThrow({ where: { id: spaceId }, select: { name: true, color: true, defaults: true } });
     const epic = input.defaults?.task?.listId;
     if (epic && (await this.prisma.item.count({ where: { id: epic, spaceId, kind: ItemKind.LIST, trashedAt: null } })) === 0) throw new BadRequestException('Choose an epic from this space.');
+    const changed = {
+      ...(input.name && input.name !== current.name ? { name: input.name } : {}),
+      ...(input.color && input.color !== current.color ? { color: input.color } : {}),
+    };
     const [space] = await this.prisma.$transaction([
       this.prisma.space.update({
         where: { id: spaceId },
@@ -127,12 +131,7 @@ export class SpacesService {
           defaults: input.defaults ? { ...mergedDefaults(current.defaults, input.defaults) } : undefined,
         },
       }),
-      this.activity.record(this.prisma, {
-        spaceId,
-        actorId: userId,
-        verb: 'space.updated',
-        data: { ...(input.name ? { name: input.name } : {}), ...(input.color ? { color: input.color } : {}) },
-      }),
+      ...(Object.keys(changed).length > 0 ? [this.activity.record(this.prisma, { spaceId, actorId: userId, verb: 'space.updated', data: changed })] : []),
     ]);
     return presentSettings(space);
   }

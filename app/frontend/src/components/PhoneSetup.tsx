@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banner, Button, Checkbox, Copyable, Dialog, DialogActions, Fieldset, FormDialog, TextField } from '../ui';
+import { Banner, Button, Checkbox, Copyable, Dialog, DialogActions, Fieldset, FormDialog, IconButton, TextField } from '../ui';
 import { useAuth } from '../auth';
 import {
   androidReleaseUrl,
@@ -189,8 +189,9 @@ function PhoneCaptureSettings({ accounts = [], onChanged, onClose }: PhoneSetupP
       {status.rejectedCount > 0 && (
         <Banner
           action={
-            <Button
-              label="Try again"
+            <IconButton
+              icon="refresh"
+              label="Try sending them again"
               onClick={() =>
                 void nativeAction.run(async () => {
                   setStatus(await StrataCapture.retryRejected());

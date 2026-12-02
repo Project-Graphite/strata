@@ -3,7 +3,7 @@ import type { Space } from './spaces';
 
 export const ActiveSpaceContext = createContext<Space | undefined>(undefined);
 
-const scopedPaths = new Set(['/tasks/today', '/search', '/me/notes', '/me/pages', '/me/tasks', '/me/lists', '/tidy/scan']);
+const scopedPaths = new Set(['/tasks/today', '/search', '/me/notes', '/me/pages', '/me/tasks', '/me/lists']);
 
 export function isSpaceResource(path: string) {
   return scopedPaths.has(path.split('?')[0]!);

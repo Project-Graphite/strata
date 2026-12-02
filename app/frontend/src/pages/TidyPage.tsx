@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Choice, Empty, ListRow, LoadError, Placeholder, SelectionBar, Skeleton, Stat, StatGrid, toggled } from '../ui';
+import { Button, Choice, Empty, IconButton, ListRow, LoadError, Placeholder, SelectionBar, Skeleton, Stat, StatGrid, toggled } from '../ui';
 import { dayKey } from '../agenda';
 import { useAuth } from '../auth';
 import { batchSummary, itemsText, TidyPreview, undoSummary, type TidyAction, type TidyBatch, type TidyRequest } from '../components/TidyPreview';
@@ -13,7 +13,7 @@ import { Page, Section } from '../components/Page';
 import { ButtonSkeleton, RowsSkeleton, SkeletonLine, StatsSkeleton, useRememberedShape } from '../components/Skeletons';
 import { capitalised, clockTime, formatDate, formatMoment } from '../time';
 
-const emptySuggestions = { title: 'Nothing to tidy', hint: 'There are no duplicate, large or old uploads in your spaces.' };
+const emptySuggestions = { title: 'Nothing to tidy', hint: 'There are no duplicate, large or old uploads in your spaces or your own files.' };
 const emptyYours = { title: 'Nothing to tidy', hint: 'No bookmarks left unread for a year, goals past their end date or recipes you never planned.' };
 const emptyHistory = { title: 'Nothing tidied yet', hint: 'Changes stay here for 90 days, so you can undo them.' };
 const duplicateUploads = { title: 'Duplicate uploads', description: 'The same file, uploaded more than once. Keep the first copy and move the rest to the trash.' };
@@ -30,7 +30,7 @@ const choiceLead = (
 
 interface FileEntry {
   id: string;
-  spaceId: string;
+  spaceId: string | null;
   title: string;
   sizeBytes: number;
   createdAt: string;
@@ -64,8 +64,8 @@ function useTidySelection(scan: Resource<Scan>) {
   const open = (action: TidyAction) => setRequest({ action, itemIds: [...selected] });
   const bar = selected.size > 0 && (
     <SelectionBar label={`${itemsText(selected.size)} selected`} onClear={() => setSelected(new Set())}>
-      <Button label="Archive" onClick={() => open('archive')} />
-      <Button label="Move to trash" onClick={() => open('trash')} />
+      <IconButton icon="library" label="Archive" onClick={() => open('archive')} />
+      <IconButton icon="trash" label="Move to trash" onClick={() => open('trash')} />
     </SelectionBar>
   );
   const preview = request && (
@@ -143,7 +143,7 @@ function TidySuggestions() {
     );
   }
   const { files } = scan.data;
-  const spaceName = (id: string) => spaces.data?.find((space) => space.id === id)?.name ?? 'a space';
+  const spaceName = (id: string | null) => (id ? (spaces.data?.find((space) => space.id === id)?.name ?? 'a space') : 'Yours');
   const saving = files.duplicates.reduce((total, group) => total + group.savingBytes, 0);
   const empty = files.duplicates.length + files.large.length + files.old.length === 0;
   const fileChoice = (file: FileEntry, detail: string) => (
@@ -302,8 +302,9 @@ function TidyHistory() {
           trail={
             !batch.undoneAt &&
             batch.remaining > 0 && (
-              <Button
+              <IconButton
                 disabled={undoing.busy}
+                icon="undo"
                 label="Undo"
                 onClick={() =>
                   void undoing.run(async () => {

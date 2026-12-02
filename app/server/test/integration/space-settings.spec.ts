@@ -45,6 +45,15 @@ describe('Space settings against Postgres', () => {
     expect(roles).toEqual(expect.arrayContaining([[owner.id, 'editor'], [heir.id, 'owner']]));
   });
 
+  it('records a space change only when its name or colour really changed', async () => {
+    const owner = await member('renaming-owner');
+    const space = (await owner.call('POST', '/spaces', { name: 'Garden' })).body;
+    expect((await owner.call('PATCH', `/spaces/${space.id}/settings`, { name: 'Garden', color: space.color, description: 'Beds and paths' })).status).toBe(200);
+    expect((await owner.call('PATCH', `/spaces/${space.id}/settings`, { name: 'Allotment', color: space.color })).status).toBe(200);
+    const changes = (await owner.call('GET', `/spaces/${space.id}/activity`)).body.results.filter((event: { verb: string }) => event.verb === 'space.updated');
+    expect(changes.map((event: { data: unknown }) => event.data)).toEqual([{ name: 'Allotment' }]);
+  });
+
   it('starts blank pages from the space’s default template and leaves chosen content alone', async () => {
     const owner = await member('template-owner');
     const space = (await owner.call('POST', '/spaces', { name: 'Meetings' })).body;

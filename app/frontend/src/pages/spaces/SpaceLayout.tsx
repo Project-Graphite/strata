@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import { ActionsMenu, ConfirmDialog, Hint, Placeholder, type NestedMenuItem } from '../../ui';
 import { useAuth } from '../../auth';
-import { findSpace, roleOptions, SpaceMark, spaceHref, useAllSpaces, type Space } from '../../spaces';
+import { canInvite, findSpace, roleOptions, SpaceMark, spaceHref, useAllSpaces, type Space } from '../../spaces';
 import { useAction } from '../../useAction';
 import { CrashBoundary } from '../../components/CrashBoundary';
 import { NotFoundPage } from '../NotFoundPage';
@@ -45,7 +45,7 @@ export function useSpaceActions(onInvited?: () => void) {
 
   function items(space: Space): NestedMenuItem[] {
     const open = (action: SpaceAction) => () => setOpened({ action, space });
-    if (space.role !== 'owner') return [{ label: 'Leave', onSelect: open('leave') }];
+    if (space.role !== 'owner') return [...(canInvite(space) ? [{ label: 'Invite people', onSelect: open('invite') }] : []), { label: 'Leave', onSelect: open('leave') }];
     return [
       { label: 'Settings', onSelect: () => navigate(spaceHref(space, 'settings')) },
       { label: 'Invite people', onSelect: open('invite') },

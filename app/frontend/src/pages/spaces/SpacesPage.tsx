@@ -79,7 +79,7 @@ export function SpacesPage() {
             ),
           )}
           {spaces.data.length === 0 && (
-            <Empty title="No spaces yet">A shared space holds pages, tasks and an agenda you keep with other people. Make one, or accept an invitation.</Empty>
+            <Empty title="No spaces yet">A shared space holds pages, boards and tasks you keep with other people. Make one, or accept an invitation.</Empty>
           )}
         </>
       )}

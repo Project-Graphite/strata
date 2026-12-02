@@ -29,6 +29,8 @@ export interface SpaceDefaults {
 
 export const spaceHref = (space: Pick<Space, 'slug'>, tab?: string) => `/spaces/${space.slug}${tab ? `/${tab}` : ''}`;
 
+export const canInvite = (space: Pick<Space, 'defaults' | 'role'>) => space.role === 'owner' || (space.role === 'editor' && space.defaults?.access.inviters === 'editors');
+
 export const findSpace = (spaces: Space[] | undefined, idOrSlug: string | undefined) => spaces?.find((space) => space.slug === idOrSlug || space.id === idOrSlug);
 
 export const homePath = (spaceId: string | null | undefined, path: string) => `${spaceId ? `/spaces/${spaceId}` : '/me'}/${path}`;

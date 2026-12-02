@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionsMenu, AddButton, Button, Copyable, Dialog, DialogActions, Empty, FormDialog, Hint, ListRow, LoadError, Placeholder, TextAreaField, TextField } from '../ui';
+import { ActionsMenu, AddButton, Button, ConfirmDialog, Copyable, Dialog, DialogActions, Empty, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { noteChecks, type ReceivedInvitation, type SentInvitation } from '../invitations';
 import { addJoinedSpace, SpaceMark, spacesTabs, useAllSpaces } from '../spaces';
@@ -8,7 +8,7 @@ import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { emailAddress, useFormErrors } from '../validation';
 import { Page, Section } from '../components/Page';
-import { ButtonSkeleton, IconButtonSkeleton, RowsSkeleton, SkeletonLine, SpaceMarkSkeleton, useRememberedShape } from '../components/Skeletons';
+import { IconButtonSkeleton, RowsSkeleton, SkeletonLine, SpaceMarkSkeleton, useRememberedShape } from '../components/Skeletons';
 import { NewSpace } from './spaces/SpacesPage';
 
 const statusLabels: Record<SentInvitation['status'], string> = {
@@ -29,6 +29,7 @@ export function InvitationsPage() {
   const answering = useAction();
   const [creating, setCreating] = useState(false);
   const [link, setLink] = useState('');
+  const [withdrawing, setWithdrawing] = useState<SentInvitation>();
   const [receivedRows, notedRows] = useRememberedShape(
     'invitations-received',
     received.data && [received.data.length, received.data.filter((invitation) => invitation.note).length],
@@ -60,7 +61,7 @@ export function InvitationsPage() {
                 rows={receivedRows}
                 trail={
                   <>
-                    <ButtonSkeleton width="w-20" />
+                    <IconButtonSkeleton />
                     <IconButtonSkeleton />
                   </>
                 }
@@ -83,7 +84,7 @@ export function InvitationsPage() {
                 title={invitation.space.name}
                 trail={
                   <>
-                    <Button disabled={answering.busy} label="Accept" onClick={() => answer(invitation, true)} />
+                    <IconButton disabled={answering.busy} icon="check-mark" label="Accept" onClick={() => answer(invitation, true)} />
                     <ActionsMenu items={[{ label: 'Decline', onSelect: () => answer(invitation, false) }]} name={invitation.space.name} />
                   </>
                 }
@@ -117,6 +118,7 @@ export function InvitationsPage() {
                 key={invitation.id}
                 meta={`${capitalised(statusLabels[invitation.status])}${invitation.joined.map((person) => ` · ${person.displayName} (@${person.handle})`).join('')} · created ${formatMoment(invitation.createdAt)}`}
                 title={invitation.email ?? 'Invite link'}
+                trail={invitation.status === 'pending' && <ActionsMenu items={[{ label: 'Withdraw', onSelect: () => setWithdrawing(invitation) }]} name={invitation.email ?? 'Invite link'} />}
               />
             ))}
           </ul>
@@ -132,6 +134,24 @@ export function InvitationsPage() {
             if (created) setLink(created);
           }}
         />
+      )}
+
+      {withdrawing && (
+        <ConfirmDialog
+          busyLabel="Withdrawing…"
+          confirmLabel="Withdraw invite"
+          errorFallback="Could not withdraw the invite"
+          onClose={() => setWithdrawing(undefined)}
+          onConfirm={async () => {
+            await auth.request(`/invitations/${withdrawing.id}`, { method: 'DELETE' });
+            sent.mutate((current) => current.map((shown) => (shown.id === withdrawing.id ? { ...shown, status: 'withdrawn' } : shown)));
+            answering.report(`Withdrew the invite to ${withdrawing.email ?? 'the link'}.`);
+          }}
+          title={`Withdraw the invite to ${withdrawing.email ?? 'this link'}?`}
+          tone="danger"
+        >
+          The invite stops working straight away.
+        </ConfirmDialog>
       )}
 
       {link && (
