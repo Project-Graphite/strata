@@ -95,7 +95,26 @@ function restoreSession() {
   return refreshSession(() => requestSession());
 }
 
-export const initialSession = restoreSession();
+const sessionHintKey = 'strata-signed-in';
+
+export function hadSession() {
+  try {
+    return localStorage.getItem(sessionHintKey) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function rememberSession(signedIn: boolean) {
+  try {
+    if (signedIn) localStorage.setItem(sessionHintKey, '1');
+    else localStorage.removeItem(sessionHintKey);
+  } catch {
+    return;
+  }
+}
+
+export const initialSession = hadSession() ? restoreSession() : Promise.resolve(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>();
@@ -105,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applySession = useCallback((next: Session | undefined) => {
     current.current = next;
+    rememberSession(Boolean(next));
     setSession(next);
   }, []);
 

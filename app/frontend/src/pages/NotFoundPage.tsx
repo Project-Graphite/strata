@@ -1,17 +1,12 @@
 import { useEffect } from 'react';
 import { ButtonLink, EmptyState, Kbd } from '../ui';
 import { useAuth } from '../auth';
+import { enabledApps } from '../apps';
 import { Page } from '../components/Page';
 
-const areas = [
-  { href: '/tasks', label: 'Tasks' },
-  { href: '/agenda', label: 'Agenda' },
-  { href: '/pages', label: 'Pages' },
-  { href: '/spending', label: 'Spending' },
-];
-
 export function NotFoundPage() {
-  const signedIn = Boolean(useAuth().user);
+  const { user } = useAuth();
+  const signedIn = Boolean(user);
   useEffect(() => {
     const robots = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
     document.head.append(robots);
@@ -23,7 +18,7 @@ export function NotFoundPage() {
         action={
           <>
             <ButtonLink label="Go home" primary to="/" />
-            {signedIn ? areas.map((area) => <ButtonLink key={area.href} label={area.label} to={area.href} />) : <ButtonLink label="Sign in" to="/login" />}
+            {signedIn ? enabledApps(user).slice(0, 4).map((area) => <ButtonLink key={area.href} label={area.label} to={area.href} />) : <ButtonLink label="Sign in" to="/login" />}
           </>
         }
         icon="compass"

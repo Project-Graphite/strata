@@ -6,14 +6,24 @@ const detailWidths = ['w-1/3', 'w-1/4', 'w-2/5'];
 
 export const rowsOf = (count: number) => Array.from({ length: count }, (_, index) => index);
 
+function storedShape(key: string, known?: string) {
+  try {
+    if (known === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, known);
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+  }
+  return null;
+}
+
 export function useRememberedShape<Shape extends number[] | []>(key: string, shape: Shape | undefined, fallback: Shape): Shape {
   const storageKey = `strata:shape:${key}`;
   const known = shape?.join(',');
   useEffect(() => {
-    if (known !== undefined) localStorage.setItem(storageKey, known);
+    if (known !== undefined) storedShape(storageKey, known);
   }, [known, storageKey]);
   if (shape) return shape;
-  const stored = localStorage.getItem(storageKey);
+  const stored = storedShape(storageKey);
   return (stored === null ? fallback : stored === '' ? [] : stored.split(',').map(Number)) as Shape;
 }
 

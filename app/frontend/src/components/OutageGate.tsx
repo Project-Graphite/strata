@@ -41,20 +41,20 @@ function OutageScreen({ condition, healthUrl }: { condition: OutageCondition; he
   }, []);
 
   return (
-    <main className="outage" role="alert">
+    <section aria-labelledby="outage-title" className="outage">
       <img alt="" height="56" src="/favicon.svg" width="56" />
       <p className="outage-eyebrow">{copy.eyebrow}</p>
-      <h1 className="outage-title">{copy.title}</h1>
-      <p className="outage-body">{copy.body}</p>
+      <h1 className="outage-title" id="outage-title">{copy.title}</h1>
+      <p className="outage-body" role="alert">{copy.body}</p>
       <div className="outage-actions">
         <button className="outage-button" disabled={checking} onClick={() => void check()} type="button">
           Try again now
         </button>
-        <span aria-live="polite" className="outage-next">
+        <span className="outage-next">
           {checking ? 'Checking the server…' : nextTryLabel(dueAt, now)}
         </span>
       </div>
-    </main>
+    </section>
   );
 }
 

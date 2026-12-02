@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Popover, TextButton, ToggleButton } from '../ui';
+import { IconButton, Popover, ToggleButton } from '../ui';
 
 const icons = ['📝', '📌', '💡', '✅', '📅', '🎯', '📚', '🧠', '🏠', '✈️', '🍳', '💰', '🎉', '🛒', '💪', '🌱', '🎵', '🎨', '🧳', '❤️', '⭐', '🔥', '🚀', '🗂️'];
 
@@ -7,11 +7,11 @@ export function IconPicker({ empty, emptyClassName = 'page-icon page-icon-empty'
   return (
     <Popover
       align="start"
-      label="Page icon"
+      label="Icon"
       panelClassName="icon-picker"
       trigger={icon ?? empty ?? '+'}
       triggerClassName={icon ? 'page-icon' : emptyClassName}
-      triggerLabel={icon ? 'Change the page icon' : 'Add a page icon'}
+      triggerLabel={icon ? 'Change the icon' : 'Add icon'}
     >
       {(close) => (
         <div className="grid gap-2">
@@ -34,7 +34,8 @@ export function IconPicker({ empty, emptyClassName = 'page-icon page-icon-empty'
             ))}
           </div>
           {icon && (
-            <TextButton
+            <IconButton
+              icon="x"
               label="Remove the icon"
               onClick={() => {
                 close();

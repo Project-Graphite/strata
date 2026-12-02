@@ -7,6 +7,7 @@ import { Page, Section } from '../components/Page';
 import { fileSize } from '../files';
 import { AvatarSkeleton, ButtonSkeleton, FieldSkeleton, RowsSkeleton, SkeletonLine, ToggleSkeleton, useRememberedShape } from '../components/Skeletons';
 import { UserAvatar } from '../components/UserAvatar';
+import { required, useFormErrors, type Check } from '../validation';
 
 interface SiteSettings {
   inviteOnly: boolean;
@@ -25,7 +26,14 @@ interface Account {
   usedBytes: number;
 }
 
-const roleNames = { member: '', admin: 'Admin', system_manager: 'System manager' };
+const quotaSize: Check = (value) => {
+  if (!/^\d+$/.test(value.trim())) return 'Enter a whole number of megabytes.';
+  const megabytes = Number(value);
+  if (megabytes < 1) return 'Give everyone at least 1 MB.';
+  return megabytes > 10_240 ? 'Keep storage at or below 10 GB each.' : undefined;
+};
+
+const roleNames ={ member: '', admin: 'Admin', system_manager: 'System manager' };
 
 export function AdminPage() {
   const auth = useAuth();
@@ -34,6 +42,7 @@ export function AdminPage() {
   const accounts = useResource<Account[]>(admin ? '/admin/users' : null, true);
   const saving = useAction();
   const quota = useAction();
+  const form = useFormErrors();
   const [accountRows] = useRememberedShape('admin-accounts', accounts.data && [accounts.data.length], [4]);
 
   if (!admin) return <NotFoundPage />;
@@ -72,6 +81,7 @@ export function AdminPage() {
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
+              if (!form.check(event.currentTarget, { fileQuotaMb: [required('Enter a storage limit.'), quotaSize] })) return;
               const fileQuotaMb = Number(new FormData(event.currentTarget).get('fileQuotaMb'));
               void quota.run(async () => {
                 const saved = await auth.request<SiteSettings>('/admin/site', {
@@ -85,6 +95,7 @@ export function AdminPage() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
+                {...form.field('fileQuotaMb')}
                 defaultValue={site.data.fileQuotaMb}
                 inputMode="numeric"
                 label="File storage per person (MB)"
