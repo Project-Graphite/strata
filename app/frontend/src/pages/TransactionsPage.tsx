@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { BaseButton, Button, Checkbox, EmptyState, errorMessage, FilterChip, FormDialog, IconButton, LoadError, Placeholder, SearchField, Select, SelectionBar, Sheet, TextButton, TextField, toggled } from '../ui';
+import { BaseButton, Button, Checkbox, DatePicker, EmptyState, errorMessage, FilterChip, FormDialog, IconButton, LoadError, Placeholder, SearchField, Select, SelectionBar, Sheet, TextButton, TextField, toggled } from '../ui';
 import { useAuth } from '../auth';
 import { Amount } from '../components/Amount';
 import { CategoryChips } from '../components/CategoryChips';
@@ -25,7 +25,7 @@ import {
 import { pageScroller } from '../page-scroll';
 import { usePageVirtualizer } from '../page-virtualizer';
 import { fromMinor, money, toMinor } from '../subscriptions';
-import { capitalised, count, formatDate } from '../time';
+import { capitalised, count, formatDate, formatRange } from '../time';
 import { useAction } from '../useAction';
 import { useLiveRefresh, useResource } from '../useResource';
 import { moneyAmount, useFormErrors } from '../validation';
@@ -46,7 +46,7 @@ interface Listing {
 type Entry = { kind: 'day'; day: string; first: boolean } | { kind: 'row'; row: Row; first: boolean; last: boolean };
 
 const pageSize = 100;
-const filterNames = ['q', 'account', 'card', 'category', 'kind', 'direction', 'min', 'max'] as const;
+const filterNames = ['q', 'from', 'until', 'account', 'card', 'category', 'kind', 'direction', 'min', 'max'] as const;
 const emptyTransactions = { title: 'No transactions yet', hint: 'Add an expense, import a statement or connect your phone to see your transactions here.' };
 
 const sortsBefore = (a: Row, b: Row) => (a.spentOn !== b.spentOn ? a.spentOn > b.spentOn : a.createdAt !== b.createdAt ? a.createdAt > b.createdAt : a.id > b.id);
@@ -85,6 +85,7 @@ export function TransactionsPage() {
   }, [params]);
   const [listing, setListing] = useState<Listing>();
   const [failure, setFailure] = useState<{ key: string; message: string }>();
+  const [moreFailure, setMoreFailure] = useState<{ key: string; message: string }>();
   const [version, setVersion] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = useState<'filters' | 'category' | 'account' | { expense: Expense }>();
@@ -125,6 +126,7 @@ export function TransactionsPage() {
     request(next).then(
       (page) => {
         loadingMore.current = false;
+        setMoreFailure(undefined);
         setListing((current) =>
           current?.key === key && current.next === next
             ? { ...current, rows: [...current.rows, ...page.expenses], days: new Map([...current.days, ...dayMap(page.days)]), next: page.next, missing: [...new Set([...current.missing, ...page.missing])].sort() }
@@ -133,7 +135,7 @@ export function TransactionsPage() {
       },
       (reason: unknown) => {
         loadingMore.current = false;
-        action.report(errorMessage(reason, 'Could not load more transactions'));
+        setMoreFailure({ key, message: errorMessage(reason, 'Could not load more transactions') });
       },
     );
   };
@@ -164,6 +166,12 @@ export function TransactionsPage() {
       },
       { replace: name === 'q' },
     );
+  const withoutFilters = (names: readonly string[]) => (current: URLSearchParams) => {
+    const next = new URLSearchParams(current);
+    for (const name of names) next.delete(name);
+    next.delete('month');
+    return next;
+  };
   useEffect(() => {
     if (search.trim() === (params.get('q') ?? '')) return;
     const timer = window.setTimeout(() => setFilter('q', search.trim() || null), 300);
@@ -191,7 +199,9 @@ export function TransactionsPage() {
         },
       };
     }, 'Could not move the transactions to the trash');
-  const chipLabels: Record<Exclude<(typeof filterNames)[number], 'q'>, (value: string) => string> = {
+  const from = params.get('from');
+  const until = params.get('until');
+  const chipLabels: Record<Exclude<(typeof filterNames)[number], 'q' | 'from' | 'until'>, (value: string) => string> = {
     account: (value) => accountOf(value)?.name ?? 'Account',
     card: (value) => `•••• ${value}`,
     category: categoryName,
@@ -200,10 +210,13 @@ export function TransactionsPage() {
     min: (value) => `At least ${money(Number(value), shown?.currency ?? 'EGP')}`,
     max: (value) => `At most ${money(Number(value), shown?.currency ?? 'EGP')}`,
   };
-  const chips = Object.entries(chipLabels).flatMap(([name, label]) => {
-    const value = params.get(name);
-    return value ? [{ name: name as keyof typeof chipLabels, label: label(value) }] : [];
-  });
+  const chips = [
+    ...(from || until ? [{ key: 'period', names: ['from', 'until'], label: from && until ? formatRange(from, until) : from ? `From ${formatDate(from)}` : `Until ${formatDate(until)}` }] : []),
+    ...Object.entries(chipLabels).flatMap(([name, label]) => {
+      const value = params.get(name);
+      return value ? [{ key: name, names: [name], label: label(value) }] : [];
+    }),
+  ];
 
   return (
     <SpendingFrame
@@ -225,18 +238,9 @@ export function TransactionsPage() {
           {chips.length > 0 && (
             <div className="chip-row items-center">
               {chips.map((chip) => (
-                <FilterChip active key={chip.name} label={chip.label} onClick={() => setFilter(chip.name, null)} />
+                <FilterChip active key={chip.key} label={chip.label} onClick={() => setParams(withoutFilters(chip.names))} />
               ))}
-              <TextButton
-                label="Clear filters"
-                onClick={() =>
-                  setParams((current) => {
-                    const next = new URLSearchParams(current);
-                    for (const name of filterNames) if (name !== 'q') next.delete(name);
-                    return next;
-                  })
-                }
-              />
+              <IconButton icon="x" label="Clear filters" onClick={() => setParams(withoutFilters(filterNames.filter((name) => name !== 'q')))} />
             </div>
           )}
         </div>
@@ -251,7 +255,19 @@ export function TransactionsPage() {
         </Placeholder>
       ) : shown.rows.length === 0 ? (
         filtered && (
-          <EmptyState action={<Button label="Clear filters" onClick={() => setParams(new URLSearchParams())} />} title="No transactions match" variant="filtered">
+          <EmptyState
+            action={
+              <Button
+                label="Clear filters"
+                onClick={() => {
+                  setSearch('');
+                  setParams(new URLSearchParams());
+                }}
+              />
+            }
+            title="No transactions match"
+            variant="filtered"
+          >
             Try other words or fewer filters.
           </EmptyState>
         )
@@ -263,19 +279,22 @@ export function TransactionsPage() {
             {account && accountOf(account) && ' · balance after each one'}
           </p>
           <Ledger accountName={accountName} actions={rowActions} balanceCurrency={balanceCurrency} listing={shown} onNearEnd={nearEnd} selected={selected} />
-          {shown.next && (
-            <p aria-live="polite" className="m-0 py-4 text-center text-small text-muted">
-              Loading more…
-            </p>
-          )}
+          {shown.next &&
+            (moreFailure?.key === shown.key ? (
+              <LoadError compact error={moreFailure.message} onRetry={loadMore} />
+            ) : (
+              <p aria-live="polite" className="m-0 py-4 text-center text-small text-muted">
+                Loading more…
+              </p>
+            ))}
         </div>
       )}
 
       {chosen.length > 0 && (
         <SelectionBar label={`${chosen.length} selected`} onClear={() => setSelected(new Set())}>
-          <Button icon="tag" label="Category" onClick={() => setDialog('category')} />
-          <Button icon="wallet" label="Account" onClick={() => setDialog('account')} />
-          <Button icon="trash" label="Move to trash" onClick={() => trash(chosen.map((row) => row.id))} />
+          <IconButton icon="tag" label="Category" onClick={() => setDialog('category')} />
+          <IconButton icon="wallet" label="Account" onClick={() => setDialog('account')} />
+          <IconButton icon="trash" label="Move to trash" onClick={() => trash(chosen.map((row) => row.id))} />
           {chosen.length < shown!.rows.length && <Button label="Select all loaded" onClick={() => setSelected(new Set(shown!.rows.map((row) => row.id)))} />}
         </SelectionBar>
       )}
@@ -287,10 +306,8 @@ export function TransactionsPage() {
           currency={shown?.currency ?? 'EGP'}
           onApply={(next) => {
             setParams((current) => {
-              const query = new URLSearchParams(current);
-              for (const name of filterNames) if (name !== 'q') query.delete(name);
+              const query = withoutFilters(filterNames.filter((name) => name !== 'q'))(current);
               for (const [name, value] of Object.entries(next)) if (value) query.set(name, value);
-              query.delete('month');
               return query;
             });
             setDialog(undefined);
@@ -308,16 +325,16 @@ export function TransactionsPage() {
           onClose={() => setDialog(undefined)}
           onSave={async (category) => {
             const ids = chosen.map((row) => row.id);
-            await auth.request(`/me/expenses`, { method: 'PATCH', body: JSON.stringify({ ids, category }) });
+            const { updated } = await auth.request<{ updated: number }>(`/me/expenses`, { method: 'PATCH', body: JSON.stringify({ ids, category }) });
             patchRows(ids, (row) => (row.direction === 'spent' || row.direction === 'refund' ? { ...row, category } : row));
             setSelected(new Set());
-            return `Moved ${ids.length === 1 ? 'the transaction' : `${ids.length} transactions`} to ${categoryName(category).toLowerCase()}.`;
+            return `Moved ${updated === 1 ? 'the transaction' : `${updated} transactions`} to ${categoryName(category).toLowerCase()}.`;
           }}
         />
       )}
       {dialog === 'account' && (
         <BulkAccount
-          accounts={accounts.data ?? []}
+          accounts={(accounts.data ?? []).filter((account) => !account.archivedAt)}
           count={chosen.length}
           onClose={() => setDialog(undefined)}
           onSave={async (accountId) => {
@@ -381,8 +398,13 @@ function Ledger({
     return found;
   }, [listing.rows]);
   useLayoutEffect(() => {
-    if (list.current) setMargin(list.current.getBoundingClientRect().top + pageScroller().scrollTop);
-  });
+    const measure = () => {
+      if (list.current) setMargin(list.current.getBoundingClientRect().top + pageScroller().scrollTop);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [listing]);
   const virtualizer = usePageVirtualizer({
     count: entries.length,
     estimateSize: (index) => {
@@ -435,7 +457,13 @@ function DayHeading({ currency, day, first, total }: { currency: string; day: st
       <h2 className="m-0 text-h3 text-ink">{capitalised(formatDate(day))}</h2>
       {total && (
         <span className="text-small text-muted tabular-nums">
-          {[total.spentMinor !== 0 && `${money(total.spentMinor, currency)} spent`, total.receivedMinor > 0 && `+${money(total.receivedMinor, currency)} in`].filter(Boolean).join(' · ')}
+          {[
+            total.spentMinor > 0 && `${money(total.spentMinor, currency)} spent`,
+            total.spentMinor < 0 && `+${money(-total.spentMinor, currency)} refunded`,
+            total.receivedMinor > 0 && `+${money(total.receivedMinor, currency)} in`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       )}
     </div>
@@ -512,7 +540,7 @@ function FiltersSheet({
 }) {
   const cards = useResource<KnownCard[]>(`/me/cards`, true);
   const form = useFormErrors();
-  const [chosen, setChosen] = useState(() => Object.fromEntries(['account', 'card', 'category', 'kind', 'direction'].map((name) => [name, params.get(name) ?? ''])));
+  const [chosen, setChosen] = useState(() => Object.fromEntries(['from', 'until', 'account', 'card', 'category', 'kind', 'direction'].map((name) => [name, params.get(name) ?? ''])));
   const choose = (name: string) => (value: string) => setChosen((current) => ({ ...current, [name]: value }));
   const amountOf = (name: string) => (params.get(name) ? fromMinor(Number(params.get(name)), currency) : '');
   const formId = 'transaction-filters';
@@ -551,6 +579,10 @@ function FiltersSheet({
           onApply({ ...chosen, min: minor('min'), max: minor('max'), q: params.get('q') ?? '' });
         }}
       >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <DatePicker label="From" max={chosen.until || undefined} onChange={choose('from')} value={chosen.from!} />
+          <DatePicker label="Until" min={chosen.from || undefined} onChange={choose('until')} value={chosen.until!} />
+        </div>
         <Select label="Account" onChange={choose('account')} options={[{ value: '', label: 'All accounts' }, ...accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))]} value={chosen.account!} />
         <Select
           label="Card"

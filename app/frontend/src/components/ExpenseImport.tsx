@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Banner, Button, Choice, Dialog, DialogActions, Hint, Select } from '../ui';
+import { useEffect, useMemo, useState } from 'react';
+import { Banner, Button, Choice, Dialog, DialogActions, errorMessage, Hint, Select } from '../ui';
 import { useAuth } from '../auth';
-import { categoryName, expenseCategories, useCategories, type MerchantRule, type MoneyAccount } from '../spending';
+import { categoryName, expenseCategories, incomeCategories, useCategories, type MerchantRule, type MoneyAccount } from '../spending';
 import type { Entry } from '../statement';
 import { money, toMinor } from '../subscriptions';
 import { formatDate } from '../time';
@@ -30,26 +30,27 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
   const [category, setCategory] = useState('other');
   const [picked, setPicked] = useState<ReadonlyMap<string, string>>(new Map());
   const [ticked, setTicked] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const [duplicates, setDuplicates] = useState<ReadonlySet<number>>(new Set());
-  const [unchecked, setUnchecked] = useState(false);
-  const incomeCategories = (categories.data ?? []).filter((known) => known.kind === 'income');
-  const incomeDefault = incomeCategories.find((known) => known.name === 'other income')?.name ?? incomeCategories[0]?.name ?? 'other';
-  const optionsOf = (income: boolean) => (income ? incomeCategories : expenseCategories(categories.data)).map((known) => ({ value: known.name, label: categoryName(known.name) }));
-  const rows = statement.entries.map((entry: Entry, index) => {
-    const income = entry.amount > 0;
-    const rule = ruleFor(rules.data ?? [], entry.description);
-    const key = String(index);
-    return {
-      key,
-      entry,
-      income,
-      title: rule?.rename ?? entry.description,
-      ignored: Boolean(rule?.ignore),
-      duplicate: duplicates.has(index),
-      category: picked.get(key) ?? (income ? incomeDefault : (rule?.category ?? category)),
-    };
-  });
-  const checked = (row: (typeof rows)[number]) => ticked.get(row.key) ?? !(row.ignored || row.duplicate);
+  const [check, setCheck] = useState<{ key: string; duplicates: ReadonlySet<number>; failed: boolean }>();
+  const incomeChoices = incomeCategories(categories.data);
+  const incomeDefault = incomeChoices.find((known) => known.name === 'other income')?.name ?? incomeChoices[0]?.name ?? 'other';
+  const optionsOf = (income: boolean) => (income ? incomeChoices : expenseCategories(categories.data)).map((known) => ({ value: known.name, label: categoryName(known.name) }));
+  const rows = useMemo(
+    () =>
+      statement.entries.map((entry: Entry, index) => {
+        const income = entry.amount > 0;
+        const rule = ruleFor(rules.data ?? [], entry.description);
+        const key = String(index);
+        return {
+          key,
+          entry,
+          income,
+          title: rule?.rename ?? entry.description,
+          ignored: Boolean(rule?.ignore),
+          category: picked.get(key) ?? (income ? incomeDefault : (rule?.category ?? category)),
+        };
+      }),
+    [statement.entries, rules.data, picked, incomeDefault, category],
+  );
   const payloadOf = (row: (typeof rows)[number]) => ({
     title: row.title.slice(0, 200),
     amountMinor: toMinor(String(Math.abs(row.entry.amount)), chosenCurrency),
@@ -61,9 +62,16 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
     accountId: accountId || null,
     ...(row.entry.reference ? { reference: row.entry.reference.slice(0, 80) } : {}),
   });
-  const chosen = rows.filter(checked);
-  const candidates = rows.map(payloadOf);
-  const checkKey = JSON.stringify(candidates.map((candidate) => [candidate.spentOn, candidate.amountMinor, candidate.direction, candidate.currency, candidate.accountId, candidate.reference]));
+  const candidates = useMemo(() => rows.map(payloadOf), [rows, chosenCurrency, accountId]);
+  const checkKey = useMemo(
+    () => JSON.stringify(candidates.map((candidate) => [candidate.spentOn, candidate.amountMinor, candidate.direction, candidate.currency, candidate.accountId, candidate.reference])),
+    [candidates],
+  );
+  const checked = check?.key === checkKey ? check : undefined;
+  const checking = candidates.length > 0 && !checked;
+  const duplicate = (row: (typeof rows)[number]) => Boolean(checked?.duplicates.has(Number(row.key)));
+  const ticks = (row: (typeof rows)[number]) => ticked.get(row.key) ?? !(row.ignored || duplicate(row));
+  const chosen = rows.filter(ticks);
   const incoming = chosen.filter((row) => row.income).length;
 
   useEffect(() => {
@@ -72,12 +80,8 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
     void Promise.all(
       inBatches(candidates).map((batch) => auth.request<{ duplicates: number[] }>(`/me/expenses/import/check`, { method: 'POST', body: JSON.stringify({ expenses: batch }) })),
     ).then(
-      (found) => {
-        if (!current) return;
-        setUnchecked(false);
-        setDuplicates(new Set(found.flatMap(({ duplicates: indexes }, batch) => indexes.map((index) => batch * batchSize + index))));
-      },
-      () => current && setUnchecked(true),
+      (found) => current && setCheck({ key: checkKey, duplicates: new Set(found.flatMap(({ duplicates: indexes }, batch) => indexes.map((index) => batch * batchSize + index))), failed: false }),
+      () => current && setCheck({ key: checkKey, duplicates: new Set(), failed: true }),
     );
     return () => {
       current = false;
@@ -109,24 +113,24 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
             <Hint>
               {rows.length} transaction{rows.length === 1 ? '' : 's'} read{rows.length > shownAtMost ? `, the first ${shownAtMost} shown` : ''}. Already recorded and ignored ones start unticked.
             </Hint>
-            {unchecked && <Banner tone="warning">Could not check which of these are already recorded. Look through them before adding.</Banner>}
+            {checked?.failed && <Banner tone="warning">Could not check which of these are already recorded. Look through them before adding.</Banner>}
             {rows.length > 0 && (
               <ul className="panel-rows max-h-96 overflow-y-auto">
                 {rows.slice(0, shownAtMost).map((row) => (
                   <Choice
-                    checked={checked(row)}
+                    checked={ticks(row)}
                     detail={[
                       formatDate(row.entry.date),
                       `${row.income ? '+' : ''}${money(toMinor(String(Math.abs(row.entry.amount)), chosenCurrency), chosenCurrency)}`,
                       row.income && 'Income',
-                      row.duplicate && 'Already recorded',
+                      duplicate(row) && 'Already recorded',
                       row.ignored && 'Ignored by a rule',
                     ]
                       .filter(Boolean)
                       .join(' · ')}
                     key={row.key}
                     label={row.title}
-                    onToggle={() => setTicked((current) => new Map(current).set(row.key, !checked(row)))}
+                    onToggle={() => setTicked((current) => new Map(current).set(row.key, !ticks(row)))}
                     trail={
                       <Select
                         aria-label={`Category of ${row.title}`}
@@ -146,15 +150,22 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
         <DialogActions>
           <Button disabled={adding.busy} label="Cancel" large onClick={onClose} />
           <Button
-            disabled={chosen.length === 0 || adding.busy}
-            label={adding.busy ? 'Adding…' : `Add ${chosen.length} transaction${chosen.length === 1 ? '' : 's'}`}
+            disabled={chosen.length === 0 || adding.busy || checking}
+            label={adding.busy ? 'Adding…' : checking ? 'Checking for duplicates…' : `Add ${chosen.length} transaction${chosen.length === 1 ? '' : 's'}`}
             large
             onClick={() =>
               void adding
                 .run(async () => {
                   let added = 0;
-                  for (const batch of inBatches(chosen.map(payloadOf))) {
-                    added += (await auth.request<{ added: number }>(`/me/expenses/import`, { method: 'POST', body: JSON.stringify({ expenses: batch }) })).added;
+                  try {
+                    for (const batch of inBatches(chosen)) {
+                      added += (await auth.request<{ added: number }>(`/me/expenses/import`, { method: 'POST', body: JSON.stringify({ expenses: batch.map(payloadOf) }) })).added;
+                      setTicked((current) => new Map([...current, ...batch.map((row) => [row.key, false] as const)]));
+                    }
+                  } catch (reason) {
+                    if (!added) throw reason;
+                    onAdded();
+                    throw new Error(`Added ${added} of ${chosen.length} transactions. ${errorMessage(reason, 'Could not add the rest.')}`);
                   }
                   onAdded();
                   return `Added ${added} transaction${added === 1 ? '' : 's'}${incoming ? `, ${incoming} of them income` : ''}.`;

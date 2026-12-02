@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banner, Button, ConfirmDialog, FormDialog, IconButton, Select, tagColors, TextField, type TagColor } from '../ui';
+import { AddButton, Banner, ConfirmDialog, Fieldset, FormDialog, IconButton, Select, tagColors, TextField, type TagColor } from '../ui';
 import { useAuth } from '../auth';
 import { categoryName, type SpendingCategory } from '../spending';
 import { useAction } from '../useAction';
@@ -18,12 +18,7 @@ export function CategoriesEditor({ categories, onClose, onSaved }: { categories:
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState<SpendingCategory[]>();
   const change = (key: number, patch: Partial<Row>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
-  const move = (index: number, by: number) =>
-    setRows((current) => {
-      const next = [...current];
-      [next[index], next[index + by]] = [next[index + by]!, next[index]!];
-      return next;
-    });
+  const swap = (row: Row, neighbour: Row) => setRows((current) => current.map((shown) => (shown.key === row.key ? neighbour : shown.key === neighbour.key ? row : shown)));
   const save = () =>
     auth.request(`/me/spending-categories`, {
       method: 'PUT',
@@ -89,28 +84,36 @@ export function CategoriesEditor({ categories, onClose, onSaved }: { categories:
       submitLabel="Save changes"
       title="Edit categories"
     >
-      <ul className="m-0 grid list-none gap-2 p-0">
-        {rows.map((row, index) => (
-          <li className="flex flex-wrap items-center gap-2" key={row.key}>
-            <TextField
-              aria-label={`Name of category ${index + 1}`}
-              className="min-w-0 flex-1 max-sm:basis-full"
-              disabled={row.previous === 'other'}
-              label=""
-              maxLength={40}
-              onChange={(event) => change(row.key, { name: event.target.value })}
-              value={row.previous === 'other' ? 'Other' : row.name}
-            />
-            <div className="w-36 shrink-0">
-              <Select aria-label={`Colour of ${row.name || 'category'}`} className="w-full" onChange={(colour: TagColor) => change(row.key, { colour })} options={colourOptions} value={row.colour} />
-            </div>
-            <IconButton disabled={index === 0} icon="chevron-up" label={`Move ${row.name} up`} onClick={() => move(index, -1)} />
-            <IconButton disabled={index === rows.length - 1} icon="chevron-down" label={`Move ${row.name} down`} onClick={() => move(index, 1)} />
-            <IconButton disabled={row.previous === 'other'} icon="x" label={`Remove ${row.name}`} onClick={() => setRows((current) => current.filter((shown) => shown.key !== row.key))} />
-          </li>
-        ))}
-      </ul>
-      <Button disabled={rows.length >= 40} label="Add a category" onClick={() => setRows((current) => [...current, { key: Math.max(...current.map((row) => row.key)) + 1, name: '', colour: 'gray', icon: null, kind: 'expense' }])} />
+      {(['expense', 'income'] as const).map((kind) => {
+        const legend = kind === 'income' ? 'Income' : 'Spending';
+        const shown = rows.filter((row) => row.kind === kind);
+        return (
+          <Fieldset key={kind} legend={legend}>
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {shown.map((row, index) => (
+                <li className="flex flex-wrap items-center gap-2" key={row.key}>
+                  <TextField
+                    aria-label={`Name of ${legend.toLowerCase()} category ${index + 1}`}
+                    className="min-w-0 flex-1 max-sm:basis-full"
+                    disabled={row.previous === 'other'}
+                    label=""
+                    maxLength={40}
+                    onChange={(event) => change(row.key, { name: event.target.value })}
+                    value={row.previous === 'other' ? 'Other' : row.name}
+                  />
+                  <div className="w-36 shrink-0">
+                    <Select aria-label={`Colour of ${row.name || 'category'}`} className="w-full" onChange={(colour: TagColor) => change(row.key, { colour })} options={colourOptions} value={row.colour} />
+                  </div>
+                  <IconButton disabled={index === 0} icon="chevron-up" label={`Move ${row.name} up`} onClick={() => swap(row, shown[index - 1]!)} />
+                  <IconButton disabled={index === shown.length - 1} icon="chevron-down" label={`Move ${row.name} down`} onClick={() => swap(row, shown[index + 1]!)} />
+                  <IconButton disabled={row.previous === 'other'} icon="x" label={`Remove ${row.name}`} onClick={() => setRows((current) => current.filter((kept) => kept.key !== row.key))} />
+                </li>
+              ))}
+            </ul>
+            <AddButton disabled={rows.length >= 40} label={`Add ${kind === 'income' ? 'an income' : 'a spending'} category`} onClick={() => setRows((current) => [...current, { key: Math.max(...current.map((row) => row.key)) + 1, name: '', colour: 'gray', icon: null, kind }])} />
+          </Fieldset>
+        );
+      })}
       {error && <Banner tone="danger">{error}</Banner>}
     </FormDialog>
   );

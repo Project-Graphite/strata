@@ -30,24 +30,24 @@ export function SpendingWidget() {
       </Placeholder>
     );
   }
-  const { budgetMinor, currency, expenses, safeDailyMinor, spentMinor } = summary.data;
+  const { budgetMinor, budgetsEnabled, currency, expenses, safeDailyMinor, spentMinor } = summary.data;
+  if (expenses.length === 0) return <WidgetEmpty icon="wallet" title="No transactions this month" />;
+  const budgeted = budgetsEnabled && budgetMinor !== null;
   return (
     <div className="grid gap-3">
       <p className="m-0 text-h2 text-ink tabular-nums">
-        {money(spentMinor, currency)} <span className="text-small text-muted">{budgetMinor === null ? 'spent' : `of ${money(budgetMinor, currency)}`}</span>
+        {money(spentMinor, currency)} <span className="text-small text-muted">{budgeted ? `of ${money(budgetMinor, currency)}` : 'spent'}</span>
       </p>
-      {budgetMinor !== null && <Meter label="Spent of the budget" value={budgetMinor ? spentMinor / budgetMinor : 1} />}
-      {safeDailyMinor !== null && <Hint>{money(safeDailyMinor, currency)} a day to stay on budget</Hint>}
-      {expenses.length > 0 && (
-        <ul className="widget-list">
-          {expenses.slice(0, 4).map((expense) => (
-            <li className="flex justify-between gap-3 text-body" key={expense.id}>
-              <span className="truncate text-ink">{expense.title}</span>
-              <Amount currency={expense.currency} direction={expense.direction} minor={expense.amountMinor} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {budgeted && <Meter label="Spent of the budget" value={budgetMinor ? spentMinor / budgetMinor : 1} />}
+      {budgeted && safeDailyMinor !== null && <Hint>{money(safeDailyMinor, currency)} a day to stay on budget</Hint>}
+      <ul className="widget-list">
+        {expenses.slice(0, 4).map((expense) => (
+          <li className="flex min-w-0 justify-between gap-3 text-body" key={expense.id}>
+            <span className="min-w-0 flex-1 truncate text-ink">{expense.title}</span>
+            <Amount currency={expense.currency} direction={expense.direction} minor={expense.amountMinor} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function PaymentsWidget() {
   const payments = [
     ...installments.data.flatMap((plan) => (plan.nextDueOn ? [{ key: plan.id, name: plan.name, on: plan.nextDueOn, amountMinor: plan.monthlyMinor, currency: plan.currency, missed: plan.status === 'missed' }] : [])),
     ...accounts.data.flatMap((account) =>
-      account.kind === 'credit_card' && account.dueDay && account.balanceMinor < 0
+      account.kind === 'credit_card' && !account.archivedAt && account.dueDay && account.balanceMinor < 0
         ? [{ key: account.id, name: account.name, on: nextCardDue(account.dueDay), amountMinor: -account.balanceMinor, currency: account.currency, missed: false }]
         : [],
     ),
@@ -115,9 +115,13 @@ export function SavingsWidget() {
           <li className="grid gap-1" key={goal.id}>
             <span className="flex flex-wrap justify-between gap-x-3 text-body">
               <span className="max-w-full shrink-0 truncate text-ink">{goal.name}</span>
-              <Amount currency={goal.currency} minor={goal.savedMinor ?? goal.targetMinor}>
-                {goal.savedMinor !== null && ` of ${money(goal.targetMinor, goal.currency)}`}
-              </Amount>
+              {goal.savedMinor === null ? (
+                <span className="text-small text-muted">No exchange rate yet</span>
+              ) : (
+                <Amount currency={goal.currency} minor={goal.savedMinor}>
+                  {` of ${money(goal.targetMinor, goal.currency)}`}
+                </Amount>
+              )}
             </span>
             <Meter label={`${goal.name} saved`} value={goal.targetMinor ? Math.max(0, goal.savedMinor ?? 0) / goal.targetMinor : 1} />
           </li>

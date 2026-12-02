@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BaseButton, Button, Checkbox, DatePicker, Fieldset, FilterChip, SegmentedControl, Select, Sheet, SuggestField, TextAreaField, TextButton, TextField } from '../ui';
 import { dayKey } from '../agenda';
 import { useAuth } from '../auth';
-import { categoryName, expenseCategories, mostUsedCategory, paymentMethods, useCategories, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount, type TransactionsPage } from '../spending';
+import { categoryName, expenseCategories, incomeCategories, mostUsedCategory, paymentMethods, useCategories, type Expense, type ExpenseDirection, type KnownCard, type MoneyAccount, type TransactionsPage } from '../spending';
 import { toMinor } from '../subscriptions';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
@@ -17,7 +17,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
   const auth = useAuth();
   const saving = useAction();
   const form = useFormErrors();
-  const categories = expenseCategories(useCategories().data);
+  const allCategories = useCategories().data;
   const recent = useResource<TransactionsPage>(`/me/expenses?limit=60`, true);
   const open = accounts.filter((account) => !account.archivedAt);
   const [direction, setDirection] = useState<Exclude<ExpenseDirection, 'refund'>>('spent');
@@ -32,15 +32,16 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
   const [more, setMore] = useState(false);
   const cards = useResource<KnownCard[]>(more ? `/me/cards` : null, true);
   const transfer = direction === 'transfer';
+  const categories = (direction === 'received' ? incomeCategories : expenseCategories)(allCategories);
   const recents = [...new Map((recent.data?.expenses ?? []).filter((row) => row.direction !== 'transfer').map((row) => [row.title.toLowerCase(), row] as const)).values()];
   const chosenAccount = accountId === undefined ? (recents.find((row) => open.some((account) => account.id === row.accountId))?.accountId ?? null) : accountId;
-  const chosenCategory = category ?? mostUsedCategory(categories);
+  const chosenCategory = category !== undefined && categories.some((known) => known.name === category) ? category : mostUsedCategory(categories);
   const amountCurrency = chosenCurrency ?? open.find((account) => account.id === chosenAccount)?.currency ?? currency;
   const pick = (picked: string) => {
     const known = recents.find((row) => row.title.toLowerCase() === picked.toLowerCase());
     setTitle((current) => ({ value: picked, version: current.version + 1 }));
     if (!known) return;
-    if (known.direction === 'spent' || known.direction === 'refund') setCategory(known.category);
+    setCategory(known.category);
     if (known.accountId && open.some((account) => account.id === known.accountId)) setAccountId(known.accountId);
   };
   const accountChips = (value: string | null, onChange: (value: string | null) => void, exclude?: string | null) =>
@@ -85,7 +86,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
             amountMinor: toMinor(text('amount'), amountCurrency),
             currency: amountCurrency,
             spentOn,
-            ...(direction === 'spent' ? { category: chosenCategory } : {}),
+            ...(transfer ? {} : { category: chosenCategory }),
             direction: direction === 'spent' && refund ? 'refund' : direction,
             accountId: chosenAccount,
             toAccountId: transfer ? toAccountId : null,
@@ -153,7 +154,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
             )}
           </Fieldset>
         )}
-        {direction === 'spent' && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
+        {!transfer && categories.length > 0 && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
         <DatePicker label="Date" onChange={setSpentOn} optional={false} value={spentOn} />
         {more ? (
           <div className="grid gap-4">
