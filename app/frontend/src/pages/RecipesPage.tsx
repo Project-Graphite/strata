@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { ActionsMenu, AddButton, Button, Empty, ListRow, LoadError, Placeholder, type MenuItem } from '../ui';
 import { Page } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { RowsSkeleton, useRememberedShape } from '../components/Skeletons';
 
 const empty = { title: 'No recipes yet', hint: 'Write down the recipes you cook, or paste a link to read one from a recipe site.' };
@@ -12,12 +13,10 @@ import { useResource } from '../useResource';
 export function RecipesArea({
   children,
   menu = [],
-  tab,
   toolbar,
 }: {
   children: ReactNode | ((newRecipe: ReactNode) => ReactNode);
   menu?: MenuItem[];
-  tab: 'recipes' | 'plan';
   toolbar?: ReactNode;
 }) {
   const navigate = useNavigate();
@@ -33,10 +32,7 @@ export function RecipesArea({
           </>
         )
       }
-      tabs={[
-        { active: tab === 'recipes', href: '/recipes', label: 'Recipes' },
-        { active: tab === 'plan', href: '/recipes/plan', label: 'Meal plan' },
-      ]}
+      tabs={useSectionTabs('recipes')}
       title="Recipes and meals"
       toolbar={toolbar}
     >
@@ -54,7 +50,7 @@ export function RecipesPage() {
   const [rows] = useRememberedShape('recipes', recipes.data && [recipes.data.length], [4]);
 
   return (
-    <RecipesArea tab="recipes">
+    <RecipesArea>
       {(newRecipe) =>
         recipes.error ? (
           <LoadError error={recipes.error} onRetry={recipes.reload} />

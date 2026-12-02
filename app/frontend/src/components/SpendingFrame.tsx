@@ -5,10 +5,11 @@ import { readBlob } from '../api';
 import { useAuth } from '../auth';
 import { saveBlob } from '../files';
 import { phoneCaptureAttention, useNativeCaptureStatus } from '../native-capture';
-import { spendingTabs, useCategories, type MoneyAccount, type SpendingCategory, type SpendingTab } from '../spending';
+import { spendingHref, useCategories, type MoneyAccount, type SpendingCategory, type SpendingTab } from '../spending';
 import { formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
+import { useSectionTabs } from '../navigation';
 import { Page } from './Page';
 import { PhoneSetup } from './PhoneSetup';
 
@@ -54,7 +55,6 @@ export function SpendingFrame({
   const loadedAccounts = useResource<MoneyAccount[]>((dialog === 'new' || dialog === 'import' || dialog === 'phone' || dialog === 'rules') && !accounts ? '/me/accounts' : null, true);
   const loadedCategories = useCategories(dialog === 'categories' && !categories);
   const editedCategories = categories ?? loadedCategories.data;
-  const me = useResource<{ budgetsEnabled: boolean }>('/me', true);
   const nativeCapture = useNativeCaptureStatus();
   const phone = nativeCapture.status;
   const attention = phone ? phoneCaptureAttention(phone) : null;
@@ -88,7 +88,7 @@ export function SpendingFrame({
           </span>
         </>
       }
-      tabs={spendingTabs(tab, params, me.data?.budgetsEnabled !== false)}
+      tabs={useSectionTabs('spending', { current: spendingHref(tab), href: (target) => (params.has('month') ? `${target}?month=${params.get('month')}` : target) })}
       title="Spending"
       toolbar={toolbar}
     >

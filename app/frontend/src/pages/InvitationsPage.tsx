@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { ActionsMenu, AddButton, Button, ConfirmDialog, Copyable, Dialog, DialogActions, Empty, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { noteChecks, type ReceivedInvitation, type SentInvitation } from '../invitations';
-import { addJoinedSpace, SpaceMark, spacesTabs, useAllSpaces } from '../spaces';
+import { addJoinedSpace, SpaceMark, useAllSpaces } from '../spaces';
 import { capitalised, formatMoment } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { emailAddress, useFormErrors } from '../validation';
 import { Page, Section } from '../components/Page';
+import { useSectionTabs } from '../navigation';
 import { IconButtonSkeleton, RowsSkeleton, SkeletonLine, SpaceMarkSkeleton, useRememberedShape } from '../components/Skeletons';
 import { NewSpace } from './spaces/SpacesPage';
 
@@ -47,7 +48,7 @@ export function InvitationsPage() {
   }
 
   return (
-    <Page actions={<NewSpace />} tabs={spacesTabs('invitations')} title="Spaces">
+    <Page actions={<NewSpace />} tabs={useSectionTabs('spaces')} title="Spaces">
       <Section title="For you">
         {received.error ? (
           <LoadError compact error={received.error} onRetry={received.reload} />

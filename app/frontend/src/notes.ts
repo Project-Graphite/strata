@@ -41,17 +41,6 @@ export function nestedUnder(pages: Note[], parentId: string | null) {
 
 export type PagesSection = 'pages' | 'quick-notes' | 'drafts';
 
-export const pagesTabs = (active: PagesSection) => [
-  { active: active === 'pages', href: '/pages', label: 'Pages' },
-  { active: active === 'quick-notes', href: '/pages/quick-notes', label: 'Quick notes' },
-  { active: active === 'drafts', href: '/pages/drafts', label: 'Drafts' },
-];
-
-export const boardsTabs = (active: 'boards' | 'drafts') => [
-  { active: active === 'boards', href: '/boards', label: 'Boards' },
-  { active: active === 'drafts', href: '/boards/drafts', label: 'Drafts' },
-];
-
 export const pageIndent = (depth: number) => ({ paddingInlineStart: `${1 + depth * 1.25}rem` });
 
 export const noteArea = (note: Pick<Note, 'kind' | 'journal'>) =>

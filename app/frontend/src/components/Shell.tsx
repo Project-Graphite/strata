@@ -1,13 +1,13 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { AppShell, ButtonLink, ErrorState, IconButton, IconLink, PageSkeleton, PageTransition, Sidebar, Skeleton, SnackbarProvider, useCommandShortcut, useMediaQuery } from '../ui';
+import { AppShell, ButtonLink, ErrorState, IconButton, IconLink, PageSkeleton, PageTransition, Skeleton, SnackbarProvider, useCommandShortcut, useMediaQuery } from '../ui';
 import { onOutage } from '../api';
 import { apiUrl } from '../native-capture';
 import { watchChanges } from '../changes';
-import { useAuth } from '../auth';
+import { hadSession, isAdmin, useAuth } from '../auth';
 import { InboxContext } from '../inbox';
 import { enabledApps } from '../apps';
-import { AreaContext, areaOf, phoneTabBar, sidebarSections, useSlowNavigation } from '../navigation';
+import { AreaContext, areaOf, locate, NavigationContext, navigationTree, phoneTabBar, useNavigation, useSlowNavigation } from '../navigation';
 import { ActiveSpaceProvider, SpacesContext, type Space } from '../spaces';
 import { PageNavigationProvider } from '../page-navigation';
 import { pageScroller } from '../page-scroll';
@@ -17,7 +17,7 @@ import { AboutLinks } from './AboutLinks';
 import { AccountMenu } from './AccountMenu';
 import { CrashBoundary } from './CrashBoundary';
 import { OutageGate } from './OutageGate';
-import { PageTree } from './PageTree';
+import { NavigationTree } from './NavigationTree';
 import { UpdatePrompt } from './UpdatePrompt';
 import { StrataMark } from './StrataMark';
 import { SiteBackdrop } from '../dashboard/backdrop';
@@ -25,24 +25,6 @@ import { SpaceNavigation } from './SpaceNavigation';
 import { HeaderTitleProvider } from '../header-title';
 
 const SearchPalette = lazy(() => import('./SearchPalette').then((module) => ({ default: module.SearchPalette })));
-const sessionHintKey = 'strata-signed-in';
-
-function hadSession() {
-  try {
-    return localStorage.getItem(sessionHintKey) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function rememberSession(signedIn: boolean) {
-  try {
-    if (signedIn) localStorage.setItem(sessionHintKey, '1');
-    else localStorage.removeItem(sessionHintKey);
-  } catch {
-    return;
-  }
-}
 
 function SiteFooter() {
   return (
@@ -54,11 +36,29 @@ function SiteFooter() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  const area = /^\/(?:spaces\/[^/]+|settings|spending|agenda|pages|recipes|tidy)(?=\/|$)/.exec(pathname)?.[0] ?? pathname;
+  const { area, section } = useNavigation();
+  const view = (section?.href.split('?')[0] === pathname && area?.id) || pathname;
   useLayoutEffect(() => {
     pageScroller().scrollTo({ top: 0, behavior: 'instant' });
-  }, [area]);
+  }, [view]);
   return null;
+}
+
+function RouteAnnouncer() {
+  const { pathname } = useLocation();
+  const landed = useRef(pathname);
+  const [heard, setHeard] = useState('');
+  useEffect(() => {
+    if (pathname === landed.current) return;
+    landed.current = '';
+    const timer = window.setTimeout(() => setHeard(document.title.replace(/ · Strata$/, '')), 600);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+  return (
+    <p aria-live="polite" className="sr-only">
+      {heard}
+    </p>
+  );
 }
 
 const routeLayout = (pathname: string) => /^\/(?:spaces\/(?!invitations(?:\/|$))[^/]+|settings)(?=\/|$)/.exec(pathname)?.[0] ?? pathname;
@@ -66,7 +66,7 @@ const routeLayout = (pathname: string) => /^\/(?:spaces\/(?!invitations(?:\/|$))
 function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; spaces: Resource<Space[]> }) {
   const auth = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const signingOut = useAction();
   const pageRoute = /^\/(?:(?:pages|boards|share)\/[^/]+|pages)\/?$/.test(pathname);
   const subscribeToOutage = useCallback((listener: () => void) => pageRoute ? () => {} : onOutage(listener), [pageRoute]);
@@ -75,20 +75,32 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
   const [expectSession] = useState(hadSession);
   const [areaOverride, setArea] = useState<string | null>(null);
   const areaContext = useMemo(() => ({ setArea }), []);
-  const active = areaOverride ?? areaOf(pathname);
   const signedIn = Boolean(auth.user);
   const transitions = useMediaQuery('(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const apps = enabledApps(auth.user);
+  const apps = useMemo(() => enabledApps(auth.user), [auth.user]);
+  const me = useResource<{ budgetsEnabled: boolean }>('/me', true);
+  const dashboards = useResource<{ id: string; name: string }[]>('/me/dashboards', true, { live: ['dashboards'] });
+  const invitations = useResource<unknown[]>('/me/invitations', true, { live: ['spaces', 'inbox'] });
+  const groups = useMemo(
+    () =>
+      navigationTree({
+        admin: isAdmin(auth.user),
+        apps,
+        budgets: me.data?.budgetsEnabled !== false,
+        dashboards: dashboards.data ?? [],
+        invitations: invitations.data?.length ?? 0,
+        spaces: spaces.data ?? [],
+      }),
+    [apps, auth.user, dashboards.data, invitations.data, me.data, spaces.data],
+  );
+  const showSidebar = auth.user || (!auth.ready && expectSession);
+  const navigation = useMemo(() => ({ groups, sidebar: Boolean(showSidebar), ...locate(groups, pathname, search, areaOverride) }), [areaOverride, groups, pathname, search, showSidebar]);
+  const active = areaOverride ?? navigation.area?.href ?? areaOf(pathname);
   const openSearch = useCallback(() => signedIn && setSearching(true), [signedIn]);
   useCommandShortcut(openSearch);
 
-  useEffect(() => {
-    if (auth.ready) rememberSession(signedIn);
-  }, [auth.ready, signedIn]);
-
   useEffect(() => (signedIn ? watchChanges(auth.request) : undefined), [auth.request, signedIn]);
 
-  const showSidebar = auth.user || (!auth.ready && expectSession);
   const slowNavigation = useSlowNavigation(pathname);
   const layout = routeLayout(pathname);
   const content = useMemo(
@@ -103,8 +115,9 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
   );
 
   return (
-    <>
+    <NavigationContext.Provider value={navigation}>
       <ScrollToTop />
+      <RouteAnnouncer />
       <AppShell
         actions={
           !auth.ready ? (
@@ -140,12 +153,7 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
         nav={[]}
         sidebar={
           showSidebar && (
-            <Sidebar
-              footer={auth.user && <PageTree />}
-              label="Areas"
-              loading={!auth.user || spaces.loading}
-              sections={sidebarSections(active, apps)}
-            />
+            <NavigationTree loading={!auth.user || spaces.loading} variant="sidebar" />
           )
         }
         tabs={
@@ -177,7 +185,7 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
         </Suspense>
       )}
       <UpdatePrompt />
-    </>
+    </NavigationContext.Provider>
   );
 }
 

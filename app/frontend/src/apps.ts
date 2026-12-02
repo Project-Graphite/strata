@@ -1,5 +1,12 @@
 import type { IconName } from './ui';
 
+export interface Section {
+  href: string;
+  label: string;
+  budgets?: boolean;
+  tab?: false;
+}
+
 export interface AppEntry {
   key: string;
   label: string;
@@ -7,6 +14,7 @@ export interface AppEntry {
   icon: IconName;
   href: string;
   within?: string[];
+  sections?: Section[];
 }
 
 export const appCatalogue: AppEntry[] = [
@@ -24,6 +32,13 @@ export const appCatalogue: AppEntry[] = [
     icon: 'calendar',
     href: '/agenda',
     within: ['/events'],
+    sections: [
+      { href: '/agenda/day', label: 'Day' },
+      { href: '/agenda/week', label: 'Week' },
+      { href: '/agenda/month', label: 'Month' },
+      { href: '/agenda/list', label: 'List' },
+      { href: '/agenda/calendars', label: 'Calendars', tab: false },
+    ],
   },
   {
     key: 'pages',
@@ -32,6 +47,11 @@ export const appCatalogue: AppEntry[] = [
     icon: 'file',
     href: '/pages',
     within: ['/notes'],
+    sections: [
+      { href: '/pages', label: 'Pages' },
+      { href: '/pages/quick-notes', label: 'Quick notes' },
+      { href: '/pages/drafts', label: 'Drafts' },
+    ],
   },
   {
     key: 'boards',
@@ -39,6 +59,10 @@ export const appCatalogue: AppEntry[] = [
     description: 'Canvases for sketching ideas, arranging cards and laying out plans.',
     icon: 'board',
     href: '/boards',
+    sections: [
+      { href: '/boards', label: 'Boards' },
+      { href: '/boards/drafts', label: 'Drafts' },
+    ],
   },
   {
     key: 'bookmarks',
@@ -60,6 +84,10 @@ export const appCatalogue: AppEntry[] = [
     description: 'Your own uploads in one library, with everything you attached in spaces beside them.',
     icon: 'library',
     href: '/files',
+    sections: [
+      { href: '/files', label: 'Files' },
+      { href: '/files/storage', label: 'Storage' },
+    ],
   },
   {
     key: 'spending',
@@ -67,6 +95,15 @@ export const appCatalogue: AppEntry[] = [
     description: 'Accounts, transactions, budgets, recurring payments and your net worth over time.',
     icon: 'wallet',
     href: '/spending',
+    sections: [
+      { href: '/spending', label: 'Overview' },
+      { href: '/spending/transactions', label: 'Transactions' },
+      { href: '/spending/accounts', label: 'Accounts' },
+      { href: '/spending/budgets', label: 'Budgets', budgets: true },
+      { href: '/spending/recurring', label: 'Recurring' },
+      { href: '/spending/insights', label: 'Insights' },
+      { href: '/spending/net-worth', label: 'Net worth' },
+    ],
   },
   {
     key: 'goals',
@@ -88,6 +125,10 @@ export const appCatalogue: AppEntry[] = [
     description: 'Recipes you can paste from a link, a weekly meal plan, and a shopping list made from it.',
     icon: 'utensils',
     href: '/recipes',
+    sections: [
+      { href: '/recipes', label: 'Recipes' },
+      { href: '/recipes/plan', label: 'Meal plan' },
+    ],
   },
   {
     key: 'tidy',
@@ -95,6 +136,12 @@ export const appCatalogue: AppEntry[] = [
     description: 'Suggestions and rules that file, tag and clear out uploads in your spaces and clutter of your own, with an optional weekly summary.',
     icon: 'sparkles',
     href: '/tidy',
+    sections: [
+      { href: '/tidy', label: 'In spaces' },
+      { href: '/tidy/yours', label: 'Yours' },
+      { href: '/tidy/folder', label: 'This computer' },
+      { href: '/tidy/history', label: 'History' },
+    ],
   },
 ];
 

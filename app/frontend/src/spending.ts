@@ -294,23 +294,10 @@ export interface SpendingMonth {
 
 export type SpendingTab = 'overview' | 'transactions' | 'accounts' | 'budgets' | 'recurring' | 'insights' | 'net-worth';
 
-const spendingTabList: [SpendingTab, string][] = [
-  ['overview', 'Overview'],
-  ['transactions', 'Transactions'],
-  ['accounts', 'Accounts'],
-  ['budgets', 'Budgets'],
-  ['recurring', 'Recurring'],
-  ['insights', 'Insights'],
-  ['net-worth', 'Net worth'],
-];
-
 export const spendingHref = (tab: SpendingTab, params?: URLSearchParams) => {
   const kept = new URLSearchParams([...(params ?? [])].filter(([key]) => key === 'month')).toString();
   return `/spending${tab === 'overview' ? '' : `/${tab}`}${kept ? `?${kept}` : ''}`;
 };
-
-export const spendingTabs = (active: SpendingTab, params: URLSearchParams, budgets: boolean) =>
-  spendingTabList.filter(([key]) => budgets || key !== 'budgets' || active === 'budgets').map(([key, label]) => ({ active: key === active, href: spendingHref(key, params), label }));
 
 export const spendingLive: LiveOptions = { live: ['spending', 'items'] };
 

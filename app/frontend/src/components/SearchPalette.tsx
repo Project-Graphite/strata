@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CommandPalette, errorMessage, isAbortError, type CommandItem } from '../ui';
-import { isAdmin, useAuth } from '../auth';
-import { enabledApps } from '../apps';
-import { searchableAreas } from '../navigation';
+import { useAuth } from '../auth';
+import { searchEntries, useNavigation } from '../navigation';
 import { homePath, itemHref, itemKindName, spaceHref, useAllSpaces, useCurrentSpace, type Tag } from '../spaces';
 import { useAction } from '../useAction';
 import { noteHref, type Note } from '../notes';
@@ -16,6 +15,7 @@ interface SearchResults {
 export function SearchPalette({ onClose }: { onClose: () => void }) {
   const { request, user } = useAuth();
   const spaces = useAllSpaces();
+  const { groups } = useNavigation();
   const { space, editable } = useCurrentSpace();
   const spaceId = editable ? space?.id : undefined;
   const navigate = useNavigate();
@@ -85,9 +85,9 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
     ...(spaces.data ?? [])
       .filter((space) => matches(space.name))
       .map((space) => ({ group: 'Spaces', href: spaceHref(space), id: `space-${space.id}`, label: space.name })),
-    ...searchableAreas(enabledApps(user), isAdmin(user))
-      .filter((area) => matches(area.label) || (area.hint && matches(area.hint)))
-      .map((area) => ({ group: 'Go to', hint: area.hint, href: area.href, id: `page-${area.href}`, label: area.label })),
+    ...[...searchEntries(groups), { href: '/inbox', id: 'inbox', label: 'Inbox', hint: undefined }]
+      .filter((entry) => matches(entry.label) || (entry.hint && matches(entry.hint)))
+      .map((entry) => ({ group: 'Go to', hint: entry.hint, href: entry.href, id: `page-${entry.id}`, label: entry.label })),
   ];
 
   return (

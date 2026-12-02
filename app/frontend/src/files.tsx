@@ -56,11 +56,6 @@ export interface DriveListing {
   space?: DriveSpace;
 }
 
-export const filesTabs = (active: 'files' | 'storage') => [
-  { active: active === 'files', href: '/files', label: 'Files' },
-  { active: active === 'storage', href: '/files/storage', label: 'Storage' },
-];
-
 export async function uploadFile(request: ReturnType<typeof useAuth>['request'], spaceId: string | null, file: File, folderId?: string | null) {
   return request<Item>(spaceId ? `/spaces/${spaceId}/files` : `/me/files${folderId ? `?folderId=${folderId}` : ''}`, {
     method: 'POST',

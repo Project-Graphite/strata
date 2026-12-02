@@ -145,7 +145,7 @@ export function createStrataTheme(link: ComponentType<UiLinkProps>) {
       },
       MuiCheckbox: { styleOverrides: { root: { color: token('muted'), '&.Mui-checked': { color: token('ink') } } } },
       MuiRadio: { styleOverrides: { root: { color: token('muted'), '&.Mui-checked': { color: token('ink') } } } },
-      MuiTab: { styleOverrides: { root: { color: token('muted'), '&:hover, &.Mui-selected': { color: token('ink') } } } },
+      MuiTab: { styleOverrides: { root: { minWidth: 0, color: token('muted'), '&:hover, &.Mui-selected': { color: token('ink') } } } },
       MuiToggleButton: {
         styleOverrides: {
           root: {
