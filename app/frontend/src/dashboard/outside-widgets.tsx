@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Banner, Button, errorMessage, formatDay, Hint, List, ListItemButton, LoadError, Placeholder, Select, TextAreaField, TextField, timeAgo, Tip } from '../ui';
+import { AddButton, Banner, Button, errorMessage, formatDay, Hint, List, ListItemButton, LoadError, Placeholder, Select, TextAreaField, TextField, timeAgo, Tip } from '../ui';
 import { useAuth } from '../auth';
 import { useLiveRefresh, useResource } from '../useResource';
 import { SkeletonLine } from '../components/Skeletons';
@@ -145,7 +145,7 @@ export function WeatherSettings({ onChange, settings }: SettingsProps) {
           }}
           value={query}
         />
-        <Button disabled={query.trim().length < 2} label="Search" onClick={() => void search()} />
+        <AddButton disabled={query.trim().length < 2} icon="search" label="Search for the place" onClick={() => void search()} />
         {'geolocation' in navigator && (
           <Button label="Use my location" onClick={here} />
         )}

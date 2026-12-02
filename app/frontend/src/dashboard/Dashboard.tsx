@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { ActionsMenu, Button, ButtonLink, ColorSwatches, ConfirmDialog, Dialog, DialogActions, Fieldset, formatDay, FormDialog, Hint, IconButton, LoadError, PageSkeleton, Radio, Select, TextButton, TextField, type TagColor } from '../ui';
+import { ActionsMenu, AddButton, Button, ButtonLink, ColorSwatches, ConfirmDialog, Dialog, DialogActions, EmptyState, Fieldset, formatDay, FormDialog, Hint, IconButton, LoadError, PageSkeleton, Radio, Select, TextButton, TextField, type TagColor } from '../ui';
 import { appCatalogue } from '../apps';
 import { useAuth } from '../auth';
 import { uploadFile } from '../files';
@@ -199,7 +199,7 @@ export function DashboardHome() {
   const dashboards = useResource<Dashboard[]>('/me/dashboards', true, { live: ['dashboards'] });
   const saving = useAction();
   const wide = useWide();
-  const [draft, setDraft] = useState<Layout>();
+  const [draft, setDraft] = useState<{ of: string; layout: Layout }>();
   const [history, setHistory] = useState<Layout[]>([]);
   const [settingsOpen, setSettingsOpen] = useState<string>();
   const [name, setName] = useState('');
@@ -226,7 +226,12 @@ export function DashboardHome() {
   }
   if (!dashboards.data) return <PageSkeleton label="Loading your dashboard" />;
   const current = chosenDashboard(dashboards.data, chosen);
-  const layout = draft ?? layoutOf(current);
+  if (draft && draft.of !== current.id) {
+    setDraft(undefined);
+    setHistory([]);
+    setSettingsOpen(undefined);
+  }
+  const layout = draft?.layout ?? layoutOf(current);
   const { widgets } = layout;
   const editing = draft !== undefined;
   const unsaved = history.length > 0 || name !== current.name;
@@ -235,12 +240,12 @@ export function DashboardHome() {
 
   function startEditing() {
     setName(current.name);
-    setDraft(layoutOf(current));
+    setDraft({ of: current.id, layout: layoutOf(current) });
   }
 
   function change(next: Partial<Layout>) {
     setHistory((past) => [...past, layout]);
-    setDraft({ ...layout, ...next });
+    setDraft({ of: current.id, layout: { ...layout, ...next } });
   }
 
   const update = (id: string, fields: Partial<PlacedWidget>) => change({ widgets: widgets.map((shown) => (shown.id === id ? { ...shown, ...fields } : shown)) });
@@ -281,7 +286,7 @@ export function DashboardHome() {
                       {
                         label: 'Undo',
                         onSelect: () => {
-                          setDraft(history.at(-1));
+                          setDraft({ of: current.id, layout: history.at(-1)! });
                           setHistory((past) => past.slice(0, -1));
                         },
                       },
@@ -303,7 +308,7 @@ export function DashboardHome() {
               ]}
               name={current.name}
             />
-            <Button icon="pencil" label="Edit" large onClick={startEditing} primary />
+            <AddButton icon="pencil" label="Edit" large onClick={startEditing} primary />
           </>
         )
       }
@@ -313,16 +318,8 @@ export function DashboardHome() {
     >
       <NowStrip />
       {widgets.length === 0 ? (
-        <div className="dashboard-empty">
-          <div aria-hidden="true" className="dashboard-empty-art">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <h2 className="m-0 text-h2 text-ink">Make this dashboard yours</h2>
-          <p className="m-0 max-w-md text-small text-muted">Pick widgets for your day, your money, your notes and the world around you.</p>
-          <div className="mt-3">
+        <EmptyState
+          action={
             <Button
               icon="plus"
               label="Add widgets"
@@ -333,8 +330,13 @@ export function DashboardHome() {
               }}
               primary
             />
-          </div>
-        </div>
+          }
+          icon="home"
+          title="Make this dashboard yours"
+          variant="page"
+        >
+          Pick widgets for your day, your money, your notes and the world around you.
+        </EmptyState>
       ) : (
         <DashboardGrid
           card={(widget) => {
