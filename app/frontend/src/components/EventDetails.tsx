@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { ActionsMenu, Button, ConfirmDialog, Copyable, Empty, ListRow, LoadError, Sheet, TextButton, TextField } from '../ui';
+import { ActionsMenu, AddButton, Button, ConfirmDialog, Copyable, Empty, IconButton, ListRow, LoadError, Sheet, TextButton, TextField } from '../ui';
 import { eventWhen, type EventDetails, type Guest } from '../agenda';
 import { useAuth } from '../auth';
 import { useAction } from '../useAction';
@@ -169,7 +169,7 @@ export function EventSections({
               <PollOptions busy={voting.busy} onPick={editable ? setPicking : undefined} onVote={vote} options={options} />
               {editable && (
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button label="Change dates" onClick={() => setPlanning(true)} />
+                  <IconButton icon="pencil" label="Change dates" onClick={() => setPlanning(true)} />
                   <TextButton disabled={voting.busy} label="Close the poll" onClick={() => setClosingPoll(true)} />
                 </div>
               )}
@@ -239,9 +239,10 @@ export function EventSections({
           {openLink ? (
             <Copyable value={openLink} />
           ) : (
-            <Button
+            <AddButton
               disabled={sharing.busy}
-              label="Create link"
+              icon="link"
+              label="Create an invitation link"
               onClick={() =>
                 void sharing.run(async () => {
                   const created = await auth.request<{ link: string }>(`/items/${details.id}/share-links`, {
@@ -355,7 +356,7 @@ export function EventSheet({ id, onClose, onOpen }: { id: string; onClose: () =>
           name={details?.title ?? 'Event'}
         />
       }
-      footer={details && editable && <Button icon="pencil" label="Edit event" large onClick={() => setEditing(true)} primary />}
+      footer={details && editable && <AddButton icon="pencil" label="Edit event" large onClick={() => setEditing(true)} primary />}
       onClose={onClose}
       title={details?.title ?? <SkeletonLine width="w-48" />}
     >

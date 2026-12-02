@@ -5,7 +5,7 @@ import { entryClock, entryDay, entryLink, type AgendaEntry } from '../agenda';
 import { useAuth } from '../auth';
 import { rowsOf, SkeletonLine, useRememberedShape } from '../components/Skeletons';
 import { money } from '../subscriptions';
-import { capitalised, formatMoment, profileClock, profileDay } from '../time';
+import { capitalised, formatMoment, profileClock, profileDay, profileMinutes } from '../time';
 import { useResource } from '../useResource';
 
 interface HomeSummary {
@@ -22,13 +22,13 @@ function startsIn(entry: AgendaEntry, now: number) {
   const minutes = Math.round((Date.parse(entry.start) - now) / 60_000);
   if (minutes <= 0) return `Now, until ${entryClock(entry.end!)}`;
   if (minutes < 60) return `In ${minutes} min`;
-  if (minutes < 12 * 60) return `In ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 12 * 60) return `In ${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
   return capitalised(formatMoment(entry.start));
 }
 
-function greeting(now: Date, timeZone: string) {
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(now));
-  return hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
+function greeting(now: Date) {
+  const hour = Math.floor(profileMinutes(now) / 60);
+  return hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
 function useNow() {
@@ -46,7 +46,7 @@ export function Greeting() {
   return (
     <div>
       <h2 className="m-0 text-h2 text-ink">
-        {greeting(now, user?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)}, {user?.displayName.split(' ')[0]}
+        {greeting(now)}, {user?.displayName.split(' ')[0]}
       </h2>
       <p className="m-0 text-small text-muted">
         <span className="tabular-nums">{profileClock(now)}</span> · {formatDay(profileDay(now), { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -70,7 +70,7 @@ export function NowStrip() {
     ? ([
         [summary.data.toReview, 'To review', '/spending'],
         [summary.data.payments.missed, summary.data.payments.missed === 1 ? 'Missed payment' : 'Missed payments', '/spending/accounts'],
-        [summary.data.payments.upcoming, 'Payments this week', '/spending/accounts'],
+        [summary.data.payments.upcoming, summary.data.payments.upcoming === 1 ? 'Payment this week' : 'Payments this week', '/spending/accounts'],
         [summary.data.invitations, summary.data.invitations === 1 ? 'Invitation' : 'Invitations', '/spaces/invitations'],
         [summary.data.unread, 'Unread', '/inbox'],
       ] as const).filter(([count]) => count > 0)
@@ -108,9 +108,9 @@ export function NowStrip() {
             )}
             {features.includes('tasks') && (
               <Stat
-                label="Due today"
+                label="Due or overdue"
                 value={
-                  <Link className="text-ink no-underline hover:underline" to="/tasks">
+                  <Link className="text-ink no-underline hover:underline" to="/tasks?view=list">
                     {summary.data.dueToday}
                   </Link>
                 }

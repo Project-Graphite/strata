@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu, AddButton, Button, Checkbox, Empty, Fieldset, FormDialog, Hint, Meter, Skeleton, TextField, type NestedMenuItem } from '../ui';
+import { ActionsMenu, AddButton, Button, Checkbox, Empty, Fieldset, FormDialog, Hint, LoadError, Meter, Skeleton, TextField, type NestedMenuItem } from '../ui';
 import { useAuth } from '../auth';
 import { GoalEditor } from '../components/GoalEditor';
 import { LinkItemDialog } from '../components/LinkItemDialog';
@@ -152,7 +152,7 @@ export function GoalPage() {
         editable && (
           <>
             <ActionsMenu items={statusItems} name={shown.title} />
-            <Button icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
+            <AddButton icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
           </>
         )
       }
@@ -280,6 +280,7 @@ export function GoalPage() {
           busy={action.busy}
           choices={openTasks.data?.results.filter((task) => !shown.taskList.some((linked) => linked.id === task.id)).map((task) => ({ value: task.id, label: task.title, hint: dueLabel(task) || undefined }))}
           empty={`Every open task in ${space?.name ?? 'your account'} is already linked.`}
+          failure={openTasks.error && <LoadError compact error={openTasks.error} onRetry={openTasks.reload} />}
           noun="task"
           onClose={() => setDialog(undefined)}
           onLink={(taskId) =>
@@ -340,14 +341,23 @@ function HabitsDialog({ goal, onClose, onSaved }: { goal: GoalDetail; onClose: (
           return `Saved the habits for ${goal.title}.`;
         }, 'Could not save the habits');
       }}
+      submitDisabled={!habits.data}
       submitLabel="Save habits"
       title="Habits for this goal"
     >
-      {habits.data && habits.data.length === 0 ? (
+      {habits.error ? (
+        <LoadError compact error={habits.error} onRetry={habits.reload} />
+      ) : !habits.data ? (
+        <div className="grid gap-3">
+          {rowsOf(3).map((row) => (
+            <SkeletonLine key={row} width="w-1/2" />
+          ))}
+        </div>
+      ) : habits.data.length === 0 ? (
         <Hint>You have no habits yet.</Hint>
       ) : (
         <Fieldset className="gap-3" legend="Follow these habits">
-          {(habits.data ?? []).map((habit) => (
+          {habits.data.map((habit) => (
             <Checkbox defaultChecked={goal.habits.some((followed) => followed.id === habit.id)} key={habit.id} label={habit.name} name="habitId" value={habit.id} />
           ))}
         </Fieldset>

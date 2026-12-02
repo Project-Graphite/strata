@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { Avatar, Button, ButtonLink, formatDay, Hint, LoadError, Meter, Placeholder, Skeleton, Tip } from '../ui';
-import { addDays, dayKey } from '../agenda';
+import { addDays } from '../agenda';
 import { useAuth } from '../auth';
 import { periodLabel, progressText, type Goal } from '../goals';
 import { nextBirthdayText, type Person } from '../people';
@@ -9,6 +9,7 @@ import { useResource } from '../useResource';
 import { SkeletonLine } from '../components/Skeletons';
 import { ShowAll, SplitRowsSkeleton, WidgetEmpty } from './widget-parts';
 import { journalPageHref } from '../notes';
+import { profileDay } from '../time';
 
 const moods = ['Awful', 'Bad', 'Okay', 'Good', 'Great'];
 
@@ -156,7 +157,7 @@ export function Goals() {
 
 export function Birthdays() {
   const people = useResource<Person[]>('/me/people', true, { live: ['items'] });
-  const today = dayKey(new Date());
+  const today = profileDay();
   if (people.error) return <LoadError compact error={people.error} onRetry={people.reload} />;
   if (!people.data) {
     return (

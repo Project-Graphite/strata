@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Avatar, Button, ButtonLink, DatePicker, formatDay, Hint, Icon, IconButton, LoadError, Meter, Placeholder, Select, Skeleton, TagChip, TextField, timeAgo, type IconName, type TagColor } from '../ui';
+import { AddButton, Avatar, Button, ButtonLink, DatePicker, formatDay, Hint, Icon, IconButton, LoadError, Meter, Placeholder, Select, Skeleton, TagChip, TextField, timeAgo, type IconName, type TagColor } from '../ui';
 import type { Page } from '../api';
 import { useAuth } from '../auth';
 import { siteLabel, type Bookmark } from '../bookmarks';
 import { fileSize } from '../files';
 import { HabitRow, type Habit } from '../habits';
 import { noteTitle, type Note } from '../notes';
-import { addDays, dayKey, useAgenda, useTodaySchedule } from '../agenda';
+import { addDays, useAgenda, useTodaySchedule } from '../agenda';
 import { useInbox, type InboxNotification } from '../inbox';
 import { notificationIcon } from '../notifications';
 import { timeZoneOptions } from '../choices';
@@ -269,9 +269,9 @@ function ShortcutsSettings({ onChange, settings }: SettingsProps) {
         <div className="grid items-stretch gap-2 sm:grid-cols-[1fr_2fr_auto]">
           <TextField label="Shortcut name" maxLength={40} onChange={(event) => setLabel(event.currentTarget.value)} value={label} />
           <TextField inputMode="url" label="Shortcut link" onChange={(event) => setUrl(event.currentTarget.value)} value={url} />
-          <Button
+          <AddButton
             disabled={!valid}
-            label="Add"
+            label="Add shortcut"
             large
             onClick={() => {
               onChange({ links: [...links, { label: label.trim(), url: address }] });
@@ -346,7 +346,6 @@ function Inbox() {
         <li className="flex gap-2.5 text-body" key={notification.id}>
           <span aria-hidden="true" className="inbox-lead mt-0.5 text-muted">
             <Icon name={notificationIcon(notification.kind)} size={16} />
-            <span className="unread-dot inbox-unread" />
           </span>
           <span className="min-w-0">
             <Link
@@ -400,7 +399,7 @@ function Agenda() {
 }
 
 function Quote() {
-  const [text, author] = quoteFor(dayKey(new Date()));
+  const [text, author] = quoteFor(profileDay());
   return (
     <figure className="widget-quote">
       <blockquote className="m-0 text-lg leading-snug text-ink">{text}</blockquote>
@@ -414,7 +413,7 @@ function Countdown({ configure, settings }: WidgetProps) {
   if (typeof settings.date !== 'string') {
     return <WidgetEmpty action={configure && <Button label="Choose a date" onClick={configure} />} icon="gift" title="Count down to a day" />;
   }
-  const days = Math.round((new Date(`${settings.date}T00:00:00`).getTime() - new Date(`${dayKey(new Date())}T00:00:00`).getTime()) / 86_400_000);
+  const days = Math.round((new Date(`${settings.date}T00:00:00`).getTime() - new Date(`${profileDay()}T00:00:00`).getTime()) / 86_400_000);
   return (
     <div>
       <p className="widget-figure">
@@ -733,7 +732,7 @@ export const widgetKinds: Record<
   tasks: { title: 'Tasks', group: 'Your day', description: 'Tasks to tick off.', icon: 'check-mark', size: 'medium', app: 'tasks', href: '/tasks', settings: {}, View: Tasks, Settings: TasksSettings },
   agenda: { title: 'Agenda', group: 'Your day', description: 'The week ahead.', icon: 'list', size: 'medium', app: 'agenda', href: '/agenda/week', settings: {}, View: Agenda },
   calendar: { title: 'Calendar', group: 'Your day', description: 'The month at a glance, with busy days marked.', icon: 'calendar', size: 'small', app: 'agenda', href: '/agenda/month', settings: {}, View: CalendarWidget },
-  habits: { title: 'Habits', group: 'Your day', description: "Today's habits to check off.", icon: 'checklist', size: 'medium', app: 'tasks', settings: {}, View: Habits },
+  habits: { title: 'Habits', group: 'Your day', description: "Today's habits to check off.", icon: 'checklist', size: 'medium', href: '/habits', settings: {}, View: Habits },
   journal: { title: 'Journal', group: 'Your day', description: "Today's mood, your last two weeks and today's page.", icon: 'pencil', size: 'small', app: 'journal', href: '/journal', settings: {}, View: Journal },
   goals: { title: 'Goals', group: 'Your day', description: 'Your active goals and how far along they are.', icon: 'target', size: 'medium', app: 'goals', href: '/goals', settings: {}, View: Goals },
   countdown: { title: 'Countdown', group: 'Your day', description: 'Days left until a date.', icon: 'gift', size: 'small', settings: {}, View: Countdown, Settings: CountdownSettings },

@@ -1,5 +1,5 @@
 import { startTransition, useDeferredValue, useState, ViewTransition } from 'react';
-import { Badge, Button, Checkbox, IconButton, LinesSkeleton, LoadError, PlainIconButton, PlainPopover, SectionHeading, SegmentedControl, Select, TextField, Tip, useSnackbar } from '../ui';
+import { Badge, Button, Checkbox, ConfirmDialog, IconButton, LinesSkeleton, LoadError, PlainIconButton, PlainPopover, SectionHeading, SegmentedControl, Select, TextField, Tip, useSnackbar } from '../ui';
 import { describeActivity, type ActivityEvent } from '../activity';
 import { readBlob, type Page as ResultPage } from '../api';
 import { useAuth } from '../auth';
@@ -302,6 +302,7 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
   const composer = useHeightMorph<HTMLDivElement>();
   const [editing, setEditing] = useState<string>();
   const [replying, setReplying] = useState<string>();
+  const [deleting, setDeleting] = useState<Comment>();
   const comments = useResource<Comment[]>(`/tasks/${taskId}/comments`, true, { live: ['task-details'], itemIds: [taskId] });
   const history = useResource<ResultPage<ActivityEvent>>(tab === 'comments' ? null : `/tasks/${taskId}/activity?page=1`, true, { live: ['tasks'], itemIds: [taskId] });
   const failed = [comments, ...(tab === 'comments' ? [] : [history])].find((resource) => resource.error);
@@ -326,13 +327,6 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
       replace(await auth.request<Comment>(`/tasks/${taskId}/comments/${comment.id}/reactions/${encodeURIComponent(emoji)}`, { method: on ? 'PUT' : 'DELETE' }));
       return '';
     }, 'Could not change the reaction');
-
-  const remove = (comment: Comment) =>
-    void action.run(async () => {
-      await auth.request(`/tasks/${taskId}/comments/${comment.id}`, { method: 'DELETE' });
-      comments.mutate((current) => current.filter((shown) => shown.id !== comment.id && shown.parentId !== comment.id));
-      return 'Deleted the comment.';
-    }, 'Could not delete the comment');
 
   const item = (comment: Comment, reply: boolean) => {
     const mine = comment.author?.id === auth.user?.id;
@@ -375,7 +369,7 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
                 </Tip>
               )}
               {editable && mine && <IconButton icon="pencil" label="Edit comment" onClick={() => setEditing(comment.id)} size="small" />}
-              {editable && (mine || owner) && <IconButton disabled={action.busy} icon="trash" label="Delete comment" onClick={() => remove(comment)} size="small" />}
+              {editable && (mine || owner) && <IconButton icon="trash" label="Delete comment" onClick={() => setDeleting(comment)} size="small" />}
             </div>
           )}
           {(replies.length > 0 || replying === comment.id) && (
@@ -463,6 +457,23 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
           </div>
         </ViewTransition>
       </div>
+      {deleting && (
+        <ConfirmDialog
+          busyLabel="Deleting…"
+          confirmLabel="Delete comment"
+          errorFallback="Could not delete the comment"
+          onClose={() => setDeleting(undefined)}
+          onConfirm={async () => {
+            await auth.request(`/tasks/${taskId}/comments/${deleting.id}`, { method: 'DELETE' });
+            comments.mutate((current) => current.filter((shown) => shown.id !== deleting.id && shown.parentId !== deleting.id));
+            action.report('Deleted the comment.');
+          }}
+          title="Delete this comment?"
+          tone="danger"
+        >
+          {comments.data?.some((shown) => shown.parentId === deleting.id) ? 'Its replies are deleted with it.' : 'This can’t be undone.'}
+        </ConfirmDialog>
+      )}
     </details>
   );
 }
@@ -515,46 +526,46 @@ export function Attachments({ editable, taskId }: { editable: boolean; taskId: s
         <LoadError compact error={attachments.error} onRetry={attachments.reload} />
       ) : !attachments.data ? (
         <LinesSkeleton label="Loading the attachments" lines={1} />
+      ) : attachments.data.length === 0 ? (
+        <p className="m-0 text-small text-muted">No files yet</p>
       ) : (
-        attachments.data.length > 0 && (
-          <ul className="panel-rows">
-            {attachments.data.map((file) => (
-              <li className="list-row" key={file.id}>
-                <button
-                  className="list-row-main"
-                  onClick={() =>
-                    void auth.request<Blob>(`/files/${file.id}`, {}, readBlob).then(
-                      (blob) => saveBlob(blob, file.name),
-                      () => show({ message: `Could not download ${file.name}.`, tone: 'error' }),
-                    )
-                  }
-                  type="button"
-                >
-                  <span className="list-row-text">
-                    <span className="list-row-title">{file.name}</span>
-                    <span className="list-row-meta">{fileSize(file.sizeBytes)}</span>
-                  </span>
-                </button>
-                {editable && (
-                  <span className="list-row-trail">
-                    <IconButton
-                      icon="x"
-                      label={`Remove ${file.name}`}
-                      onClick={() =>
-                        void action.run(async () => {
-                          await auth.request(`/tasks/${taskId}/attachments/${file.id}`, { method: 'DELETE' });
-                          attachments.mutate((current) => current.filter((shown) => shown.id !== file.id));
-                          return `Removed ${file.name}. The file stays in Files.`;
-                        }, 'Could not remove the attachment')
-                      }
-                      size="small"
-                    />
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )
+        <ul className="panel-rows">
+          {attachments.data.map((file) => (
+            <li className="list-row" key={file.id}>
+              <button
+                className="list-row-main"
+                onClick={() =>
+                  void auth.request<Blob>(`/files/${file.id}`, {}, readBlob).then(
+                    (blob) => saveBlob(blob, file.name),
+                    () => show({ message: `Could not download ${file.name}.`, tone: 'error' }),
+                  )
+                }
+                type="button"
+              >
+                <span className="list-row-text">
+                  <span className="list-row-title">{file.name}</span>
+                  <span className="list-row-meta">{fileSize(file.sizeBytes)}</span>
+                </span>
+              </button>
+              {editable && (
+                <span className="list-row-trail">
+                  <IconButton
+                    icon="x"
+                    label={`Remove ${file.name}`}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await auth.request(`/tasks/${taskId}/attachments/${file.id}`, { method: 'DELETE' });
+                        attachments.mutate((current) => current.filter((shown) => shown.id !== file.id));
+                        return `Removed ${file.name}. The file stays in Files.`;
+                      }, 'Could not remove the attachment')
+                    }
+                    size="small"
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -611,37 +622,37 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
         <LoadError compact error={links.error} onRetry={links.reload} />
       ) : !links.data ? (
         <LinesSkeleton label="Loading the related tasks" lines={1} />
+      ) : shown.length === 0 ? (
+        <p className="m-0 text-small text-muted">No related tasks yet</p>
       ) : (
-        shown.length > 0 && (
-          <ul className="panel-rows">
-            {shown.map((link) => (
-              <li className="list-row" key={link.id}>
-                <button className="list-row-main" onClick={() => onOpen(link.item.id)} type="button">
-                  <span className="list-row-text">
-                    <span className="list-row-meta">{link.label}</span>
-                    <span className="list-row-title">{link.item.title || 'Untitled task'}</span>
-                  </span>
-                </button>
-                {editable && (
-                  <span className="list-row-trail">
-                    <IconButton
-                      icon="x"
-                      label={`Remove the relation to ${link.item.title}`}
-                      onClick={() =>
-                        void action.run(async () => {
-                          await auth.request(`/items/${taskId}/links/${link.id}`, { method: 'DELETE' });
-                          links.reload();
-                          return '';
-                        }, 'Could not remove the relation')
-                      }
-                      size="small"
-                    />
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )
+        <ul className="panel-rows">
+          {shown.map((link) => (
+            <li className="list-row" key={link.id}>
+              <button className="list-row-main" onClick={() => onOpen(link.item.id)} type="button">
+                <span className="list-row-text">
+                  <span className="list-row-meta">{link.label}</span>
+                  <span className="list-row-title">{link.item.title || 'Untitled task'}</span>
+                </span>
+              </button>
+              {editable && (
+                <span className="list-row-trail">
+                  <IconButton
+                    icon="x"
+                    label={`Remove the relation to ${link.item.title}`}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await auth.request(`/items/${taskId}/links/${link.id}`, { method: 'DELETE' });
+                        links.reload();
+                        return '';
+                      }, 'Could not remove the relation')
+                    }
+                    size="small"
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       <Reveal className="-mt-3" open={adding}>
         <div className="grid gap-3 pt-3">

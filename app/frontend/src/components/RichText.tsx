@@ -217,7 +217,7 @@ export function RichTextView({ value }: { value: RichDocument }) {
     editable: false,
     injectNonce: cspNonce(),
     extensions: extensions(''),
-    editorProps: { attributes: { class: 'note-content rich-text-view' } },
+    editorProps: { attributes: { class: 'note-content rich-text-view', role: 'presentation' } },
   });
   useEffect(() => {
     if (editor && !editor.isDestroyed) editor.commands.setContent(value ?? '', { emitUpdate: false });

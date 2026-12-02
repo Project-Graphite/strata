@@ -5,7 +5,8 @@ import { useAuth } from '../auth';
 import { priorityNames } from '../quick-add';
 import { homePath, spaceHref, useAllSpaces, type Member, type Tag } from '../spaces';
 import { builtInTaskTypes, defaultEpicName, repeatOptions, taskStatuses, taskTypeLabel, useWeekStart, type TaskDetail, type TaskFilterChoices, type TaskList } from '../tasks';
-import { hasInput, newTaskDraft, type TaskDraft } from '../task-draft';
+import { hasInput, newTaskDraft, withQuickTitle, type TaskDraft } from '../task-draft';
+import { TimeField } from '../time';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
 import { ComposerMenu } from './NewTask';
@@ -129,16 +130,16 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
   }
 
   function create() {
-    if (!draft.title.trim() || newIn === undefined) return;
-    const { labels: chosen, ...fields } = draft;
+    const { labels: chosen, ...fields } = withQuickTitle(draft, tags.data ?? []);
+    if (!fields.title.trim() || newIn === undefined) return;
     void action.run(async () => {
       const saved = await auth.request<TaskDetail>(homePath(newIn, 'tasks'), { method: 'POST', body: JSON.stringify({ ...fields, title: fields.title.trim() }) });
-      if (chosen.length) await auth.request(`/items/${saved.id}/tags`, { method: 'PUT', body: JSON.stringify({ tagIds: chosen.map((tag) => tag.id) }) });
-      const added = { ...saved, labels: chosen };
+      const labelled = !chosen.length || (await auth.request(`/items/${saved.id}/tags`, { method: 'PUT', body: JSON.stringify({ tagIds: chosen.map((tag) => tag.id) }) }).then(() => true, () => false));
+      const added = { ...saved, labels: labelled ? chosen : [] };
       onChanged(added);
       onCreated?.(added);
       onClose();
-      return `Added ${added.title}.`;
+      return labelled ? `Added ${added.title}.` : `Added ${added.title}, but couldn’t add its labels.`;
     }, 'Could not add the task');
   }
 
@@ -288,6 +289,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
                 value={values.dueDate ?? ''}
                 weekStartsOn={weekStart ?? 0}
               />
+              <TimeField disabled={!editable || !values.dueDate} label="Due time" onChange={(dueTime) => save({ dueTime: dueTime || null })} value={values.dueTime ?? ''} />
               <Select disabled={!editable} label="Priority" onChange={(priority) => save({ priority: Number(priority) })} options={priorityOptions} value={String(values.priority)} />
               <Select
                 disabled={!editable}
@@ -344,7 +346,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
       )}
       {leaving && (
         <ConfirmDialog confirmLabel="Discard" errorFallback="Could not close the task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard this task?" tone="danger">
-          What you typed is not saved.
+          What you typed isn’t saved.
         </ConfirmDialog>
       )}
     </TaskFrame>

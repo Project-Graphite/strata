@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { formatDay, IconButton, LoadError, Meter, type TagColor } from '../ui';
-import { addDays, dayKey, entryDay, monthDays, shiftMonth, useAgenda } from '../agenda';
+import { addDays, entryDay, monthDays, shiftMonth, useAgenda } from '../agenda';
 import { useWeekStart } from '../tasks';
+import { profileDay, profileMinutes } from '../time';
 
 export function CalendarWidget() {
-  const today = dayKey(new Date());
+  const today = profileDay();
   const [month, setMonth] = useState(today.slice(0, 7));
   const { from, to } = monthDays(`${month}-01`, useWeekStart() ?? 0);
   const agenda = useAgenda(from, to);
@@ -58,21 +59,23 @@ export function DayProgress() {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const date = now.getDate();
-  const monday = date - ((now.getDay() + 6) % 7);
-  const at = (...parts: [number, number, number]) => new Date(...parts).getTime();
+  const weekStart = useWeekStart() ?? 0;
+  const wall = new Date(Date.parse(`${profileDay(now)}T00:00:00Z`) + profileMinutes(now) * 60_000);
+  const year = wall.getUTCFullYear();
+  const month = wall.getUTCMonth();
+  const date = wall.getUTCDate();
+  const first = date - ((wall.getUTCDay() - weekStart + 7) % 7);
+  const at = (...parts: [number, number, number]) => Date.UTC(...parts);
   const spans: [string, number, number][] = [
     ['Today', at(year, month, date), at(year, month, date + 1)],
-    ['This week', at(year, month, monday), at(year, month, monday + 7)],
+    ['This week', at(year, month, first), at(year, month, first + 7)],
     ['This month', at(year, month, 1), at(year, month + 1, 1)],
     ['This year', at(year, 0, 1), at(year + 1, 0, 1)],
   ];
   return (
     <ul className="m-0 grid list-none gap-3 p-0">
       {spans.map(([label, start, end]) => {
-        const share = (now.getTime() - start) / (end - start);
+        const share = (wall.getTime() - start) / (end - start);
         return (
           <li className="grid gap-1" key={label}>
             <span className="flex justify-between gap-3 text-body">

@@ -118,11 +118,11 @@ function QuickTaskDialog({
     const { labels, ...fields } = parsed;
     void adding.run(async () => {
       const saved = await auth.request<TaskDetail>(homePath(spaceId, 'tasks'), { method: 'POST', body: JSON.stringify({ ...fields, title: fields.title.trim().slice(0, 200) }) });
-      if (labels.length) await auth.request(`/items/${saved.id}/tags`, { method: 'PUT', body: JSON.stringify({ tagIds: labels.map((tag) => tag.id) }) });
-      onCreated({ ...saved, labels });
+      const labelled = !labels.length || (await auth.request(`/items/${saved.id}/tags`, { method: 'PUT', body: JSON.stringify({ tagIds: labels.map((tag) => tag.id) }) }).then(() => true, () => false));
+      onCreated({ ...saved, labels: labelled ? labels : [] });
       if (another) setDraft((current) => ({ ...current, title: '', description: null, labels: [] }));
       else onClose();
-      return `Added ${saved.title}.`;
+      return labelled ? `Added ${saved.title}.` : `Added ${saved.title}, but couldn’t add its labels.`;
     }, 'Could not add the task');
   }
 
@@ -259,7 +259,7 @@ function QuickTaskDialog({
       </div>
       {leaving && (
         <ConfirmDialog confirmLabel="Discard" errorFallback="Could not close the task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard this task?" tone="danger">
-          What you typed is not saved.
+          What you typed isn’t saved.
         </ConfirmDialog>
       )}
     </PlainDialog>

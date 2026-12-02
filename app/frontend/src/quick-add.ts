@@ -1,6 +1,6 @@
 import { formatDay } from './ui';
 import { addDays, dayKey } from './agenda';
-import { clockTime } from './time';
+import { clockTime, profileDay, profileMinutes } from './time';
 
 export interface QuickTask {
   title: string;
@@ -64,7 +64,7 @@ function date(words: string[], today: string): [string, number] | undefined {
 }
 
 export function parseQuickTask(text: string, knownTags: string[], now = new Date()): QuickTask {
-  const today = dayKey(now);
+  const today = profileDay(now);
   const words = text.trim().split(/\s+/).filter(Boolean);
   const kept: string[] = [];
   const result: QuickTask = { title: '', tagNames: [] };
@@ -96,7 +96,7 @@ export function parseQuickTask(text: string, knownTags: string[], now = new Date
     }
   }
   if (result.dueTime && !result.dueDate) {
-    result.dueDate = result.dueTime > `${pad(now.getHours())}:${pad(now.getMinutes())}` ? today : addDays(today, 1);
+    result.dueDate = result.dueTime > `${pad(Math.floor(profileMinutes(now) / 60))}:${pad(profileMinutes(now) % 60)}` ? today : addDays(today, 1);
   }
   result.title = kept.join(' ');
   return result;
