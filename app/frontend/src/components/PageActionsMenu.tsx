@@ -15,6 +15,8 @@ export function PageActionsMenu({ note, onTrash }: { note: Note; onTrash?: () =>
               { label: 'In a new tab', onSelect: () => window.open(href, '_blank', 'noopener,noreferrer') },
             ],
           },
+        ],
+        [
           {
             label: 'Copy link',
             onSelect: () =>

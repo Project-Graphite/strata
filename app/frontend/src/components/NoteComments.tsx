@@ -192,8 +192,8 @@ export function NoteComments({
     }
     const author = comment.author?.displayName ?? 'Former member';
     const changes: MenuItem[] = [
-      ...(!comment.parentId && editable ? [{ label: comment.resolvedAt ? 'Reopen' : 'Resolve', onSelect: () => void resolve(comment.id, !comment.resolvedAt) }] : []),
       ...(commentable && mine ? [{ label: 'Edit', onSelect: () => setEditing(comment.id) }] : []),
+      ...(!comment.parentId && editable ? [{ label: comment.resolvedAt ? 'Reopen' : 'Resolve', onSelect: () => void resolve(comment.id, !comment.resolvedAt) }] : []),
     ];
     const actions: MenuItem[][] =
       commentable && (mine || owner)

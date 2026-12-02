@@ -187,8 +187,8 @@ function StoredImage({ editor, node, selected, updateAttributes }: NodeViewProps
               <NestedMenu
                 align="start"
                 items={[
-                  { label: wrap ? 'Stop wrapping text' : 'Wrap text around the image', onSelect: () => updateAttributes({ wrap: !wrap, align: align === 'center' ? 'left' : align }) },
-                  { label: 'Describe the image', onSelect: () => setDescribing(true) },
+                  [{ label: 'Describe the image', onSelect: () => setDescribing(true) }],
+                  [{ label: wrap ? 'Stop wrapping text' : 'Wrap text around the image', onSelect: () => updateAttributes({ wrap: !wrap, align: align === 'center' ? 'left' : align }) }],
                 ]}
                 label="More image actions"
                 trigger={<Icon name="more" size={16} />}

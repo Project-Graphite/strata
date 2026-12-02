@@ -79,20 +79,20 @@ export function LinkActions({ editor }: { editor: Editor }) {
         items={[
           [
             { label: 'Open link', onSelect: open },
-            { label: 'Copy link', onSelect: copy },
-          ],
-          editable
-            ? [
-                {
-                  label: 'Edit link',
-                  onSelect: () => {
-                    setLink({ ...link, at: undefined });
-                    setEditing(true);
+            ...(editable
+              ? [
+                  {
+                    label: 'Edit link',
+                    onSelect: () => {
+                      setLink({ ...link, at: undefined });
+                      setEditing(true);
+                    },
                   },
-                },
-                { label: 'Remove link', onSelect: remove },
-              ]
-            : [],
+                ]
+              : []),
+          ],
+          [{ label: 'Copy link', onSelect: copy }],
+          editable ? [{ label: 'Remove link', onSelect: remove }] : [],
         ]}
         label="Link actions"
         onClose={close}

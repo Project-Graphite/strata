@@ -396,11 +396,13 @@ export function TaskBoard({
                           {editable(task) && (
                             <ActionsMenu
                               items={[
-                                { label: 'Open', onSelect: () => onOpen(task) },
-                                {
-                                  label: 'Move to',
-                                  items: shownColumns.filter((other) => other.key !== column.key).map((other) => ({ label: other.label, onSelect: () => moveTo(task, other) })),
-                                },
+                                [{ label: 'Open', onSelect: () => onOpen(task) }],
+                                [
+                                  {
+                                    label: 'Move to',
+                                    items: shownColumns.filter((other) => other.key !== column.key).map((other) => ({ label: other.label, onSelect: () => moveTo(task, other) })),
+                                  },
+                                ],
                               ]}
                               name={task.title}
                             />
