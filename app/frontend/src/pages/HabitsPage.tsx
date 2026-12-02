@@ -96,7 +96,7 @@ export function HabitsPage() {
               }, editing === 'new' ? 'Could not add the habit' : 'Could not save the habit')
               .then((saved) => saved && setEditing(undefined));
           }}
-          submitLabel={editing === 'new' ? 'Add habit' : 'Save changes'}
+          submitLabel={editing === 'new' ? 'Add habit' : 'Save'}
           title={editing === 'new' ? 'New habit' : 'Edit habit'}
         >
           <TextField autoFocus defaultValue={editing === 'new' ? '' : editing.name} label="Name" maxLength={80} {...habitForm.field('name')} />
