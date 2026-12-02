@@ -101,7 +101,7 @@ export function InviteToSpaceDialog({ onClose, onInvited, space }: { onClose: ()
         spellCheck={false}
         {...form.field('who')}
       />
-      <Select defaultValue={space.defaults?.access.inviteRole ?? 'editor'} label="Role" name="role" options={roleOptions} />
+      <Select defaultValue={space.defaults?.access.inviteRole ?? 'editor'} label="Role" name="role" options={space.role === 'owner' ? roleOptions : roleOptions.filter((role) => role.value !== 'owner')} />
       <TextAreaField label="Note (optional)" maxLength={280} rows={2} {...form.field('note')} />
     </FormDialog>
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActionsMenu, AddButton, ConfirmDialog, Empty, ListRow, LoadError, Placeholder, Select, Skeleton } from '../../ui';
 import { useAuth } from '../../auth';
-import { roleOptions, useAllSpaces, type SpaceRole } from '../../spaces';
+import { canInvite, roleOptions, useAllSpaces, type SpaceRole } from '../../spaces';
 import { formatMoment } from '../../time';
 import { useAction } from '../../useAction';
 import { useResource } from '../../useResource';
@@ -30,9 +30,10 @@ export function SpaceMembers() {
   const action = useAction();
   const [removing, setRemoving] = useState<Member>();
   const manages = space.role === 'owner';
+  const invites = canInvite(space);
   const self = auth.user?.id;
   const [rows] = useRememberedShape(`space-members-${space.id}`, members.data && [members.data.length], [2]);
-  usePagePrimary(manages && <AddButton label="Invite people" large onClick={invite} primary />);
+  usePagePrimary(invites && <AddButton label="Invite people" large onClick={invite} primary />);
 
   function changeRole(member: Member, role: SpaceRole) {
     void action.run(async () => {
@@ -90,8 +91,8 @@ export function SpaceMembers() {
           ))}
         </ul>
       )}
-      {members.data?.length === 1 && <Empty title="No one else here yet">Invite people by email or @handle. They join when they accept.</Empty>}
-      {manages && <SpaceInvitations key={invited} space={space} />}
+      {invites && members.data?.length === 1 && <Empty title="No one else here yet">Invite people by email or @handle. They join when they accept.</Empty>}
+      {invites && <SpaceInvitations key={invited} space={space} />}
 
       {removing && (
         <ConfirmDialog
