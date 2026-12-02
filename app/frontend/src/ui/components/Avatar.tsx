@@ -24,7 +24,7 @@ export function Avatar({
       overlap="circular"
       variant="dot"
     >
-      <MuiAvatar aria-label={present ? `${name}, here now` : name} className={`avatar avatar-${size}`} role="img" src={src}>
+      <MuiAvatar alt="" aria-label={present ? `${name}, here now` : name} className={`avatar avatar-${size}`} role="img" src={src}>
         <span aria-hidden="true">{initials ?? name.trim().charAt(0).toUpperCase()}</span>
       </MuiAvatar>
     </Badge>

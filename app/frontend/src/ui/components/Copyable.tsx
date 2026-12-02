@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from './Button';
+import { Button, IconButton } from './Button';
 import { Dialog } from './Dialog';
 import { DialogActions } from './DialogActions';
 import { Hint } from './Hint';
@@ -14,8 +14,8 @@ export function Copyable({ compact = false, label, value }: { compact?: boolean;
       {label && <span className="text-small text-muted">{label}</span>}
       <div className="flex items-start gap-2">
         {(!compact || manualCopy) && <code className="mono-sm block min-w-0 flex-1 break-all rounded-field border border-line p-3 text-ink select-all">{value}</code>}
-        <Button
-          icon={copied ? 'check-mark' : undefined}
+        <IconButton
+          icon={copied ? 'check-mark' : 'copy'}
           label={copied ? 'Copied' : compact ? 'Copy link' : 'Copy'}
           onClick={() =>
             void navigator.clipboard.writeText(value).then(

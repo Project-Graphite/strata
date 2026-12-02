@@ -137,9 +137,9 @@ export function Select<T extends string = string>({
       select
       slotProps={{
         htmlInput: { 'aria-label': ariaLabel },
-        inputLabel: placeholder ? { shrink: true } : undefined,
+        inputLabel: placeholder || selected ? { shrink: true } : undefined,
         select: {
-          displayEmpty: Boolean(placeholder),
+          displayEmpty: Boolean(placeholder || selected),
           IconComponent: SelectIcon,
           renderValue: () =>
             selected ? (
