@@ -342,7 +342,7 @@ export function TimeGrid({
           ))}
         </div>
         {lanes.allDay.size > 0 && <Lane colourOf={colourOf} columns={columns} days={days} entries={lanes.allDay} label="All day" timed={false} />}
-        {lanes.due.size > 0 && <Lane colourOf={colourOf} columns={columns} days={days} entries={lanes.due} label="due" timed />}
+        {lanes.due.size > 0 && <Lane colourOf={colourOf} columns={columns} days={days} entries={lanes.due} label="Due" timed />}
       </div>
       <div className="agenda-body relative grid select-none" onPointerDown={onPointerDown} ref={body} style={columns}>
         <div className="relative">

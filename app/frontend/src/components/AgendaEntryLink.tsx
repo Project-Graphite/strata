@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { Button, ButtonAnchor, Card, Dialog, DialogActions, LoadError, Placeholder, TextLink, type TagColor } from '../ui';
+import { Button, ButtonAnchor, Card, Dialog, DialogActions, IconButton, LoadError, Placeholder, TextLink, type TagColor } from '../ui';
 import { entryDay, entryLink, entryTime, entryWhen, kindLabels, type AgendaEntry, type CalendarEvent } from '../agenda';
 import { pageScroller } from '../page-scroll';
 import { repeatLabel } from '../tasks';
@@ -64,7 +64,7 @@ export function CalendarEventDialog({ entry, onClose }: { entry: AgendaEntry; on
               )}
               {details.data.organizer && (
                 <>
-                  <dt className="text-muted">Organizer</dt>
+                  <dt className="text-muted">Organiser</dt>
                   <dd className="m-0 break-words text-ink">{details.data.organizer}</dd>
                 </>
               )}
@@ -183,7 +183,14 @@ export function EntryPeek({ anchor, entry, onClose, onEdit, onOpen }: { anchor: 
 
   return createPortal(
     <>
-      <div aria-hidden="true" className="fixed inset-0 z-40" onClick={onClose} />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-40"
+        onClick={() => {
+          onClose();
+          anchor.focus({ preventScroll: true });
+        }}
+      />
       <div aria-label={entry.title} className="fixed z-50 grid w-80 max-w-[calc(100vw-2rem)] gap-3 rounded-panel border border-line bg-raised p-4 shadow-(--shadow-popover)" ref={panel} role="dialog" style={place}>
         <div className="grid gap-1">
           <p className="m-0 text-h3 wrap-anywhere text-ink">{entry.title}</p>
@@ -193,7 +200,7 @@ export function EntryPeek({ anchor, entry, onClose, onEdit, onOpen }: { anchor: 
           {entry.location && <p className="m-0 text-small wrap-anywhere text-muted">{entry.location}</p>}
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          {onEdit && <Button icon="pencil" label="Edit" onClick={onEdit} />}
+          {onEdit && <IconButton icon="pencil" label="Edit" onClick={onEdit} />}
           <Button label="Open" onClick={onOpen} primary />
         </div>
       </div>

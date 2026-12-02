@@ -3,7 +3,7 @@ import { FormDialog, Select, TextAreaField, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { periodChoices, periodLabel, periodStart, type Goal, type GoalPeriod } from '../goals';
 import { useAction } from '../useAction';
-import { dayKey } from '../agenda';
+import { profileDay } from '../time';
 import { atMost, required, useFormErrors, type Check } from '../validation';
 
 const numberCheck: Check = (value) => (!value.trim() || Number.isFinite(Number(value.replace(',', '.'))) ? undefined : 'Enter a number such as 12.5.');
@@ -22,7 +22,7 @@ export function GoalEditor({ goal, onClose, onSaved }: { goal?: Goal; onClose: (
   const auth = useAuth();
   const saving = useAction();
   const form = useFormErrors();
-  const today = dayKey(new Date());
+  const today = profileDay();
   const [period, setPeriod] = useState<GoalPeriod>(goal?.period ?? 'year');
   const [startsOn, setStartsOn] = useState(goal?.startsOn ?? periodStart('year', today));
   const [measure, setMeasure] = useState<'tasks' | 'number'>(goal?.target ? 'number' : 'tasks');
@@ -64,7 +64,7 @@ export function GoalEditor({ goal, onClose, onSaved }: { goal?: Goal; onClose: (
           }, 'Could not save the goal')
           .then((saved) => saved && onClose());
       }}
-      submitLabel={goal ? 'Save changes' : 'Add goal'}
+      submitLabel={goal ? 'Save' : 'Add goal'}
       title={goal ? 'Edit goal' : 'New goal'}
     >
       <TextField autoFocus defaultValue={goal?.title} label="Goal" maxLength={200} {...form.field('title')} />

@@ -62,7 +62,7 @@ export interface TaskList {
 }
 
 export const repeatPresets = [
-  ['', 'Does not repeat'],
+  ['', 'Doesn’t repeat'],
   ['FREQ=DAILY', 'Every day'],
   ['FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', 'Every weekday'],
   ['FREQ=WEEKLY', 'Every week'],

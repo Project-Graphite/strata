@@ -151,7 +151,10 @@ export function DashboardGrid({
   return (
     <div
       className={wide ? `dashboard-grid ${gesture ? 'dashboard-grid-guides' : ''}` : 'grid grid-cols-1 gap-4 md:grid-cols-2'}
-      onPointerCancel={end}
+      onPointerCancel={() => {
+        setGesture(undefined);
+        setPreview(undefined);
+      }}
       onPointerMove={track}
       onPointerUp={end}
       ref={grid}

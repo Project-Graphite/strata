@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu, Button } from '../ui';
+import { ActionsMenu, AddButton } from '../ui';
 import { EventEditor } from '../components/EventEditor';
 import { EventSections, EventSectionsSkeleton, EventSummary, useEvent, useTrashEvent } from '../components/EventDetails';
 import { DetailState, Page } from '../components/Page';
@@ -47,7 +47,7 @@ export function EventPage() {
         editable && (
           <>
             <ActionsMenu items={[{ label: 'Move to trash', separated: true, onSelect: () => trash(details) }]} name={details.title} />
-            <Button icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
+            <AddButton icon="pencil" label="Edit" large onClick={() => setEditing(true)} primary />
           </>
         )
       }

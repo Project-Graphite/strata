@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FormDialog, Hint, Select, type SelectOption } from '../ui';
 
 export function LinkItemDialog({
   busy = false,
   choices,
   empty,
+  failure,
   noun,
   onClose,
   onLink,
@@ -13,6 +14,7 @@ export function LinkItemDialog({
   busy?: boolean;
   choices?: SelectOption[];
   empty: string;
+  failure?: ReactNode;
   noun: 'task' | 'event';
   onClose: () => void;
   onLink: (id: string) => void;
@@ -21,7 +23,7 @@ export function LinkItemDialog({
   const [chosen, setChosen] = useState('');
   return (
     <FormDialog busy={busy} busyLabel="Linking…" onClose={onClose} onSubmit={() => onLink(chosen)} submitDisabled={!chosen} submitLabel={`Link ${noun}`} title={title}>
-      {choices && choices.length === 0 ? (
+      {failure || (choices && choices.length === 0 ? (
         <Hint>{empty}</Hint>
       ) : (
         <Select
@@ -32,7 +34,7 @@ export function LinkItemDialog({
           searchable
           value={chosen}
         />
-      )}
+      ))}
     </FormDialog>
   );
 }
