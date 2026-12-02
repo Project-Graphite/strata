@@ -221,7 +221,7 @@ function Period({
   const [calendarEntry, setCalendarEntry] = useState<AgendaEntry>();
   const [editing, setEditing] = useState<string>();
   const [confirming, setConfirming] = useState<{ event: EventDetails; changes: ReturnType<typeof rescheduled> }>();
-  const [picked, setPicked] = useState(anchor.slice(0, 7) === today.slice(0, 7) ? today : '');
+  const [picked, setPicked] = useState(view === 'week' ? (today >= from && today < to ? today : from) : anchor.slice(0, 7) === today.slice(0, 7) ? today : '');
   const allDays = Array.from({ length: days }, (_, index) => addDays(from, index));
   const byDay = new Map<string, AgendaEntry[]>();
   for (const entry of agenda.data ?? []) {
@@ -364,7 +364,7 @@ function Period({
                     {capitalised(formatDate(day))}
                   </Link>
                 </Subheading>
-                {day <= today && (
+                {day <= today && auth.user?.features.includes('journal') && (
                   <Link className="text-small text-muted" to="/journal">
                     Journal
                   </Link>
@@ -403,7 +403,7 @@ function Period({
   const weekend = (day: string) => weekendDays.includes(new Date(`${day}T00:00:00`).getDay());
   const pickedEntries = byDay.get(picked) ?? [];
   const body =
-    view === 'month' ? (
+    view === 'month' || phone ? (
       <>
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-panel border border-line bg-line">
           {allDays.slice(0, 7).map((day) => (
@@ -413,7 +413,7 @@ function Period({
           ))}
           {allDays.map((day) => {
             const entries = byDay.get(day) ?? [];
-            const outside = new Date(`${day}T00:00:00`).getMonth() !== month;
+            const outside = view === 'month' && new Date(`${day}T00:00:00`).getMonth() !== month;
             const label = `${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}${entries.length ? `, ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}` : ''}`;
             return phone ? (
               <button
@@ -584,11 +584,5 @@ function Agenda({ view }: { view: View }) {
 export function AgendaPage({ view }: { view?: View }) {
   const { search } = useLocation();
   if (view) return <Agenda view={view} />;
-  const remembered = rememberedView();
-  return (
-    <>
-      <Navigate replace to={`/agenda/${remembered}${search}`} />
-      <Agenda view={remembered} />
-    </>
-  );
+  return <Navigate replace to={`/agenda/${rememberedView()}${search}`} />;
 }

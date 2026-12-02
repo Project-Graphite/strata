@@ -6,7 +6,7 @@ import { Page, Section } from '../components/Page';
 import { required, useFormErrors } from '../validation';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { ButtonSkeleton, IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../components/Skeletons';
+import { AddButtonSkeleton, ButtonSkeleton, IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../components/Skeletons';
 
 const emptyCalendars = { title: 'No calendars followed yet', hint: 'Calendars you follow show up here, with when they were last checked.' };
 
@@ -31,25 +31,23 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
     [0, 0],
   );
 
-  if (calendars.error) return <LoadError compact error={calendars.error} onRetry={calendars.reload} />;
-  if (!calendars.data) {
-    return (
-      <Placeholder label="Loading followed calendars">
-        {rows ? (
-          <RowsSkeleton below={<Skeleton className="h-12 rounded-field" />} belowRows={failedRows} rows={rows} trail={<IconButtonSkeleton />} />
-        ) : (
-          <Empty loading title={emptyCalendars.title}>
-            {emptyCalendars.hint}
-          </Empty>
-        )}
-      </Placeholder>
-    );
-  }
   const replace = (saved: FollowedCalendar) => calendars.mutate((current) => current.map((calendar) => (calendar.id === saved.id ? saved : calendar)));
 
   return (
     <>
-      {calendars.data.length === 0 ? (
+      {calendars.error ? (
+        <LoadError compact error={calendars.error} onRetry={calendars.reload} />
+      ) : !calendars.data ? (
+        <Placeholder label="Loading followed calendars">
+          {rows ? (
+            <RowsSkeleton below={<Skeleton className="h-12 rounded-field" />} belowRows={failedRows} rows={rows} trail={<IconButtonSkeleton />} />
+          ) : (
+            <Empty loading title={emptyCalendars.title}>
+              {emptyCalendars.hint}
+            </Empty>
+          )}
+        </Placeholder>
+      ) : calendars.data.length === 0 ? (
         <Empty title={emptyCalendars.title}>{emptyCalendars.hint}</Empty>
       ) : (
         <ul className="panel-rows">
@@ -170,8 +168,9 @@ function GoogleCalendarsSection() {
   const calendars = useResource<GoogleCalendars>(status.data?.account?.calendar ? '/me/google/calendars' : null, true);
   const action = useAction();
   const [stopping, setStopping] = useState<GoogleCalendarRow>();
+  const [wasAvailable] = useRememberedShape('google-calendar', status.data && [Number(status.data.available)], [0]);
 
-  if (!status.data?.available) return null;
+  if (!status.data?.available && (status.data || status.error || !wasAvailable)) return null;
   const save = (path: string, method: string, body: unknown, done: string) =>
     void action.run(async () => {
       const next = await auth.request<GoogleCalendars>(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -187,7 +186,9 @@ function GoogleCalendarsSection() {
   return (
     <Section
       action={
-        status.data.account?.calendar ? (
+        !status.data ? (
+          <IconButtonSkeleton />
+        ) : status.data.account?.calendar ? (
           <IconButton disabled={action.busy} icon="refresh" label="Sync Google Calendar now" onClick={() => save('/me/google/calendars/sync', 'POST', null, 'Synced with Google Calendar.')} />
         ) : (
           <IconButton disabled={action.busy} icon="link" label="Connect Google Calendar" onClick={connect} />
@@ -196,7 +197,11 @@ function GoogleCalendarsSection() {
       description="Events from the Google calendars you sync appear in your Agenda, and events you add or change in Strata go to your default Google calendar. Changes on either side arrive within a few minutes."
       title="Google Calendar"
     >
-      {!status.data.account?.calendar ? (
+      {!status.data ? (
+        <Placeholder label="Loading Google Calendar">
+          <RowsSkeleton rows={2} trail={<IconButtonSkeleton />} />
+        </Placeholder>
+      ) : !status.data.account?.calendar ? (
         <Empty title="Google Calendar isn’t connected">Connect it to choose which of your Google calendars to sync.</Empty>
       ) : calendars.error ? (
         <LoadError compact error={calendars.error} onRetry={calendars.reload} />
@@ -287,11 +292,11 @@ export function CalendarsPage() {
           <Placeholder className="flex flex-wrap gap-2" label="Loading your calendar link">
             {feedEnabled ? (
               <>
-                <ButtonSkeleton width="w-36" />
+                <IconButtonSkeleton />
                 <ButtonSkeleton width="w-36" />
               </>
             ) : (
-              <ButtonSkeleton width="w-48" />
+              <AddButtonSkeleton />
             )}
           </Placeholder>
         ) : url ? (
@@ -301,11 +306,11 @@ export function CalendarsPage() {
           </div>
         ) : feed.data.enabled ? (
           <div className="flex flex-wrap gap-2">
-            <Button disabled={action.busy} label="Make a new link" onClick={() => setResetting(true)} />
+            <IconButton disabled={action.busy} icon="refresh" label="Make a new link" onClick={() => setResetting(true)} />
             <Button disabled={action.busy} label="Turn the link off" onClick={() => setTurningOff(true)} />
           </div>
         ) : (
-          <Button
+          <AddButton
             disabled={action.busy}
             icon="link"
             label="Create a calendar link"

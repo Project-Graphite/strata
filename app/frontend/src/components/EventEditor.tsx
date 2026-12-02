@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { BaseButton, Button, DatePicker, Select, Sheet, TextAreaField, TextField } from '../ui';
 import type { EventDetails } from '../agenda';
 import { useAuth } from '../auth';
@@ -28,6 +28,7 @@ export function EventEditor({
   const saving = useAction();
   const form = useFormErrors();
   const formId = useId();
+  const [endsOn, setEndsOn] = useState(event?.endsOn ?? '');
 
   return (
     <Sheet
@@ -35,7 +36,7 @@ export function EventEditor({
         <>
           <Button disabled={saving.busy} label="Cancel" large onClick={onClose} />
           <BaseButton disabled={saving.busy} form={formId} type="submit" variant="primary">
-            {saving.busy ? (event ? 'Saving…' : 'Adding…') : event ? 'Save changes' : 'Add event'}
+            {saving.busy ? (event ? 'Saving…' : 'Adding…') : event ? 'Save' : 'Add event'}
           </BaseButton>
         </>
       }
@@ -91,11 +92,14 @@ export function EventEditor({
             error={form.errors.startsOn}
             label="Starts"
             name="startsOn"
-            onChange={form.field('startsOn').onInput}
+            onChange={(date) => {
+              form.field('startsOn').onInput();
+              if (endsOn && endsOn < date) setEndsOn('');
+            }}
             optional={false}
           />
           <TimeField defaultValue={event?.startTime ?? startTime ?? ''} emptyLabel="All day" label="Start time" name="startTime" />
-          <DatePicker defaultValue={event?.endsOn ?? ''} label="Ends" name="endsOn" placeholder="Same day" />
+          <DatePicker label="Ends" name="endsOn" onChange={setEndsOn} placeholder="Same day" value={endsOn} />
           <TimeField defaultValue={event?.endTime ?? endTime ?? ''} emptyLabel="No end time" label="End time" name="endTime" />
           <Select defaultValue={event?.repeatRule ?? ''} label="Repeats" name="repeatRule" options={repeatOptions(event?.repeatRule)} />
           <Select defaultValue={event?.reminderMinutes == null ? '' : String(event.reminderMinutes)} label="Reminder" name="reminderMinutes" options={reminderOptions(event?.reminderMinutes)} />
