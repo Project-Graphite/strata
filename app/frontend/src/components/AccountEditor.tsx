@@ -114,16 +114,6 @@ export function AccountEditor({
           />
         )}
         <TextField autoComplete="off" defaultValue={account?.institution ?? ''} label="Bank or provider (optional)" maxLength={60} {...form.field('institution')} />
-        {kind !== 'cash' && (
-          <TextField
-            autoComplete="off"
-            defaultValue={account?.handle ?? ''}
-            dir="auto"
-            label="InstaPay address or wallet number (optional)"
-            maxLength={120}
-            {...form.field('handle')}
-          />
-        )}
         {funders.length > 0 && (
           <Select
             label="Funded by"
@@ -137,6 +127,14 @@ export function AccountEditor({
       </div>
       {kind !== 'cash' && (
         <>
+          <TextField
+            autoComplete="off"
+            defaultValue={account?.handle ?? ''}
+            dir="auto"
+            label="InstaPay address or wallet number (optional)"
+            maxLength={120}
+            {...form.field('handle')}
+          />
           {!account && <TextField inputMode="numeric" label="Card endings (optional)" {...form.field('cardDigits')} />}
           <TextField defaultValue={account?.senders.join(', ')} label="SMS chats or apps (optional)" {...form.field('senders')} />
         </>

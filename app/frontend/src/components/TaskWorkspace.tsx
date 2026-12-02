@@ -141,16 +141,15 @@ export function TaskWorkspace({
 
   const menu: NestedMenuItem[][] = [
     [
+      ...(editable && shownList ? [{ label: 'Rename epic', onSelect: () => setListDialog('rename') }] : []),
       ...(editable ? [{ label: 'New epic', onSelect: () => setListDialog('new') }] : []),
-      { label: 'View', items: taskViews.map((option) => ({ label: option.label, selected: view === option.value, onSelect: () => chooseView(option.value) })) },
       ...(columns.add && view === 'board' ? [{ label: 'Add column', onSelect: columns.add }] : []),
     ],
-    editable && shownList
-      ? [
-          { label: 'Rename epic', onSelect: () => setListDialog('rename') },
-          { label: 'Move epic to trash', onSelect: () => trashList(shownList) },
-        ]
-      : [],
+    [],
+    [],
+    [{ label: 'View', items: taskViews.map((option) => ({ label: option.label, selected: view === option.value, onSelect: () => chooseView(option.value) })) }],
+    [],
+    editable && shownList ? [{ label: 'Move epic to trash', onSelect: () => trashList(shownList) }] : [],
   ];
 
   const latestMenu = useRef(menu);

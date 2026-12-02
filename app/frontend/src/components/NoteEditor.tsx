@@ -127,19 +127,7 @@ function blockItems(editor: Editor, actions: BlockActions, block: Block | undefi
   return [
     [
       ...(comment ? [{ label: 'Comment', onSelect: () => onComment!(comment) }] : []),
-      ...(typeof block.node.attrs.id === 'string' && actions.onCopyBlock ? [{ label: 'Copy link to block', onSelect: () => actions.onCopyBlock!(block.node.attrs.id as string) }] : []),
       { label: 'Duplicate', onSelect: () => editor.chain().focus().insertContentAt(end, block.node.toJSON()).run() },
-      ...(previous || next
-        ? [{
-            label: 'Move',
-            items: [
-              ...(previous ? [{ label: 'Up', onSelect: () => moveBlock(editor, block, -1) }] : []),
-              ...(next ? [{ label: 'Down', onSelect: () => moveBlock(editor, block, 1) }] : []),
-            ],
-          }]
-        : []),
-    ],
-    [
       ...(kind !== 'table' && kind !== 'columns'
         ? [{
             label: 'Turn into',
@@ -180,6 +168,16 @@ function blockItems(editor: Editor, actions: BlockActions, block: Block | undefi
           }]
         : []),
     ],
+    typeof block.node.attrs.id === 'string' && actions.onCopyBlock ? [{ label: 'Copy link to block', onSelect: () => actions.onCopyBlock!(block.node.attrs.id as string) }] : [],
+    previous || next
+      ? [{
+          label: 'Move',
+          items: [
+            ...(previous ? [{ label: 'Up', onSelect: () => moveBlock(editor, block, -1) }] : []),
+            ...(next ? [{ label: 'Down', onSelect: () => moveBlock(editor, block, 1) }] : []),
+          ],
+        }]
+      : [],
     [{ label: 'Delete', onSelect: () => editor.chain().focus().deleteRange({ from: block.pos, to: end }).run() }],
   ];
 }

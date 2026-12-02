@@ -31,7 +31,8 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
       </Card>
       <DialogActions>
         <AddButton icon="download" label="Download" large onClick={download} />
-        <Button
+        <AddButton
+          icon="copy"
           label="Copy"
           large
           onClick={() =>

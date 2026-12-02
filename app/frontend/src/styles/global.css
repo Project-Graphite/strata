@@ -508,6 +508,7 @@ textarea.note-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
+  text-overflow: ellipsis;
 }
 
 
@@ -3148,11 +3149,11 @@ header.backdrop-blur-md {
     font-size: max(1rem, 1em);
   }
 
-  :is(.assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day) {
+  :is(.assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .page-menu-button, .reorder-handle, .drive-crumb) {
     position: relative;
   }
 
-  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .board-pin, .note-title-extra)::after {
+  :is(.MuiIconButton-root, .MuiChip-clickable, .MuiPaginationItem-root, .MuiCheckbox-root, .MuiRadio-root, .page-tree-expand, .assignee-button, .chip-select, .reaction-chip, button.widget-mood, button.habit-check, button.habit-day, .board-pin, .note-title-extra, .page-menu-button, .reorder-handle, .drive-crumb:is(a, button))::after {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -3602,7 +3603,7 @@ header.backdrop-blur-md {
 .empty-state[data-variant='section'] {
   justify-items: start;
   gap: 0.25rem;
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-3) 0;
   text-align: start;
 }
 
@@ -3865,6 +3866,7 @@ main.shell {
   padding: 0.125rem 0.375rem;
   color: inherit;
   font: inherit;
+  text-overflow: ellipsis;
   outline: none;
 }
 
@@ -4102,6 +4104,7 @@ main.shell {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-2) - 1px);
   color: var(--color-muted);
 }
 
@@ -4261,6 +4264,10 @@ main.shell {
   .drive-cell,
   .drive-sort {
     display: none;
+  }
+
+  .drive-head {
+    padding-inline: 0;
   }
 }
 

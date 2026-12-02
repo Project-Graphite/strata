@@ -390,11 +390,11 @@ function AccountRows({
             <ActionsMenu
               items={[
                 [
-                  { label: 'Show transactions', href: `${spendingHref('transactions')}?account=${account.id}` },
                   { label: 'Reconcile balance', onSelect: () => onDialog({ reconcile: account }) },
                   ...(account.kind === 'cash' || account.archivedAt ? [] : [{ label: 'Add a card', onSelect: () => onDialog({ card: null, owner: account }) }]),
                   account.archivedAt ? { label: 'Restore', onSelect: () => onArchive(false) } : { label: 'Archive', onSelect: () => onArchive(true) },
                 ],
+                [{ label: 'Show transactions', href: `${spendingHref('transactions')}?account=${account.id}` }],
                 [{ label: 'Delete', onSelect: () => onDialog({ deleteAccount: account }) }],
               ]}
               name={account.name}
