@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ActionsMenu, AddButton, Checkbox, Empty, FormDialog, ListRow, TextField } from '../ui';
+import { ActionsMenu, AddButton, Checkbox, Empty, FormDialog, ListRow, LoadError, TextField } from '../ui';
 import { useAuth } from '../auth';
 import { addDays, dayKey, type AgendaEntry } from '../agenda';
 import { LinkItemDialog } from '../components/LinkItemDialog';
@@ -272,8 +272,9 @@ export function PersonPage() {
       {dialog === 'event' && (
         <LinkItemDialog
           busy={action.busy}
-          choices={agenda.error ? [] : agenda.data && events.filter((event) => !shown.events.some((linked) => linked.id === event.itemId)).map((event) => ({ value: event.itemId, label: event.title || 'Untitled', hint: formatDate(event.start.slice(0, 10)) }))}
-          empty={agenda.error ? 'Could not load your events. Close this and try again.' : 'There are no other events in the next 100 days to link.'}
+          choices={agenda.data && events.filter((event) => !shown.events.some((linked) => linked.id === event.itemId)).map((event) => ({ value: event.itemId, label: event.title || 'Untitled', hint: formatDate(event.start.slice(0, 10)) }))}
+          empty="There are no other events in the next 100 days to link."
+          failure={agenda.error && <LoadError compact error={agenda.error} onRetry={agenda.reload} />}
           noun="event"
           onClose={() => setDialog(undefined)}
           onLink={(eventId) =>
