@@ -233,7 +233,7 @@ export function TaskWorkspace({
               )
               .then((saved) => saved && setListDialog(undefined));
           }}
-          submitLabel={listDialog === 'rename' ? 'Save changes' : 'Add epic'}
+          submitLabel={listDialog === 'rename' ? 'Save' : 'Add epic'}
           title={listDialog === 'rename' ? 'Rename epic' : 'New epic'}
         >
           <TextField autoFocus defaultValue={listDialog === 'rename' ? shownList?.title : ''} label="Name" maxLength={100} {...listForm.field('title')} />

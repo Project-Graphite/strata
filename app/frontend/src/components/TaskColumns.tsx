@@ -40,7 +40,7 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
               )
               .then((saved) => saved && setEditing(undefined));
           }}
-          submitLabel={editing.column ? 'Save changes' : 'Add column'}
+          submitLabel={editing.column ? 'Save' : 'Add column'}
           title={editing.column ? 'Rename column' : 'New column'}
         >
           <TextField autoFocus defaultValue={editing.column?.name ?? ''} hint="Columns sit between In progress and Done, like QA or Review. Each epic has its own." label="Name" maxLength={30} {...form.field('name')} />
