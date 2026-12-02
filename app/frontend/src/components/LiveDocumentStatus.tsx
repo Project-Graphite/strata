@@ -18,9 +18,9 @@ export function LiveDocumentStatus({ onDownload, onDownloadDraft, presenceAction
     <div className="live-document-status">
       <div className="live-document-summary">
         <LivePresence actions={presenceActions} onRemove={status.remove} people={status.people} />
-        <span aria-atomic="true" className="live-save-status" data-busy={label === 'Saving…' || label === 'Connecting…'} data-saved={label === 'Saved'} role="status">
+        <span className="live-save-status" data-busy={label === 'Saving…' || label === 'Connecting…'} data-saved={label === 'Saved'}>
           <span aria-hidden="true" className="live-save-indicator" />
-          <span>{label}</span>
+          <span aria-atomic="true" aria-live={label === 'Saving…' || label === 'Saved' ? 'off' : 'polite'}>{label}</span>
         </span>
       </div>
       {(status.deviceUnavailable || status.canDownload || status.blocked) && status.deviceLabel && <span className="live-device-status" role={status.deviceUnavailable ? 'alert' : 'status'} title={status.deviceLabel}>{status.deviceLabel}</span>}

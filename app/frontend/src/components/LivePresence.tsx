@@ -12,6 +12,8 @@ export interface PresenceActions {
   onJump(id: string): void;
 }
 
+const accountOf = (person: Person) => (person.id.startsWith('member/') ? person.id.slice('member/'.length) : undefined);
+
 export function LivePresence({ people, actions, onRemove }: { people: Person[]; actions?: PresenceActions; onRemove?: (person: Person) => void }) {
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState<Person>();
@@ -36,7 +38,7 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
     <>
       <div className="live-presence">
         <span aria-hidden="true">
-          <AvatarStack label="People here" max={3} people={people.map((person) => ({ id: person.id, name: person.name, present: person.activity !== 'idle', userId: person.guest ? undefined : person.id }))} size="md" />
+          <AvatarStack label="People here" max={3} people={people.map((person) => ({ id: person.id, name: person.name, present: person.activity !== 'idle', userId: accountOf(person) }))} size="md" />
         </span>
         <TextButton label={`${people.length} ${people.length === 1 ? 'person' : 'people'} here`} onClick={() => setOpen(true)} />
         {actions?.following && <div className="live-presence-follow"><span className="text-small text-muted" role="status">Following {people.find((person) => person.id === actions.following)?.name ?? 'collaborator'}</span><TextButton label="Stop following" onClick={actions.onStop} /></div>}
@@ -57,7 +59,7 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
               return (
                 <ListRow
                   key={person.id}
-                  lead={<UserAvatar name={person.name} present={person.activity !== 'idle'} size="md" userId={person.guest ? undefined : person.id} />}
+                  lead={<UserAvatar name={person.name} present={person.activity !== 'idle'} size="md" userId={accountOf(person)} />}
                   meta={[person.guest ? 'Guest' : person.link ? 'Through a link' : 'Member', person.access === 'edit' ? 'Can edit' : 'Can view', { reading: 'Reading', editing: 'Editing', idle: 'Idle' }[person.activity]].join(' · ')}
                   title={person.name}
                   trail={items.length > 0 && <ActionsMenu items={items} name={person.name} />}
