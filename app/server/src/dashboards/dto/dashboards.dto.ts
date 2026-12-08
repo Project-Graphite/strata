@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Length, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Length, Max, Min, ValidateNested } from 'class-validator';
 import { IsColor } from '../../validation/color.decorator';
 import { IsOptionalNotNull } from '../../validation/is-optional-not-null.decorator';
 import { Trimmed } from '../../validation/trimmed.decorator';
@@ -41,7 +41,6 @@ export class WidgetDto {
   w?: number;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsInt()
   @Min(4)
   @Max(120)
@@ -126,14 +125,12 @@ export class UpdateDashboardDto {
   template?: (typeof templates)[number];
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsInt()
   @Min(0)
   @Max(1439)
   showFrom?: number | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsInt()
   @Min(0)
   @Max(1439)
