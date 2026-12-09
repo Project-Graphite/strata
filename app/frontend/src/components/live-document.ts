@@ -6,7 +6,6 @@ import { ApiError } from '../api';
 import { realtimeUrl } from '../notes';
 import { editorFormat } from '../editor-format';
 import { LocalPageDraft } from '../local-page-draft';
-export { editorFormat } from '../editor-format';
 
 export interface Connection {
   document: Y.Doc;

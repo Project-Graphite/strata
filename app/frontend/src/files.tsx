@@ -39,7 +39,7 @@ export interface DriveEntry {
   shared?: boolean;
 }
 
-export interface DriveSpace {
+interface DriveSpace {
   id: string;
   slug: string;
   name: string;

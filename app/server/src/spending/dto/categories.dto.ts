@@ -1,11 +1,9 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, Length, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, Length, MaxLength, ValidateNested } from 'class-validator';
 import { IsColor } from '../../validation/color.decorator';
 import { Trimmed } from '../../validation/trimmed.decorator';
 
 export const categoryKinds = ['expense', 'income'] as const;
-
-const nullable = (_input: object, value: unknown) => value !== null;
 
 export class CategoryDto {
   @Trimmed()
@@ -17,7 +15,6 @@ export class CategoryDto {
   colour!: string;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @IsString()
   @MaxLength(40)
   icon?: string | null;
@@ -43,14 +40,12 @@ export class SaveCategoriesDto {
 
 export class UpdateMerchantRuleDto {
   @IsOptional()
-  @ValidateIf(nullable)
   @Trimmed()
   @IsString()
   @Length(1, 200, { message: 'Rename to 1 to 200 characters.' })
   rename?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Trimmed()
   @IsString()
   @Length(1, 40, { message: 'Choose a category from the list.' })

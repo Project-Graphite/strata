@@ -1,4 +1,4 @@
-export const quotes: [text: string, author: string][] = [
+const quotes: [text: string, author: string][] = [
   ['Well done is better than well said.', 'Benjamin Franklin'],
   ['Lost time is never found again.', 'Benjamin Franklin'],
   ['Little strokes fell great oaks.', 'Benjamin Franklin'],

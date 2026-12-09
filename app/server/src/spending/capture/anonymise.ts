@@ -6,8 +6,8 @@ export interface PrivateValues {
   names?: (string | null | undefined)[];
 }
 
-export const sampleCard = '1234';
-export const samplePhone = '01000000000';
+const sampleCard = '1234';
+const samplePhone = '01000000000';
 
 const token = new RegExp(
   [

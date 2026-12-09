@@ -1,6 +1,6 @@
 import type { IconName } from './ui';
 
-export interface Section {
+interface Section {
   href: string;
   label: string;
   budgets?: boolean;

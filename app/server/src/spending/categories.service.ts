@@ -3,7 +3,7 @@ import { Merchant, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMerchantRuleDto, SaveCategoriesDto, UpdateMerchantRuleDto } from './dto/categories.dto';
 
-export const defaultCategories = [
+const defaultCategories = [
   { name: 'groceries', colour: 'green', icon: 'checklist', kind: 'expense' },
   { name: 'eating out', colour: 'orange', icon: 'utensils', kind: 'expense' },
   { name: 'transport', colour: 'blue', icon: 'compass', kind: 'expense' },

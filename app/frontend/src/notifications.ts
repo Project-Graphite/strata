@@ -9,7 +9,7 @@ export const channels: { key: Channel; label: string }[] = [
   { key: 'email', label: 'Email' },
 ];
 
-export type ReminderField = 'weeklyReview' | 'tidySummary' | 'journalReminder';
+type ReminderField = 'weeklyReview' | 'tidySummary' | 'journalReminder';
 
 export interface NotificationKind {
   kind: string;

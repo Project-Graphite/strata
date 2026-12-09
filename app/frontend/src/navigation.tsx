@@ -78,8 +78,6 @@ function spaceNode(space: Space, features: string[]): NavNode {
   return { id, label: space.name, href: spaceHref(space), space, children: sections.filter((section) => section !== false) };
 }
 
-export const spaceSections = (space: Space, features: string[]) => spaceNode(space, features).children!;
-
 export function navigationTree({
   admin,
   apps,
@@ -218,7 +216,7 @@ export function useSectionTabs(id: string, { current }: { current?: string } = {
   return sectionTabs(shown, current ?? (section && sections?.includes(section) ? section.href : best(shown, pathname, search)?.href), (target) => keptHref(target, parent?.keep, search));
 }
 
-export const sectionTabs = (sections: NavNode[] | undefined, current: string | undefined, href: (target: string) => string = (target) => target) =>
+const sectionTabs = (sections: NavNode[] | undefined, current: string | undefined, href: (target: string) => string = (target) => target) =>
   sections && sections.length > 1 ? sections.map((section) => ({ active: section.href === current, href: href(section.href), label: section.label })) : undefined;
 
 function onNavigation(changed: () => void) {

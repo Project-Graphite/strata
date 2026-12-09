@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useLink } from '../UiProvider';
 import { Icon } from './Icon';
 
-export interface Command {
+interface Command {
   group: string;
   hint?: string;
   id: string;

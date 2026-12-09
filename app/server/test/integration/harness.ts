@@ -24,7 +24,7 @@ const settings = {
 
 export const password = 'integration password that is long';
 
-export interface Reply {
+interface Reply {
   status: number;
   body: any;
 }

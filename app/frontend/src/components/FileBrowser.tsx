@@ -29,7 +29,7 @@ const directions = { name: ['A to Z', 'Z to A'], updatedAt: ['Oldest first', 'Ne
 const sortKeys = Object.keys(columns) as BrowserSort['key'][];
 const contained = { onClick: (event: SyntheticEvent) => event.stopPropagation(), onDoubleClick: (event: SyntheticEvent) => event.stopPropagation(), onKeyDown: (event: SyntheticEvent) => event.stopPropagation() };
 
-export const sortGroups = (sort: BrowserSort, onSort: (sort: BrowserSort) => void): FilterGroup[] => [
+const sortGroups = (sort: BrowserSort, onSort: (sort: BrowserSort) => void): FilterGroup[] => [
   { label: 'Sort by', options: sortKeys.map((key) => ({ label: columns[key], active: sort.key === key, onSelect: () => onSort({ key, descending: key !== 'name' }) })) },
   { label: 'Order', options: directions[sort.key].map((label, index) => ({ label, active: sort.descending === (index === 1), onSelect: () => onSort({ ...sort, descending: index === 1 }) })) },
 ];

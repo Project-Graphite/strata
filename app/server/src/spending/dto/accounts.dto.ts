@@ -1,5 +1,5 @@
 import { applyDecorators } from '@nestjs/common';
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from 'class-validator';
 import { IsColor } from '../../validation/color.decorator';
 import { IsOptionalNotNull } from '../../validation/is-optional-not-null.decorator';
 import { AmountMinor, CurrencyCode, moneyCapMinor } from '../../validation/money.decorators';
@@ -9,7 +9,6 @@ export const accountKinds = ['bank_current', 'bank_savings', 'credit_card', 'pre
 export const cardNetworks = ['visa', 'mastercard', 'meeza'] as const;
 export const cardKinds = ['debit', 'credit', 'prepaid', 'virtual'] as const;
 
-const nullable = (_input: object, value: unknown) => value !== null;
 const Name = () => applyDecorators(Trimmed(), IsString(), Length(1, 60, { message: 'Name the account in 1 to 60 characters.' }));
 const Kind = () => IsIn(accountKinds, { message: 'Choose an account type from the list.' });
 const CardDigits = () =>
@@ -37,7 +36,6 @@ export class CreateCardDto {
   last4!: string;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Network()
   network?: (typeof cardNetworks)[number] | null;
 
@@ -46,7 +44,6 @@ export class CreateCardDto {
   kind?: (typeof cardKinds)[number];
 
   @IsOptional()
-  @ValidateIf(nullable)
   @CardLabel()
   label?: string | null;
 }
@@ -57,7 +54,6 @@ export class UpdateCardDto {
   last4?: string;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Network()
   network?: (typeof cardNetworks)[number] | null;
 
@@ -66,7 +62,6 @@ export class UpdateCardDto {
   kind?: (typeof cardKinds)[number];
 
   @IsOptional()
-  @ValidateIf(nullable)
   @CardLabel()
   label?: string | null;
 }
@@ -100,37 +95,30 @@ export class CreateAccountDto {
   balanceMinor?: number;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @AmountMinor(moneyCapMinor)
   creditLimitMinor?: number | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @DueDay()
   dueDay?: number | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Institution()
   institution?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Handle()
   handle?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @AccountId()
   fundedByAccountId?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @IsColor()
   colour?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @IconName()
   icon?: string | null;
 }
@@ -161,37 +149,30 @@ export class UpdateAccountDto {
   balanceMinor?: number;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @AmountMinor(moneyCapMinor)
   creditLimitMinor?: number | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @DueDay()
   dueDay?: number | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Institution()
   institution?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @Handle()
   handle?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @AccountId()
   fundedByAccountId?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @IsColor()
   colour?: string | null;
 
   @IsOptional()
-  @ValidateIf(nullable)
   @IconName()
   icon?: string | null;
 
