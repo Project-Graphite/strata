@@ -1,21 +1,71 @@
 # Deployment
 
+Deployment describes how Strata is built into a container image and run in production.
+
 ## Image
 
-`app/Dockerfile` builds the production image in stages: it installs dependencies, builds the frontend and server, then copies the build, the production `node_modules`, the generated Prisma client and the Prisma schema and migrations into a `node:26-alpine` image. The container runs as the `node` user, listens on port 3000 and starts with:
+`app/Dockerfile` builds the image in stages. Dependencies are installed, the frontend and server are built, and the final stage (`server`, based on `node:26-alpine`) receives the production `node_modules`, the generated Prisma client, `server/dist`, `frontend/dist`, and the Prisma configuration, schema and migrations.
 
-```sh
-npm run prisma:migrate:deploy && exec node server/dist/main.js
+| Property | Value |
+| :--- | :--- |
+| Base image | `node:26-alpine` |
+| `NODE_ENV` | `production` (set in the image) |
+| User | `node` |
+| Exposed port | `3000` |
+| Files directory | `/data/files`, created and owned by `node` |
+| Start command | `sh -c "npm run prisma:migrate:deploy && exec node server/dist/main.js"` |
+
+The container applies pending database migrations on every start, then runs the server. The server serves the built frontend and the API on the same port.
+
+Build the production image locally with:
+
+```bash
+docker build --target server app
 ```
 
-## Runtime
+## Runtime requirements
 
-A deployment needs PostgreSQL, Redis and a writable volume mounted at `/data/files`. Set the variables in [Configuration](configuration.md). The container has a health check on `/api/v1/health`.
+| Requirement | Detail |
+| :--- | :--- |
+| PostgreSQL | Reached through `DATABASE_URL`. |
+| Redis | Required in production (`REDIS_URL`). |
+| Files volume | A writable volume mounted at `/data/files`, or any absolute path set in `FILES_ROOT`. |
+| Environment | The variables in [Configuration](configuration.md). The server refuses to start with the development secrets. |
+| Reverse proxy | Set `TRUST_PROXY` to the number of proxy hops in front of the server (default `1`). |
+| SMTP | `EMAIL_HOST` and related variables for verification and notification email. |
+
+## Ports
+
+| Port | Use |
+| :--- | :--- |
+| `3000` | HTTP: frontend, `/api/v1`, the WebSocket at `/api/v1/realtime`. Configurable with `PORT`. |
+
+## Health checks
+
+The image does not define a `HEALTHCHECK`. Two public endpoints are available for orchestrators and load balancers.
+
+| Endpoint | Checks |
+| :--- | :--- |
+| `GET /api/v1/health` | The process responds. |
+| `GET /api/v1/ready` | PostgreSQL and Redis both respond. Returns `503` otherwise. |
+
+## Metrics and error reporting
+
+- `GET /api/v1/metrics` serves Prometheus metrics when `METRICS_TOKEN` is set. Scrapers send `Authorization: Bearer <METRICS_TOKEN>`.
+- `SENTRY_DSN` turns on Sentry error reporting.
+- In production, logs are written as JSON.
+
+## Backups
+
+State lives in PostgreSQL and the files volume. Back up both.
+
+The `integration` job of the repository's CI verifies the database backup procedure: it takes a `pg_dump -Fc` archive, lists it with `pg_restore --list`, restores it into an empty database with `pg_restore --exit-on-error --no-owner` and compares the row counts of every table.
 
 ## Releases
 
-Pushing a tag that starts with `v` runs the repository's Release workflow, which calls the organisation's reusable release workflow and builds an Android artifact when the Android project or Capacitor dependencies changed.
+| Event | Workflow | Result |
+| :--- | :--- | :--- |
+| Push to `main` | `Main` | Runs checks and integration tests, then builds and pushes images and deploys through the organisation's reusable workflows. |
+| Push of a tag starting with `v` | `Release` | Calls the organisation's reusable release workflow. Builds the `sideload` Android APK (`strata.apk`) when the Android project, `capacitor.config.ts` or `@capacitor/*` dependencies changed since the previous tag. |
 
-The production site is served at [strata.project-graphite.com](https://strata.project-graphite.com).
-
-Back to the [docs home](README.md).
+The Android version code is computed from the tag as `major * 10000 + minor * 100 + patch`. The release job signs the APK when the keystore secret is provided to the workflow.

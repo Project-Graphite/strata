@@ -1,42 +1,65 @@
 # Development
 
-## Layout
+Development covers the repository layout, the commands for running and checking Strata, and the tests and CI checks that guard changes.
 
-| Folder | What it is |
+## Repository layout
+
+| Path | Purpose |
 | :--- | :--- |
-| `app/server` | NestJS API, Prisma schema and migrations |
-| `app/frontend` | React app and the Capacitor Android project |
-| `compose.yaml` | local development stack |
+| `app/` | npm workspace with the packages `server` and `frontend`, and the `Dockerfile`. |
+| `app/server/` | NestJS API. |
+| `app/server/src/` | One folder per module (`auth`, `tasks`, `spending` and others). |
+| `app/server/prisma/` | `schema.prisma` and `migrations/`. |
+| `app/server/test/` | Vitest specs (server and frontend), integration specs, load and soak scripts. |
+| `app/frontend/` | React app and the Capacitor Android project. |
+| `app/frontend/src/app/` | App shell, routes and the outage gate. |
+| `app/frontend/src/modules/` | One folder per feature, with its pages, components and data. |
+| `app/frontend/src/shared/` | API client, session, navigation and components used across features. |
+| `app/frontend/src/ui/` | The UI kit. |
+| `app/frontend/android/` | The Android project. |
+| `compose.yaml` | Local development stack. |
+| `docs/` | This documentation. |
+| `.github/workflows/` | CI: `pr.yml`, `main.yml`, `quality.yml`, `release.yml`. |
 
-`app/` is an npm workspace with the packages `server` and `frontend`.
+## Commands
 
-## Run
+Run these from `app/` unless a directory is stated.
 
-```sh
-docker compose up -d --build
-```
+| Command | Description |
+| :--- | :--- |
+| `docker compose up -d --build` | Start the local stack from the repository root. |
+| `npm ci` | Install dependencies. |
+| `npm run dev` | Start the server in watch mode (`nest start --watch`). |
+| `npm run lint` | Run `oxlint` over `server/src`, `server/test` and `frontend/src`. |
+| `npm test` | Run the server unit specs (`vitest run`). |
+| `npm run test:integration --workspace server` | Run the integration specs. Needs `DATABASE_URL` pointing at a migrated PostgreSQL database. |
+| `npm run build` | Build the frontend, then the server. |
+| `npm run prisma:generate` | Generate the Prisma client. |
+| `npm run prisma:migrate:dev` | Create and apply a migration after a change to `schema.prisma`. |
+| `npm run prisma:migrate:deploy` | Apply pending migrations. |
+| `npm run test:load --workspace server` | Run `test/load.mjs`. |
+| `npm run test:soak --workspace server` | Run `test/soak.mjs`. |
+| `npm run check:bundle --workspace frontend` | Check the built bundle against its budget. Run after the frontend build. |
+| `npm run cap:sync --workspace frontend` | Sync the web build into the Android project. |
+| `npm run cap:open --workspace frontend` | Open the Android project in Android Studio. |
+| `npm run admin:grant --workspace server -- <email> [--revoke]` | Grant or revoke the admin role. Runs the compiled command in `dist`, so build first. |
+| `npm run system-manager:grant --workspace server -- <email> [--transfer]` | Grant the system manager role. `--transfer` takes the role from the current holder. The account must be verified and active. |
 
-See [Getting started](getting-started.md) for the addresses.
+## Tests
 
-## Checks
+- Server unit specs live in `app/server/test` and run with Vitest.
+- Integration specs live in `app/server/test/integration` and need a database.
+- Frontend specs live in `app/server/test/frontend` and run with the same `npm test` command. The frontend package has no test script of its own. Its other checks are the TypeScript build, the bundle budget and the `Quality` workflow (Lighthouse and axe).
 
-Run these from `app/`:
+## CI checks
 
-```sh
-npm ci && npm run lint && npm test && npm run build
-```
-
-- `npm run lint` runs oxlint over the server and frontend sources.
-- `npm test` runs the server's Vitest unit specs.
-- `npm run test:integration --workspace server` runs the integration specs and needs a database.
-- `npm run build` builds the frontend, then the server.
-
-## Database
-
-Prisma commands are exposed as scripts: `npm run prisma:generate`, `npm run prisma:migrate:dev` and `npm run prisma:migrate:deploy`. Change `schema.prisma`, then generate a migration with `prisma:migrate:dev`.
-
-## Android
-
-From `app/frontend`: `npm run cap:sync` syncs the web build into the Android project, and `npm run cap:open` opens it in Android Studio.
-
-Back to the [docs home](README.md).
+| Workflow | Job | What it checks |
+| :--- | :--- | :--- |
+| `PR` | `Checks` | The organisation's reusable checks for the detected services. |
+| `PR` | `Integration` | Applies migrations to PostgreSQL 18, checks that `schema.prisma` matches the migrations (`prisma migrate diff --exit-code`), runs the integration specs and verifies that a backup restores. |
+| `PR` | `Bundle budget` | Builds the frontend and runs `check:bundle`. |
+| `PR` | `Android APK` | When the Android project changes, builds the `play` and `sideload` release flavours, confirms that only `sideload` requests `READ_SMS`, and lints both. |
+| `PR` | `Images` | Builds the `server` image target. |
+| `PR` | `Secrets` | Scans for committed secrets with Gitleaks. |
+| `PR` | `Conventions` | The organisation's pull request checks. |
+| `Quality` | `Lighthouse and axe` | Runs on pushes to `main` that touch `app/`, nightly at 02:00 UTC and on demand. |
