@@ -1,9 +1,9 @@
 import { startTransition, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
-import { App } from './App';
-import { AuthProvider } from './auth';
-import { applyStoredSidebarWidth } from './components/SidebarResize';
+import { App } from './app/App';
+import { AuthProvider } from './shared/session/auth';
+import { applyStoredSidebarWidth } from './app/shell/SidebarResize';
 import './styles/global.css';
 
 function measureScrollbar() {

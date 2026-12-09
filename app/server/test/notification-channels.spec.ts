@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { channelOn, notificationIcon, notificationKinds, withChannels, type ChannelState } from '../../frontend/src/notifications';
-import { allPushKinds } from '../../frontend/src/push';
+import { channelOn, notificationIcon, notificationKinds, withChannels, type ChannelState } from '../../frontend/src/modules/inbox/notifications';
+import { allPushKinds } from '../../frontend/src/modules/inbox/push';
 import { emailableKinds, inboxKinds } from '../src/inbox/inbox-kinds';
 import { pushBrowser } from '../src/inbox/push.service';
 import { nextJournalEvening } from '../src/journal/journal-reminder.service';

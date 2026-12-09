@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pageMarkdown } from '../../../frontend/src/components/page-markdown';
+import { pageMarkdown } from '../../../frontend/src/modules/notes/page-markdown';
 
 const text = (value: string, ...marks: string[]) => ({ type: 'text', text: value, marks: marks.map((type) => ({ type })) });
 const paragraph = (...content: object[]) => ({ type: 'paragraph', content });

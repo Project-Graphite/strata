@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseQuickTask, quickSuggestions, withSuggestion } from '../../../frontend/src/quick-add';
-import { groupTasks, reorderTask, taskGroupOf } from '../../../frontend/src/task-groups';
+import { parseQuickTask, quickSuggestions, withSuggestion } from '../../../frontend/src/modules/tasks/quick-add';
+import { groupTasks, reorderTask, taskGroupOf } from '../../../frontend/src/modules/tasks/task-groups';
 
 const spaceId = 'space-a';
 const task = (id: string, dueDate: string | null, position: number, space = spaceId) => ({ id, spaceId: space, dueDate, position });

@@ -7,7 +7,7 @@ const [email, password] = ['SHOTS_EMAIL', 'SHOTS_PASSWORD'].map((name) => {
   return process.env[name];
 });
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
 const parents = [];
 const found = [{ path: '/', signedIn: true }];
 for (const line of app.slice(app.indexOf('<Routes>'), app.indexOf('</Routes>')).split('\n').map((text) => text.trim())) {

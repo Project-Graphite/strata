@@ -8,8 +8,8 @@ import { dirname, join, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, constants } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
-import { outageCopy, outagePage, outageScript, type OutageCondition } from './src/outage.ts';
-import { routePages } from './src/route-pages.ts';
+import { outageCopy, outagePage, outageScript, type OutageCondition } from './src/app/outage/outage.ts';
+import { routePages } from './src/app/route-pages.ts';
 
 const compress = promisify(brotliCompress);
 const uiModule = /node_modules[\\/](@mui|@emotion)[\\/]|frontend[\\/]src[\\/]ui[\\/]/;
@@ -39,7 +39,7 @@ function outagePages(): Plugin {
     apply: 'build',
     async generateBundle() {
       for (const condition of Object.keys(outageCopy) as OutageCondition[]) this.emitFile({ type: 'asset', fileName: outageCopy[condition].page, source: outagePage(condition) });
-      this.emitFile({ type: 'asset', fileName: 'outage.css', source: await readFile(new URL('./src/outage.css', import.meta.url), 'utf8') });
+      this.emitFile({ type: 'asset', fileName: 'outage.css', source: await readFile(new URL('./src/app/outage/outage.css', import.meta.url), 'utf8') });
       this.emitFile({ type: 'asset', fileName: 'outage.js', source: outageScript });
     },
   };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { withoutTrailingLines } from '../../../frontend/src/rich-document';
-import { plainDescription } from '../../../frontend/src/task-draft';
+import { withoutTrailingLines } from '../../../frontend/src/modules/tasks/rich-document';
+import { plainDescription } from '../../../frontend/src/modules/tasks/task-draft';
 
 const text = (value: string) => ({ type: 'text', text: value });
 const paragraph = (...content: object[]) => ({ type: 'paragraph', ...(content.length ? { content } : {}) });

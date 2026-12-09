@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { conditionOf, outageCopy, outagePage, retryDelay, serverHealth } from '../../../frontend/src/outage';
+import { conditionOf, outageCopy, outagePage, retryDelay, serverHealth } from '../../../frontend/src/app/outage/outage';
 
 const pages = Object.fromEntries(Object.entries(outageCopy).map(([condition, copy]) => [condition, `/${copy.page}`]));
 

@@ -49,6 +49,10 @@ npm ci && npm run lint && npm test && npm run build
 | :--- | :--- |
 | `app/server` | NestJS API, Prisma schema and migrations |
 | `app/frontend` | React app and the Capacitor Android project |
+| `app/frontend/src/app` | app shell, routes and the outage gate |
+| `app/frontend/src/modules` | one folder per feature, with its pages, components and data |
+| `app/frontend/src/shared` | API client, session, navigation and components used across features |
+| `app/frontend/src/ui` | the UI kit |
 | `compose.yaml` | local development stack |
 
 Part of [Project Graphite](https://project-graphite.com).
