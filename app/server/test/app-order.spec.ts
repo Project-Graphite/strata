@@ -1,9 +1,9 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
-import { appCatalogue, enabledApps, orderedApps } from '../../frontend/src/apps';
-import { navigationTree, phoneTabBar, searchEntries } from '../../frontend/src/navigation';
-import { moved } from '../../frontend/src/reorder';
+import { appCatalogue, enabledApps, orderedApps } from '../../frontend/src/shared/navigation/apps';
+import { navigationTree, phoneTabBar, searchEntries } from '../../frontend/src/shared/navigation/navigation';
+import { moved } from '../../frontend/src/modules/settings/reorder';
 import { UpdateProfileDto } from '../src/users/dto/users.dto';
 
 const user = { features: ['tasks', 'agenda', 'pages', 'spending', 'files'], appOrder: ['spending', 'pages', 'agenda'] };

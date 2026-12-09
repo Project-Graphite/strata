@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseImportProgress, readImportProgress, saveImportProgress, verifyImportSources } from '../../../frontend/src/page-import-progress';
+import { parseImportProgress, readImportProgress, saveImportProgress, verifyImportSources } from '../../../frontend/src/modules/notes/import/page-import-progress';
 
 function file(path: string, body: string) {
   const file = new File([body], path.split('/').at(-1)!);

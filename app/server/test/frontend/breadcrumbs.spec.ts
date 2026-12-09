@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collapseCrumbs } from '../../../frontend/src/breadcrumbs';
+import { collapseCrumbs } from '../../../frontend/src/app/shell/breadcrumbs';
 
 const pages = { href: '/pages', label: 'Pages' };
 const trip = { href: '/notes/trip', label: 'Trip' };

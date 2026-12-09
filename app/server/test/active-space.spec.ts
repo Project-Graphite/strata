@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
-import { inActiveSpace } from '../../frontend/src/active-space';
+import { inActiveSpace } from '../../frontend/src/shared/session/active-space';
 import { AccessService } from '../src/access/access.service';
 import { ListTasksDto } from '../src/tasks/dto/tasks.dto';
 import { TasksService } from '../src/tasks/tasks.service';

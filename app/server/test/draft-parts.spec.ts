@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { draftRecoveryParts, splitPageDraft } from '../../frontend/src/draft-parts';
+import { draftRecoveryParts, splitPageDraft } from '../../frontend/src/modules/notes/drafts/draft-parts';
 import { readPageDraft } from '../src/notes/page-draft';
 import { editorFormat } from '../src/notes/editor-format';
 

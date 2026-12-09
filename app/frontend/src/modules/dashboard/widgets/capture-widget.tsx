@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { Button, LoadError, Placeholder, TextAreaField } from '../../../ui';
+import { useAuth } from '../../../shared/session/auth';
+import type { Note } from '../../notes/notes';
+import { homePath, useCurrentSpace } from '../../spaces/spaces';
+import { useAction } from '../../../shared/api/useAction';
+import { useResource } from '../../../shared/api/useResource';
+import { PageLinks, PageLinksSkeleton, WidgetEmpty } from './widget-parts';
+
+export function Capture() {
+  const auth = useAuth();
+  const { spaceId: target = null, editable } = useCurrentSpace();
+  const notes = useResource<Note[]>('/me/notes?kind=quick', true, { live: ['items', 'pages'] });
+  const saving = useAction();
+  const [text, setText] = useState('');
+
+  if (!editable) {
+    return (
+      <WidgetEmpty icon="lock" title="Nowhere to save, you can only view this space" />
+    );
+  }
+
+  function save(kind: 'note' | 'task') {
+    const content = text.trim();
+    if (!content) return;
+    void saving.run(async () => {
+      const [first, ...rest] = content.split(/\r?\n/);
+      if (kind === 'note') {
+        const body = rest.join('\n').trim();
+        await auth.request(homePath(target, 'notes'), {
+          method: 'POST',
+          body: JSON.stringify({ title: first!.trim().slice(0, 200), quick: true, ...(body ? { text: body } : {}) }),
+        });
+        notes.reload();
+      } else {
+        await auth.request(homePath(target, 'tasks'), { method: 'POST', body: JSON.stringify({ title: first!.slice(0, 200) }) });
+      }
+      setText('');
+      return kind === 'note' ? 'Saved as a note.' : 'Saved as a task.';
+    }, 'Could not save that');
+  }
+
+  return (
+    <div className="grid gap-2">
+      <TextAreaField
+        label="Quick note"
+        maxLength={10_000}
+        onChange={(event) => setText(event.currentTarget.value)}
+        placeholder="Write it down…"
+        rows={3}
+        value={text}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button disabled={!text.trim() || saving.busy} label="Save note" onClick={() => save('note')} />
+        <Button disabled={!text.trim() || saving.busy} label="Save as task" onClick={() => save('task')} />
+      </div>
+      {notes.error ? (
+        <LoadError compact error={notes.error} onRetry={notes.reload} />
+      ) : !notes.data ? (
+        <Placeholder label="Loading your notes">
+          <PageLinksSkeleton rows={3} />
+        </Placeholder>
+      ) : (
+        <div className="fade-in">{notes.data.length === 0 ? <WidgetEmpty icon="file" title="No quick notes yet" /> : <PageLinks heading="Recent notes" pages={notes.data.slice(0, 3)} />}</div>
+      )}
+    </div>
+  );
+}

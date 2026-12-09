@@ -100,7 +100,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE" HEAD | grep -qE '^app/frontend/android/|^app/frontend/capacitor\.config\.ts$|^app/frontend/src/native-capture\.ts$'; then
+          if git diff --name-only "$BASE" HEAD | grep -qE '^app/frontend/android/|^app/frontend/capacitor\.config\.ts$|^app/frontend/src/shared/lib/native-capture\.ts$'; then
             echo "android=true" >> "$GITHUB_OUTPUT"
           fi
 

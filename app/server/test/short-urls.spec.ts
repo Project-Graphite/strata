@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { ItemKind } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
-import { addressOf, noteHref } from '../../frontend/src/notes';
+import { addressOf, noteHref } from '../../frontend/src/modules/notes/notes';
 import { NoteAddressPipe } from '../src/validation/note-address.pipe';
 import { watchedLink } from '../src/watchers/watchers.service';
 

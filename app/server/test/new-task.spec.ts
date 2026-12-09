@@ -2,8 +2,8 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
-import { descriptionText, hasInput, newTaskDraft, plainDescription, withQuickTitle } from '../../frontend/src/task-draft';
-import { shownTaskView, taskFilterState, taskLink, type TaskList } from '../../frontend/src/tasks';
+import { descriptionText, hasInput, newTaskDraft, plainDescription, withQuickTitle } from '../../frontend/src/modules/tasks/task-draft';
+import { shownTaskView, taskFilterState, taskLink, type TaskList } from '../../frontend/src/modules/tasks/tasks';
 import { ListViewDto } from '../src/tasks/dto/tasks.dto';
 import { UpdateProfileDto } from '../src/users/dto/users.dto';
 

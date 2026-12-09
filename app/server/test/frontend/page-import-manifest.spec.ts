@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { importSources, importTargets, resolveImportPath, titleAndBody } from '../../../frontend/src/page-import-manifest';
-import { markdownToHtml } from '../../../frontend/src/markdown';
+import { importSources, importTargets, resolveImportPath, titleAndBody } from '../../../frontend/src/modules/notes/import/page-import-manifest';
+import { markdownToHtml } from '../../../frontend/src/modules/notes/import/markdown';
 
 function file(path: string, text = '', size = Buffer.byteLength(text)) {
   return { name: path.split('/').at(-1), webkitRelativePath: path, size, text: async () => text } as File;
