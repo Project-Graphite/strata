@@ -14,12 +14,10 @@ import { useCurrentSpace } from '../spaces';
 import { dueLabel, taskDetails, TaskRow, type Task } from '../tasks';
 import { useAction } from '../useAction';
 import { useResource } from '../useResource';
-import { useFormErrors, type Check } from '../validation';
+import { decimalNumber, required, useFormErrors } from '../validation';
 
 const emptyTasks = { title: 'No tasks yet', hint: 'Link the tasks that move this goal forward, or add new ones.' };
 const emptyHabits = { title: 'No habits yet', hint: 'Choose the habits that build towards this goal.' };
-
-const numberCheck: Check = (value) => (Number.isFinite(Number(value.trim().replace(',', '.'))) && value.trim() ? undefined : 'Enter a number such as 12.5.');
 
 export function GoalPage() {
   const { id = '' } = useParams();
@@ -260,7 +258,7 @@ export function GoalPage() {
           busyLabel="Saving…"
           onClose={() => setDialog(undefined)}
           onSubmit={(target) => {
-            if (!progressForm.check(target, { current: [numberCheck] })) return;
+            if (!progressForm.check(target, { current: [required('Enter a number such as 12.5.'), decimalNumber] })) return;
             void patch({ current: Number(String(new FormData(target).get('current')).trim().replace(',', '.')) }, `Saved the progress of ${shown.title}.`).then(
               (saved) => saved && setDialog(undefined),
             );

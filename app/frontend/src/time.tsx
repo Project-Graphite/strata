@@ -109,7 +109,7 @@ export function clockTime(time: string | Date, timeZone?: string) {
   return readableDate(at) ? clockFormat(timeZone).format(at) : noDate;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
+export const pad = (value: number) => String(value).padStart(2, '0');
 
 function Digits({ label, max, min, onChange, step, value }: { label: string; max: number; min: number; onChange: (value: number) => void; step: number; value: number }) {
   const typed = useRef('');

@@ -4,10 +4,8 @@ import type { EventDetails } from '../agenda';
 import { useAuth } from '../auth';
 import { reminderOptions, repeatOptions } from '../tasks';
 import { useAction } from '../useAction';
-import { atMost, required, useFormErrors, type Check } from '../validation';
+import { atMost, httpsLink, required, useFormErrors } from '../validation';
 import { TimeField } from '../time';
-
-const linkCheck: Check = (value) => (!value.trim() || /^https:\/\/\S+$/.test(value.trim()) ? undefined : 'Use an https:// link.');
 
 export function EventEditor({
   endTime,
@@ -54,7 +52,7 @@ export function EventEditor({
             !form.check(target, {
               title: [required('Give the event a title.'), atMost(200, 'Use at most 200 characters.')],
               startsOn: [required('Choose a date.')],
-              meetingUrl: [linkCheck],
+              meetingUrl: [httpsLink],
             })
           ) {
             return;
