@@ -1,10 +1,10 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useMediaQuery } from '../ui';
 
-export const sidebarWidths = { min: 240, max: 480, step: 16 };
+const sidebarWidths = { min: 240, max: 480, step: 16 };
 const widthKey = 'strata-sidebar-width';
 
-export const clampSidebarWidth = (width: number) => Math.round(Math.max(sidebarWidths.min, Math.min(sidebarWidths.max, width)));
+const clampSidebarWidth = (width: number) => Math.round(Math.max(sidebarWidths.min, Math.min(sidebarWidths.max, width)));
 
 function storedWidth() {
   try {

@@ -8,7 +8,7 @@ import { BaseButton, IconButton } from './Button';
 import { Icon } from './Icon';
 import { Tip } from './Tip';
 
-export interface FilterOption {
+interface FilterOption {
   label: string;
   active: boolean;
   count?: number;
@@ -30,7 +30,7 @@ function OptionText({ option }: { option: FilterOption }) {
   );
 }
 
-export const activeFilters = (groups: FilterGroup[]) => groups.filter((group) => group.options.findIndex((option) => option.active) > 0).length;
+const activeFilters = (groups: FilterGroup[]) => groups.filter((group) => group.options.findIndex((option) => option.active) > 0).length;
 
 export function FilterMenu({ children, compact = false, groups, label, large = false }: { children?: ReactNode; compact?: boolean; groups: FilterGroup[]; label: string; large?: boolean }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

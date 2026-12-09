@@ -71,7 +71,7 @@ function fill(parent: Y.XmlFragment | Y.XmlElement, content: JSONContent[]) {
   flush();
 }
 
-export function documentState(html: string) {
+function documentState(html: string) {
   const document = new Y.Doc();
   try {
     fill(document.getXmlFragment('default'), generateJSON(html, pageContent((() => Promise.reject(new Error('Not available'))) as Request, '')).content ?? []);

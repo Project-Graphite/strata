@@ -27,7 +27,7 @@ export function useDocumentTitle(title: string | undefined, heading?: { title?: 
   }, [title, pathname, setTitle, heading?.title, heading?.back?.to, heading?.back?.label, heading?.tab?.href, heading?.tab?.label, heading?.subpage]);
 }
 
-export function BackLink({ back }: { back: Back }) {
+function BackLink({ back }: { back: Back }) {
   return (
     <Tip title={back.label}>
       <Link className="back-link" to={back.to}>

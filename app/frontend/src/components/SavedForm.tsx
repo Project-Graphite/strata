@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Icon } from '../ui';
 import { useAction } from '../useAction';
 
-export const same = (first: unknown, second: unknown) => JSON.stringify(first) === JSON.stringify(second);
+const same = (first: unknown, second: unknown) => JSON.stringify(first) === JSON.stringify(second);
 
 export function SavedForm<T>({
   children,

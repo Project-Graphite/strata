@@ -35,7 +35,7 @@ interface Candidate {
   glyph?: string;
 }
 
-export interface MentionCandidate extends Candidate {
+interface MentionCandidate extends Candidate {
   href?: string;
   person?: boolean;
 }
@@ -171,7 +171,7 @@ function suggestionPopup<Item extends Candidate>(): ReturnType<NonNullable<Sugge
   };
 }
 
-export function mentionExtension(request: Request | undefined, noteId: string, peopleSpaceId?: string) {
+function mentionExtension(request: Request | undefined, noteId: string, peopleSpaceId?: string) {
   let members: Promise<Member[]> | undefined;
   const people = async (query: string): Promise<MentionCandidate[]> => {
     if (!request || !peopleSpaceId) return [];
@@ -246,7 +246,7 @@ export function mentionExtension(request: Request | undefined, noteId: string, p
   });
 }
 
-export const PersonMention = Mention.extend({ name: 'personMention', addProseMirrorPlugins: () => [] }).configure({
+const PersonMention = Mention.extend({ name: 'personMention', addProseMirrorPlugins: () => [] }).configure({
   HTMLAttributes: { class: 'mention mention-person' },
   renderText: ({ node }) => `@${node.attrs.label ?? node.attrs.id}`,
 });
@@ -413,7 +413,7 @@ function BoardEmbed({ extension, node }: NodeViewProps) {
   );
 }
 
-export const BoardEmbedExtension = Node.create({
+const BoardEmbedExtension = Node.create({
   name: 'boardEmbed',
   group: 'block',
   atom: true,
@@ -468,7 +468,7 @@ const pageIdAttribute = {
   },
 };
 
-export const PageLinkExtension = Node.create({
+const PageLinkExtension = Node.create({
   name: 'pageLink',
   group: 'inline',
   inline: true,
@@ -481,7 +481,7 @@ export const PageLinkExtension = Node.create({
   addNodeView: () => ReactNodeViewRenderer(PageLinkView, { as: 'span', stopEvent: linkClick }),
 });
 
-export const ChildPageExtension = Node.create({
+const ChildPageExtension = Node.create({
   name: 'childPage',
   group: 'block',
   atom: true,
@@ -514,7 +514,7 @@ export function openComment(state: EditorState, pos: number) {
   return mark ? String(mark.attrs.id) : undefined;
 }
 
-export const CommentAnchor = Mark.create({
+const CommentAnchor = Mark.create({
   name: 'comment',
   excludes: '',
   inclusive: false,

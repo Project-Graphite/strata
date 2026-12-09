@@ -109,7 +109,7 @@ export function changedBlocks(transaction: Transaction) {
   return { from: $from.depth ? $from.before(1) : from, to: $to.depth ? $to.after(1) : to };
 }
 
-export const codeLanguages = [
+const codeLanguages = [
   ['javascript', 'JavaScript'],
   ['typescript', 'TypeScript'],
   ['json', 'JSON'],

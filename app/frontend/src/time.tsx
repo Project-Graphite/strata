@@ -19,9 +19,9 @@ export function applyTimePreferences(zone: string | undefined, format: TimeForma
 
 export const zoneLabel = (zone: string) => (zone === (profileZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone) ? '' : zone.replaceAll('_', ' '));
 
-export const noDate = '—';
+const noDate = '—';
 
-export const readableDate = (at: Date | string | null | undefined): at is Date | string => Boolean(at) && !Number.isNaN(new Date(at!).getTime());
+const readableDate = (at: Date | string | null | undefined): at is Date | string => Boolean(at) && !Number.isNaN(new Date(at!).getTime());
 
 const dayFormats = new Map<string | undefined, Intl.DateTimeFormat>();
 
@@ -90,7 +90,7 @@ export const formatMonth = (day: string) => (calendarDay(`${day.slice(0, 7)}-01`
 
 export const count = (value: number) => value.toLocaleString('en-EG');
 
-export const usesTwelveHours = () => hour12 ?? Boolean(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12);
+const usesTwelveHours = () => hour12 ?? Boolean(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12);
 
 const clockFormats = new Map<string, Intl.DateTimeFormat>();
 

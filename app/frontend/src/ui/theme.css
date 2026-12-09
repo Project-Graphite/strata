@@ -492,13 +492,6 @@ body {
     transform: scaleX(0.35);
   }
 
-  .smooth-image {
-    transition:
-      opacity 300ms ease,
-      filter 250ms ease,
-      transform 250ms ease;
-  }
-
   .date-panel-head {
     display: flex;
     align-items: center;

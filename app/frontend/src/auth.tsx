@@ -16,7 +16,7 @@ import { wipeLocalData } from './local-data';
 import { applyTimePreferences, type TimeFormat } from './time';
 import { refreshSession } from './session-refresh';
 
-export type UserRole = 'member' | 'admin' | 'system_manager';
+type UserRole = 'member' | 'admin' | 'system_manager';
 
 interface User {
   id: string;
@@ -39,14 +39,14 @@ interface Session {
   user: User;
 }
 
-export interface Proof {
+interface Proof {
   password: string;
   code?: string;
 }
 
 export type GoogleChoice = { choose: 'email' | 'browser'; email: string };
 
-export type GoogleFinish = { signedIn: true } | { challenge: string } | { connected: 'link' | 'calendar' | 'drive'; returnTo: string } | GoogleChoice;
+type GoogleFinish = { signedIn: true } | { challenge: string } | { connected: 'link' | 'calendar' | 'drive'; returnTo: string } | GoogleChoice;
 
 interface AuthContextValue {
   user?: User;

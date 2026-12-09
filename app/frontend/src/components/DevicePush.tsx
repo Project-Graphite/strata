@@ -15,7 +15,7 @@ interface Device {
 
 const useDevicePushShape = (shape?: [number]) => useRememberedShape('device-push', shape, [1]);
 
-export function DevicePushSkeleton() {
+function DevicePushSkeleton() {
   const [toggle] = useDevicePushShape();
   return toggle ? (
     <div aria-hidden="true" className="panel-rows">

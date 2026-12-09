@@ -131,7 +131,7 @@ export function withSuggestion(text: string, suggestion: QuickSuggestion) {
   return `${text.replace(/\S+$/, '')}${suggestion.insert} `;
 }
 
-export function describeQuickTask(task: QuickTask) {
+function describeQuickTask(task: QuickTask) {
   return [
     task.dueDate &&
       `due ${formatDay(task.dueDate, { weekday: 'short', day: 'numeric', month: 'short' })}${
