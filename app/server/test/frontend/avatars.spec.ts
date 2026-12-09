@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialsOf } from '../../frontend/src/components/UserAvatar';
+import { initialsOf } from '../../../frontend/src/components/UserAvatar';
 
 describe('avatar initials', () => {
   it('uses the first and last word of a name', () => {

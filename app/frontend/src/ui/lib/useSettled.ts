@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export const placeholderDelayMs = 200;
-export const placeholderMinimumMs = 450;
+const placeholderMinimumMs = 450;
 
 export function useSettled<T>(value: T | undefined, delay = placeholderDelayMs, minimum = placeholderMinimumMs) {
   const waitingSince = useRef<number | null>(value === undefined ? Date.now() : null);

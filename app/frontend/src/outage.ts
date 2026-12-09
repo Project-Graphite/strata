@@ -21,9 +21,9 @@ export const outageCopy: Record<OutageCondition, { eyebrow: string; title: strin
   },
 };
 
-export const healthPath = '/api/v1/health';
+const healthPath = '/api/v1/health';
 
-export const retryDelays = [3_000, 6_000, 12_000, 15_000];
+const retryDelays = [3_000, 6_000, 12_000, 15_000];
 
 export const retryDelay = (attempt: number) => retryDelays[Math.min(attempt, retryDelays.length - 1)]!;
 

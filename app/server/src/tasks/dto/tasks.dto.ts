@@ -25,7 +25,7 @@ import { IsRichText } from '../../validation/rich-text.decorator';
 import { Trimmed } from '../../validation/trimmed.decorator';
 import { taskStatuses } from '../task-status';
 
-export const taskViews = ['list', 'board'] as const;
+const taskViews = ['list', 'board'] as const;
 export type TaskView = (typeof taskViews)[number];
 
 export class ListViewDto {
@@ -49,7 +49,6 @@ export class TaskColumnDto {
   name!: string;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsUUID('all', { message: 'Choose an epic.' })
   listId?: string | null;
 }
@@ -62,22 +61,18 @@ export class TaskColumnQueryDto extends SpaceQueryDto {
 
 export class TaskFieldsDto {
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsUUID('all', { message: 'Choose an epic from this space.' })
   listId?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsUUID('all', { message: 'Choose a task from this space.' })
   parentId?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Due dates look like 2026-10-31.' })
   dueDate?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: 'Due times look like 09:30.' })
   dueTime?: string | null;
 
@@ -87,13 +82,11 @@ export class TaskFieldsDto {
   timeZone?: string;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsString()
   @MaxLength(300, { message: 'Repetition rules are at most 300 characters long.' })
   repeatRule?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsUUID('all', { message: 'Choose someone from this space.' })
   assigneeId?: string | null;
 
@@ -118,12 +111,10 @@ export class TaskFieldsDto {
   type?: string;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsUUID('all', { message: 'Choose a column from this space.' })
   columnId?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => !nullable(value))
   @IsRichText()
   description?: Record<string, unknown> | null;
 }

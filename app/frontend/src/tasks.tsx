@@ -61,7 +61,7 @@ export interface TaskList {
   openTasks: number;
 }
 
-export const repeatPresets = [
+const repeatPresets = [
   ['', 'Doesn’t repeat'],
   ['FREQ=DAILY', 'Every day'],
   ['FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', 'Every weekday'],
@@ -71,7 +71,7 @@ export const repeatPresets = [
   ['FREQ=YEARLY', 'Every year'],
 ] as const;
 
-export const reminderPresets = [
+const reminderPresets = [
   ['', 'No reminder'],
   ['0', 'At the due time'],
   ['15', '15 minutes before'],

@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { IsColor } from '../../validation/color.decorator';
 import { IsOptionalNotNull } from '../../validation/is-optional-not-null.decorator';
 import { Trimmed } from '../../validation/trimmed.decorator';
@@ -31,7 +31,6 @@ export class UpdateSpaceDto {
 
 export class PageDefaultsDto {
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   @MaxLength(8, { message: 'An icon is a single emoji.' })
   icon?: string | null;
@@ -41,7 +40,6 @@ export class PageDefaultsDto {
   narrow?: boolean;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   @MaxLength(40, { message: 'Choose a template from the list.' })
   template?: string | null;
@@ -49,13 +47,11 @@ export class PageDefaultsDto {
 
 export class BoardDefaultsDto {
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   @MaxLength(8, { message: 'An icon is a single emoji.' })
   icon?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   @MaxLength(40, { message: 'Choose a template from the list.' })
   template?: string | null;
@@ -75,7 +71,6 @@ export class AccessDefaultsDto {
   sharers?: 'owners' | 'editors';
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsIn([1, 7, 30, 90, 365], { message: 'Choose how long share links last from the list.' })
   linkDays?: number | null;
 }
@@ -102,7 +97,6 @@ export class TaskDefaultsDto {
   status?: 'open' | 'in_progress';
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsUUID('all', { message: 'Choose an epic from this space.' })
   listId?: string | null;
 

@@ -1,6 +1,6 @@
 import { formatDay } from './ui';
 import { addDays, dayKey } from './agenda';
-import { clockTime, profileDay, profileMinutes } from './time';
+import { clockTime, pad, profileDay, profileMinutes } from './time';
 
 export interface QuickTask {
   title: string;
@@ -13,7 +13,6 @@ export interface QuickTask {
 const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const ordinaryWords = new Set(['sat', 'sun']);
-const pad = (value: number) => String(value).padStart(2, '0');
 
 function weekday(word: string) {
   return ordinaryWords.has(word) ? -1 : weekdays.findIndex((name) => word.length >= 3 && name.startsWith(word));
@@ -132,7 +131,7 @@ export function withSuggestion(text: string, suggestion: QuickSuggestion) {
   return `${text.replace(/\S+$/, '')}${suggestion.insert} `;
 }
 
-export function describeQuickTask(task: QuickTask) {
+function describeQuickTask(task: QuickTask) {
   return [
     task.dueDate &&
       `due ${formatDay(task.dueDate, { weekday: 'short', day: 'numeric', month: 'short' })}${

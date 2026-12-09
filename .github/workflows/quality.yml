@@ -102,7 +102,7 @@ jobs:
           token=$(curl -fsS http://localhost:8025/api/v1/message/latest | grep -oE 'token=[A-Za-z0-9_-]+' | head -n 1 | cut -d= -f2)
           curl "${json[@]}" -X POST "$api/auth/verify-email" -d "{\"token\":\"$token\"}"
           access=$(curl "${json[@]}" -X POST "$api/auth/login" -d "{\"email\":\"$SHOTS_EMAIL\",\"password\":\"$SHOTS_PASSWORD\"}" | jq -r .accessToken)
-          curl "${json[@]}" -X PATCH "$api/me" -H "Authorization: Bearer $access" -d '{"features":["tasks","agenda","pages","boards","bookmarks","journal","files","spending","goals","people","recipes","tidy","trips"]}'
+          curl "${json[@]}" -X PATCH "$api/me" -H "Authorization: Bearer $access" -d '{"features":["tasks","agenda","pages","boards","bookmarks","journal","files","spending","goals","people","recipes","tidy"]}'
       - run: npm run audit:ui --workspace frontend
       - if: ${{ !cancelled() }}
         run: npm run lighthouse --workspace frontend

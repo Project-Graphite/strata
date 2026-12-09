@@ -16,7 +16,7 @@ interface Choice {
 
 const chosenKey = 'strata-dashboard';
 
-export function rememberedDashboard() {
+function rememberedDashboard() {
   try {
     return sessionStorage.getItem(chosenKey);
   } catch {

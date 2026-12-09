@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../frontend/src/auth', () => ({ useAuth: () => ({}) }));
-vi.mock('../../frontend/src/useResource', () => ({ useResource: () => ({}) }));
+vi.mock('../../../frontend/src/auth', () => ({ useAuth: () => ({}) }));
+vi.mock('../../../frontend/src/useResource', () => ({ useResource: () => ({}) }));
 
-const { agendaPeriod } = await import('../../frontend/src/agenda');
+const { agendaPeriod } = await import('../../../frontend/src/agenda');
 
 describe('agenda periods', () => {
   it('shows a whole week from the week start', () => {

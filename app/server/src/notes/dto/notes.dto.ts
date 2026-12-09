@@ -65,7 +65,6 @@ export class UpdateNoteDto {
   title?: string;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsUUID('all', { message: 'Choose a page from this space.' })
   parentId?: string | null;
 
@@ -74,13 +73,11 @@ export class UpdateNoteDto {
   position?: number;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   @MaxLength(8, { message: 'An icon is a single emoji.' })
   icon?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsUUID('all', { message: 'Choose an image from this space.' })
   cover?: string | null;
 
@@ -144,7 +141,6 @@ export class PropertyDto {
 
 export class SaveDatabaseDto {
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsDateString()
   expectedRevision?: string | null;
 
@@ -158,12 +154,10 @@ export class SaveDatabaseDto {
   view!: (typeof databaseViews)[number];
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   groupBy?: string | null;
 
   @IsOptional()
-  @ValidateIf((_input, value) => value !== null)
   @IsString()
   dateBy?: string | null;
 }

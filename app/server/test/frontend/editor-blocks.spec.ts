@@ -3,7 +3,7 @@ import { EditorState, type Plugin } from '@tiptap/pm/state';
 import type { DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 import { describe, expect, it } from 'vitest';
-import { addColumn, Callout, CodeHighlight, codeSpans, Column, Columns, columnsOf, mergeLastColumn, unwrapColumns } from '../../frontend/src/components/editor-blocks';
+import { addColumn, Callout, CodeHighlight, codeSpans, Column, Columns, columnsOf, mergeLastColumn, unwrapColumns } from '../../../frontend/src/components/editor-blocks';
 
 const schema = getSchema([StarterKit, Callout, Columns, Column]);
 const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });

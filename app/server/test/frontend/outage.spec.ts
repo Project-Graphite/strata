@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { conditionOf, outageCopy, outagePage, retryDelay, serverHealth } from '../../frontend/src/outage';
+import { conditionOf, outageCopy, outagePage, retryDelay, serverHealth } from '../../../frontend/src/outage';
 
 const pages = Object.fromEntries(Object.entries(outageCopy).map(([condition, copy]) => [condition, `/${copy.page}`]));
 
 function serviceWorker(network: (url: string) => Promise<{ status: number }>) {
   const listeners = new Map<string, (event: unknown) => void>();
   const cached = new Map(Object.values(pages).map((page) => [page, { page }]));
-  const source = readFileSync(new URL('../../frontend/service-worker.js', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../../../frontend/service-worker.js', import.meta.url), 'utf8')
     .replace('__VERSION__', 'test')
     .replace('__ASSETS__', '[]')
     .replace('__OUTAGE_PAGES__', JSON.stringify(pages));

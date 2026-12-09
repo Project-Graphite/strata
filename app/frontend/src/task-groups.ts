@@ -7,7 +7,7 @@ interface Placed {
   position: number;
 }
 
-export const taskGroupTitles: Record<TaskGroupKey, string> = {
+const taskGroupTitles: Record<TaskGroupKey, string> = {
   overdue: 'Overdue',
   today: 'Today',
   tomorrow: 'Tomorrow',

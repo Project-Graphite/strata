@@ -8,7 +8,7 @@ afterEach(() => {
 describe('browser session refresh', () => {
   it('shares an in-flight refresh within one tab', async () => {
     vi.stubGlobal('navigator', {});
-    const { refreshSession } = await import('../../frontend/src/session-refresh');
+    const { refreshSession } = await import('../../../frontend/src/session-refresh');
     let complete!: (value: string) => void;
     const refresh = vi.fn(() => new Promise<string>((resolve) => { complete = resolve; }));
     const first = refreshSession(refresh);
@@ -31,9 +31,9 @@ describe('browser session refresh', () => {
       }),
     };
     vi.stubGlobal('navigator', { locks });
-    const firstTab = await import('../../frontend/src/session-refresh');
+    const firstTab = await import('../../../frontend/src/session-refresh');
     vi.resetModules();
-    const secondTab = await import('../../frontend/src/session-refresh');
+    const secondTab = await import('../../../frontend/src/session-refresh');
     let cookie = 0;
     const seen: number[] = [];
     const rotate = async () => {
@@ -52,7 +52,7 @@ describe('browser session refresh', () => {
 
   it('releases failed refreshes for retry and supports browsers without locks', async () => {
     vi.stubGlobal('navigator', {});
-    const { refreshSession } = await import('../../frontend/src/session-refresh');
+    const { refreshSession } = await import('../../../frontend/src/session-refresh');
 
     await expect(refreshSession(async () => { throw new Error('Offline'); })).rejects.toThrow('Offline');
     await expect(refreshSession(async () => 'restored')).resolves.toBe('restored');

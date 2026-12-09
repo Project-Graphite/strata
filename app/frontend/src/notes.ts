@@ -67,7 +67,7 @@ export type PropertyType = 'text' | 'number' | 'select' | 'multiSelect' | 'date'
 export type PropertyValues = Record<string, unknown>;
 export type DatabaseView = 'table' | 'board' | 'list' | 'calendar';
 
-export interface PropertyOption {
+interface PropertyOption {
   id: string;
   name: string;
   color: TagColor;
@@ -111,7 +111,7 @@ export const databaseViews: [DatabaseView, string][] = [
   ['calendar', 'Calendar'],
 ];
 
-export interface NoteBranch {
+interface NoteBranch {
   note: Note;
   depth: number;
 }
