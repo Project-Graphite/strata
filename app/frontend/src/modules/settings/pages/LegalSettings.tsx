@@ -3,7 +3,7 @@ import { errorMessage, Icon, isAbortError, ListRow, LoadError, Placeholder, Text
 import { Section } from '../../../shared/components/Page';
 import { RowsSkeleton } from '../../../shared/components/Skeletons';
 import { newIssueUrl, repositoryUrl, securityPolicyUrl } from '../../../shared/lib/project-links';
-import { Privacy, Terms } from '../../legal/pages/LegalPages';
+import { Privacy, Terms } from '../../legal';
 import { legalPages, SettingsRow, SettingsRows } from './SettingsLayout';
 
 interface OpenSourcePackage {
