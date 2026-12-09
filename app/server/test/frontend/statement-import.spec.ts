@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessColumns, parseCsv, readCharges, readEntries, tableOf, withoutPreamble } from '../../frontend/src/statement';
+import { guessColumns, parseCsv, readCharges, readEntries, tableOf, withoutPreamble } from '../../../frontend/src/statement';
 
 describe('statement import', () => {
   it('maps separate debit, credit and reference columns and keeps credits as income', () => {

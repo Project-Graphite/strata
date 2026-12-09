@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CrashBoundary } from '../../frontend/src/components/CrashBoundary';
-import { compareEntries, type BrowserEntry } from '../../frontend/src/components/FileBrowser';
-import { formatDate, formatMoment, formatMonth, formatRange, profileClock, profileDay, profileMinutes } from '../../frontend/src/time';
+import { CrashBoundary } from '../../../frontend/src/components/CrashBoundary';
+import { compareEntries, type BrowserEntry } from '../../../frontend/src/components/FileBrowser';
+import { formatDate, formatMoment, formatMonth, formatRange, profileClock, profileDay, profileMinutes } from '../../../frontend/src/time';
 
 const entry = (name: string, kind: BrowserEntry['kind'], updatedAt: string | null): BrowserEntry => ({ id: name, kind, name, mimeType: null, sizeBytes: null, updatedAt });
 
