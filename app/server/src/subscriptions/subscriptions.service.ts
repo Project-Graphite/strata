@@ -68,13 +68,13 @@ export function renewalsBetween(details: Pick<Subscription, 'repeatRule' | 'star
   ).map((at) => localDate(details.timeZone, at));
 }
 
-export function yearlyCost(details: Pick<Subscription, 'repeatRule' | 'startDate' | 'timeZone' | 'amountMinor'>) {
+function yearlyCost(details: Pick<Subscription, 'repeatRule' | 'startDate' | 'timeZone' | 'amountMinor'>) {
   const today = localDate(details.timeZone);
   const yearAhead = dateText(new Date(dateValue(today).getTime() + 365 * dayMs));
   return renewalsBetween(details, today, yearAhead).length * details.amountMinor;
 }
 
-export function unused(row: Pick<Subscription, 'createdAt' | 'lastUsedOn' | 'timeZone'>) {
+function unused(row: Pick<Subscription, 'createdAt' | 'lastUsedOn' | 'timeZone'>) {
   const lastUse = row.lastUsedOn ?? new Date(row.createdAt.toISOString().slice(0, 10));
   return dateValue(localDate(row.timeZone)).getTime() - lastUse.getTime() >= unusedAfterDays * dayMs;
 }

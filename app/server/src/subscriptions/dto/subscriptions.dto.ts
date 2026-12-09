@@ -16,7 +16,7 @@ import { AmountMinor, CurrencyCode, NotCardNumber } from '../../validation/money
 import { Trimmed } from '../../validation/trimmed.decorator';
 import { DayText } from '../../validation/day-text.decorator';
 
-export const categories = [
+const categories = [
   'streaming',
   'music',
   'software',

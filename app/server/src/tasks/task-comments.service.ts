@@ -22,7 +22,7 @@ const commentFields = {
   reactions: { select: { emoji: true, userId: true }, orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.NoteCommentSelect;
 
-export const commentReactions = ['👍', '❤️', '🎉', '😄', '👀', '🚀'];
+const commentReactions = ['👍', '❤️', '🎉', '😄', '👀', '🚀'];
 
 function present({ reactions, ...comment }: Prisma.NoteCommentGetPayload<{ select: typeof commentFields }>, userId: string) {
   const emojis = [...new Set(reactions.map((reaction) => reaction.emoji))];

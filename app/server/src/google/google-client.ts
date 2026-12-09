@@ -9,7 +9,7 @@ export const googleScopes = {
   drive: ['https://www.googleapis.com/auth/drive.file'],
 } as const;
 
-export interface GoogleIdentity {
+interface GoogleIdentity {
   subject: string;
   email: string;
   emailVerified: boolean;

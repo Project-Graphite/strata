@@ -24,7 +24,7 @@ export { editorFormat } from '../notes/editor-format';
 import { PrismaService } from '../prisma/prisma.service';
 import { watchedLink, WatchersService } from '../watchers/watchers.service';
 
-export const realtimePath = '/api/v1/realtime';
+const realtimePath = '/api/v1/realtime';
 const maxUpdateBytes = maxDocumentBytes + 256 * 1024;
 const maxDocumentsPerUser = 40;
 const maxGuestsPerLink = 100;

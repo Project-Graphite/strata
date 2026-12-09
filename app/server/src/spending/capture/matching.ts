@@ -1,4 +1,4 @@
-export const autoRecordConfidence = 0.85;
+const autoRecordConfidence = 0.85;
 export const matchWindowMs = 10 * 60 * 1000;
 export const payoffWindowMs = 6 * 60 * 60 * 1000;
 
@@ -35,7 +35,7 @@ export const senderKey = (sender: string) => sender.trim().toLowerCase();
 export const autoRecordable = (suggestion: { confidence?: number; accountId: string | null; direction: string | null; amountMinor: number | null; currency: string | null }) =>
   (suggestion.confidence ?? 0) >= autoRecordConfidence && !!suggestion.accountId && !!suggestion.direction && !!suggestion.amountMinor && !!suggestion.currency;
 
-export const withinWindow = (a: Date | null, b: Date | null) => !!a && !!b && Math.abs(a.getTime() - b.getTime()) <= matchWindowMs;
+const withinWindow = (a: Date | null, b: Date | null) => !!a && !!b && Math.abs(a.getTime() - b.getTime()) <= matchWindowMs;
 
 const sameAmount = (a: Movement, b: Movement) => BigInt(a.amountMinor) === BigInt(b.amountMinor) && a.currency === b.currency;
 
@@ -52,7 +52,7 @@ export function sameMovement(message: Movement, other: Movement) {
   );
 }
 
-export function ruledAccount(rules: AccountRule[], sender: string, cardDigits: string | null) {
+function ruledAccount(rules: AccountRule[], sender: string, cardDigits: string | null) {
   const matching = rules.filter((rule) => !rule.ignore && !rule.toAccountId && rule.pattern === senderKey(sender));
   const rule = matching.find((candidate) => candidate.card && candidate.card.last4 === cardDigits) ?? matching.find((candidate) => !candidate.card && candidate.accountId);
   return rule ? (rule.card?.accountId ?? rule.accountId) : null;

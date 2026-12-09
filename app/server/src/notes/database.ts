@@ -3,7 +3,7 @@ export const databaseViews = ['table', 'board', 'list', 'calendar'] as const;
 
 export type PropertyType = (typeof propertyTypes)[number];
 
-export interface PropertyOption {
+interface PropertyOption {
   id: string;
   name: string;
   color: string;

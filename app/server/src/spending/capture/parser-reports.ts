@@ -30,7 +30,7 @@ export interface StoredReport {
   corrected: CorrectedFields;
 }
 
-export const institutionOf = (sender: string) => institutions.find(({ senderPatterns }) => senderPatterns.some((pattern) => pattern.test(sender)))?.institution ?? null;
+const institutionOf = (sender: string) => institutions.find(({ senderPatterns }) => senderPatterns.some((pattern) => pattern.test(sender)))?.institution ?? null;
 
 export function reportOf(sender: string, text: string, parsed: ParsedFields, corrected: CorrectedFields, names: (string | null | undefined)[] = []): StoredReport {
   const hidden = anonymise(text, { amounts: [parsed.amount, parsed.available, corrected.amount], cardDigits: [parsed.cardDigits, corrected.cardDigits], names: [parsed.merchant, ...names] });

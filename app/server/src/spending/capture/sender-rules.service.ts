@@ -5,7 +5,7 @@ import { cardKindOf } from '../accounts.service';
 import { UpdateSenderRuleDto } from '../dto/capture.dto';
 import { senderKey } from './matching';
 
-export const senderRuleFields = {
+const senderRuleFields = {
   id: true,
   userId: true,
   pattern: true,

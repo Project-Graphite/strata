@@ -2,7 +2,7 @@ import { amountDigits, currencyWords, MessageDirection } from '../bank-messages'
 
 export type MovementKind = 'purchase' | 'atm' | 'fee' | 'bill' | 'transfer' | 'card_payment' | 'installment' | 'salary' | 'refund' | 'income';
 
-export interface Template {
+interface Template {
   id: string;
   pattern: RegExp;
   kind: MovementKind;

@@ -132,7 +132,7 @@ export const existingAccountEmail = (link: Link, { name }: { name: string }) =>
     actions: [resetPassword(link)],
   });
 
-export const emailChangeSubject = 'Changing your Strata email';
+const emailChangeSubject = 'Changing your Strata email';
 
 export const verifyEmail = (link: Link, { name, token, changing }: { name: string; token: string; changing: boolean }) =>
   compose(link, {
