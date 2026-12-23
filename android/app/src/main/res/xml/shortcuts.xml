@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add"
+        android:shortcutShortLabel="@string/shortcut_add">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="strata:/capture?kind=task"
+            android:targetClass="com.projectgraphite.strata.MainActivity"
+            android:targetPackage="app.projectgraphite.strata" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/ic_shortcut_spend"
+        android:shortcutId="spend"
+        android:shortcutShortLabel="@string/shortcut_spend">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="strata:/capture?kind=expense"
+            android:targetClass="com.projectgraphite.strata.MainActivity"
+            android:targetPackage="app.projectgraphite.strata" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="strata:/search"
+            android:targetClass="com.projectgraphite.strata.MainActivity"
+            android:targetPackage="app.projectgraphite.strata" />
+    </shortcut>
+</shortcuts>
