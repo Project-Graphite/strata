@@ -66,6 +66,8 @@ The `integration` job of the repository's CI verifies the database backup proced
 | Event | Workflow | Result |
 | :--- | :--- | :--- |
 | Push to `main` | `Main` | Runs checks and integration tests, then builds and pushes images and deploys through the organisation's reusable workflows. |
-| Push of a tag starting with `v` | `Release` | Calls the organisation's reusable release workflow. Builds the `sideload` Android APK (`strata.apk`) when the Android project, `capacitor.config.ts` or `@capacitor/*` dependencies changed since the previous tag. |
+| Push of a tag starting with `v` | `Release` | Calls the organisation's reusable release workflow. Builds the signed Android APK and attaches it to every release as `strata.apk`, which installed apps update from. |
 
-The Android version code is computed from the tag as `major * 10000 + minor * 100 + patch`. The release job signs the APK when the keystore secret is provided to the workflow.
+The Android version code is computed from the tag as `(major * 10000 + minor * 100 + patch) * 10`. The release job signs the APK with the keystore from `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`, and fails when the keystore secret is missing.
+
+`GET /.well-known/assetlinks.json` names the Android app and its release certificate, so links to the server can open in the app. A reverse proxy must pass that path to the server.

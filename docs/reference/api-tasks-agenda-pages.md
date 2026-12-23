@@ -88,7 +88,7 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | GET | `/me/pages` | `items:read` | List personal pages. |
-| GET | `/me/notes` | `items:read` | List pages from every Space and personal pages. |
+| GET | `/me/notes` | `items:read` | List pages from every Space and personal pages. With `kind=quick`, each note has a `preview` of its first 200 characters. |
 | POST | `/me/notes` | `items:write` | Create a personal page. |
 | GET | `/me/page-children` | `items:read` | Child pages of a personal page. |
 | POST | `/me/page-drafts` | `items:write` | Recover a personal page draft. Limit 200 per day. |
@@ -101,6 +101,8 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | PATCH | `/notes/:id` | `items:write` | Update a page. |
 | GET | `/notes/:id/content` | `items:read` | Read the page content. |
 | PUT | `/notes/:id/content` | `items:write` | Write the page content. |
+| GET | `/notes/:id/document` | `items:read` | Read the page as blocks. |
+| PATCH | `/notes/:id/document` | `items:write` | Change blocks of the page. |
 | GET | `/notes/:id/board` | `items:read` | Read a board. |
 | GET | `/notes/:id/board/thumbnail` | `items:read` | Board thumbnail. |
 | GET | `/notes/:id/versions` | `items:read` | List versions. |
@@ -120,6 +122,21 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | DELETE | `/comments/:id` | `items:write` | Delete a comment. |
 | PUT | `/comments/:id/resolved` | `items:write` | Mark a comment resolved. |
 | DELETE | `/comments/:id/resolved` | `items:write` | Reopen a comment. |
+
+### Page blocks
+
+`GET /notes/:id/document` returns `{"revision", "blocks"}`. A block is `{"type", "attrs", "content", "text", "marks"}`, the JSON the web editor uses, and `revision` changes when the page does. Boards return `400`.
+
+`PATCH /notes/:id/document` takes `{"ops": []}` with 1 to 200 operations. They are applied together to the live page, so open editors see them, and the answer has the same shape as the read.
+
+| Operation | Effect |
+| :--- | :--- |
+| `{"op": "set", "id", "node"}` | Replaces the type, attributes and content of a block at any depth and keeps its `id`. Text is edited in place. |
+| `{"op": "insert", "parent", "after", "node"}` | Adds a block after `after`, or first when `after` is `null`. `parent` is optional. |
+| `{"op": "move", "id", "parent", "after"}` | Moves a block. |
+| `{"op": "delete", "id"}` | Removes a block. A list or list item left empty goes with it. |
+
+An unknown block, or an inserted `id` the page already has, returns `409` `This page changed. Reload it and try again.` and nothing is applied. A block placed where it cannot go, such as a paragraph directly in a list, returns `400`.
 
 ## Habits, goals and journal
 

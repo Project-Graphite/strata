@@ -42,7 +42,16 @@ These routes need the `GOOGLE_*` variables. See [Configuration](../configuration
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | GET | `/me/changes` | Session | Server-Sent Events stream of changes. Heartbeat every 25 seconds, closed after 15 minutes, 5 streams per user. Exceeding the stream limit returns `429`. |
+| GET | `/me/changes/state` | Session | The topic counters. |
 | WebSocket | `/realtime` | Session or share-link guest | Live co-editing of pages. |
+
+The first event of the stream is `{"state": {"tasks": 12, "spending": 4}}`: how many changes each topic has had for this user. It is `{"state": null}` when Redis is unavailable. Later events carry `topic`, `spaceId` and `itemId` where they apply, and `version`, the new counter of that topic. Counters are dropped after 60 days without a change.
+
+## Android app links
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| GET | `/.well-known/assetlinks.json` | Public | The Android app id and release certificate. This path has no `/api/v1` prefix. |
 
 ## Health and metrics
 

@@ -9,7 +9,7 @@ The architecture of Strata is one NestJS server that serves a React frontend and
 | Component | Technology | Responsibility |
 | :--- | :--- | :--- |
 | Web app | React, Vite | The user interface. Ships a service worker and an offline outage page. |
-| Android app | Capacitor (`app/frontend/android`) | Wraps the same frontend. Adds capture of bank texts and payment notifications. |
+| Android app | Kotlin, Jetpack Compose (`android/`) | A native client of the same API. Reads and writes offline, sends queued changes from an outbox, receives push notifications, captures bank texts and payment notifications, and updates itself from GitHub releases. |
 | Server | NestJS on Node.js | Serves the built frontend, the API under `/api/v1`, a WebSocket endpoint and a Server-Sent Events stream. |
 | Database | PostgreSQL, Prisma | All durable data. |
 | Cache and limits | Redis | Rate limit counters, sign-in attempt counters, caches. |
@@ -24,7 +24,7 @@ The server has one module per area under `app/server/src`: `auth`, `access-token
 ## Request path
 
 1. `app/server/src/main.ts` sets the `/api/v1` prefix, security headers, `Cache-Control: no-store` on `/api`, cookie parsing, a global validation pipe and CORS for `AUTH_TRUSTED_ORIGINS`.
-2. Two global guards run on each route: `JwtAuthGuard` (authentication) and `RateLimitGuard`.
+2. Two global guards run on each route: `JwtAuthGuard` (authentication) and `RateLimitGuard`. A global interceptor then answers a repeated `POST` that carries the same `Idempotency-Key` from Redis.
 3. Requests that are not under `/api` are served from the built frontend: hashed assets with long-lived caching and brotli where available, and `index.html` for every other path.
 
 ## Authentication
@@ -35,13 +35,14 @@ The server has one module per area under `app/server/src`: `auth`, `access-token
 ## Data
 
 - **PostgreSQL** holds everything durable. The schema is `app/server/prisma/schema.prisma` and migrations are in `app/server/prisma/migrations`. See [Data model](reference/data-model.md).
-- **Redis** holds rate limit counters and caches. When Redis is unavailable, the rate limiter falls back to in-memory counters.
+- **Redis** holds rate limit counters, caches, topic counters and idempotent answers. When Redis is unavailable, the rate limiter falls back to in-memory counters, the change stream sends no counters and repeated requests run again.
 - **Files volume** holds uploads, mounted at `/data/files` in production.
 
 ## Live updates
 
 - **Co-editing**: pages are Yjs documents served by Hocuspocus over a WebSocket at `/api/v1/realtime`. The server stores document state, keeps versions and broadcasts title changes and presence.
 - **Change stream**: `GET /api/v1/me/changes` is a Server-Sent Events stream with a heartbeat every 25 seconds. A stream closes after 15 minutes, and a user can hold 5 at once.
+- **Topic counters**: Redis keeps a counter per user and topic. The stream starts with them, so a client that reconnects refetches only the topics that moved.
 
 ## Background work
 

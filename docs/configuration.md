@@ -74,7 +74,7 @@ Admins change site settings through `PATCH /api/v1/admin/site`. Anyone can read 
 | `FILES_ROOT` (default `/data/files`) | Uploaded files. |
 | `app/server/prisma/schema.prisma` | Database schema. |
 | `app/server/prisma/migrations/` | Prisma migrations, applied by `npm run prisma:migrate:deploy`. |
-| `app/frontend/capacitor.config.ts` | Capacitor configuration (app id `app.projectgraphite.strata`). |
+| `android/app/build.gradle.kts` | Android build configuration (app id `app.projectgraphite.strata`). |
 
 ## Server limits
 

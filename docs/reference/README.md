@@ -81,9 +81,22 @@ A token is refused with `403` on any route that has no scope in the tables, and 
 - `GET` routes without a stated limit are not limited.
 - `POST /auth/refresh` also limits each refresh cookie to 20 requests per 900 seconds.
 
+## Repeating a request
+
+A signed-in `POST` can carry an `Idempotency-Key` header of 8 to 100 letters, numbers, hyphens or underscores. Any other value returns `400`.
+
+| Case | Answer |
+| :--- | :--- |
+| First request with the key on that path | Runs, and its status and body are kept for 24 hours. |
+| Repeat after it finished | The same status and body, with `Idempotent-Replayed: true`. |
+| Repeat while it is still running | `409` with `Retry-After: 1`. |
+
+Answers of `429` and of `500` and above are not kept, and neither is the answer to a body that did not arrive in full. Without Redis every request runs.
+
 ## Live updates
 
 | Interface | Path | Description |
 | :--- | :--- | :--- |
 | Server-Sent Events | `GET /me/changes` | Stream of changes for the signed-in user. Heartbeat every 25 seconds. Closes after 15 minutes. 5 streams per user. Session only. |
+| JSON | `GET /me/changes/state` | The topic counters as JSON. Session only. |
 | WebSocket | `/api/v1/realtime` | Live co-editing of pages (Hocuspocus, Yjs). |

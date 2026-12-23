@@ -17,7 +17,7 @@ Strata is a free, open source personal workspace for tasks, agenda, pages, white
 
 | Item | Value |
 | :--- | :--- |
-| Platform | Web, PWA and Android (Capacitor) |
+| Platform | Web, PWA and Android (native Kotlin) |
 | Server | NestJS (Node.js), Prisma |
 | Frontend | React, Vite |
 | Storage | PostgreSQL, Redis, a files volume |
