@@ -86,10 +86,19 @@ fun Navigator.follow(link: String): Boolean {
     return true
 }
 
-fun Context.browse(address: String) {
+const val GOOGLE_RETURN = "/google/callback"
+const val GOOGLE_STATE = "google_state"
+
+fun Context.passOn(intent: Intent): Boolean {
+    val returned = intent.data?.takeIf { it.path == GOOGLE_RETURN && it.getQueryParameter("state") != core.settings.text(GOOGLE_STATE) } ?: return false
+    browse(returned.toString(), Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null)).addCategory(Intent.CATEGORY_BROWSABLE))
+    return true
+}
+
+fun Context.browse(address: String, browser: Intent? = null) {
     val url = if (address.startsWith("/")) core.settings.server + address else address
     try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { selector = browser })
     } catch (_: ActivityNotFoundException) {
         core.store.say("No app on this phone opens that link")
     }

@@ -1,6 +1,7 @@
 package com.projectgraphite.strata.ui
 
 import android.content.Intent
+import android.net.Uri
 import android.security.NetworkSecurityPolicy
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -59,8 +60,6 @@ import com.projectgraphite.strata.ui.design.Words
 import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-
-private const val GOOGLE_RETURN = "/auth/google/callback"
 
 @Composable
 fun SignIn(arrived: MutableState<Intent?>) {
@@ -123,6 +122,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
     LaunchedEffect(arrived.value) {
         val returned = arrived.value?.data?.takeIf { it.path == GOOGLE_RETURN } ?: return@LaunchedEffect
         arrived.value = null
+        core.settings.keep(GOOGLE_STATE, null)
         if (returned.getQueryParameter("code") == null) error = "Google sign-in was cancelled."
         else attempt { proceed(core.api.public("POST", "/auth/google/finish", fields("code" to returned.getQueryParameter("code"), "state" to returned.getQueryParameter("state")))) }
     }
@@ -164,7 +164,14 @@ fun SignIn(arrived: MutableState<Intent?>) {
                     error = null
                 }, Modifier.fillMaxWidth())
             } else {
-                if (google) QuietButton("Continue with Google", { attempt { json.parseToJsonElement(core.api.public("POST", "/auth/google/start", fields()).body).text("url")?.let(context::browse) } }, Modifier.fillMaxWidth())
+                if (google) QuietButton("Continue with Google", {
+                    attempt {
+                        json.parseToJsonElement(core.api.public("POST", "/auth/google/start", fields()).body).text("url")?.let {
+                            core.settings.keep(GOOGLE_STATE, Uri.parse(it).getQueryParameter("state"))
+                            context.browse(it)
+                        }
+                    }
+                }, Modifier.fillMaxWidth())
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextAction("Create an account", { context.browse("/register") }, color = Tone.soft)
                     TextAction("Forgot password", { context.browse("/forgot-password") }, color = Tone.soft)

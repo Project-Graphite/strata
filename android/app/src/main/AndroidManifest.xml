@@ -85,7 +85,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="strata.project-graphite.com" />
-                <data android:path="/auth/google/callback" />
+                <data android:path="/google/callback" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"

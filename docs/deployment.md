@@ -70,4 +70,4 @@ The `integration` job of the repository's CI verifies the database backup proced
 
 The Android version code is computed from the tag as `(major * 10000 + minor * 100 + patch) * 10`. The release job signs the APK with the keystore from `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`, and fails when the keystore secret is missing.
 
-`GET /.well-known/assetlinks.json` names the Android app and its release certificate, so links to the server can open in the app. A reverse proxy must pass that path to the server.
+`GET /.well-known/assetlinks.json` names the Android app and its release certificate, so Google sign-in can return to the app. The released app does this for `strata.project-graphite.com` only.

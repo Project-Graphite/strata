@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import com.projectgraphite.strata.ui.StrataUi
 import com.projectgraphite.strata.ui.design.StrataTheme
+import com.projectgraphite.strata.ui.passOn
 
 class MainActivity : ComponentActivity() {
     private val arrived = mutableStateOf<Intent?>(null)
@@ -17,7 +18,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SystemBarStyle.dark(android.graphics.Color.TRANSPARENT).let { enableEdgeToEdge(it, it) }
-        if (savedInstanceState == null) arrived.value = intent
+        if (savedInstanceState == null && !passOn(intent)) arrived.value = intent
         setContent { StrataTheme { StrataUi(arrived) } }
         val content = findViewById<android.view.View>(android.R.id.content)
         content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        arrived.value = intent
+        if (!passOn(intent)) arrived.value = intent
     }
 
     override fun onStart() {
