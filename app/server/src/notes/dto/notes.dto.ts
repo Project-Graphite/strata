@@ -1,6 +1,6 @@
 import { SpaceQueryDto } from '../../validation/space-query.dto';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, Equals, IsArray, IsBase64, IsBoolean, IsDateString, IsIn, IsNumber, IsObject, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBase64, IsBoolean, IsDateString, IsIn, IsNumber, IsObject, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
 import { databaseViews, propertyTypes } from '../database';
 import { builtInTemplates } from '../templates';
 import { IsColor } from '../../validation/color.decorator';
@@ -181,6 +181,13 @@ export class SetContentDto {
   @IsArray()
   @ArrayMaxSize(1_000, { message: 'A page holds at most 1,000 blocks.' })
   blocks?: unknown[];
+}
+
+export class PatchDocumentDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Send at least one change.' })
+  @ArrayMaxSize(200, { message: 'Send at most 200 changes at once.' })
+  ops!: unknown[];
 }
 
 export class CreateCommentDto {

@@ -60,7 +60,7 @@ describe('Push notifications against Postgres', () => {
     await jobs.runDue(new Date(Date.now() + 1_000));
     expect(vi.mocked(webpush.sendNotification)).toHaveBeenCalledWith(
       { endpoint, keys },
-      JSON.stringify({ title: 'Pay rent is due today', link: '/today' }),
+      JSON.stringify({ kind: 'task_due', title: 'Pay rent is due today', link: '/today' }),
       expect.objectContaining({ vapidDetails: { publicKey: vapid.publicKey, privateKey: vapid.privateKey, subject: 'mailto:push@example.com' } }),
     );
     expect(await pending()).toBe(0);

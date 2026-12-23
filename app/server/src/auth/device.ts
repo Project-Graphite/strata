@@ -30,6 +30,8 @@ const systems: Array<[RegExp, string]> = [
 ];
 
 export function deviceLabel(userAgent: string | undefined) {
+  const phone = /^Strata\/\S+ \(Android[^;)]*; ([^)]+)\)/.exec(userAgent ?? '')?.[1];
+  if (phone) return `Strata on ${phone}`;
   const browser = browsers.find(([pattern]) => pattern.test(userAgent ?? ''))?.[1];
   const system = systems.find(([pattern]) => pattern.test(userAgent ?? ''))?.[1];
   if (browser && system) return `${browser} on ${system}`;

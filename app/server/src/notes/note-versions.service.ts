@@ -4,6 +4,7 @@ import * as Y from 'yjs';
 import { MaintenanceScheduler } from '../jobs/maintenance.scheduler';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { applyOps, readDocument, readOps } from './document-blocks';
 import { documentText } from './document-text';
 import { SetContentDto } from './dto/notes.dto';
 import { NotesService } from './notes.service';
@@ -77,6 +78,23 @@ export class NoteVersionsService implements OnModuleInit {
     const document = input.blocks === undefined ? textDocument(input.text ?? '') : blocksDocument(readBlocks(input.blocks));
     await this.realtime.restore(noteId, Y.encodeStateAsUpdate(document), { userId, role: found.role });
     return { text: documentText(document) };
+  }
+
+  async document(userId: string, noteId: string) {
+    await this.blockPage(userId, noteId, 'read');
+    return readDocument(await this.realtime.current(noteId));
+  }
+
+  async patch(userId: string, noteId: string, input: unknown[]) {
+    const found = await this.blockPage(userId, noteId, 'edit');
+    const ops = readOps(input);
+    return this.realtime.edit(noteId, (document) => applyOps(document, ops), readDocument, { userId, role: found.role, restrictedReferences: !found.permissions.organize });
+  }
+
+  private async blockPage(userId: string, noteId: string, access: 'read' | 'edit') {
+    const found = await this.notes.note(userId, noteId, access);
+    if (found.kind === ItemKind.BOARD) throw new BadRequestException('Boards have no blocks. Open this one as a board.');
+    return found;
   }
 
   thin(now: Date) {
