@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Banner, Button, CodeInput, errorMessage, TextField, TextLink } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
+import { useSignUp } from '../../../shared/session/sign-up';
 import { Page } from '../../../shared/components/Page';
 import { ResendVerification } from '../components/ResendVerification';
 import { GoogleSignInButton, useGoogleSignIn } from '../google';
@@ -69,6 +70,7 @@ export function TwoStepForm({ challenge, onRestart }: { challenge: string; onRes
 
 export function LoginPage() {
   const auth = useAuth();
+  const signUp = useSignUp();
   const form = useFormErrors();
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
@@ -120,9 +122,11 @@ export function LoginPage() {
       <p className="mt-6 text-small text-muted">
         <TextLink href="/forgot-password">Forgot your password?</TextLink>
       </p>
-      <p className="mt-2 text-small text-muted">
-        New here? <TextLink href="/register">Create account</TextLink>
-      </p>
+      {signUp.data?.mode !== 'closed' && (
+        <p className="mt-2 text-small text-muted">
+          New here? <TextLink href="/register">Create account</TextLink>
+        </p>
+      )}
     </Page>
   );
 }

@@ -43,6 +43,7 @@ const tokenLifetimesMs: Record<TokenPurpose, number> = {
 const accountTokens = [TokenPurpose.CHANGE_EMAIL, TokenPurpose.RESET_PASSWORD];
 const passwordResetKind = 'password-reset-email';
 const verificationKind = 'verification-email';
+const signUpModes = ['open', 'invite', 'closed'] as const;
 
 export interface Proof {
   password: string;
@@ -75,6 +76,8 @@ function emailUnavailable() {
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name);
   private unknownAccountHash?: Promise<string>;
+  private readonly configuredSignUp: (typeof signUpModes)[number];
+  private readonly invitedEmails: Set<string>;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -88,17 +91,50 @@ export class AuthService implements OnModuleInit {
     private readonly audit: AuditService,
     private readonly attempts: SignInAttemptsService,
     private readonly jobs: JobsService,
-  ) {}
+  ) {
+    const configured = (config.get<string>('SIGNUP_MODE') || 'open').trim().toLowerCase();
+    const mode = signUpModes.find((candidate) => candidate === configured);
+    if (!mode) {
+      throw new Error('SIGNUP_MODE must be open, invite or closed');
+    }
+    this.configuredSignUp = mode;
+    this.invitedEmails = new Set(
+      (config.get<string>('INVITED_EMAILS') ?? '')
+        .split(',')
+        .map((email) => email.trim().toLowerCase()),
+    );
+  }
 
   onModuleInit() {
     this.jobs.handle(passwordResetKind, (payload) => this.sendPasswordReset((payload as { email: string }).email));
     this.jobs.handle(verificationKind, (payload) => this.sendVerificationAgain((payload as { email: string }).email));
   }
 
-  async register(input: RegisterDto) {
-    if (!input.invite && (await this.site.get()).inviteOnly) {
+  async signUpMode() {
+    if (
+      this.configuredSignUp === 'open' ||
+      (await this.prisma.user.count({ where: { verifiedAt: { not: null } } })) === 0
+    ) {
+      return 'open';
+    }
+    return this.configuredSignUp;
+  }
+
+  private async assertSignUpAllowed(email: string, invite?: string) {
+    const signUp = await this.signUpMode();
+    if (signUp === 'closed') {
+      throw new ForbiddenException('Sign-up is closed');
+    }
+    if (signUp === 'invite' && !this.invitedEmails.has(email.toLowerCase())) {
+      throw new ForbiddenException('Sign-up is by invitation. Use the email address that was invited.');
+    }
+    if (!invite && (await this.site.get()).inviteOnly) {
       throw new ForbiddenException('Strata is invite-only right now. Ask someone who uses it for an invite.');
     }
+  }
+
+  async register(input: RegisterDto) {
+    await this.assertSignUpAllowed(input.email, input.invite);
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (existing) {
       await this.mail.trySend({ to: existing.email, ...existingAccountEmail(this.mail.link, { name: existing.displayName }) });
@@ -216,9 +252,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async registerWithGoogle(input: { email: string; displayName: string; subject: string; invite?: string }) {
-    if (!input.invite && (await this.site.get()).inviteOnly) {
-      throw new ForbiddenException('Strata is invite-only right now. Ask someone who uses it for an invite.');
-    }
+    await this.assertSignUpAllowed(input.email, input.invite);
     const handle = await this.freeHandle(input.email);
     try {
       return await this.prisma.$transaction(async (transaction) => {

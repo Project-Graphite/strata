@@ -301,6 +301,10 @@ export const spendingHref = (tab: SpendingTab, params?: URLSearchParams) => {
 
 export const spendingLive: LiveOptions = { live: ['spending', 'items'] };
 
+export function useHomeCurrency() {
+  return useResource<{ homeCurrency: string | null }>('/me', true).data?.homeCurrency;
+}
+
 export function useCategories(enabled = true) {
   return useResource<SpendingCategory[]>(enabled ? '/me/spending-categories' : null, true, spendingLive);
 }

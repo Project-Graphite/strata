@@ -12,13 +12,16 @@ export type ReadMessage =
       available: number | null;
     };
 
-export const currencyWords = String.raw`EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|L\.?E\.?|\$|€|£|ج\.م\.?|جم|جنيه(?:اً|ا|ات)?(?: مصري)?|دولار(?: أمريكي)?|يورو|ريال(?: سعودي)?|درهم(?: إماراتي)?`;
+const isoCodes = new Set(Intl.supportedValuesOf('currency'));
+const isoWords = String.raw`(?-i:(?<![A-Za-z])(?:${[...isoCodes].join('|')})(?![A-Za-z]))`;
+const namedCurrencies = String.raw`EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|L\.?E\.?|\$|€|£|ج\.م\.?|جم|جنيه(?:اً|ا|ات)?(?: مصري)?|دولار(?: أمريكي)?|يورو|ريال(?: سعودي)?|درهم(?: إماراتي)?`;
+export const currencyWords = `${namedCurrencies}|${isoWords}`;
 export const amountDigits = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+`;
 const currencyToken = `(${currencyWords})`;
 const number = `(${amountDigits})`;
 const mention = new RegExp(String.raw`${currencyToken}\s?${number}|${number}\s?${currencyToken}`, 'gi');
 const bareAmount = new RegExp(String.raw`(?:amount|amt|مبلغ|بمبلغ|بقيمة|قيمة)\s*(?:of\s*)?${number}`, 'i');
-const startsWithCurrency = new RegExp(`^${currencyToken}`, 'i');
+const startsWithCurrency = new RegExp(String.raw`^(?:${namedCurrencies}|${isoWords}\s?\d)`, 'i');
 
 const currencyCodes: [RegExp, string][] = [
   [/^(egp|l\.?e\.?|ج\.م\.?|جم|جنيه)/i, 'EGP'],
@@ -35,8 +38,10 @@ const codeWords = /\b(otp|one[- ]time|verification|passcode|password|pin|code)\b
 const codeNearby = /(?:\b(?:otp|code|passcode|pin)\b|رمز|كود)[^\d]{0,20}\d{4,8}(?!\d)|(?<!\d)\d{4,8}[^\d]{0,12}(?:is your|هو رمز|رمز)/i;
 const otpNearby = /(?:\b(?:otp|passcode|one[- ]time (?:password|code))\b|رمز التحقق|كلمة المرور)[^\d]{0,20}\d{4,8}(?!\d)|(?<!\d)\d{4,8}[^\d]{0,12}(?:is your|هو رمز)/i;
 const declinedWords = /declined|rejected|unsuccessful|failed|insufficient|not completed|مرفوض|رفض|لم تتم|غير ناجح|فشل/i;
-const paymentRequestWords =
-  /\brequest(?:ed|s|ing)?\b.*?\b(?:from you|money|payment)\b|\b(?:payment|money|collect|transfer) request\b|\brequested\s+(?:EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|L\.?E\.?|\$|€|£|\d)|طلب (?:دفع|تحصيل|تحويل|سداد|أموال|اموال)|يطلب منك/i;
+const paymentRequestWords = new RegExp(
+  String.raw`\brequest(?:ed|s|ing)?\b.*?\b(?:from you|money|payment)\b|\b(?:payment|money|collect|transfer) request\b|\brequested\s+(?:EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|L\.?E\.?|\$|€|£|\d|${isoWords}\s?\d)|طلب (?:دفع|تحصيل|تحويل|سداد|أموال|اموال)|يطلب منك`,
+  'i',
+);
 const noticeWords = /log ?in|logged|sign(?:ed)? in|تسجيل الدخول|\brequest(?:ed|s|ing)?\b|طلبك|طلب /i;
 const promotionWords = /\boffer|discount|cashback|\bwin\b|\bwon\b|promo|valid (?:till|until)|%|٪|عرض|اربح|استمتع|استفد/i;
 const strongWords =
@@ -72,7 +77,7 @@ export function normalise(text: string) {
     .trim();
 }
 
-export const currencyOf = (token: string) => currencyCodes.find(([pattern]) => pattern.test(token))?.[1] ?? null;
+export const currencyOf = (token: string) => (isoCodes.has(token) ? token : (currencyCodes.find(([pattern]) => pattern.test(token))?.[1] ?? null));
 export const amountOf = (text: string) => Number(text.replace(/,/g, ''));
 export const trimMerchant = (found: string) => found.replace(/[\s.:*-]+$/, '').trim().slice(0, 120);
 

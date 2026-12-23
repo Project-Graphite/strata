@@ -4,6 +4,7 @@ import { ActionsMenu, AddButton, Button, ConfirmDialog, Empty, ListRow, LoadErro
 import { useAuth } from '../../../shared/session/auth';
 import { currencyName } from '../../../shared/lib/choices';
 import { categoryLabel, money, type Subscription } from '../subscriptions';
+import { useHomeCurrency } from '../spending';
 import { capitalised, formatDate } from '../../../shared/lib/time';
 import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
@@ -37,6 +38,7 @@ const unusedDescription = 'Nobody has marked these as used in two months.';
 
 export function RecurringPage() {
   const auth = useAuth();
+  const homeCurrency = useHomeCurrency();
   const summary = useResource<Summary>('/subscriptions/summary', true, { live: ['subscriptions', 'spending'] });
   const action = useAction();
   const [importing, setImporting] = useState(false);
@@ -45,7 +47,7 @@ export function RecurringPage() {
   const [params, setParams] = useSearchParams();
   const linked = useResource<Subscription>(params.get('subscription') ? `/subscriptions/${params.get('subscription')}` : null, true);
   const opened = editing ?? linked.data;
-  const currency = summary.data?.home?.currency ?? summary.data?.totals[0]?.currency ?? 'EGP';
+  const currency = summary.data?.home?.currency ?? summary.data?.totals[0]?.currency ?? homeCurrency ?? 'EGP';
   const [statCount, trialRows, renewalRows, categoryRows, unusedRows] = useRememberedShape(
     'recurring',
     summary.data && [

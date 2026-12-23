@@ -24,6 +24,7 @@ import { CorrectedFields, fixturesOf, ParsedFields, reportOf } from './parser-re
 import { SenderRulesService } from './sender-rules.service';
 import { MovementKind } from './senders/template';
 import { openSuggestion, sealSuggestion } from './sealed-suggestion';
+import { bankRegions } from './senders';
 import { parserVersion, parseMessage } from './sms-parser';
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -112,20 +113,31 @@ export class CaptureService implements OnModuleInit {
     return { token, expiresAt };
   }
 
+  async bankRegions(userId: string) {
+    const { mutedBankRegions } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { mutedBankRegions: true } });
+    const available = Object.keys(bankRegions);
+    return { regions: available.filter((region) => !mutedBankRegions.includes(region)), available };
+  }
+
+  async chooseBankRegions(userId: string, regions: string[]) {
+    await this.prisma.user.update({ where: { id: userId }, data: { mutedBankRegions: Object.keys(bankRegions).filter((region) => !regions.includes(region)) } });
+    return this.bankRegions(userId);
+  }
+
   async receive(userId: string, input: CaptureMessageDto) {
     const sender = input.from.trim();
     if (!chatAllowed(sender, input.allowedChats, input.app, input.text, input.chat)) {
       return { status: 'ignored', reason: 'chat' };
     }
-    const read = parseMessage(sender, input.text, input.app);
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true, mutedBankRegions: true } });
+    const read = parseMessage(sender, input.text, input.app, Object.keys(bankRegions).filter((region) => !user.mutedBankRegions.includes(region)));
     if (read.kind === 'ignored') return { status: 'ignored', reason: read.reason };
     const paymentLabel = paymentLabelOf(sender, input.text, input.app);
     const hash = createHash('sha256').update(`${sender.toLowerCase()}\n${normalise(input.text)}`).digest('hex');
     const seen = await this.prisma.capturedMessage.findUnique({ where: { userId_hash: { userId, hash } }, select: { status: true, expenseId: true } });
     if (seen) return { status: seen.status, expenseId: seen.expenseId };
 
-    const [user, accounts, merchants, rules, categories] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true } }),
+    const [accounts, merchants, rules, categories] = await Promise.all([
       this.prisma.moneyAccount.findMany({ where: { userId }, include: { cards: { select: { last4: true } } } }),
       this.prisma.merchant.findMany({ where: { userId } }),
       this.senderRules.rulesOf(userId),

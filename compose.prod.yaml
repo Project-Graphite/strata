@@ -1,0 +1,81 @@
+name: strata-production
+
+services:
+  app:
+    build:
+      context: ./app
+      target: server
+    restart: unless-stopped
+    init: true
+    environment:
+      APP_URL: ${APP_URL:?Set APP_URL in .env}
+      AUTH_TRUSTED_ORIGINS: ${APP_URL}
+      DATABASE_URL: postgresql://strata:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/strata
+      REDIS_URL: redis://redis:6379
+      AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET:?Set AUTH_ACCESS_TOKEN_SECRET in .env}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY in .env}
+      IP_HASH_SALT: ${IP_HASH_SALT:-}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      SIGNUP_MODE: ${SIGNUP_MODE:-open}
+      INVITED_EMAILS: ${INVITED_EMAILS:-}
+      EMAIL_HOST: ${EMAIL_HOST:?Set EMAIL_HOST in .env}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?Set DEFAULT_FROM_EMAIL in .env}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_APP_ID: ${GOOGLE_APP_ID:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/v1/health']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    volumes:
+      - files-data:/data/files
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: strata
+      POSTGRES_USER: strata
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U strata -d strata]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  redis:
+    image: redis:8.10-alpine
+    restart: unless-stopped
+    command: [redis-server, --save, '60', '1']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - redis-data:/data
+
+volumes:
+  files-data:
+  postgres-data:
+  redis-data:

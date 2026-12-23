@@ -8,6 +8,7 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
+| GET | `/auth/sign-up` | Public | `{ mode }`: `open`, `invite` or `closed`, from `SIGNUP_MODE`. |
 | POST | `/auth/register` | Public | Create an account. Limit 5 per hour. |
 | POST | `/auth/verify-email` | Public | Confirm an email address with a token. Limit 20 per hour. |
 | POST | `/auth/resend-verification` | Public | Send the verification email again. Limit 5 per hour. |

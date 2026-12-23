@@ -66,6 +66,10 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | PATCH | `/sender-rules/:id` | `items:write` | Update a sender rule. |
 | DELETE | `/sender-rules/:id` | `items:write` | Delete a sender rule. |
 | GET | `/admin/parser-reports` | Admin | List reports about bank message parsing. |
+| GET | `/me/bank-regions` | Session | `{ regions, available }`: the countries whose banks are used to read your messages, and every country with bank formats. |
+| PUT | `/me/bank-regions` | Session | Choose them, with `{ regions }`. |
+
+A country is a two-letter code; `EG` (Egypt) is the only one with bank formats so far. All are on until you turn one off. PayPal, Payoneer and nSave are always read, and a message from any other sender is read by the general rules. Amounts are recognised in every ISO 4217 currency; codes outside EGP, USD, EUR, GBP, SAR, AED, KWD and QAR must be written in capitals.
 
 ## Instalments, savings goals and net worth
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../../admin/admin.guard';
 import { Scope } from '../../access-tokens/scopes';
 import { AuthenticatedUser } from '../../auth/auth.types';
@@ -6,7 +6,7 @@ import { CurrentUser } from '../../auth/current-user.decorator';
 import { ProofDto } from '../../auth/dto/account.dto';
 import { RateLimit } from '../../redis/rate-limit.guard';
 import { UuidPipe } from '../../validation/uuid.pipe';
-import { CaptureMessageDto, IgnoreCaptureDto, RecordCaptureDto, UpdateSenderRuleDto } from '../dto/capture.dto';
+import { BankRegionsDto, CaptureMessageDto, IgnoreCaptureDto, RecordCaptureDto, UpdateSenderRuleDto } from '../dto/capture.dto';
 import { CaptureService } from './capture.service';
 import { SenderRulesService } from './sender-rules.service';
 
@@ -67,6 +67,16 @@ export class CaptureController {
   @HttpCode(204)
   async removeRule(@CurrentUser() user: AuthenticatedUser, @Param('id', UuidPipe) id: string) {
     await this.senderRules.remove(user.id, id);
+  }
+
+  @Get('me/bank-regions')
+  bankRegions(@CurrentUser() user: AuthenticatedUser) {
+    return this.captures.bankRegions(user.id);
+  }
+
+  @Put('me/bank-regions')
+  chooseBankRegions(@CurrentUser() user: AuthenticatedUser, @Body() input: BankRegionsDto) {
+    return this.captures.chooseBankRegions(user.id, input.regions);
   }
 
   @Get('admin/parser-reports')

@@ -1,5 +1,5 @@
 import { amountOf, currencyOf, dateIn, MessageDirection, normalise, ReadMessage, readMessage, referenceIn, trimMerchant } from './bank-messages';
-import { institutions } from './senders';
+import { bankRegions, institutionsIn } from './senders';
 import { MovementKind } from './senders/template';
 
 export const parserVersion = 1;
@@ -27,9 +27,9 @@ const movementHints: [MovementKind, RegExp][] = [
   ['atm', /\batm\b|cash withdrawal|سحب نقد|ماكينة الصراف|الصراف الآلي/i],
 ];
 
-export function parseMessage(sender: string, raw: string, app?: string | null): ParsedTransaction {
+export function parseMessage(sender: string, raw: string, app?: string | null, regions = Object.keys(bankRegions)): ParsedTransaction {
   const text = normalise(raw);
-  const known = institutions.filter(({ senderPatterns }) => senderPatterns.some((pattern) => pattern.test(sender) || (!!app && pattern.test(app))));
+  const known = institutionsIn(regions).filter(({ senderPatterns }) => senderPatterns.some((pattern) => pattern.test(sender) || (!!app && pattern.test(app))));
   if (known.some(({ notices }) => notices?.some((pattern) => pattern.test(text)))) return { kind: 'ignored', reason: 'notice' };
   for (const { institution, templates } of known) {
     for (const template of templates) {

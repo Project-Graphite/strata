@@ -25,6 +25,8 @@ The server validates its environment when it starts. A missing or invalid value 
 | `REDIS_URL` | URL | `redis://localhost:6379` | Redis URL (`redis://` or `rediss://`). Required when `NODE_ENV` is `production`. |
 | `FILES_ROOT` | absolute path | `/data/files` | Directory for uploaded files. |
 | `IP_HASH_SALT` | string | derived from `DATA_ENCRYPTION_KEY` | Salt for hashing client IP addresses. At least 32 characters when set. |
+| `SIGNUP_MODE` | `open`, `invite`, `closed` | `open` | Who may create an account. See [Host it yourself](installation.md#host-it-yourself). |
+| `INVITED_EMAILS` | string | unset | Comma-separated addresses that may register while `SIGNUP_MODE` is `invite`. |
 | `EMAIL_HOST` | string | unset | SMTP host. When unset, email delivery is off and operations that must send email fail with `Email delivery is not configured`. |
 | `EMAIL_PORT` | integer 1 to 65535 | `587` | SMTP port. Port `465` uses implicit TLS. |
 | `EMAIL_HOST_USER` | string | unset | SMTP user. When set, STARTTLS is required on ports other than 465. |
@@ -64,7 +66,7 @@ Admins change site settings through `PATCH /api/v1/admin/site`. Anyone can read 
 
 | Name | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `inviteOnly` | boolean | `false` | Restricts registration to invitations. |
+| `inviteOnly` | boolean | `false` | Restricts registration to invitations, on top of `SIGNUP_MODE`. |
 | `fileQuotaMb` | integer | `150` | File storage quota per user, in megabytes. |
 
 ## Files and locations

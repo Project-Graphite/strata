@@ -50,3 +50,13 @@ export const institutions: Institution[] = [
   sympl,
   khazna,
 ];
+
+const international = new Set([nsave, paypal, payoneer]);
+
+export const bankRegions: Record<string, ReadonlySet<Institution>> = {
+  EG: new Set(institutions.filter((institution) => !international.has(institution))),
+};
+
+export const institutionsIn = (regions: string[]) =>
+  institutions.filter((institution) => international.has(institution) || regions.some((region) => bankRegions[region]?.has(institution)));
+

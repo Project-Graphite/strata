@@ -1,8 +1,15 @@
 import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+import { bankRegions } from '../capture/senders';
 import { CreateExpenseDto } from './spending.dto';
 
 const stampText = Transform(({ value }: { value: unknown }) => (typeof value === 'number' ? String(value) : value));
+
+export class BankRegionsDto {
+  @IsArray()
+  @IsIn(Object.keys(bankRegions), { each: true })
+  regions!: string[];
+}
 
 export class CaptureMessageDto {
   @IsString()
