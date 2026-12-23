@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { ButtonAnchor, ButtonLink, Card, Icon, PageSkeleton, type IconName } from '../../../ui';
+import { useSignUp } from '../../../shared/session/sign-up';
 import { useAuth } from '../../../shared/session/auth';
 import { androidReleaseUrl, isNativeAndroid } from '../../../shared/lib/native-capture';
 
@@ -19,6 +20,7 @@ const areas: [IconName, string, string][] = [
 
 export function HomePage() {
   const auth = useAuth();
+  const signUp = useSignUp();
   if (!auth.ready) {
     return <PageSkeleton label="Loading your workspace" />;
   }
@@ -30,7 +32,7 @@ export function HomePage() {
       <h1 className="page-heading">Tasks, agenda, pages, spending and files in one place</h1>
       <p className="mt-5 max-w-narrow text-body text-muted">Free and open source, from Project Graphite.</p>
       <div className="mt-8 grid gap-3 [&>a]:w-full sm:flex sm:flex-wrap sm:[&>a]:w-fit">
-        <ButtonLink label="Create account" large primary to="/register" />
+        {signUp.data?.mode !== 'closed' && <ButtonLink label="Create account" large primary to="/register" />}
         <ButtonLink label="Sign in" large to="/login" />
         {!isNativeAndroid() && <ButtonAnchor href={androidReleaseUrl} label="Download for Android" large />}
       </div>

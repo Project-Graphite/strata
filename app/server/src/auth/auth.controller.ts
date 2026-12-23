@@ -37,6 +37,12 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Get('sign-up')
+  async signUp() {
+    return { mode: await this.auth.signUpMode() };
+  }
+
+  @Public()
   @Post('register')
   @RateLimit('register', 5, 3_600)
   register(@Body() input: RegisterDto) {

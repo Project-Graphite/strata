@@ -5,6 +5,7 @@ import { onOutage } from '../../shared/api/api';
 import { apiUrl } from '../../shared/lib/native-capture';
 import { watchChanges } from '../../shared/api/changes';
 import { hadSession, isAdmin, useAuth } from '../../shared/session/auth';
+import { useSignUp } from '../../shared/session/sign-up';
 import { InboxContext } from '../../modules/inbox/inbox';
 import { enabledApps } from '../../shared/navigation/apps';
 import { AreaContext, areaOf, locate, NavigationContext, navigationTree, phoneTabBar, useNavigation, useSlowNavigation } from '../../shared/navigation/navigation';
@@ -65,6 +66,7 @@ const routeLayout = (pathname: string) => /^\/(?:spaces\/(?!invitations(?:\/|$))
 
 function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; spaces: Resource<Space[]> }) {
   const auth = useAuth();
+  const signUp = useSignUp();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const signingOut = useAction();
@@ -143,9 +145,11 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
           ) : (
             <>
               <ButtonLink label="Sign in" to="/login" />
-              <span className="hidden sm:inline-flex">
-                <ButtonLink label="Create account" primary to="/register" />
-              </span>
+              {signUp.data?.mode !== 'closed' && (
+                <span className="hidden sm:inline-flex">
+                  <ButtonLink label="Create account" primary to="/register" />
+                </span>
+              )}
             </>
           )
         }

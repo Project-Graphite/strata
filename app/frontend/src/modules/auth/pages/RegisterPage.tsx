@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { Banner, Button, errorMessage, Placeholder, TextField, TextLink } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
+import { useSignUp } from '../../../shared/session/sign-up';
 import { Page } from '../../../shared/components/Page';
 import { ResendVerification } from '../components/ResendVerification';
 import { ButtonSkeleton, FieldSkeleton, SkeletonLine } from '../../../shared/components/Skeletons';
@@ -21,6 +22,7 @@ export function RegisterPage() {
   const invite = useResource<InviteDetails>(code ? `/invitations/lookup/${encodeURIComponent(code)}` : null);
   const site = useResource<{ inviteOnly: boolean }>('/site');
   const google = useGoogleSignIn();
+  const signUp = useSignUp();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,7 +82,7 @@ export function RegisterPage() {
     );
   }
 
-  if (invite.loading || (!code && site.loading)) {
+  if (invite.loading || signUp.loading || (!code && site.loading)) {
     return (
       <Page title="Create your account" variant="panel">
         <Placeholder label="Loading sign-up">
@@ -94,6 +96,16 @@ export function RegisterPage() {
           </div>
           <SkeletonLine className="mt-6 text-small" width="w-48" />
         </Placeholder>
+      </Page>
+    );
+  }
+
+  if (signUp.data?.mode === 'closed') {
+    return (
+      <Page description="This site is not taking new accounts." title="Sign-up is closed" variant="panel">
+        <p className="mt-6 text-small text-muted">
+          Already registered? <TextLink href="/login">Sign in</TextLink>
+        </p>
       </Page>
     );
   }
@@ -120,6 +132,9 @@ export function RegisterPage() {
   return (
     <Page description={invite.data && `${invitedLine(invite.data)}.`} title="Create your account" variant="panel">
       {invite.error && <Banner className="mt-4" tone="danger">{invite.error}</Banner>}
+      {signUp.data?.mode === 'invite' && (
+        <p className="mt-4 text-small text-muted">Sign-up is by invitation. Use the email address that was invited.</p>
+      )}
       <form className="mt-8 grid gap-5" noValidate onSubmit={submit}>
         <TextField autoComplete="name" label="Display name" maxLength={80} {...form.field('displayName')} />
         <TextField
