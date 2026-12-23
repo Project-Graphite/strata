@@ -62,6 +62,8 @@ A note is `{ id, slug, title, quick, pinnedAt, updatedAt, trashedAt }`. `pinnedA
 | `GET /items/:id` | | `{ title, trashedAt }` |
 | `POST /items/:id/trash` | | |
 
+`PUT /notes/:id/content` compares the text with the page line by line. Lines that stay keep their formatting, and images, tables and empty lines stay in place.
+
 ## Tasks
 
 A task is `{ id, title, status, dueDate, dueTime, completedAt }`. `status` is `done` once finished. `dueDate` is `yyyy-mm-dd`, `dueTime` is `hh:mm`, and both may be `null`.

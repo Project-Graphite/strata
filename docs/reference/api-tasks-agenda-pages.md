@@ -100,7 +100,7 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | GET | `/notes/:id` | `items:read` | Read a page. |
 | PATCH | `/notes/:id` | `items:write` | Update a page. |
 | GET | `/notes/:id/content` | `items:read` | Read the page content. |
-| PUT | `/notes/:id/content` | `items:write` | Write the page content. |
+| PUT | `/notes/:id/content` | `items:write` | Write the page content, see [Page text](#page-text). |
 | GET | `/notes/:id/document` | `items:read` | Read the page as blocks. |
 | PATCH | `/notes/:id/document` | `items:write` | Change blocks of the page. |
 | GET | `/notes/:id/board` | `items:read` | Read a board. |
@@ -122,6 +122,13 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | DELETE | `/comments/:id` | `items:write` | Delete a comment. |
 | PUT | `/comments/:id/resolved` | `items:write` | Mark a comment resolved. |
 | DELETE | `/comments/:id/resolved` | `items:write` | Reopen a comment. |
+
+### Page text
+
+`PUT /notes/:id/content` takes `{"text"}` or `{"blocks"}`.
+
+- `text` is compared with the page line by line. Lines that stay keep their formatting, and what `GET /notes/:id/content` does not show, such as images, tables and empty lines, stays in place. A line added after a list item, or right above a list, joins the list.
+- `blocks` replaces the whole page. Each block is `["heading" | "paragraph", text]` or `["bullets" | "numbers" | "tasks", [lines]]`.
 
 ### Page blocks
 

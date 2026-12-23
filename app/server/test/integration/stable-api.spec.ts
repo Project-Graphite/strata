@@ -85,6 +85,22 @@ describe('The stable API Lattice and Slate call', () => {
     expect(await ok('GET', `/items/${made.id}`)).toMatchObject({ title: 'Renamed note', trashedAt: instant });
   });
 
+  it('keeps the look of a page whose text comes back changed', async () => {
+    const { ok } = await tokenHolder('stable-look');
+    const note = (await ok('POST', '/me/notes', { title: 'Shopping', quick: true })).id;
+    await ok('PUT', `/notes/${note}/content`, { blocks: [['heading', 'Shop'], ['tasks', ['Milk', 'Tea']]] });
+    const { text: before } = await ok('GET', `/notes/${note}/content`);
+
+    await ok('PUT', `/notes/${note}/content`, { text: before.replace('Tea', 'Green tea\nBread') });
+
+    expect(await ok('GET', `/notes/${note}/content`)).toEqual({ text: 'Shop\nMilk\nGreen tea\nBread' });
+    const task = (words: string) => ({ type: 'taskItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: words }] }] });
+    expect((await ok('GET', `/notes/${note}/document`)).blocks).toMatchObject([
+      { type: 'heading', content: [{ type: 'text', text: 'Shop' }] },
+      { type: 'taskList', content: ['Milk', 'Green tea', 'Bread'].map(task) },
+    ]);
+  });
+
   it('keeps the shape of tasks', async () => {
     const { ok } = await tokenHolder('stable-tasks');
 

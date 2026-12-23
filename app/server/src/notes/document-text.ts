@@ -5,7 +5,7 @@ export const pageKinds: ItemKind[] = [ItemKind.NOTE, ItemKind.BOARD];
 
 const blockSeparator = '\n';
 
-function textOf(node: Y.XmlElement | Y.XmlText | Y.XmlFragment): string {
+export function textOf(node: Y.XmlElement | Y.XmlText | Y.XmlFragment): string {
   if (node instanceof Y.XmlText) {
     return node
       .toDelta()

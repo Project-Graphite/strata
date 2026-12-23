@@ -5,10 +5,11 @@ import { MaintenanceScheduler } from '../jobs/maintenance.scheduler';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { applyOps, readDocument, readOps } from './document-blocks';
+import { setText } from './document-lines';
 import { documentText } from './document-text';
 import { SetContentDto } from './dto/notes.dto';
 import { NotesService } from './notes.service';
-import { Block, blocksDocument, textDocument } from './templates';
+import { Block, blocksDocument } from './templates';
 
 const blockKinds = ['heading', 'paragraph', 'bullets', 'numbers', 'tasks'] as const;
 const maxBlockText = 10_000;
@@ -75,8 +76,10 @@ export class NoteVersionsService implements OnModuleInit {
 
   async write(userId: string, noteId: string, input: SetContentDto) {
     const found = await this.notes.note(userId, noteId, 'edit', [ItemKind.NOTE]);
-    const document = input.blocks === undefined ? textDocument(input.text ?? '') : blocksDocument(readBlocks(input.blocks));
-    await this.realtime.restore(noteId, Y.encodeStateAsUpdate(document), { userId, role: found.role });
+    const context = { userId, role: found.role };
+    if (input.blocks === undefined) return this.realtime.edit(noteId, (document) => setText(document, input.text!), (document) => ({ text: documentText(document) }), context);
+    const document = blocksDocument(readBlocks(input.blocks));
+    await this.realtime.restore(noteId, Y.encodeStateAsUpdate(document), context);
     return { text: documentText(document) };
   }
 

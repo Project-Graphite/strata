@@ -28,10 +28,10 @@ interface Segment {
   attributes: Record<string, unknown>;
 }
 
-type Parent = Y.XmlFragment | Y.XmlElement;
+export type Parent = Y.XmlFragment | Y.XmlElement;
 
 const maxDepth = 32;
-const listItems = new Map([
+export const listItems = new Map([
   ['bulletList', 'listItem'],
   ['orderedList', 'listItem'],
   ['taskList', 'taskItem'],
@@ -129,7 +129,7 @@ function runsOf(nodes: DocumentNode[]) {
   return runs;
 }
 
-function build(run: DocumentNode | DocumentNode[]): Y.XmlElement | Y.XmlText {
+export function build(run: DocumentNode | DocumentNode[]): Y.XmlElement | Y.XmlText {
   if (Array.isArray(run)) {
     const text = new Y.XmlText();
     text.applyDelta(segmentsOf(run, new Map()));
@@ -143,20 +143,32 @@ function build(run: DocumentNode | DocumentNode[]): Y.XmlElement | Y.XmlText {
 
 const splitsPair = (text: string, at: number) => /[\uD800-\uDBFF]/.test(text.charAt(at - 1));
 
-function editText(text: Y.XmlText, run: DocumentNode[]) {
+export function sharedEnds(current: ArrayLike<string>, next: ArrayLike<string>) {
+  const most = Math.min(current.length, next.length);
+  let start = 0;
+  while (start < most && current[start] === next[start]) start += 1;
+  let end = 0;
+  while (end < most - start && current[current.length - 1 - end] === next[next.length - 1 - end]) end += 1;
+  return { start, end };
+}
+
+export function replaceText(text: Y.XmlText, next: string) {
   const delta = text.toDelta() as Segment[];
   const current = delta.map((part) => part.insert).join('');
-  const keys = delta.flatMap((part) => Object.entries(part.attributes ?? {}));
-  const segments = segmentsOf(run, new Map(keys.map(([key, attrs]) => [JSON.stringify([markName(key), attrs]), key])));
-  const next = segments.map((segment) => segment.insert).join('');
-  let start = 0;
-  while (start < current.length && start < next.length && current[start] === next[start]) start += 1;
+  let { start, end } = sharedEnds(current, next);
   if (splitsPair(current, start)) start -= 1;
-  let end = 0;
-  while (end < current.length - start && end < next.length - start && current[current.length - 1 - end] === next[next.length - 1 - end]) end += 1;
   if (end && splitsPair(current, current.length - end)) end -= 1;
-  if (current.length > start + end) text.delete(start, current.length - start - end);
-  if (next.length > start + end) text.insert(start, next.slice(start, next.length - end));
+  const removed = current.length - start - end;
+  let length = 0;
+  const near = delta.find((part) => (length += part.insert.length) > (removed || !start ? start : start - 1));
+  if (removed) text.delete(start, removed);
+  if (next.length > start + end) text.insert(start, next.slice(start, next.length - end), near?.attributes ?? {});
+}
+
+function editText(text: Y.XmlText, run: DocumentNode[]) {
+  const keys = (text.toDelta() as Segment[]).flatMap((part) => Object.entries(part.attributes ?? {}));
+  const segments = segmentsOf(run, new Map(keys.map(([key, attrs]) => [JSON.stringify([markName(key), attrs]), key])));
+  replaceText(text, segments.map((segment) => segment.insert).join(''));
   const cleared = Object.fromEntries(keys.map(([key]) => [key, null]));
   text.applyDelta(segments.map((segment) => ({ retain: segment.insert.length, attributes: { ...cleared, ...segment.attributes } })));
 }
