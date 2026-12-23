@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Fieldset, FilterChip, LoadError, Placeholder, Select, Toggle } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
+import { BankMessagesSection } from '../components/BankMessagesSection';
 import { timeZoneOptions } from '../../../shared/lib/choices';
 import { timeFormatOptions, type TimeFormat } from '../../../shared/lib/time';
 import { CurrencyField } from '../../../shared/components/CurrencyField';
@@ -58,50 +59,53 @@ export function PreferencesSettings() {
   const change = (next: Partial<Preferences>) => setChanges((current) => ({ ...current, ...next }));
 
   return (
-    <SavedForm
-      className="grid gap-8"
-      initial={initial}
-      invalid={values.monthStartDay === null}
-      label="Preferences"
-      onSave={async () => {
-        const next = await auth.request<Me>('/me', {
-          method: 'PATCH',
-          body: JSON.stringify({ ...values, homeCurrency: values.homeCurrency || null, weekStart: Number(values.weekStart) }),
-        });
-        me.mutate(() => next);
-        auth.updateUser({ timeZone: next.timeZone, timeFormat: next.timeFormat });
-        setChanges({});
-      }}
-      values={values}
-    >
-      <Section title="Time and calendar">
-        <div className="grid gap-4">
-          <Select label="Time zone" onChange={(timeZone) => change({ timeZone })} options={timeZoneOptions(initial.timeZone)} placeholder="Choose a time zone" searchable value={values.timeZone} />
-          <Select<TimeFormat> label="Time format" onChange={(timeFormat) => change({ timeFormat })} options={timeFormatOptions} value={values.timeFormat} />
-          <Select label="Week starts on" onChange={(weekStart) => change({ weekStart })} options={weekDays.map((label, day) => ({ value: String(day), label }))} value={values.weekStart} />
-          <Fieldset legend="Weekend days">
-            <div className="flex flex-wrap gap-2">
-              {weekDays.map((label, day) => (
-                <FilterChip
-                  active={values.weekendDays.includes(day)}
-                  key={label}
-                  label={label}
-                  onClick={() => change({ weekendDays: (values.weekendDays.includes(day) ? values.weekendDays.filter((other) => other !== day) : [...values.weekendDays, day]).sort() })}
-                />
-              ))}
-            </div>
-          </Fieldset>
-        </div>
-      </Section>
-      <Section title="Money">
-        <div className="grid gap-4">
-          <CurrencyField codes={currencies.data?.currencies} label="Home currency" noneLabel="None, keep each currency separate" onChange={(homeCurrency) => change({ homeCurrency })} value={values.homeCurrency} />
-          <MonthStartField defaultValue={initial.monthStartDay ?? 1} key={initial.monthStartDay} name="monthStartDay" onChange={(monthStartDay) => monthStartDay !== values.monthStartDay && change({ monthStartDay })} />
-          <div className="panel-rows">
-            <Toggle checked={values.budgetsEnabled} description="Shows the Budgets tab and what is left to spend this month." label="Use budgets" onChange={(budgetsEnabled) => change({ budgetsEnabled })} />
+    <div className="grid gap-8">
+      <SavedForm
+        className="grid gap-8"
+        initial={initial}
+        invalid={values.monthStartDay === null}
+        label="Preferences"
+        onSave={async () => {
+          const next = await auth.request<Me>('/me', {
+            method: 'PATCH',
+            body: JSON.stringify({ ...values, homeCurrency: values.homeCurrency || null, weekStart: Number(values.weekStart) }),
+          });
+          me.mutate(() => next);
+          auth.updateUser({ timeZone: next.timeZone, timeFormat: next.timeFormat });
+          setChanges({});
+        }}
+        values={values}
+      >
+        <Section title="Time and calendar">
+          <div className="grid gap-4">
+            <Select label="Time zone" onChange={(timeZone) => change({ timeZone })} options={timeZoneOptions(initial.timeZone)} placeholder="Choose a time zone" searchable value={values.timeZone} />
+            <Select<TimeFormat> label="Time format" onChange={(timeFormat) => change({ timeFormat })} options={timeFormatOptions} value={values.timeFormat} />
+            <Select label="Week starts on" onChange={(weekStart) => change({ weekStart })} options={weekDays.map((label, day) => ({ value: String(day), label }))} value={values.weekStart} />
+            <Fieldset legend="Weekend days">
+              <div className="flex flex-wrap gap-2">
+                {weekDays.map((label, day) => (
+                  <FilterChip
+                    active={values.weekendDays.includes(day)}
+                    key={label}
+                    label={label}
+                    onClick={() => change({ weekendDays: (values.weekendDays.includes(day) ? values.weekendDays.filter((other) => other !== day) : [...values.weekendDays, day]).sort() })}
+                  />
+                ))}
+              </div>
+            </Fieldset>
           </div>
-        </div>
-      </Section>
-    </SavedForm>
+        </Section>
+        <Section title="Money">
+          <div className="grid gap-4">
+            <CurrencyField codes={currencies.data?.currencies} label="Home currency" noneLabel="None, keep each currency separate" onChange={(homeCurrency) => change({ homeCurrency })} value={values.homeCurrency} />
+            <MonthStartField defaultValue={initial.monthStartDay ?? 1} key={initial.monthStartDay} name="monthStartDay" onChange={(monthStartDay) => monthStartDay !== values.monthStartDay && change({ monthStartDay })} />
+            <div className="panel-rows">
+              <Toggle checked={values.budgetsEnabled} description="Shows the Budgets tab and what is left to spend this month." label="Use budgets" onChange={(budgetsEnabled) => change({ budgetsEnabled })} />
+            </div>
+          </div>
+        </Section>
+      </SavedForm>
+      <BankMessagesSection />
+    </div>
   );
 }

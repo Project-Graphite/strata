@@ -95,6 +95,7 @@ model User {
   tidySummary          Boolean                @default(false) @map("tidy_summary")
   weeklyReview         Boolean                @default(false) @map("weekly_review")
   homeCurrency         String?                @map("home_currency")
+  mutedBankRegions     String[]               @default([]) @map("muted_bank_regions")
   weekStart            Int                    @default(0) @map("week_start")
   weekendDays          Int[]                  @default([5, 6]) @map("weekend_days")
   monthStartDay        Int                    @default(1) @map("month_start_day")
