@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Strata</string>
+    <string name="listener_label">Strata bank text capture</string>
+    <color name="paper">#0C0C0E</color>
+    <color name="surface">#131316</color>
+    <color name="line">#26262C</color>
+    <color name="ink">#E8E8EA</color>
+    <color name="muted">#8B8B95</color>
+    <style name="Theme.Strata" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

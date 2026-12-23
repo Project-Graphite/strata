@@ -95,6 +95,8 @@ Events: `space.updated`, `member.joined`, `member.left`, `member.removed`, `memb
 | DELETE | `/me/push-subscriptions/:id` | Session | Remove one push device. |
 | DELETE | `/me/push-subscriptions` | Session | Remove the push subscription. |
 
+A push message is `{"kind", "title", "link"}`.
+
 ## Dashboards and widgets
 
 | Method | Path | Auth | Description |

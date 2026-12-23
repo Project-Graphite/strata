@@ -8,7 +8,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { UploadQueue } from '../files/upload-queue';
 import { NoteAddressPipe } from '../validation/note-address.pipe';
 import { UuidPipe } from '../validation/uuid.pipe';
-import { CreateNoteDto, PageChildrenQueryDto, PageKindQueryDto, SaveDatabaseDto, SetContentDto, SetPropertiesDto, UpdateNoteDto } from './dto/notes.dto';
+import { CreateNoteDto, PageChildrenQueryDto, PageKindQueryDto, PatchDocumentDto, SaveDatabaseDto, SetContentDto, SetPropertiesDto, UpdateNoteDto } from './dto/notes.dto';
 import { NoteDatabasesService } from './note-databases.service';
 import { NoteVersionsService } from './note-versions.service';
 import { NotesService } from './notes.service';
@@ -140,6 +140,18 @@ export class NotesController {
   @Scope('items:write')
   write(@CurrentUser() user: AuthenticatedUser, @Param('id', UuidPipe) id: string, @Body() input: SetContentDto) {
     return this.versions.write(user.id, id, input);
+  }
+
+  @Get('notes/:id/document')
+  @Scope('items:read')
+  document(@CurrentUser() user: AuthenticatedUser, @Param('id', UuidPipe) id: string) {
+    return this.versions.document(user.id, id);
+  }
+
+  @Patch('notes/:id/document')
+  @Scope('items:write')
+  patchDocument(@CurrentUser() user: AuthenticatedUser, @Param('id', UuidPipe) id: string, @Body() input: PatchDocumentDto) {
+    return this.versions.patch(user.id, id, input.ops);
   }
 
   @Patch('notes/:id')

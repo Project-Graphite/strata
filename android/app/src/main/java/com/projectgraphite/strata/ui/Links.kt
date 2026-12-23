@@ -1,0 +1,96 @@
+package com.projectgraphite.strata.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ContentResolver
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.core.content.IntentCompat
+import com.projectgraphite.strata.MainActivity
+import com.projectgraphite.strata.core
+import com.projectgraphite.strata.core.EntryKind
+import com.projectgraphite.strata.ui.library.uploadFile
+import kotlinx.coroutines.launch
+
+private const val SCHEME = "strata"
+
+fun linkIntent(context: Context, link: String): Intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("$SCHEME:$link"))
+
+fun Navigator.follow(intent: Intent) {
+    val link = intent.data
+    val files = when (intent.action) {
+        Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+        Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+        else -> emptyList()
+    }.filter { it.scheme == ContentResolver.SCHEME_CONTENT }
+    val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+    when {
+        intent.action == Intent.ACTION_VIEW && link?.scheme == SCHEME -> follow(link.schemeSpecificPart)
+        files.isNotEmpty() -> {
+            open(Route.Files())
+            core.scope.launch {
+                val saved = files.mapNotNull { uploadFile(core.context, it, null)?.name }
+                if (saved.isNotEmpty()) core.store.say(if (saved.size == 1) "Saved ${saved.single()}" else "Saved ${saved.size} files")
+            }
+        }
+        text.isNotBlank() -> capture(listOfNotNull(intent.getStringExtra(Intent.EXTRA_SUBJECT)?.takeIf { it.isNotBlank() && it !in text }, text.trim()).joinToString(" "), (if ("://" in text) EntryKind.Bookmark else EntryKind.Note).name)
+    }
+}
+
+fun Navigator.follow(link: String): Boolean {
+    val uri = Uri.parse(link)
+    val parts = uri.pathSegments
+    val id = parts.getOrNull(1)
+    when (parts.firstOrNull()) {
+        null -> show(Tab.Today)
+        "capture" -> capture(uri.getQueryParameter("text").orEmpty(), uri.getQueryParameter("kind")?.let { kind -> EntryKind.entries.find { it.name.equals(kind, true) }?.name })
+        "search" -> open(Route.Search)
+        "inbox" -> open(Route.Inbox)
+        "tasks" -> uri.getQueryParameter("task")?.let { open(Route.Task(it)) } ?: show(Tab.Plan)
+        "agenda" -> show(Tab.Plan)
+        "events" -> id?.let { open(Route.Event(it)) }
+        "pages", "notes" -> when (id) {
+            null, "drafts" -> open(Route.Pages())
+            "quick-notes" -> open(Route.QuickNotes)
+            else -> open(Route.Note(id))
+        }
+        "boards" -> if (id == null || id == "drafts") open(Route.Boards) else open(Route.Board(id))
+        "journal" -> if (id == null) open(Route.Journal()) else open(Route.Note(id))
+        "bookmarks" -> open(Route.Bookmarks)
+        "files" -> open(Route.Files())
+        "goals" -> open(Route.Goals)
+        "habits" -> open(Route.Habits)
+        "people" -> open(if (id == null) Route.People else Route.Person(id))
+        "recipes" -> open(if (id == null || id == "plan") Route.Recipes else Route.Recipe(id))
+        "spaces" -> if (id == null || id == "invitations") open(Route.Inbox) else open(Route.Space(id))
+        "spending" -> when (id) {
+            "transactions" -> open(Route.Transactions())
+            "accounts" -> open(Route.Accounts)
+            "recurring" -> open(Route.Recurring)
+            "insights" -> open(Route.Insights)
+            "net-worth" -> open(Route.Wealth)
+            "budgets" -> open(Route.Budgets)
+            "review" -> open(Route.Captures)
+            else -> show(Tab.Money)
+        }
+        "settings" -> when (id) {
+            "about" -> open(Route.About)
+            "capture" -> open(Route.PhoneCapture)
+            "notifications" -> open(Route.Notifications)
+            "security" -> open(Route.Devices)
+            "trash" -> open(Route.Trash)
+            else -> open(Route.Settings)
+        }
+        else -> return false
+    }
+    return true
+}
+
+fun Context.browse(address: String) {
+    val url = if (address.startsWith("/")) core.settings.server + address else address
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        core.store.say("No app on this phone opens that link")
+    }
+}

@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy, PayloadTooLargeException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -44,7 +44,7 @@ interface BoardVersion {
 export const guestTokenPrefix = 'share:';
 
 export type RealtimeContext =
-  | { userId: string; role: SpaceRole; signedInAt?: Date; name?: string; restrictedReferences?: boolean; managesSharing?: boolean }
+  | { userId: string; role: SpaceRole; signedInAt?: Date; name?: string; restrictedReferences?: boolean; managesSharing?: boolean; incremental?: boolean }
   | { userId: null; shareLinkId: string; presenceId: string; name: string };
 
 function openerOf(context: RealtimeContext) {
@@ -169,13 +169,8 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
         if (connection.readOnly || type === messageYjsSyncStep1 || (context.userId !== null && !context.restrictedReferences)) return;
         const next = updateLinks(document, payload) ?? candidateLinks(document, payload);
         if (next.files.size === 0 && next.mentions.size === 0) return;
-        const current = documentLinks(document);
-        for (const id of [...next.files].filter((id) => !current.files.has(id))) {
-          if (context.userId === null || !(await this.prisma.item.findFirst({ where: { id, kind: 'FILE', trashedAt: null, ...this.access.itemsOf(context.userId) }, select: { id: true } }))) throw Object.assign(new Error('Edits cannot add inaccessible files'), { code: 4403, reason: 'Edit rejected' });
-        }
-        for (const id of [...next.mentions].filter((id) => !current.mentions.has(id))) {
-          if (context.userId === null || !(await this.prisma.item.findFirst({ where: { id, OR: [this.access.itemsOf(context.userId), this.pages.pagesOf(context.userId)] }, select: { id: true } }))) throw Object.assign(new Error('Edits cannot add inaccessible references'), { code: 4403, reason: 'Edit rejected' });
-        }
+        const refused = await this.refusedReference(context.userId, documentLinks(document), next);
+        if (refused) throw Object.assign(new Error(`Edits cannot add inaccessible ${refused}`), { code: 4403, reason: 'Edit rejected' });
       },
       beforeHandleAwareness: async ({ connection, context, document, states }) => {
         if (!connection || !context) return;
@@ -237,7 +232,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
         this.sendSaved(document);
         this.changes.notify('pages', audienceOf(homeOf(item)));
         if (lastContext?.userId) await this.syncLinks(documentName, document, lastContext.userId);
-        await this.snapshot(documentName, state, lastContext?.userId ?? null, clientsCount === 0);
+        await this.snapshot(documentName, state, lastContext?.userId ?? null, clientsCount === 0 && !(lastContext?.userId && lastContext.incremental));
       },
       onDisconnect: async ({ clientsCount, context, document, documentName, socketId }) => {
         if (!context) return;
@@ -248,7 +243,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
         open?.delete(`${socketId}/${documentName}`);
         if (open?.size === 0) this.openDocuments.delete(opener);
         if (clientsCount === 0) {
-          await this.snapshot(documentName, Y.encodeStateAsUpdate(document), this.lastEditors.get(documentName)?.userId ?? null, true).catch((error: unknown) => {
+          await this.snapshot(documentName, Y.encodeStateAsUpdate(document), this.lastEditors.get(documentName)?.userId ?? null, !(context.userId && context.incremental)).catch((error: unknown) => {
             this.logger.error(`Could not save the final history snapshot for page ${documentName}`, error);
           });
           const editors = this.editors.get(documentName);
@@ -427,6 +422,56 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     } finally {
       await direct.disconnect();
     }
+  }
+
+  async current(itemId: string) {
+    const document = new Y.Doc();
+    const open = this.hocuspocus.documents.get(itemId);
+    if (open) {
+      Y.applyUpdate(document, Y.encodeStateAsUpdate(open));
+    } else {
+      const stored = await this.prisma.noteDocument.findUnique({ where: { itemId }, select: { state: true } });
+      if (stored) Y.applyUpdate(document, new Uint8Array(stored.state));
+      fillBlockIds(document.getXmlFragment('default'), itemId);
+    }
+    return document;
+  }
+
+  async edit<T>(itemId: string, apply: (document: Y.Doc) => void, read: (document: Y.Doc) => T, context: RealtimeContext & { userId: string }) {
+    const rehearse = (document: Y.Doc) => {
+      const copy = new Y.Doc();
+      Y.applyUpdate(copy, Y.encodeStateAsUpdate(document));
+      apply(copy);
+      if (Y.encodeStateAsUpdate(copy).byteLength > maxDocumentBytes) throw new PayloadTooLargeException('A page can be at most 5 MB');
+      return copy;
+    };
+    const before = await this.current(itemId);
+    const after = rehearse(before);
+    if (context.restrictedReferences) {
+      const refused = await this.refusedReference(context.userId, documentLinks(before), documentLinks(after));
+      if (refused) throw new ForbiddenException(`You cannot add ${refused} you do not have access to`);
+    }
+    const direct = await this.hocuspocus.openDirectConnection(itemId, { ...context, incremental: true });
+    try {
+      await this.snapshot(itemId, Y.encodeStateAsUpdate(direct.document!), context.userId, false);
+      await direct.transact((document) => {
+        rehearse(document);
+        apply(document);
+      });
+      return read(direct.document!);
+    } finally {
+      await direct.disconnect();
+    }
+  }
+
+  private async refusedReference(userId: string | null, current: ReturnType<typeof documentLinks>, next: ReturnType<typeof documentLinks>) {
+    for (const id of [...next.files].filter((id) => !current.files.has(id))) {
+      if (userId === null || !(await this.prisma.item.findFirst({ where: { id, kind: 'FILE', trashedAt: null, ...this.access.itemsOf(userId) }, select: { id: true } }))) return 'files';
+    }
+    for (const id of [...next.mentions].filter((id) => !current.mentions.has(id))) {
+      if (userId === null || !(await this.prisma.item.findFirst({ where: { id, OR: [this.access.itemsOf(userId), this.pages.pagesOf(userId)] }, select: { id: true } }))) return 'references';
+    }
+    return undefined;
   }
 
   async recheckAccess() {

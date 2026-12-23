@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { GuestResponse, Prisma } from '@prisma/client';
-import { AccessService } from '../access/access.service';
+import { AccessService, audienceOf, homeOf } from '../access/access.service';
+import { ChangesService } from '../changes/changes.service';
 import { linkTokenHash } from '../crypto/link-token';
 import { PrismaService } from '../prisma/prisma.service';
 import { dateText, dateValue } from '../recurrence/dates';
@@ -41,6 +42,7 @@ export class DatePollsService {
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
     private readonly events: EventsService,
+    private readonly changes: ChangesService,
   ) {}
 
   async forMember(userId: string, itemId: string) {
@@ -72,12 +74,14 @@ export class DatePollsService {
           .map((option) => ({ itemId, startsOn: dateValue(option.startsOn), startTime: option.startTime ?? null })),
       });
     });
+    await this.changed(itemId);
     return this.forMember(userId, itemId);
   }
 
   async close(userId: string, itemId: string) {
     await this.editableEvent(userId, itemId);
     await this.prisma.eventPollOption.deleteMany({ where: { itemId } });
+    await this.changed(itemId);
   }
 
   async voteAsMember(userId: string, itemId: string, votes: Record<string, string>) {
@@ -148,6 +152,11 @@ export class DatePollsService {
             });
       }),
     );
+    await this.changed(itemId);
+  }
+
+  private async changed(itemId: string) {
+    this.changes.notify('items', audienceOf(homeOf(await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: { spaceId: true, ownerId: true } }))));
   }
 
   private async guest(code: string) {

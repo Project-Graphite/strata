@@ -38,7 +38,17 @@ Day, Week, Month and List views. Events have a start and end date, optional time
 - Transactions can be exported as CSV and imported from a file (with a check step before import). Deleted transactions go to a trash and can be restored.
 - `GET /api/v1/exchange-rates` lists the available currencies.
 - **Captures**: the Android app sends bank texts and payment notifications to `POST /api/v1/me/captures`. Each capture waits in a pending list until it is recorded or ignored. Sender rules and merchant rules automate repeats.
-- The Android app has two flavours, `play` and `sideload`. Only the `sideload` flavour requests the `READ_SMS` permission.
+- A forwarding app can send messages instead, with a token that holds the `spending:capture` scope.
+
+## Android app
+
+A native Kotlin and Compose app in `android/`, installed from the `strata.apk` asset of a GitHub release.
+
+- What has been read is kept on the phone, so it opens without a network.
+- Changes made offline wait in an outbox and are sent in order.
+- It shows push notifications for the notices chosen for the device.
+- It captures bank texts and payment notifications for Spending.
+- It updates itself from GitHub releases.
 
 ## Subscriptions
 

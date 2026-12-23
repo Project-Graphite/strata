@@ -55,4 +55,3 @@ Troubleshooting lists known symptoms of Strata, their causes and their resolutio
 | Symptom | Cause | Resolution |
 | :--- | :--- | :--- |
 | The `Integration` CI job fails on `prisma migrate diff` | `schema.prisma` changed without a matching migration. | Run `npm run prisma:migrate:dev` and commit the migration. |
-| The `Android APK` CI job fails on `READ_SMS` | The `play` flavour requests `READ_SMS`, or the `sideload` flavour does not. | Only the `sideload` flavour may request `READ_SMS`. |

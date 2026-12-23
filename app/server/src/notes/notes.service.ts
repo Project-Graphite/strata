@@ -121,9 +121,10 @@ export class NotesService {
       },
       orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
       take: 500,
-      select: noteFields,
+      select: { ...noteFields, searchDocument: kind === 'quick' ? { select: { bodyText: true } } : false },
     });
-    return this.visibleRows(userId, rows);
+    const notes = await this.visibleRows(userId, rows);
+    return kind === 'quick' ? notes.map((note, index) => ({ ...note, preview: rows[index]?.searchDocument?.bodyText.slice(0, 200) ?? '' })) : notes;
   }
 
   async drafts(userId: string, kind: 'note' | 'board' | 'quick' | undefined) {

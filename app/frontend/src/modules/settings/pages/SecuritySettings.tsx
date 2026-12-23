@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActionsMenu, AddButton, Button, Card, CodeInput, ConfirmDialog, Dialog, DialogActions, FormDialog, Hint, IconButton, LoadError, Placeholder, TextField, TextLink, useSnackbar } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
-import { connectGoogle, googleAllowed, type GoogleStatus } from '../../auth/google';
+import { connectGoogle, type GoogleStatus } from '../../auth/google';
 import { ProofFields, proofFrom } from '../../../shared/components/ProofFields';
 import { QrCode } from '../components/QrCode';
 import { useAction } from '../../../shared/api/useAction';
@@ -238,7 +238,7 @@ export function SecuritySettings() {
           ) : (
             <SettingsRow action={<IconButton icon="pencil" label="Change your password" onClick={() => setOpened('password')} size="small" />} label="Password" />
           )}
-          {googleAllowed && google.data.available && (
+          {google.data.available && (
             <SettingsRow
               action={
                 google.data.account ? (

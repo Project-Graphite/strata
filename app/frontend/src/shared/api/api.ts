@@ -1,5 +1,4 @@
 import { isAbortError, sentence } from '../../ui';
-import { apiUrl } from '../lib/native-capture';
 
 export class ApiError extends Error {
   constructor(
@@ -67,7 +66,7 @@ export async function apiRequest<T>(
 ) {
   let response: Response;
   try {
-    response = await fetch(apiUrl(path), {
+    response = await fetch(`/api/v1${path}`, {
       ...init,
       credentials: 'include',
       headers: {

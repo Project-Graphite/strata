@@ -94,7 +94,7 @@ export function useLiveRefresh(refresh: () => void, { every, live, spaceId, item
         })
       : undefined;
     const interval = every ? window.setInterval(whenVisible, every) : undefined;
-    document.addEventListener('visibilitychange', whenVisible);
+    if (every) document.addEventListener('visibilitychange', whenVisible);
     return () => {
       window.clearTimeout(timer);
       window.clearInterval(interval);

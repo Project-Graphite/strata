@@ -15,14 +15,35 @@ const withoutRedis = { subscribe: () => Promise.resolve(undefined), run: () => P
 
 function sharedRedis() {
   const listeners: ((message: string) => void)[] = [];
+  const hashes = new Map<string, Record<string, string>>();
+  const multi = () => {
+    const replies: number[] = [];
+    const commands = {
+      hIncrBy: (key: string, field: string, by: number) => {
+        const hash = hashes.get(key) ?? {};
+        hash[field] = String(Number(hash[field] ?? 0) + by);
+        hashes.set(key, hash);
+        replies.push(Number(hash[field]));
+        return commands;
+      },
+      expire: () => {
+        replies.push(1);
+        return commands;
+      },
+      exec: () => Promise.resolve(replies),
+    };
+    return commands;
+  };
   return {
     subscribe: (_channel: string, listener: (message: string) => void) => {
       listeners.push(listener);
       return Promise.resolve({ isReady: true });
     },
-    run: (operation: (client: { publish: (channel: string, message: string) => Promise<number> }) => Promise<number>) =>
+    run: (operation: (client: object) => Promise<unknown>) =>
       operation({
-        publish: (_channel, message) => {
+        multi,
+        hGetAll: (key: string) => Promise.resolve(hashes.get(key) ?? {}),
+        publish: (_channel: string, message: string) => {
           for (const listener of listeners) listener(message);
           return Promise.resolve(listeners.length);
         },
@@ -90,8 +111,47 @@ describe('ChangesService', () => {
 
     first.notify('spending', { spaceId: 'space-1' });
 
-    await vi.waitFor(() => expect(onSecond).toEqual([{ spaceId: 'space-1', topic: 'spending' }]));
-    expect(onFirst).toEqual([{ spaceId: 'space-1', topic: 'spending' }]);
+    await vi.waitFor(() => expect(onSecond).toEqual([{ spaceId: 'space-1', topic: 'spending', version: 1 }]));
+    expect(onFirst).toEqual([{ spaceId: 'space-1', topic: 'spending', version: 1 }]);
+  });
+
+  it('counts each topic per user and hands the counters to whoever asks', async () => {
+    const redis = sharedRedis();
+    const changes = new ChangesService(members as never, redis as never);
+    changes.onApplicationBootstrap();
+    await Promise.resolve();
+    const received = receiver(changes, 'member-a');
+
+    changes.notify('tasks', { spaceId: 'space-1' });
+    await vi.waitFor(() => expect(received).toHaveLength(1));
+    changes.notify('tasks', { userId: 'member-a' });
+    await vi.waitFor(() => expect(received).toHaveLength(2));
+    changes.notify('inbox', { userId: 'member-a' });
+
+    await vi.waitFor(() => expect(received.map((change) => [change.topic, change.version])).toEqual([['tasks', 1], ['tasks', 2], ['inbox', 1]]));
+    await expect(changes.state('member-a')).resolves.toEqual({ tasks: 2, inbox: 1 });
+    await expect(new ChangesController(changes).state({ id: 'member-b' } as never)).resolves.toEqual({ state: { tasks: 1 } });
+    await expect(new ChangesService(members as never, withoutRedis as never).state('member-a')).resolves.toBeNull();
+  });
+
+  it('sends the counters first and keeps the changes that arrive while it reads them', async () => {
+    let read!: (counters: Record<string, string>) => void;
+    const commands = { hIncrBy: () => commands, expire: () => commands, exec: () => Promise.resolve([7, 1]) };
+    const changes = new ChangesService(members as never, {
+      ...withoutRedis,
+      run: (operation: (client: object) => Promise<unknown>) =>
+        operation({ multi: () => commands, publish: () => Promise.resolve(0), hGetAll: () => new Promise<Record<string, string>>((resolve) => (read = resolve)) }),
+    } as never);
+    const received: unknown[] = [];
+    const following = changes.follow('member-a').subscribe((event) => received.push(event));
+
+    changes.notify('habits', { userId: 'member-a' });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(received).toEqual([]);
+    read({ habits: '6' });
+
+    await vi.waitFor(() => expect(received).toEqual([{ state: { habits: 6 } }, { topic: 'habits', version: 7 }]));
+    following.unsubscribe();
   });
 
   it('holds nudges made during a piece of work until it settles, sends each once, and still sends them when it fails', async () => {
@@ -132,9 +192,9 @@ describe('ChangesController', () => {
     await vi.advanceTimersByTimeAsync(15 * 60_000);
 
     const sent = await events;
-    expect(sent[0]).toEqual({ data: { topic: 'inbox' } });
-    expect(sent.slice(1)).toHaveLength(35);
-    expect(sent.slice(1).every((event) => event.comment === 'heartbeat')).toBe(true);
+    expect(sent.slice(0, 2)).toEqual([{ data: { state: null } }, { data: { topic: 'inbox' } }]);
+    expect(sent.slice(2)).toHaveLength(35);
+    expect(sent.slice(2).every((event) => event.comment === 'heartbeat')).toBe(true);
   });
 
   it('frees the stream place when the server ends a stream, not only when the client leaves', async () => {
@@ -213,6 +273,7 @@ describe('GET /me/changes', () => {
     const response = await fetch(`${base}/me/changes`, { headers: { 'x-user': userId }, signal: controller.signal });
     const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
     const received: Change[] = [];
+    const states: unknown[] = [];
     void (async () => {
       let buffer = '';
       for (;;) {
@@ -222,11 +283,14 @@ describe('GET /me/changes', () => {
         const events = buffer.split('\n\n');
         buffer = events.pop()!;
         for (const line of events.flatMap((event) => event.split('\n'))) {
-          if (line.startsWith('data: ')) received.push(JSON.parse(line.slice('data: '.length)) as Change);
+          if (!line.startsWith('data: ')) continue;
+          const data = JSON.parse(line.slice('data: '.length)) as Change | { state: unknown };
+          if ('state' in data) states.push(data);
+          else received.push(data);
         }
       }
     })();
-    return { response, received, close: () => controller.abort() };
+    return { response, received, states, close: () => controller.abort() };
   }
 
   it('streams a nudge to each member only after the change has been answered', async () => {
@@ -242,6 +306,7 @@ describe('GET /me/changes', () => {
 
     await vi.waitFor(() => expect(memberA.received).toEqual([{ spaceId: 'space-1', topic: 'tasks' }]));
     expect(outsider.received).toEqual([]);
+    expect(memberA.states).toEqual([{ state: null }]);
     memberA.close();
     outsider.close();
   });

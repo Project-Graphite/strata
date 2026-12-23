@@ -1,4 +1,4 @@
-import { Controller, HttpException, HttpStatus, MessageEvent, Sse, SseSignal } from '@nestjs/common';
+import { Controller, Get, HttpException, HttpStatus, MessageEvent, Sse, SseSignal } from '@nestjs/common';
 import { finalize, interval, map, merge, Observable, takeUntil, timer } from 'rxjs';
 import { AuthenticatedUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -14,6 +14,11 @@ export class ChangesController {
   private readonly openStreams = new Map<string, Set<AbortSignal>>();
 
   constructor(private readonly changes: ChangesService) {}
+
+  @Get('state')
+  async state(@CurrentUser() user: AuthenticatedUser) {
+    return { state: await this.changes.state(user.id) };
+  }
 
   @Sse()
   stream(@CurrentUser() user: AuthenticatedUser, @SseSignal() signal: AbortSignal): Observable<MessageEvent> {
@@ -31,7 +36,7 @@ export class ChangesController {
     };
     signal.addEventListener('abort', release, { once: true });
     return merge(
-      this.changes.of(user.id).pipe(map((change) => ({ data: change }))),
+      this.changes.follow(user.id).pipe(map((data) => ({ data }))),
       interval(heartbeatMs).pipe(map(() => ({ comment: 'heartbeat' }))),
     ).pipe(takeUntil(timer(streamLifetimeMs)), finalize(release));
   }

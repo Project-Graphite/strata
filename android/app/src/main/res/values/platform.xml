@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Add to Strata</string>
+    <string name="widget_label">Today</string>
+    <string name="widget_description">Your next event, today’s tasks and what is safe to spend</string>
+    <string name="widget_add">Add something</string>
+    <string name="widget_check">Complete</string>
+    <string name="shortcut_add">Add a task</string>
+    <string name="shortcut_spend">Add an expense</string>
+    <string name="shortcut_search">Search</string>
+</resources>

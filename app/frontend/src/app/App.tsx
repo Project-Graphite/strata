@@ -1,5 +1,5 @@
-import { lazy, useEffect, useEffectEvent, useRef } from 'react';
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, type Location } from 'react-router';
+import { lazy, useRef } from 'react';
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams, type Location } from 'react-router';
 import { FormPanelSkeleton, PageSkeleton, UiProvider, type UiLinkProps } from '../ui';
 import { enabledApps } from '../shared/navigation/apps';
 import { useAuth } from '../shared/session/auth';
@@ -7,7 +7,6 @@ import { Shell } from './shell/Shell';
 import { HomePage } from '../modules/dashboard/pages/HomePage';
 import { phoneTabBar } from '../shared/navigation/navigation';
 import { LoginPage } from '../modules/auth/pages/LoginPage';
-import { isNativeAndroid, moveCaptureEndpoint, StrataCapture } from '../shared/lib/native-capture';
 import { prefetchRoute, usePrefetchRoutes } from './route-data';
 
 const AdminPage = lazy(() => import('../modules/admin/pages/AdminPage').then((module) => ({ default: module.AdminPage })));
@@ -156,14 +155,6 @@ function RouterLink({ href, onFocus, onMouseEnter, onMouseLeave, onPointerDown, 
 export function App() {
   const { user } = useAuth();
   usePrefetchRoutes(user && phoneTabBar(null, enabledApps(user)).map((tab) => tab.href));
-  const navigate = useNavigate();
-  const openShare = useEffectEvent(() => navigate('/save'));
-  useEffect(() => {
-    if (!isNativeAndroid()) return;
-    void moveCaptureEndpoint();
-    const listening = StrataCapture.addListener('share', () => openShare());
-    return () => void listening.then((handle) => handle.remove());
-  }, []);
   return (
     <UiProvider link={RouterLink}>
       <Routes>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActionsMenu, AddButton, Banner, Button, ConfirmDialog, Copyable, Empty, FormDialog, Hint, IconButton, ListRow, LoadError, Placeholder, Skeleton, TextField, timeAgo } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
-import { connectGoogle, googleAllowed, type GoogleStatus } from '../../auth/google';
+import { connectGoogle, type GoogleStatus } from '../../auth/google';
 import { Page, Section } from '../../../shared/components/Page';
 import { required, useFormErrors } from '../../../shared/lib/validation';
 import { useAction } from '../../../shared/api/useAction';
@@ -166,7 +166,7 @@ function googleMeta(calendar: GoogleCalendarRow) {
 
 function GoogleCalendarsSection() {
   const auth = useAuth();
-  const status = useResource<GoogleStatus>(googleAllowed ? '/me/google' : null, true);
+  const status = useResource<GoogleStatus>('/me/google', true);
   const calendars = useResource<GoogleCalendars>(status.data?.account?.calendar ? '/me/google/calendars' : null, true);
   const action = useAction();
   const [stopping, setStopping] = useState<GoogleCalendarRow>();

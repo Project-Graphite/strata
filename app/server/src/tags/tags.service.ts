@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 import { AccessService } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
+import { ChangesService } from '../changes/changes.service';
 import { uniqueViolation } from '../prisma/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTagDto, UpdateTagDto } from './dto/tags.dto';
@@ -25,6 +26,7 @@ export class TagsService {
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
     private readonly activity: ActivityService,
+    private readonly changes: ChangesService,
   ) {}
 
   async list(userId: string, spaceId: string) {
@@ -49,6 +51,7 @@ export class TagsService {
 
   async createMine(userId: string, input: CreateTagDto) {
     const tag = await this.prisma.tag.create({ data: { ownerId: userId, name: input.name, color: input.color }, select: tagFields }).catch(nameTaken);
+    this.changes.notify('items', { userId });
     return presentTag(tag);
   }
 
@@ -69,6 +72,7 @@ export class TagsService {
           : []),
       ])
       .catch(nameTaken);
+    if (!spaceId) this.changes.notify('items', { userId });
     return presentTag(tag);
   }
 
@@ -81,6 +85,7 @@ export class TagsService {
         await this.activity.record(transaction, { spaceId, actorId: userId, verb: 'tag.deleted', data: { name: tag.name } });
       }
     });
+    if (!spaceId) this.changes.notify('items', { userId });
   }
 
   private async listed(where: Prisma.TagWhereInput) {

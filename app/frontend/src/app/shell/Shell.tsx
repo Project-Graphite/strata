@@ -2,7 +2,6 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useM
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AppShell, ButtonLink, ErrorState, IconButton, IconLink, PageSkeleton, PageTransition, Skeleton, SnackbarProvider, useCommandShortcut, useMediaQuery } from '../../ui';
 import { onOutage } from '../../shared/api/api';
-import { apiUrl } from '../../shared/lib/native-capture';
 import { watchChanges } from '../../shared/api/changes';
 import { hadSession, isAdmin, useAuth } from '../../shared/session/auth';
 import { InboxContext } from '../../modules/inbox/inbox';
@@ -166,7 +165,7 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
               ]
         }
       >
-        <OutageGate healthUrl={apiUrl('/health')} key={pageRoute ? 'page' : 'app'} subscribe={subscribeToOutage}>
+        <OutageGate healthUrl="/api/v1/health" key={pageRoute ? 'page' : 'app'} subscribe={subscribeToOutage}>
           {auth.restoreError ? (
             <ErrorState onRetry={() => window.location.reload()} title="Your session could not be restored">
               {auth.restoreError}

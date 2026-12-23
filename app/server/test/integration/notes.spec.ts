@@ -267,6 +267,9 @@ describe('Notes and real-time editing against Postgres', () => {
 
     const ids = (listed: { id: string }[]) => listed.map((shown) => shown.id);
     expect(ids((await owner.call('GET', '/me/notes?kind=quick')).body)).toEqual([note.id]);
+    await owner.call('PUT', `/notes/${note.id}/content`, { text: 'milk '.repeat(100) });
+    expect((await owner.call('GET', '/me/notes?kind=quick')).body[0].preview).toBe('milk '.repeat(100).trim().slice(0, 200));
+    expect((await owner.call('GET', '/me/notes?kind=note')).body[0]).not.toHaveProperty('preview');
     expect(ids((await owner.call('GET', '/me/notes?kind=note')).body)).toEqual([page.id]);
     expect(ids((await owner.call('GET', `/spaces/${space.id}/notes`)).body)).toEqual([page.id]);
     expect(ids((await owner.call('GET', '/me/pages')).body.recent)).toEqual([page.id]);

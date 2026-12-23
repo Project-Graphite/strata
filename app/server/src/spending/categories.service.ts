@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Merchant, Prisma } from '@prisma/client';
+import { ChangesService } from '../changes/changes.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMerchantRuleDto, SaveCategoriesDto, UpdateMerchantRuleDto } from './dto/categories.dto';
 
@@ -34,7 +35,10 @@ const presentRule = (merchant: Merchant) => ({ id: merchant.id, match: merchant.
 
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly changes: ChangesService,
+  ) {}
 
   async categories(userId: string, client: Client = this.prisma) {
     const rows = await client.spendingCategory.findMany({ where: { userId }, orderBy: { position: 'asc' }, select: { name: true, colour: true, icon: true, kind: true } });
@@ -83,6 +87,7 @@ export class CategoriesService {
         }),
       });
     });
+    this.changes.notify('spending', { userId });
     return this.categories(userId);
   }
 
@@ -95,23 +100,26 @@ export class CategoriesService {
     await this.assertCategory(userId, input.category);
     const data = { name: input.rename ?? input.match, category: input.category ?? null, ignore: input.ignore ?? false };
     const known = await this.prisma.merchant.findFirst({ where: { userId, aliases: { has: input.match } }, select: { id: true } });
-    return presentRule(
-      known
-        ? await this.prisma.merchant.update({ where: { id: known.id }, data })
-        : await this.prisma.merchant.create({ data: { userId, aliases: [input.match], ...data } }),
-    );
+    const saved = known
+      ? await this.prisma.merchant.update({ where: { id: known.id }, data })
+      : await this.prisma.merchant.create({ data: { userId, aliases: [input.match], ...data } });
+    this.changes.notify('spending', { userId });
+    return presentRule(saved);
   }
 
   async updateRule(userId: string, id: string, input: UpdateMerchantRuleDto) {
     const merchant = await this.ownRule(userId, id);
     await this.assertCategory(userId, input.category);
     const name = input.rename === undefined ? undefined : (input.rename ?? merchant.aliases[0] ?? merchant.name);
-    return presentRule(await this.prisma.merchant.update({ where: { id }, data: { name, category: input.category, ignore: input.ignore } }));
+    const saved = await this.prisma.merchant.update({ where: { id }, data: { name, category: input.category, ignore: input.ignore } });
+    this.changes.notify('spending', { userId });
+    return presentRule(saved);
   }
 
   async removeRule(userId: string, id: string) {
     await this.ownRule(userId, id);
     await this.prisma.merchant.delete({ where: { id } });
+    this.changes.notify('spending', { userId });
   }
 
   private async ownRule(userId: string, id: string) {

@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { ChangesService } from '../changes/changes.service';
 import { SecretBox } from '../crypto/secret-box.service';
 import { MaintenanceScheduler } from '../jobs/maintenance.scheduler';
 import { PrismaService } from '../prisma/prisma.service';
@@ -51,6 +52,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly box: SecretBox,
     private readonly maintenance: MaintenanceScheduler,
+    private readonly changes: ChangesService,
   ) {}
 
   onModuleInit() {
@@ -84,6 +86,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
       },
       select: subscriptionFields,
     });
+    this.changes.notify('items', { userId });
     return present(created);
   }
 
@@ -120,6 +123,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
   async remove(userId: string, id: string) {
     await this.own(userId, id);
     await this.prisma.calendarSubscription.deleteMany({ where: { id } });
+    this.changes.notify('items', { userId });
   }
 
   async refreshMine(userId: string, now: Date) {
@@ -148,7 +152,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
   }
 
   private async refresh(id: string, now: Date) {
-    const subscription = await this.prisma.calendarSubscription.findUnique({ where: { id }, select: { urlSealed: true } });
+    const subscription = await this.prisma.calendarSubscription.findUnique({ where: { id }, select: { urlSealed: true, userId: true } });
     if (!subscription) return;
     try {
       const { events } = await this.read(this.box.open(subscription.urlSealed), now);
@@ -161,6 +165,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
       this.logger.warn(`Calendar ${id} could not be refreshed: ${error instanceof Error ? error.message : String(error)}`);
       await this.prisma.calendarSubscription.update({ where: { id }, data: { lastFetchedAt: now, lastError: readProblem(error) } });
     }
+    this.changes.notify('items', { userId: subscription.userId });
   }
 
   private async read(url: string, now: Date) {

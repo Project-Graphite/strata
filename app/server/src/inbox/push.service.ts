@@ -114,8 +114,8 @@ export class PushService implements OnModuleInit {
         try {
           await webpush.sendNotification(
             { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
-            JSON.stringify({ title: entry.title, link: entry.link ?? '/inbox' }),
-            { vapidDetails: vapid, TTL: 24 * 60 * 60, timeout: 10_000 },
+            JSON.stringify({ kind: entry.kind, title: entry.title, link: entry.link ?? '/inbox' }),
+            { vapidDetails: vapid, TTL: 24 * 60 * 60, urgency: 'high', timeout: 10_000 },
           );
           await this.prisma.pushSubscription.update({ where: { id: device.id }, data: { lastUsedAt: new Date() } });
         } catch (error) {
