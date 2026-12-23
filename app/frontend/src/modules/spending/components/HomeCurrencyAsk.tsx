@@ -10,7 +10,7 @@ export function HomeCurrencyAsk({ onSaved }: { onSaved: () => void }) {
   const saving = useAction();
   const me = useResource<{ homeCurrency: string | null }>('/me', true);
   const unset = me.data?.homeCurrency === null;
-  const history = useResource<{ count: number }>(unset ? '/me/transactions?limit=1' : null, true);
+  const history = useResource<{ count: number }>(unset ? '/me/expenses?limit=1' : null, true);
   const subscriptions = useResource<{ totals: unknown[] }>(unset ? '/subscriptions/summary' : null, true);
   const worth = useResource<{ assets: unknown[]; installmentsMinor: number }>(unset ? '/me/net-worth' : null, true);
   const currencies = useResource<{ currencies: string[] }>(unset ? '/exchange-rates' : null, true);
