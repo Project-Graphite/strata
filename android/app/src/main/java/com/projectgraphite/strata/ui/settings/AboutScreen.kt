@@ -64,7 +64,7 @@ private val credits = listOf(
 
 private fun megabytes(bytes: Long) = "%.1f MB".format(bytes / 1_048_576.0)
 
-private fun headline(state: UpdateState): String = when (state) {
+fun headline(state: UpdateState): String = when (state) {
     UpdateState.Idle, UpdateState.UpToDate -> "Strata is up to date"
     UpdateState.Checking -> "Looking for updates…"
     is UpdateState.Available -> "Strata ${state.release.version} is out"
@@ -132,7 +132,7 @@ fun AboutScreen() {
 }
 
 @Composable
-private fun UpdatePanel(modifier: Modifier) = Panel(modifier) {
+fun UpdatePanel(modifier: Modifier = Modifier) = Panel(modifier) {
     val context = LocalContext.current
     val state by core.updates.state.collectAsStateWithLifecycle()
     val changed by core.updates.whatChanged.collectAsStateWithLifecycle()

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.projectgraphite.strata.R
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.Api
@@ -57,6 +58,9 @@ import com.projectgraphite.strata.ui.design.TextAction
 import com.projectgraphite.strata.ui.design.Tone
 import com.projectgraphite.strata.ui.design.Type
 import com.projectgraphite.strata.ui.design.Words
+import com.projectgraphite.strata.ui.settings.UpdatePanel
+import com.projectgraphite.strata.ui.settings.headline
+import com.projectgraphite.strata.updates.UpdateState
 import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -74,6 +78,8 @@ fun SignIn(arrived: MutableState<Intent?>) {
     var google by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf(core.settings.server) }
     var editing by remember { mutableStateOf(false) }
+    val update by core.updates.state.collectAsStateWithLifecycle()
+    var updating by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -116,6 +122,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
         )
     }
 
+    LaunchedEffect(Unit) { if (core.updates.state.value == UpdateState.Idle) core.updates.check() }
     LaunchedEffect(server) {
         google = server == DEFAULT_SERVER && runCatching { "true" in core.api.public("GET", "/auth/google").body }.getOrDefault(false)
     }
@@ -129,6 +136,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
 
     Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (update.release != null) QuietButton(headline(update), { updating = true }, Modifier.fillMaxWidth())
             Image(painterResource(R.drawable.ic_stat_strata), null, Modifier.size(40.dp))
             Words(if (challenge != null) "Two-step sign-in" else if (linking != null) "Link Google" else "Sign in to Strata", Type.title, Modifier.padding(bottom = 4.dp))
             if (challenge != null) {
@@ -181,6 +189,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
         }
     }
     if (editing) ServerSheet(server, { editing = false }) { server = it }
+    if (updating) Sheet({ updating = false }) { UpdatePanel() }
 }
 
 @Composable
