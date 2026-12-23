@@ -32,7 +32,7 @@ Run these from `app/` unless a directory is stated.
 | `npm run dev` | Start the server in watch mode (`nest start --watch`). |
 | `npm run lint` | Run `oxlint` over `server/src`, `server/test` and `frontend/src`. |
 | `npm test` | Run the server unit specs (`vitest run`). |
-| `npm run test:integration --workspace server` | Run the integration specs. Needs `DATABASE_URL` pointing at a migrated PostgreSQL database. |
+| `npm run test:integration --workspace server` | Run the integration specs. Needs `DATABASE_URL` pointing at a migrated PostgreSQL database, and Redis at `REDIS_URL`. |
 | `npm run build` | Build the frontend, then the server. |
 | `npm run prisma:generate` | Generate the Prisma client. |
 | `npm run prisma:migrate:dev` | Create and apply a migration after a change to `schema.prisma`. |
@@ -48,7 +48,7 @@ Run these from `app/` unless a directory is stated.
 ## Tests
 
 - Server unit specs live in `app/server/test` and run with Vitest.
-- Integration specs live in `app/server/test/integration` and need a database.
+- Integration specs live in `app/server/test/integration` and need a database and Redis.
 - Frontend specs live in `app/server/test/frontend` and run with the same `npm test` command. The frontend package has no test script of its own. Its other checks are the TypeScript build, the bundle budget and the `Quality` workflow (Lighthouse and axe).
 
 ## CI checks
@@ -56,7 +56,7 @@ Run these from `app/` unless a directory is stated.
 | Workflow | Job | What it checks |
 | :--- | :--- | :--- |
 | `PR` | `Checks` | The organisation's reusable checks for the detected services. |
-| `PR` | `Integration` | Applies migrations to PostgreSQL 18, checks that `schema.prisma` matches the migrations (`prisma migrate diff --exit-code`), runs the integration specs and verifies that a backup restores. |
+| `PR` | `Integration` | Applies migrations to PostgreSQL 18, checks that `schema.prisma` matches the migrations (`prisma migrate diff --exit-code`), runs the integration specs with Redis and verifies that a backup restores. |
 | `PR` | `Bundle budget` | Builds the frontend and runs `check:bundle`. |
 | `PR` | `Android APK` | When `android/` changes, runs the unit tests and lint and builds the release APK. |
 | `PR` | `Images` | Builds the `server` image target. |
