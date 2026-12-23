@@ -90,9 +90,8 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
           waiting for a connection stay in encrypted storage on the phone.
         </p>
         <p className="m-0 text-muted">
-          The app from Strata’s GitHub releases can also read past texts from your listed senders,
-          up to 90 days back, but only after you allow SMS access and ask it to. The Google Play
-          edition never asks for SMS access.
+          The app can also read past texts from your listed senders, up to 90 days back, but only
+          after you allow SMS access and ask it to.
         </p>
         <p className="m-0 text-muted">
           Connecting a phone needs your password, and a two-step code if you use one. The phone gets

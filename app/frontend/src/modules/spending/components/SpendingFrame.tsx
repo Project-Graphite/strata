@@ -1,11 +1,9 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { ActionsMenu, AddButton, Banner, Button, DatePicker, Empty, FormDialog, Hint, Icon } from '../../../ui';
+import { ActionsMenu, AddButton, Button, DatePicker, Empty, FormDialog, Hint, Icon } from '../../../ui';
 import { readBlob } from '../../../shared/api/api';
 import { useAuth } from '../../../shared/session/auth';
 import { saveBlob } from '../../files/files';
-import { phoneCaptureAttention, useNativeCaptureStatus } from '../../../shared/lib/native-capture';
 import { spendingHref, useCategories, type MoneyAccount, type SpendingCategory, type SpendingTab } from '../spending';
-import { formatMoment } from '../../../shared/lib/time';
 import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { useSectionTabs } from '../../../shared/navigation/navigation';
@@ -53,9 +51,6 @@ export function SpendingFrame({
   const loadedAccounts = useResource<MoneyAccount[]>((dialog === 'new' || dialog === 'import' || dialog === 'phone' || dialog === 'rules') && !accounts ? '/me/accounts' : null, true);
   const loadedCategories = useCategories(dialog === 'categories' && !categories);
   const editedCategories = categories ?? loadedCategories.data;
-  const nativeCapture = useNativeCaptureStatus();
-  const phone = nativeCapture.status;
-  const attention = phone ? phoneCaptureAttention(phone) : null;
 
   return (
     <Page
@@ -92,19 +87,6 @@ export function SpendingFrame({
       title="Spending"
       toolbar={toolbar}
     >
-      {phone && attention && (
-        <Banner
-          action={<Button label={attention === 'paused' ? 'Choose senders' : attention === 'renew' ? 'Renew' : 'Reconnect'} onClick={() => setDialog('phone')} />}
-          title={attention === 'paused' ? 'Phone capture is paused' : attention === 'renew' ? 'Renew your phone connection' : 'Reconnect your phone'}
-          tone="warning"
-        >
-          {attention === 'paused'
-            ? 'Choose which SMS senders and finance apps this phone reads. Until then nothing is sent.'
-            : attention === 'renew'
-              ? `The connection ends ${formatMoment(phone.tokenExpiresAt)}. Renewing keeps bank messages coming in.`
-              : `Strata stopped accepting messages from this phone. ${phone.queuedCount} waiting will be sent once you reconnect.`}
-        </Banner>
-      )}
       {empty && (
         <Empty action={<Button icon="plus" label="New transaction" onClick={() => setDialog('new')} primary />} icon="wallet" title={empty.title} variant="page">
           {empty.hint}
@@ -123,7 +105,7 @@ export function SpendingFrame({
         {dialog === 'import' && <ExpenseImport accounts={accounts ?? loadedAccounts.data ?? []} currency={currency} onAdded={() => onChanged?.()} onClose={() => setDialog(undefined)} />}
         {dialog === 'export' && <ExportDialog onClose={() => setDialog(undefined)} />}
         {dialog === 'phone' && (
-          <PhoneSetup accounts={accounts ?? loadedAccounts.data ?? []} onChanged={onChanged} onClose={() => { setDialog(undefined); nativeCapture.refresh(); }} />
+          <PhoneSetup accounts={accounts ?? loadedAccounts.data ?? []} onClose={() => setDialog(undefined)} />
         )}
         {editedCategories && dialog === 'categories' && (
           <CategoriesEditor categories={editedCategories} onClose={() => setDialog(undefined)} onSaved={() => onChanged?.()} />

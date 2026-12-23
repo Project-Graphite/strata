@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Empty, FormDialog, Icon, IconButton, LoadError, Placeholder, TextField } from '../../../ui';
 import { readBlob } from '../../../shared/api/api';
 import { useAuth } from '../../../shared/session/auth';
-import { connectGoogle, googleAllowed, pickDriveFiles, type GoogleStatus } from '../../auth/google';
+import { connectGoogle, pickDriveFiles, type GoogleStatus } from '../../auth/google';
 import { saveBlob, uploadFiles, type DriveEntry, type DriveListing } from '../files';
 import { FileBrowser, type BrowserSort } from '../components/FileBrowser';
 import { FileButton } from '../../../shared/components/FileButton';
@@ -109,7 +109,7 @@ export function DrivePage() {
   const [dialog, setDialog] = useState<{ kind: 'folder' } | { kind: 'rename' | 'share'; entry: DriveEntry } | { kind: 'move'; entries: DriveEntry[] }>();
   const [over, setOver] = useState<string | null>();
   const picker = useRef<HTMLInputElement>(null);
-  const google = useResource<GoogleStatus>(googleAllowed ? '/me/google' : null, true);
+  const google = useResource<GoogleStatus>('/me/google', true);
   const spaceFolders = new Set(listing.data?.spaces?.map((space) => space.id));
   const entries: (DriveEntry & { detail?: string })[] = [
     ...(listing.data?.entries ?? []),

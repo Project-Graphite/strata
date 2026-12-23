@@ -1,5 +1,4 @@
 import type { TagColor } from '../../ui';
-import { serverOrigin } from '../../shared/lib/native-capture';
 import { formatMoment } from '../../shared/lib/time';
 
 export interface Note {
@@ -146,7 +145,7 @@ export function onPagesChanged(listener: () => void) {
 }
 
 export function realtimeUrl() {
-  return `${serverOrigin().replace(/^http/, 'ws')}/api/v1/realtime`;
+  return `${window.location.origin.replace(/^http/, 'ws')}/api/v1/realtime`;
 }
 
 export const builtInTemplates = [

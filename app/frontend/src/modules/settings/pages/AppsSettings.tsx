@@ -5,7 +5,7 @@ import { useAuth } from '../../../shared/session/auth';
 import { Section } from '../../../shared/components/Page';
 import { appCatalogue, orderedApps, type AppEntry } from '../../../shared/navigation/apps';
 import { phoneTabCount } from '../../../shared/navigation/navigation';
-import { androidReleasesPageUrl, isNativeAndroid } from '../../../shared/lib/native-capture';
+import { androidReleasesPageUrl } from '../../../shared/lib/android-app';
 import { useReorder } from '../reorder';
 import { useAction } from '../../../shared/api/useAction';
 
@@ -86,22 +86,20 @@ export function AppsSettings() {
         </ol>
         {reorder.status}
       </Section>
-      {!isNativeAndroid() && (
-        <Section title="On your phone">
-          <ul className="panel-rows">
-            <ListRow
-              lead={<Icon name="download" size={18} />}
-              meta="Installs like an app and records bank texts and payment notifications in Spending."
-              title="Strata for Android"
-              trail={
-                <TextLink external href={androidReleasesPageUrl}>
-                  Download
-                </TextLink>
-              }
-            />
-          </ul>
-        </Section>
-      )}
+      <Section title="On your phone">
+        <ul className="panel-rows">
+          <ListRow
+            lead={<Icon name="download" size={18} />}
+            meta="Installs like an app and records bank texts and payment notifications in Spending."
+            title="Strata for Android"
+            trail={
+              <TextLink external href={androidReleasesPageUrl}>
+                Download
+              </TextLink>
+            }
+          />
+        </ul>
+      </Section>
     </>
   );
 }

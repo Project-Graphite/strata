@@ -4,7 +4,10 @@ export interface Change {
   spaceId?: string;
   itemId?: string;
   topic: Topic;
+  version?: number;
 }
+
+type Counters = Partial<Record<Topic, number>>;
 
 type AuthenticatedRequest = (path: string, init: RequestInit, read: (response: Response) => Promise<unknown>) => Promise<unknown>;
 
@@ -27,7 +30,7 @@ export function announceChange() {
   otherTabs?.postMessage('changed');
 }
 
-async function readChanges(response: Response) {
+async function readChanges(response: Response, receive: (event: Change | { state: Counters | null }) => void) {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
   for (;;) {
@@ -42,7 +45,7 @@ async function readChanges(response: Response) {
         .filter((line) => line.startsWith('data: '))
         .map((line) => line.slice('data: '.length))
         .join('\n');
-      if (data) emit(JSON.parse(data) as Change);
+      if (data) receive(JSON.parse(data) as Change | { state: Counters | null });
     }
   }
 }
@@ -54,6 +57,23 @@ export function watchChanges(request: AuthenticatedRequest) {
   let connection: AbortController | undefined;
   let retry: number | undefined;
   let failures = 0;
+  let seen: Counters | null | undefined;
+
+  function receive(event: Change | { state: Counters | null }) {
+    if (!('state' in event)) {
+      if (seen && event.version !== undefined) seen[event.topic] = event.version;
+      emit(event);
+      return;
+    }
+    const before = seen;
+    seen = event.state;
+    if (before === undefined) return;
+    if (!before || !seen) {
+      emit();
+      return;
+    }
+    for (const topic of Object.keys({ ...before, ...seen }) as Topic[]) if (before[topic] !== seen[topic]) emit({ topic });
+  }
 
   function connect() {
     pause();
@@ -61,7 +81,7 @@ export function watchChanges(request: AuthenticatedRequest) {
     connection = controller;
     void request('/me/changes', { signal: controller.signal, headers: { Accept: 'text/event-stream' } }, (response) => {
       failures = 0;
-      return readChanges(response);
+      return readChanges(response, receive);
     })
       .catch(() => {
         failures += 1;

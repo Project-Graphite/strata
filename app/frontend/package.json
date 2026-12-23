@@ -10,14 +10,10 @@
     "check:bundle": "node scripts/check-bundle.mjs",
     "shots": "node scripts/shots.mjs",
     "audit:ui": "node scripts/audit-ui.mjs",
-    "lighthouse": "lhci autorun",
-    "cap:sync": "cap sync android",
-    "cap:open": "cap open android",
-    "android:build": "cap sync android"
+    "lighthouse": "lhci autorun"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@capacitor/cli": "^8.5.3",
     "@lhci/cli": "0.15.1",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "26.6.4",
@@ -32,8 +28,6 @@
     "vite": "8.3.5"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.3",
-    "@capacitor/core": "^8.5.3",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",

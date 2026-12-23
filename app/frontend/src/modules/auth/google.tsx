@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { BaseButton } from '../../ui';
 import { apiRequest } from '../../shared/api/api';
 
@@ -20,12 +19,9 @@ export const googleConnectedMessages: Record<GooglePurpose, string> = {
   drive: 'Google Drive is connected. Choose the files to import.',
 };
 
-export const googleAllowed = !Capacitor.isNativePlatform();
-
 export function useGoogleSignIn() {
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
-    if (!googleAllowed) return;
     let current = true;
     apiRequest<{ enabled: boolean }>('/auth/google').then(
       (config) => current && setEnabled(config.enabled),
