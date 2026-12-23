@@ -20,6 +20,7 @@ import {
   type InstallmentPlan,
   type MoneyAccount,
   type SeenCard,
+  useHomeCurrency,
 } from '../spending';
 import { money, toMinor } from '../subscriptions';
 import { formatDate, formatMoment } from '../../../shared/lib/time';
@@ -51,12 +52,13 @@ type Dialog =
 
 export function SpendingAccountsPage() {
   const auth = useAuth();
+  const homeCurrency = useHomeCurrency();
   const action = useAction();
   const accounts = useResource<MoneyAccount[]>(`/me/accounts`, true, spendingLive);
   const installments = useResource<InstallmentPlan[]>(`/me/installments`, true, spendingLive);
   const seen = useResource<SeenCard[]>(`/me/cards/seen`, true, spendingLive);
   const [dialog, setDialog] = useState<Dialog>();
-  const currency = accounts.data?.[0]?.currency ?? 'EGP';
+  const currency = accounts.data?.[0]?.currency ?? homeCurrency ?? 'EGP';
   const saved = accounts.data?.flatMap((account) => account.cards.map((card) => ({ card, owner: account }))) ?? [];
   const [accountRows, cardRows, planRows] = useRememberedShape(
     'spending-accounts',

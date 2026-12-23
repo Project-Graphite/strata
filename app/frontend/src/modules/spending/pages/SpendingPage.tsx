@@ -33,6 +33,7 @@ import { MissingRates } from '../components/Stats';
 import { MonthStartField } from '../components/MonthStartField';
 
 const CurrencyField = lazy(() => import('../../../shared/components/CurrencyField').then((module) => ({ default: module.CurrencyField })));
+const HomeCurrencyAsk = lazy(() => import('../components/HomeCurrencyAsk').then((module) => ({ default: module.HomeCurrencyAsk })));
 const ExpenseEditor = lazy(() => import('../components/ExpenseEditor').then((module) => ({ default: module.ExpenseEditor })));
 
 const recentCount = 5;
@@ -150,6 +151,11 @@ export function SpendingPage({ tab }: { tab: 'overview' | 'budgets' }) {
         />
       }
     >
+      {accounts.data?.length === 0 && shown?.plan.budgetMinor === null && shown.budgets.length === 0 && (
+        <Suspense fallback={null}>
+          <HomeCurrencyAsk onSaved={reload} />
+        </Suspense>
+      )}
       {summary.error ? (
         <LoadError error={summary.error} onRetry={summary.reload} />
       ) : !shown || (tab === 'overview' && !accounts.data && !accounts.error) ? (

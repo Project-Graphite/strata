@@ -4,6 +4,7 @@ import { dayKey } from '../../agenda/agenda';
 import { useAuth } from '../../../shared/session/auth';
 import { catalogue, knownService } from '../catalogue';
 import { billingCycles, categories, categoryLabel, fromMinor, toMinor, type Subscription } from '../subscriptions';
+import { useHomeCurrency } from '../spending';
 import { useAction } from '../../../shared/api/useAction';
 import { atMost, httpsLink, moneyAmount, notCardNumber, required, useFormErrors } from '../../../shared/lib/validation';
 import { CurrencyField } from '../../../shared/components/CurrencyField';
@@ -20,6 +21,7 @@ export function SubscriptionEditor({
   const auth = useAuth();
   const saving = useAction();
   const form = useFormErrors();
+  const homeCurrency = useHomeCurrency();
   const [category, setCategory] = useState(subscription?.category ?? 'other');
   const [cancelUrl, setCancelUrl] = useState(subscription?.cancelUrl ?? '');
   const customCycle = subscription && !billingCycles.some(([value]) => value === subscription.repeatRule);
@@ -101,7 +103,7 @@ export function SubscriptionEditor({
           label="Price"
           {...form.field('amount')}
         />
-        <CurrencyField defaultValue={subscription?.currency ?? 'EGP'} name="currency" />
+        <CurrencyField defaultValue={subscription?.currency ?? homeCurrency ?? 'EGP'} name="currency" />
         <Select
           defaultValue={subscription?.repeatRule ?? 'FREQ=MONTHLY'}
           label="Billed"
