@@ -8,6 +8,7 @@ The reference documents the Strata HTTP API, its authentication, scopes, rate li
 - [Spaces and items](api-spaces-items.md): spaces, invitations, items, tags, share links, watchers, activity, search and tidy.
 - [Tasks, agenda and pages](api-tasks-agenda-pages.md): tasks, events, calendars, pages, comments, habits, journal, goals, bookmarks, people and recipes.
 - [Spending and subscriptions](api-spending.md): accounts, expenses, budgets, captures, savings goals, net worth and subscriptions.
+- [Stable API for companion apps](api-stable.md): the routes that Lattice and Slate rely on, and how changes to them are announced.
 - [Files, integrations and operations](api-files-operations.md): files, drive, avatars, Google, live updates, health and metrics.
 - [Data model](data-model.md): the entities stored in PostgreSQL.
 
