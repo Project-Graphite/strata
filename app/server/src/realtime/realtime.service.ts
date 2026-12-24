@@ -71,6 +71,7 @@ function sessionKey({ userId, signedInAt }: { userId: string; signedInAt?: Date 
 }
 
 function rejectUpgrade(socket: Duplex, status: number, reason: string) {
+  socket.on('error', () => socket.destroy());
   socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
 }
 
@@ -577,8 +578,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
   }
 
   private upgrade(request: IncomingMessage, socket: Duplex, head: Buffer) {
-    const url = new URL(request.url ?? '/', 'http://localhost');
-    if (url.pathname !== realtimePath) {
+    if (request.url?.split('?')[0] !== realtimePath) {
       rejectUpgrade(socket, 404, 'Not Found');
       return;
     }
@@ -595,7 +595,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
       for (const [key, value] of Object.entries(request.headers)) {
         if (typeof value === 'string') headers.set(key, value);
       }
-      const connection = this.hocuspocus.handleConnection(websocket, new Request(new URL(request.url ?? '/', 'http://localhost'), { headers }));
+      const connection = this.hocuspocus.handleConnection(websocket, new Request(new URL(request.url!, 'http://localhost'), { headers }));
       websocket.on('message', (data: Buffer) => connection.handleMessage(new Uint8Array(data)));
       websocket.on('close', (code: number, reason: Buffer) => connection.handleClose({ code, reason: reason.toString() }));
       websocket.on('error', (error) => this.logger.warn(`Realtime socket error: ${error.message}`));

@@ -1,7 +1,10 @@
 import { ConfigService } from '@nestjs/config';
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from '@hocuspocus/provider';
 import { ItemKind, ShareAccess, SpaceRole } from '@prisma/client';
+import { once } from 'node:events';
 import { createServer, type Server } from 'node:http';
+import { connect } from 'node:net';
+import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
 import * as Y from 'yjs';
@@ -505,6 +508,20 @@ describe('live shared documents', () => {
     const editor = await open('member', 'board', offline);
     await vi.waitFor(() => expect(realtime.hocuspocus.documents.get('board')!.getMap('board').size).toBe(1_400), { timeout: 5_000 });
     expect(editor.closed).toEqual([]);
+  });
+
+  it.each(['//', '//user:pass@host/api/v1/realtime'])('refuses a connection to %s and keeps running', async (target) => {
+    const client = connect((server.address() as { port: number }).port, '127.0.0.1');
+    client.write(`GET ${target} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nOrigin: http://localhost:4104\r\n\r\n`);
+    const [answer] = await once(client, 'data') as [Buffer];
+    expect(answer.toString()).toMatch(/^HTTP\/1\.1 404 /);
+    await expect(open('member')).resolves.toBeDefined();
+  });
+
+  it('keeps running when a refused connection breaks off', () => {
+    const socket = new PassThrough();
+    server.emit('upgrade', { url: '/elsewhere', headers: {} }, socket, Buffer.alloc(0));
+    expect(() => socket.emit('error', new Error('read ECONNRESET'))).not.toThrow();
   });
 
   it('rechecks every open connection with one query per kind of access', async () => {
