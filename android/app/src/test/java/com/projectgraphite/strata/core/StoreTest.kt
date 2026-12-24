@@ -21,9 +21,9 @@ import org.junit.Test
 @Serializable
 private data class Item(val id: String, val title: String = "")
 
-private class Sent(val method: String, val path: String, val body: String?, val etag: String?, val key: String?)
+class Sent(val method: String, val path: String, val body: String?, val etag: String?, val key: String?)
 
-private class FakeServer : Transport {
+class FakeServer : Transport {
     val sent = mutableListOf<Sent>()
     var answer: suspend (Sent) -> Reply = { Reply(200, "[]", "e1") }
 
@@ -33,7 +33,7 @@ private class FakeServer : Transport {
     }
 }
 
-private class FakeStorage : Storage {
+class FakeStorage : Storage {
     val bodies = mutableMapOf<String, StoredBody>()
     val tagged = mutableMapOf<String, Set<String>>()
     val queue = mutableListOf<Operation>()

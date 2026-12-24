@@ -91,14 +91,14 @@ fun MoneyScreen() {
                         Line("${captures.size} bank message${if (captures.size == 1) "" else "s"} to confirm", leading = { Badge(Icons.message, Tone.warn) }, trailing = { Glyph(Icons.chevron, tint = Tone.faint, size = 18.dp) }) { navigator.open(Route.Captures) }
                     }
                 }
-                if (month == null) item("places") { Places(accounts?.filter { it.archivedAt == null && it.currency == data.currency }?.sumOf { it.balanceMinor }?.takeIf { accounts.isNotEmpty() }, data.currency) }
+                if (month == null) item("places") { Places() }
                 val spent = data.categories.filter { it.spentMinor > 0 || it.budgetMinor != null }.sortedByDescending(CategorySpend::spentMinor)
                 if (spent.isNotEmpty()) {
                     item("categories") { Heading("Where it went", action = "Budgets") { navigator.open(Route.Budgets) } }
                     val top = spent.maxOf(CategorySpend::spentMinor).coerceAtLeast(1)
                     panelItems(spent, CategorySpend::category) { category ->
                         val known = categories.find { it.name == category.category }
-                        val budget = category.budgetMinor?.plus(category.carriedMinor)
+                        val budget = data.limit(category.budgetMinor)
                         BudgetLine(
                             category.category.sentence(),
                             categoryIcon(known),
@@ -131,7 +131,7 @@ private fun LazyListScope.recent(expenses: List<Expense>, categories: List<Categ
 
 @Composable
 private fun Summary(month: SpendingMonth, current: Boolean, onBudget: () -> Unit) = Panel(onClick = onBudget) {
-    val budget = month.budgetMinor?.plus(month.carriedMinor)
+    val budget = month.limit()
     val safe = month.safeDailyMinor.takeIf { current }
     Words(if (safe != null) "Safe to spend a day" else "Spent", Type.small)
     MoneyText(safe ?: month.spentMinor, month.currency, Type.display, Modifier.padding(top = 2.dp), color = if ((safe ?: 0) < 0) Tone.danger else Tone.ink)
@@ -152,9 +152,14 @@ private fun Summary(month: SpendingMonth, current: Boolean, onBudget: () -> Unit
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Fact("Spent", month.spentMinor, month.currency)
         Fact("Received", month.receivedMinor, month.currency, Tone.live)
-        if (month.committedMinor > 0) Fact("Still to pay", month.committedMinor, month.currency)
+        if (month.upcomingMinor > 0) Fact("Still to pay", month.upcomingMinor, month.currency)
     }
-    if (month.missing.isNotEmpty()) Words("No exchange rate for ${month.missing.joinToString()}, so those are left out.", Type.small, Modifier.padding(top = 12.dp), color = Tone.warn)
+    MissingRates(month.missing)
+}
+
+@Composable
+fun MissingRates(currencies: List<String>) {
+    if (currencies.isNotEmpty()) Words("No exchange rate for ${currencies.joinToString()}, so those are left out.", Type.small, Modifier.padding(top = 12.dp), color = Tone.warn)
 }
 
 @Composable
@@ -164,15 +169,13 @@ fun Fact(label: String, minor: Long, currency: String, color: Color = Tone.ink) 
 }
 
 @Composable
-private fun Places(balance: Long?, currency: String) = Column(Modifier.padding(horizontal = Gutter).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Places() = Column(Modifier.padding(horizontal = Gutter).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val navigator = LocalNavigator.current
+    val worth = data(Resources.netWorth)
+    Place("Accounts", worth?.let { "${Money.short(it.totalMinor, it.currency)} net worth" }, Icons.card, Modifier.fillMaxWidth()) { navigator.open(Route.Accounts) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Place("Accounts", balance?.let { Money.short(it, currency) }, Icons.card, Modifier.weight(1f)) { navigator.open(Route.Accounts) }
         Place("Recurring", data(Resources.subscriptionSummary)?.home?.let { "${Money.short(it.monthlyMinor, it.currency)} a month" }, Icons.repeat, Modifier.weight(1f)) { navigator.open(Route.Recurring) }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Place("Net worth", data(Resources.netWorth)?.let { Money.short(it.totalMinor, it.currency) }, Icons.chart, Modifier.weight(1f)) { navigator.open(Route.Wealth) }
-        Place("Insights", "Six months", Icons.sparkle, Modifier.weight(1f)) { navigator.open(Route.Insights) }
+        Place("Insights", "Six months", Icons.chart, Modifier.weight(1f)) { navigator.open(Route.Insights) }
     }
 }
 

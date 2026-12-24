@@ -3,6 +3,7 @@ package com.projectgraphite.strata.ui.money
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,16 +19,14 @@ import com.projectgraphite.strata.core.Days
 import com.projectgraphite.strata.core.Money
 import com.projectgraphite.strata.core.localId
 import com.projectgraphite.strata.model.Asset
-import com.projectgraphite.strata.model.Resources
+import com.projectgraphite.strata.model.NetWorth
 import com.projectgraphite.strata.model.SavingsGoal
 import com.projectgraphite.strata.model.addTo
 import com.projectgraphite.strata.model.assetKinds
 import com.projectgraphite.strata.model.delete
 import com.projectgraphite.strata.model.saveAsset
 import com.projectgraphite.strata.model.saveSavings
-import com.projectgraphite.strata.ui.Detail
 import com.projectgraphite.strata.ui.MoneyText
-import com.projectgraphite.strata.ui.data
 import com.projectgraphite.strata.ui.design.Badge
 import com.projectgraphite.strata.ui.design.Choice
 import com.projectgraphite.strata.ui.design.Field
@@ -44,73 +43,80 @@ import com.projectgraphite.strata.ui.design.Type
 import com.projectgraphite.strata.ui.design.Words
 import com.projectgraphite.strata.ui.design.panelItems
 import com.projectgraphite.strata.ui.homeCurrency
-import com.projectgraphite.strata.ui.loaded
-import com.projectgraphite.strata.ui.watch
+
+class WealthForms {
+    var form by mutableStateOf("")
+    var goal by mutableStateOf<SavingsGoal?>(null)
+        private set
+    var asset by mutableStateOf<Asset?>(null)
+        private set
+
+    fun open(name: String, goal: SavingsGoal? = null, asset: Asset? = null) {
+        this.goal = goal
+        this.asset = asset
+        form = name
+    }
+}
 
 @Composable
-fun WealthScreen() {
-    val view by watch(Resources.netWorth)
-    val goals = data(Resources.savings).orEmpty()
-    var asset by remember { mutableStateOf<Asset?>(null) }
-    var goal by remember { mutableStateOf<SavingsGoal?>(null) }
-    var form by remember { mutableStateOf("") }
-    Detail("Net worth") {
-        loaded(view) { worth ->
-            item("total") {
-                Panel {
-                    Words("Everything together", Type.small)
-                    MoneyText(worth.totalMinor, worth.currency, Type.display, Modifier.padding(top = 2.dp))
-                    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        Fact("Accounts", worth.accountsMinor, worth.currency)
-                        Fact("Things you own", worth.assetsMinor, worth.currency)
-                        if (worth.installmentsMinor != 0L) Fact("Instalments left", worth.installmentsMinor, worth.currency, Tone.warn)
-                    }
-                }
-            }
-            item("goals") { Heading("Savings goals", action = "Add") { goal = null; form = "goal" } }
-            if (goals.isEmpty()) item("no-goals") { Panel(onClick = { form = "goal" }) { Words("Save towards something, like a trip or a new laptop.", color = Tone.muted) } }
-            panelItems(goals, SavingsGoal::id) { entry ->
-                val saved = entry.savedMinor ?: 0
-                Line(
-                    entry.name,
-                    subtitle = "${Money.plain(saved, entry.currency)} of ${Money.format(entry.targetMinor, entry.currency)}${entry.dueOn?.let { " by ${Days.label(it)}" }.orEmpty()}",
-                    leading = { Ring(saved.toFloat() / entry.targetMinor.coerceAtLeast(1), Tone.live, 38.dp) { Words("${saved * 100 / entry.targetMinor.coerceAtLeast(1)}", Type.tiny, color = Tone.ink) } },
-                ) { goal = entry; form = "goal-menu" }
-            }
-            item("assets") { Heading("Things you own", action = "Add") { asset = null; form = "asset" } }
-            if (worth.assets.isEmpty()) item("no-assets") { Panel(onClick = { form = "asset" }) { Words("Add gold, certificates, property or a car to count them in.", color = Tone.muted) } }
-            panelItems(worth.assets, Asset::id) { entry ->
-                Line(
-                    entry.name,
-                    subtitle = listOfNotNull(assetKinds.find { it.first == entry.kind }?.second, entry.ratePercent?.let { "$it% a year" }, entry.maturesOn?.let { "until ${Days.label(it)}" }).joinToString(" · "),
-                    leading = { Badge(Icons.sparkle) },
-                    trailing = { Words(Money.format(entry.valueMinor, entry.currency), Type.number, lines = 1) },
-                ) { asset = entry; form = "asset-menu" }
-            }
-        }
+fun NetWorthPanel(worth: NetWorth) = Panel {
+    Words("Net worth", Type.small)
+    MoneyText(worth.totalMinor, worth.currency, Type.display, Modifier.padding(top = 2.dp))
+    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Fact("In accounts", worth.accountsMinor, worth.currency)
+        if (worth.assetsMinor != 0L) Fact("Things you own", worth.assetsMinor, worth.currency)
+        if (worth.installmentsMinor != 0L) Fact("Instalments left", worth.installmentsMinor, worth.currency, Tone.warn)
     }
-    when (form) {
-        "goal-menu" -> goal?.let { entry ->
+    MissingRates(worth.missing)
+}
+
+fun LazyListScope.wealth(forms: WealthForms, goals: List<SavingsGoal>, assets: List<Asset>) {
+    item("goals") { Heading("Savings goals", action = "Add") { forms.open("goal") } }
+    if (goals.isEmpty()) item("no-goals") { Panel(onClick = { forms.open("goal") }) { Words("Save towards something, like a trip or a new laptop.", color = Tone.muted) } }
+    panelItems(goals, SavingsGoal::id) { entry ->
+        val saved = entry.savedMinor ?: 0
+        Line(
+            entry.name,
+            subtitle = "${Money.plain(saved, entry.currency)} of ${Money.format(entry.targetMinor, entry.currency)}${entry.dueOn?.let { " by ${Days.label(it)}" }.orEmpty()}",
+            leading = { Ring(saved.toFloat() / entry.targetMinor.coerceAtLeast(1), Tone.live, 38.dp) { Words("${saved * 100 / entry.targetMinor.coerceAtLeast(1)}", Type.tiny, color = Tone.ink) } },
+        ) { forms.open("goal-menu", goal = entry) }
+    }
+    item("assets") { Heading("Things you own", action = "Add") { forms.open("asset") } }
+    if (assets.isEmpty()) item("no-assets") { Panel(onClick = { forms.open("asset") }) { Words("Add gold, certificates, property or a car to count them in.", color = Tone.muted) } }
+    panelItems(assets, Asset::id) { entry ->
+        Line(
+            entry.name,
+            subtitle = listOfNotNull(assetKinds.find { it.first == entry.kind }?.second, entry.ratePercent?.let { "$it% a year" }, entry.maturesOn?.let { "until ${Days.label(it)}" }).joinToString(" · "),
+            leading = { Badge(Icons.sparkle) },
+            trailing = { Words(Money.format(entry.valueMinor, entry.currency), Type.number, lines = 1) },
+        ) { forms.open("asset-menu", asset = entry) }
+    }
+}
+
+@Composable
+fun WealthSheets(forms: WealthForms) {
+    when (forms.form) {
+        "goal-menu" -> forms.goal?.let { entry ->
             MenuSheet(
                 listOfNotNull(
-                    if (entry.accountId == null) MenuItem("Add money", Icons.plus) { form = "goal-add" } else null,
-                    MenuItem("Edit", Icons.journal) { form = "goal" },
+                    if (entry.accountId == null) MenuItem("Add money", Icons.plus) { forms.form = "goal-add" } else null,
+                    MenuItem("Edit", Icons.journal) { forms.form = "goal" },
                     MenuItem("Delete", Icons.trash, danger = true) { core.act.delete(entry) },
                 ),
-                { if (form == "goal-menu") form = "" },
+                { if (forms.form == "goal-menu") forms.form = "" },
                 entry.name,
             )
         }
-        "asset-menu" -> asset?.let { entry -> MenuSheet(listOf(MenuItem("Edit", Icons.journal) { form = "asset" }, MenuItem("Delete", Icons.trash, danger = true) { core.act.delete(entry) }), { if (form == "asset-menu") form = "" }, entry.name) }
-        "goal-add" -> goal?.let { entry ->
+        "asset-menu" -> forms.asset?.let { entry -> MenuSheet(listOf(MenuItem("Edit", Icons.journal) { forms.form = "asset" }, MenuItem("Delete", Icons.trash, danger = true) { core.act.delete(entry) }), { if (forms.form == "asset-menu") forms.form = "" }, entry.name) }
+        "goal-add" -> forms.goal?.let { entry ->
             var amount by remember { mutableStateOf<Long?>(null) }
-            FormSheet("Add to ${entry.name}", "Add", { form = "" }, enabled = (amount ?: 0) > 0, onSubmit = {
+            FormSheet("Add to ${entry.name}", "Add", { forms.form = "" }, enabled = (amount ?: 0) > 0, onSubmit = {
                 core.act.addTo(entry, amount!!)
-                form = ""
+                forms.form = ""
             }) { AmountField("Amount", null, entry.currency) { amount = it } }
         }
-        "goal" -> GoalForm(goal) { form = "" }
-        "asset" -> AssetForm(asset) { form = "" }
+        "goal" -> GoalForm(forms.goal) { forms.form = "" }
+        "asset" -> AssetForm(forms.asset) { forms.form = "" }
     }
 }
 

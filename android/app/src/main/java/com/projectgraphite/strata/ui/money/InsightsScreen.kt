@@ -70,6 +70,7 @@ fun InsightsScreen() {
                         Fact(if (period.receivedMinor >= period.spentMinor) "Kept" else "Short by", abs(period.receivedMinor - period.spentMinor), insights.currency)
                         Fact("Average month", periods.map { it.spentMinor }.filter { it > 0 }.average().toLong(), insights.currency)
                     }
+                    MissingRates(insights.missing)
                 }
             }
             val spent = period.categories.filter { it.spentMinor > 0 }.sortedByDescending(CategorySpend::spentMinor)
