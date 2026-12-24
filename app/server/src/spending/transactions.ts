@@ -68,14 +68,15 @@ export interface Flow {
   direction: string;
   accountId: string | null;
   toAccountId: string | null;
+  spentOn: Date;
 }
 
-export function runningBalances(accountId: string, currentMinor: number, newestFirst: Flow[], convert: (amountMinor: number, currency: string) => number | null) {
+export function runningBalances(accountId: string, currentMinor: number, newestFirst: Flow[], convert: (amountMinor: number, currency: string, spentOn: Date) => number | null) {
   const balances = new Map<string, number>();
   let balance = currentMinor;
   for (const flow of newestFirst) {
     balances.set(flow.id, balance);
-    balance -= flowSign(accountId, flow) * (convert(flow.amountMinor, flow.currency) ?? 0);
+    balance -= flowSign(accountId, flow) * (convert(flow.amountMinor, flow.currency, flow.spentOn) ?? 0);
   }
   return balances;
 }

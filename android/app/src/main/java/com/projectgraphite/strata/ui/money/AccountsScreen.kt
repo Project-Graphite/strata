@@ -28,6 +28,7 @@ import com.projectgraphite.strata.core.Money
 import com.projectgraphite.strata.core.localId
 import com.projectgraphite.strata.model.Account
 import com.projectgraphite.strata.model.BalancePoint
+import com.projectgraphite.strata.model.Capture
 import com.projectgraphite.strata.model.Expense
 import com.projectgraphite.strata.model.Resources
 import com.projectgraphite.strata.model.accountKinds
@@ -70,24 +71,19 @@ import com.projectgraphite.strata.ui.watch
 fun AccountsScreen() {
     val navigator = LocalNavigator.current
     val view by watch(Resources.accounts)
-    var adding by remember { mutableStateOf(false) }
-    Detail("Accounts", actions = { IconAction(Icons.plus, "Add an account", { adding = true }) }) {
+    val worth = data(Resources.netWorth)
+    val goals = data(Resources.savings).orEmpty()
+    val forms = remember { WealthForms() }
+    Detail("Accounts", actions = { IconAction(Icons.plus, "Add", { forms.open("add") }) }) {
         loaded(view) { accounts ->
             val open = accounts.filter { it.archivedAt == null }
-            if (open.isEmpty()) item { Empty(Icons.card, "No accounts yet", "Add your bank accounts, cards and cash to see balances and match bank messages.", action = "Add an account") { adding = true } }
-            open.groupBy(Account::currency).entries.forEachIndexed { index, (currency, held) ->
-                item("total:$currency") {
-                    if (index > 0) Gap(28.dp)
-                    Panel {
-                        Words("Total in $currency", Type.small)
-                        MoneyText(held.sumOf(Account::balanceMinor), currency, Type.title, Modifier.padding(top = 2.dp))
-                    }
-                }
-                held.groupBy { it.kind in owedKinds }.toSortedMap().forEach { (owed, group) ->
-                    item("group:$currency:$owed") { Heading(if (owed) "Owed" else "Held") }
-                    panelItems(group, Account::id) { account -> AccountRow(account) { navigator.open(Route.Account(account.id)) } }
-                }
+            if (worth != null && (accounts.isNotEmpty() || worth.assets.isNotEmpty())) item("total") { NetWorthPanel(worth) }
+            if (open.isEmpty()) item { Empty(Icons.card, "No accounts yet", "Add your bank accounts, cards and cash to see balances and match bank messages.", action = "Add an account") { forms.open("account") } }
+            open.groupBy { it.kind in owedKinds }.toSortedMap().forEach { (owed, group) ->
+                item("group:$owed") { if (owed) Heading("What you owe") else Gap(10.dp) }
+                panelItems(group, Account::id) { account -> AccountRow(account) { navigator.open(Route.Account(account.id)) } }
             }
+            wealth(forms, goals, worth?.assets.orEmpty())
             val archived = accounts.filter { it.archivedAt != null }
             if (archived.isNotEmpty()) {
                 item("archived") { Heading("Archived") }
@@ -95,7 +91,19 @@ fun AccountsScreen() {
             }
         }
     }
-    if (adding) AccountForm(null) { adding = false }
+    when (forms.form) {
+        "add" -> MenuSheet(
+            listOf(
+                MenuItem("Account", Icons.card) { forms.open("account") },
+                MenuItem("Savings goal", Icons.target) { forms.open("goal") },
+                MenuItem("Something you own", Icons.sparkle) { forms.open("asset") },
+            ),
+            { if (forms.form == "add") forms.form = "" },
+            "Add",
+        )
+        "account" -> AccountForm(null) { forms.form = "" }
+    }
+    WealthSheets(forms)
 }
 
 @Composable
@@ -103,7 +111,7 @@ private fun AccountRow(account: Account, onClick: () -> Unit) = Line(
     account.name,
     subtitle = listOfNotNull(accountKinds.find { it.first == account.kind }?.second, account.institution, account.cardDigits.takeIf { it.isNotEmpty() }?.joinToString { "•$it" }).joinToString(" · "),
     leading = { Badge(Icons.card, Tone.of(account.colour)) },
-    trailing = { Words(Money.plain(account.balanceMinor, account.currency).let { if (account.balanceMinor < 0) "−$it" else it }, Type.number, lines = 1) },
+    trailing = { Words(Money.format(account.balanceMinor, account.currency), Type.number, lines = 1) },
     onClick = onClick,
 )
 
@@ -197,14 +205,15 @@ private fun SignedAmountField(account: Account, initial: Long, onChange: (Long?)
 }
 
 @Composable
-private fun AccountForm(existing: Account?, onClose: () -> Unit) {
-    val currency = homeCurrency()
-    var account by remember { mutableStateOf(existing ?: Account(localId(), "", currency = currency, colour = "blue")) }
-    var digits by remember { mutableStateOf(existing?.cardDigits.orEmpty().joinToString(", ")) }
-    var senders by remember { mutableStateOf(existing?.senders.orEmpty().joinToString(", ")) }
+fun AccountForm(existing: Account?, seen: Capture? = null, onSaved: (Account) -> Unit = {}, onClose: () -> Unit) {
+    val currency = seen?.suggestion?.currency ?: homeCurrency()
+    var account by remember { mutableStateOf(existing ?: Account(localId(), seen?.sender.orEmpty(), currency = currency, colour = "blue")) }
+    var digits by remember { mutableStateOf((existing?.cardDigits ?: listOfNotNull(seen?.suggestion?.cardDigits)).joinToString(", ")) }
+    var senders by remember { mutableStateOf((existing?.senders ?: listOfNotNull(seen?.sender)).joinToString(", ")) }
     val cards = digits.split(',', ' ').filter(String::isNotBlank)
     FormSheet(if (existing == null) "New account" else "Edit account", "Save", onClose, enabled = account.name.isNotBlank() && cards.all { card -> card.length == 4 && card.all(Char::isDigit) }, onSubmit = {
         core.act.saveAccount(account.copy(name = account.name.trim(), cardDigits = cards, senders = senders.split(',').map(String::trim).filter(String::isNotEmpty)), existing != null, setBalance = true)
+        onSaved(account)
         onClose()
     }) {
         Field(account.name, { account = account.copy(name = it) }, "Name")

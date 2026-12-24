@@ -32,7 +32,6 @@ const MealPlanPage = lazy(() => import('../modules/recipes/pages/MealPlanPage').
 const RecipePage = lazy(() => import('../modules/recipes/pages/RecipePage').then((module) => ({ default: module.RecipePage })));
 const RecipesPage = lazy(() => import('../modules/recipes/pages/RecipesPage').then((module) => ({ default: module.RecipesPage })));
 const NotFoundPage = lazy(() => import('../shared/components/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
-const NetWorthPage = lazy(() => import('../modules/spending/pages/NetWorthPage').then((module) => ({ default: module.NetWorthPage })));
 const SpendingAccountsPage = lazy(() => import('../modules/spending/pages/SpendingAccountsPage').then((module) => ({ default: module.SpendingAccountsPage })));
 const SpendingInsightsPage = lazy(() => import('../modules/spending/pages/SpendingInsightsPage').then((module) => ({ default: module.SpendingInsightsPage })));
 const SpendingPage = lazy(() => import('../modules/spending/pages/SpendingPage').then((module) => ({ default: module.SpendingPage })));
@@ -221,13 +220,13 @@ export function App() {
             </Route>
             <Route element={<AppRoute app="spending" />}>
               <Route path="spending">
-                <Route index element={<SpendingPage key="overview" tab="overview" />} />
+                <Route index element={<SpendingPage />} />
                 <Route path="transactions" element={<TransactionsPage />} />
                 <Route path="accounts" element={<SpendingAccountsPage />} />
-                <Route path="budgets" element={<SpendingPage key="budgets" tab="budgets" />} />
+                <Route path="budgets" element={<Moved to="/spending" />} />
                 <Route path="recurring" element={<RecurringPage />} />
                 <Route path="insights" element={<SpendingInsightsPage />} />
-                <Route path="net-worth" element={<NetWorthPage />} />
+                <Route path="net-worth" element={<Moved to="/spending/accounts" />} />
               </Route>
             </Route>
             <Route path="spaces">

@@ -76,6 +76,7 @@ export function ExpenseEditor({
     ...(startLabel && !paymentMethods.some(([method]) => method === startLabel) ? [{ value: `method:${startLabel}`, label: startLabel }] : []),
     { value: 'new-card', label: 'Add a card…' },
   ];
+  const [more, setMore] = useState(Boolean(startLabel || expense?.note || refund || (expense && startCard)));
   const choosePaidWith = (next: string) => {
     setPaidWith(next);
     const card = knownCards.find((known) => `card:${known.digits}` === next);
@@ -209,16 +210,22 @@ export function ExpenseEditor({
           </Fieldset>
         )}
         {!transfer && categories.length > 0 && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
-        {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
         {capture && <Checkbox defaultChecked label={`Remember these choices for ${suggested?.merchant ?? capture.sender}`} name="remember" />}
-        {!transfer && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select label={direction === 'received' ? 'Received on (optional)' : 'Paid with (optional)'} onChange={choosePaidWith} options={paidWithOptions} value={paidWith} />
-            {paidWith === 'new-card' && <TextField autoComplete="off" inputMode="numeric" label="Card ending" maxLength={4} {...form.field('cardDigits')} />}
-          </div>
+        {reportParsing && <Checkbox defaultChecked label="Send a copy of this message with names and numbers removed, so its reading can be fixed" name="report" />}
+        {more ? (
+          <>
+            {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
+            {!transfer && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Select label={direction === 'received' ? 'Received on (optional)' : 'Paid with (optional)'} onChange={choosePaidWith} options={paidWithOptions} value={paidWith} />
+                {paidWith === 'new-card' && <TextField autoComplete="off" inputMode="numeric" label="Card ending" maxLength={4} {...form.field('cardDigits')} />}
+              </div>
+            )}
+            <TextAreaField defaultValue={expense?.note} label="Note (optional)" maxLength={1000} name="note" rows={2} />
+          </>
+        ) : (
+          <TextButton label="More details" onClick={() => setMore(true)} />
         )}
-        {capture && <Checkbox defaultChecked={reportParsing} label="Report parsing with an anonymised copy of this message" name="report" />}
-        <TextAreaField defaultValue={expense?.note} label="Note (optional)" maxLength={1000} name="note" rows={2} />
       </form>
     </Sheet>
   );

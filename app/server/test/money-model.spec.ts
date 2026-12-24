@@ -56,6 +56,15 @@ describe('Money model', () => {
     expect(renameOf(merchants[2]!)).toBeNull();
   });
 
+  it('matches a short alias as a whole word only', () => {
+    const merchants = [
+      { id: 'we', name: 'WE', aliases: ['we'] },
+      { id: 'hm', name: 'H&M', aliases: ['h&m'] },
+      { id: 'spotify', name: 'Spotify', aliases: ['spotify'] },
+    ];
+    expect(['SWEET HOUSE', 'WE-INTERNET', 'H&M CITY STARS', 'SPOTIFYP123'].map((text) => merchantFor(merchants, text)?.id ?? null)).toEqual([null, 'we', 'hm', 'spotify']);
+  });
+
   it('adds flows after the anchor to a balance held as BigInt', () => {
     const account = { id: 'bank', currency: 'EGP', balanceMinor: 9_000_000_000_000n, balanceAt: new Date('2026-10-01T00:00:00Z') };
     const flow = (amountMinor: bigint, direction: string, at: string) => ({ amountMinor, currency: 'EGP', direction, accountId: 'bank', toAccountId: null, createdAt: new Date(at) });

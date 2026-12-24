@@ -141,9 +141,9 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
   }
 
   return (
-    <Dialog onClose={onClose} title="Edit rules">
+    <Dialog onClose={onClose} title="Message rules">
       <div className="mt-5 grid gap-6">
-        <Hint>Strata learns these when you review captured messages. Change or delete any of them here.</Hint>
+        <Hint>Strata learns these when you confirm bank messages. Change or delete any of them here.</Hint>
         <Section level={3} title="Merchants">
           {merchants.error ? (
             <LoadError compact error={merchants.error} onRetry={merchants.reload} />
@@ -151,7 +151,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
             <RowsSkeleton rows={2} />
           ) : !merchants.data.length ? (
             <Empty level={3} title="No merchant rules yet">
-              Reviewing a message can rename a merchant or give it a category.
+              Confirming a message can rename a merchant or give it a category.
             </Empty>
           ) : (
             <ul className="panel-rows">
@@ -181,7 +181,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
             <RowsSkeleton rows={2} />
           ) : !senders.data.length ? (
             <Empty level={3} title="No sender rules yet">
-              Reviewing a message can link its sender to an account.
+              Confirming a message can link its sender to an account.
             </Empty>
           ) : (
             <ul className="panel-rows">

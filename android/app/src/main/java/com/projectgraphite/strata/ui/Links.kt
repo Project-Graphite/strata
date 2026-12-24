@@ -68,7 +68,7 @@ fun Navigator.follow(link: String): Boolean {
             "accounts" -> open(Route.Accounts)
             "recurring" -> open(Route.Recurring)
             "insights" -> open(Route.Insights)
-            "net-worth" -> open(Route.Wealth)
+            "net-worth" -> open(Route.Accounts)
             "budgets" -> open(Route.Budgets)
             "review" -> open(Route.Captures)
             else -> show(Tab.Money)

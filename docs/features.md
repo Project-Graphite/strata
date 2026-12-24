@@ -34,10 +34,14 @@ Day, Week, Month and List views. Events have a start and end date, optional time
 
 ## Spending
 
-- Accounts, cards, transactions with categories and merchants, budgets per category, a spending plan, instalments, savings goals, assets and net worth.
+- **Overview** shows the month: spent, left to spend, what is safe to spend a day and what is still to pay, then bank messages to confirm, spending by category with its budgets, account balances and the latest transactions.
+- **Transactions** lists and filters everything by account, card, category, amount and date.
+- **Accounts** holds net worth, accounts with their cards, what you owe, savings goals and things you own.
+- **Recurring** holds subscriptions and instalments.
+- **Insights** compares months, categories and merchants.
 - Transactions can be exported as CSV and imported from a file (with a check step before import). Deleted transactions go to a trash and can be restored.
 - `GET /api/v1/exchange-rates` lists the available currencies.
-- **Captures**: the Android app sends bank texts and payment notifications to `POST /api/v1/me/captures`. Each capture waits in a pending list until it is recorded or ignored. Sender rules and merchant rules automate repeats.
+- **Captures**: the Android app sends bank texts and payment notifications to `POST /api/v1/me/captures`. A purchase is recorded without asking once its account is known. The others wait under “To confirm”, where they can be saved all at once, one by one, or ignored. When only the account is missing, choosing it on the card saves the purchase and is remembered. Sender rules and merchant rules automate repeats.
 - A forwarding app can send messages instead, with a token that holds the `spending:capture` scope.
 
 ## Android app

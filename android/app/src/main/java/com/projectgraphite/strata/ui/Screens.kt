@@ -24,7 +24,6 @@ import com.projectgraphite.strata.ui.money.InsightsScreen
 import com.projectgraphite.strata.ui.money.RecurringScreen
 import com.projectgraphite.strata.ui.money.TransactionScreen
 import com.projectgraphite.strata.ui.money.TransactionsScreen
-import com.projectgraphite.strata.ui.money.WealthScreen
 import com.projectgraphite.strata.ui.plan.EventScreen
 import com.projectgraphite.strata.ui.plan.TaskScreen
 import com.projectgraphite.strata.ui.settings.AboutScreen
@@ -41,10 +40,9 @@ fun Screen(route: Route) = when (route) {
     is Route.Transaction -> TransactionScreen(route.id)
     is Route.Transactions -> TransactionsScreen(route.query, route.title)
     is Route.Account -> AccountScreen(route.id)
-    Route.Accounts -> AccountsScreen()
+    Route.Accounts, Route.Wealth -> AccountsScreen()
     Route.Recurring -> RecurringScreen()
     Route.Insights -> InsightsScreen()
-    Route.Wealth -> WealthScreen()
     Route.Budgets -> BudgetsScreen()
     Route.Captures -> CapturesScreen()
     Route.PhoneCapture -> PhoneCaptureScreen()

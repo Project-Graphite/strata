@@ -9,6 +9,25 @@ export const egyptFallbackUrl = 'https://open.er-api.com/v6/latest/EUR';
 const refreshAfterMs = 12 * 60 * 60 * 1000;
 
 export type RateTable = Map<string, number>;
+type PublishedRate = { publishedOn: string; perEuro: number };
+
+export class RateHistory extends Map<string, number> {
+  constructor(private readonly published: Map<string, PublishedRate[]>) {
+    super([...published].map(([currency, rates]) => [currency, rates.at(-1)!.perEuro]));
+  }
+
+  on(day: string, currency: string) {
+    const rates = this.published.get(currency);
+    if (!rates) return undefined;
+    let [low, high] = [0, rates.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (rates[middle]!.publishedOn <= day) low = middle + 1;
+      else high = middle;
+    }
+    return (rates[low - 1] ?? rates.at(-1)!).perEuro;
+  }
+}
 
 export function parseRates(xml: string) {
   const publishedOn = xml.match(/<Cube\s+time=['"](\d{4}-\d{2}-\d{2})['"]/)?.[1];
@@ -19,19 +38,29 @@ export function parseRates(xml: string) {
   return { publishedOn, rates: [...rates, { currency: 'EUR', perEuro: 1 }] };
 }
 
+const outsideEcb = { SAR: 'Saudi Riyal', KWD: 'Kuwaiti Dinar', AED: 'UAE Dirham', BHD: 'Bahraini Dinar', OMR: 'Omani Riyal', QAR: 'Qatari Riyal', JOD: 'Jordanian Dinar' };
+
 export function parseEgyptRates(html: string) {
   const day = html.match(/Rates for Date:\s*(\d{2})\/(\d{2})\/(\d{4})/);
-  const euro = html.match(/>\s*Euro\s*<\/td>\s*<td[^>]*>\s*([\d.]+)\s*<\/td>\s*<td[^>]*>\s*([\d.]+)\s*</);
-  const perEuro = euro ? (Number(euro[1]) + Number(euro[2])) / 2 : NaN;
+  const poundsFor = (name: string) => {
+    const row = html.match(new RegExp(String.raw`>\s*${name}\s*</td>\s*<td[^>]*>\s*([\d.]+)\s*</td>\s*<td[^>]*>\s*([\d.]+)\s*<`));
+    return row ? (Number(row[1]) + Number(row[2])) / 2 : NaN;
+  };
+  const perEuro = poundsFor('Euro');
   if (!day || !(perEuro > 0)) throw new Error('The CBE rates page had no euro rate');
-  return { publishedOn: `${day[3]}-${day[2]}-${day[1]}`, rates: [{ currency: 'EGP', perEuro }] };
+  const others = Object.entries(outsideEcb).flatMap(([currency, name]) => {
+    const pounds = poundsFor(name);
+    return pounds > 0 ? [{ currency, perEuro: perEuro / pounds }] : [];
+  });
+  return { publishedOn: `${day[3]}-${day[2]}-${day[1]}`, rates: [{ currency: 'EGP', perEuro }, ...others] };
 }
 
 export function parseOpenRates(json: string) {
   const feed = JSON.parse(json) as { result?: string; time_last_update_unix?: number; rates?: Record<string, number> };
   const perEuro = feed.rates?.EGP ?? NaN;
   if (feed.result !== 'success' || !feed.time_last_update_unix || !(perEuro > 0)) throw new Error('The open.er-api.com feed had no Egyptian pound rate');
-  return { publishedOn: dateText(new Date(feed.time_last_update_unix * 1000)), rates: [{ currency: 'EGP', perEuro }] };
+  const others = Object.keys(outsideEcb).flatMap((currency) => (feed.rates![currency]! > 0 ? [{ currency, perEuro: feed.rates![currency]! }] : []));
+  return { publishedOn: dateText(new Date(feed.time_last_update_unix * 1000)), rates: [{ currency: 'EGP', perEuro }, ...others] };
 }
 
 type Feed = { name: string; url: string; headers: Record<string, string>; read: typeof parseRates };
@@ -55,21 +84,40 @@ const sources: { marker: string; feeds: Feed[] }[] = [
 export const ratesSourcesOf = (sources: Map<string, string>, currencies: string[]) =>
   [...new Set(currencies.filter((currency) => currency !== 'EUR').map((currency) => sources.get(currency) ?? 'ECB'))].sort();
 
+const knownDigits = new Map<string, number>();
+
 export function fractionDigits(currency: string) {
-  return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const known = knownDigits.get(currency);
+  if (known !== undefined) return known;
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  knownDigits.set(currency, digits);
+  return digits;
 }
 
-export function convertMinor(amountMinor: number, from: string, to: string, rates: RateTable) {
-  const fromRate = rates.get(from);
-  const toRate = rates.get(to);
+export function convertMinor(amountMinor: number, from: string, to: string, rates: RateTable, day?: string) {
+  const perEuro = (currency: string) => (day && rates instanceof RateHistory ? rates.on(day, currency) : rates.get(currency));
+  const fromRate = perEuro(from);
+  const toRate = perEuro(to);
   if (fromRate === undefined || toRate === undefined) return null;
   const major = amountMinor / 10 ** fractionDigits(from);
   return Math.round((major / fromRate) * toRate * 10 ** fractionDigits(to));
 }
 
+export function shownIn(currency: string, rates: RateTable) {
+  const missing = new Set<string>();
+  const shown = (amountMinor: number | bigint, from: string, day?: string) => {
+    if (from === currency) return Number(amountMinor);
+    const converted = convertMinor(Number(amountMinor), from, currency, rates, day);
+    if (converted === null) missing.add(from);
+    return converted ?? 0;
+  };
+  return { shown, missing: () => [...missing].sort() };
+}
+
 @Injectable()
 export class ExchangeRatesService implements OnModuleInit {
   private readonly logger = new Logger(ExchangeRatesService.name);
+  private loaded?: { version: string; table: Awaited<ReturnType<ExchangeRatesService['load']>> };
 
   constructor(
     private readonly prisma: PrismaService,
@@ -120,14 +168,24 @@ export class ExchangeRatesService implements OnModuleInit {
   }
 
   async table() {
-    const rows = await this.prisma.$queryRaw<{ currency: string; perEuro: number; publishedOn: Date; source: string }[]>`
-      SELECT DISTINCT ON (currency) currency, per_euro AS "perEuro", published_on AS "publishedOn", source
-      FROM exchange_rates
-      ORDER BY currency, published_on DESC`;
+    const [{ version }] = await this.prisma.$queryRaw<[{ version: string }]>`SELECT concat(count(*), ' ', max(updated_at)) AS version FROM exchange_rates`;
+    if (this.loaded?.version !== version) this.loaded = { version, table: await this.load() };
+    return this.loaded.table;
+  }
+
+  private async load() {
+    const rows = await this.prisma.exchangeRate.findMany({ orderBy: { publishedOn: 'asc' }, select: { currency: true, perEuro: true, publishedOn: true, source: true } });
+    const published = new Map<string, PublishedRate[]>();
+    for (const { currency, perEuro, publishedOn } of rows) {
+      const rate = { publishedOn: dateText(publishedOn), perEuro };
+      const earlier = published.get(currency);
+      if (earlier) earlier.push(rate);
+      else published.set(currency, [rate]);
+    }
     return {
-      rates: new Map(rows.map((row) => [row.currency, row.perEuro])) as RateTable,
+      rates: new RateHistory(published),
       sources: new Map(rows.map((row) => [row.currency, row.source])),
-      publishedOn: rows.length ? dateText(new Date(Math.max(...rows.map((row) => row.publishedOn.getTime())))) : null,
+      publishedOn: rows.length ? dateText(rows.at(-1)!.publishedOn) : null,
     };
   }
 }

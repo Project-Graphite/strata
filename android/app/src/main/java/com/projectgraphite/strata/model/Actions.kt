@@ -127,9 +127,9 @@ class Actions(internal val store: Store) {
     private fun countExpense(expense: Expense, sign: Int) {
         store.change(Resources.month()) { month ->
             if (expense.currency != month.currency || expense.spentOn !in month.from..month.until) return@change month
-            val change = expense.amountMinor * sign
+            val change = expense.amountMinor * if (expense.direction == "refund") -sign else sign
             when (expense.direction) {
-                "spent" -> month.copy(
+                "spent", "refund" -> month.copy(
                     spentMinor = month.spentMinor + change,
                     categories = if (month.categories.any { it.category == expense.category }) month.categories.map { if (it.category == expense.category) it.copy(spentMinor = it.spentMinor + change) else it } else month.categories + CategorySpend(expense.category, change),
                 )
@@ -172,7 +172,7 @@ class Actions(internal val store: Store) {
         store.say("Moved ${expense.title} to the trash", "Undo") { store.send("Restoring ${expense.title}", "POST", "/me/expenses/restore", fields("ids" to listOf(expense.id))) { countExpense(expense, 1) } }
     }
 
-    fun record(capture: Capture, title: String, amountMinor: Long, currency: String, direction: String, category: String?, accountId: String?, day: String) {
+    fun record(capture: Capture, title: String, amountMinor: Long, currency: String, direction: String, category: String?, accountId: String?, day: String, toAccountId: String? = null) {
         store.send(
             title,
             "POST",
@@ -185,6 +185,7 @@ class Actions(internal val store: Store) {
                 "direction" to direction,
                 "category" to category,
                 "accountId" to accountId,
+                "toAccountId" to toAccountId,
                 "merchant" to capture.suggestion.merchant,
                 "cardDigits" to capture.suggestion.cardDigits,
                 "paymentLabel" to capture.suggestion.paymentLabel,
@@ -192,9 +193,14 @@ class Actions(internal val store: Store) {
             ),
         ) {
             dropCapture(capture)
-            countExpense(Expense("", title, amountMinor, currency, day, category ?: "other", direction = direction, accountId = accountId), 1)
+            if (direction != "transfer") countExpense(Expense("", title, amountMinor, currency, day, category ?: "other", direction = direction, accountId = accountId), 1)
         }
         store.say("Saved $title")
+    }
+
+    fun recordAll(captures: List<Capture>) {
+        store.send("Your bank messages", "POST", "/me/captures/record") { captures.forEach(::dropCapture) }
+        store.say("Saving ${captures.size} bank messages")
     }
 
     fun ignore(capture: Capture, always: String? = null) {

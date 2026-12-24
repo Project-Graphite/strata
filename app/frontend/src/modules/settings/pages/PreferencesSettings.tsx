@@ -100,7 +100,7 @@ export function PreferencesSettings() {
             <CurrencyField codes={currencies.data?.currencies} label="Home currency" noneLabel="None, keep each currency separate" onChange={(homeCurrency) => change({ homeCurrency })} value={values.homeCurrency} />
             <MonthStartField defaultValue={initial.monthStartDay ?? 1} key={initial.monthStartDay} name="monthStartDay" onChange={(monthStartDay) => monthStartDay !== values.monthStartDay && change({ monthStartDay })} />
             <div className="panel-rows">
-              <Toggle checked={values.budgetsEnabled} description="Shows the Budgets tab and what is left to spend this month." label="Use budgets" onChange={(budgetsEnabled) => change({ budgetsEnabled })} />
+              <Toggle checked={values.budgetsEnabled} description="Shows limits for categories and what is left to spend this month." label="Use budgets" onChange={(budgetsEnabled) => change({ budgetsEnabled })} />
             </div>
           </div>
         </Section>

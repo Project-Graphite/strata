@@ -1,13 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Expense, MoneyAccount, Prisma } from '@prisma/client';
 import { ChangesService } from '../changes/changes.service';
-import { convertMinor, ExchangeRatesService, fractionDigits, RateTable } from '../exchange-rates/exchange-rates.service';
+import { convertMinor, ExchangeRatesService, fractionDigits, RateTable, shownIn } from '../exchange-rates/exchange-rates.service';
 import { InboxService } from '../inbox/inbox.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { dateText, dateValue, dayMs, localDate, nextMonth } from '../recurrence/dates';
 import { renewalsBetween } from '../subscriptions/subscriptions.service';
 import { AccountsService } from './accounts.service';
 import { CategoriesService, merchantFor } from './categories.service';
+import { dueDates } from './installments.service';
 import { CreateExpenseDto, ExportDto, SaveBudgetDto, SavePlanDto, TransactionsDto, UpdateExpenseDto, UpdateExpensesDto } from './dto/spending.dto';
 import { dayAfter, dayBefore, daysBetween, monthOf, periodOf, previousMonth } from './periods';
 import { after, cursorOf, readCursor, runningBalances, transactionOrder, transactionsWhere } from './transactions';
@@ -109,16 +110,17 @@ export class SpendingService {
   }
 
   private async summary(userId: string, month?: string) {
-    const [user, plan] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { homeCurrency: true, timeZone: true, monthStartDay: true, budgetsEnabled: true } }),
+    const [user, plan, currency] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true, monthStartDay: true, budgetsEnabled: true } }),
       this.prisma.spendingPlan.findUnique({ where: { userId } }),
+      this.accounts.shownCurrency(userId),
     ]);
     const startDay = user.monthStartDay;
     const today = localDate(user.timeZone);
     const shownMonth = month ?? monthOf(today, startDay);
     const { from, to } = periodOf(shownMonth, startDay);
     const oldest = Array.from({ length: rolloverMonths }).reduce<string>((at) => previousMonth(at), shownMonth);
-    const [rows, earlier, budgets, subscriptions, rates, categories] = await Promise.all([
+    const [rows, earlier, budgets, subscriptions, installments, rates, categories] = await Promise.all([
       this.prisma.expense.findMany({
         where: { userId, trashedAt: null, spentOn: { gte: dateValue(from), lt: dateValue(to) } },
         orderBy: [{ spentOn: 'desc' }, { createdAt: 'desc' }],
@@ -131,34 +133,30 @@ export class SpendingService {
         : [],
       this.prisma.budget.findMany({ where: { userId }, orderBy: { category: 'asc' } }),
       this.prisma.subscription.findMany({ where: { userId, cancelledOn: null } }),
+      this.prisma.installmentPlan.findMany({ where: { userId } }),
       this.rates.table(),
       this.categories.categories(userId),
     ]);
     const expenses = rows.map(present);
-    const currency = user.homeCurrency ?? plan?.currency ?? budgets[0]?.currency ?? expenses[0]?.currency ?? 'EGP';
-    const missing = new Set<string>();
-    const shown = (amountMinor: number | bigint, from: string) => {
-      if (from === currency) return Number(amountMinor);
-      const converted = convertMinor(Number(amountMinor), from, currency, rates.rates);
-      if (converted === null) missing.add(from);
-      return converted ?? 0;
-    };
-    const spentBy = (list: { amountMinor: number | bigint; currency: string; direction: string; category: string }[]) => {
+    const { shown, missing } = shownIn(currency, rates.rates);
+    const ratesDay = today < to ? undefined : dayBefore(to);
+    const spentBy = (list: { amountMinor: number | bigint; currency: string; direction: string; category: string; spentOn: string }[]) => {
       const totals = new Map<string, number>();
       for (const expense of list) {
         if (expense.direction !== 'spent' && expense.direction !== 'refund') continue;
-        const amount = shown(expense.amountMinor, expense.currency) * (expense.direction === 'refund' ? -1 : 1);
+        const amount = shown(expense.amountMinor, expense.currency, expense.spentOn) * (expense.direction === 'refund' ? -1 : 1);
         totals.set(expense.category, (totals.get(expense.category) ?? 0) + amount);
       }
       return totals;
     };
     const sum = (values: Iterable<number>) => [...values].reduce((total, amount) => total + amount, 0);
     const spent = spentBy(expenses);
-    const earlierByMonth = new Map<string, (typeof earlier)[number][]>();
+    const earlierByMonth = new Map<string, Parameters<typeof spentBy>[0]>();
     for (const expense of earlier) {
-      const key = monthOf(dateText(expense.spentOn), startDay);
+      const spentOn = dateText(expense.spentOn);
+      const key = monthOf(spentOn, startDay);
       earlierByMonth.set(key, earlierByMonth.get(key) ?? []);
-      earlierByMonth.get(key)!.push(expense);
+      earlierByMonth.get(key)!.push({ ...expense, spentOn });
     }
     const history = new Map([...earlierByMonth].map(([key, list]) => [key, spentBy(list)]));
     const firstMonth = [...history.keys()].sort()[0];
@@ -171,15 +169,15 @@ export class SpendingService {
       }
       return carry;
     };
-    const receivedMinor = sum(expenses.filter((expense) => expense.direction === 'received').map((expense) => shown(expense.amountMinor, expense.currency)));
+    const receivedMinor = sum(expenses.filter((expense) => expense.direction === 'received').map((expense) => shown(expense.amountMinor, expense.currency, expense.spentOn)));
     const budgeted = new Map(
       budgets.map((budget) => {
-        const amount = shown(budget.amountMinor, budget.currency);
+        const amount = shown(budget.amountMinor, budget.currency, ratesDay);
         const carriedMinor = carried(amount, budget.category);
         return [budget.category, { budgetMinor: amount + carriedMinor, carriedMinor }];
       }),
     );
-    const planned = plan?.budgetMinor != null && plan.currency ? shown(plan.budgetMinor, plan.currency) : null;
+    const planned = plan?.budgetMinor != null && plan.currency ? shown(plan.budgetMinor, plan.currency, ratesDay) : null;
     const carriedMinor = planned === null ? sum([...budgeted.values()].map((budget) => budget.carriedMinor)) : carried(planned);
     const budgetMinor = planned !== null ? planned + carriedMinor : budgets.length ? sum([...budgeted.values()].map((budget) => budget.budgetMinor)) : null;
     const spentMinor = sum(spent.values());
@@ -187,11 +185,19 @@ export class SpendingService {
     const renewals = subscriptions.flatMap((subscription) =>
       renewalsBetween(subscription, from, to)
         .filter((day) => day >= from && !expenses.some((expense) => paysRenewal(expense, subscription, day)))
-        .map((day) => ({ day, category: subscription.category, amountMinor: shown(subscription.amountMinor, subscription.currency) })),
+        .map((day) => ({ day, category: subscription.category, amountMinor: shown(subscription.amountMinor, subscription.currency, ratesDay) })),
     );
     const upcoming = renewals.filter((renewal) => current && renewal.day >= today);
-    const committedMinor = sum(renewals.map((renewal) => renewal.amountMinor));
-    const upcomingMinor = sum(upcoming.map((renewal) => renewal.amountMinor));
+    const unpaidMinor = sum(
+      installments.flatMap((installment) =>
+        dueDates(installment)
+          .slice(installment.paidCount)
+          .filter((day) => day >= from && day < to)
+          .map(() => shown(installment.monthlyMinor, installment.currency, ratesDay)),
+      ),
+    );
+    const committedMinor = sum(renewals.map((renewal) => renewal.amountMinor)) + unpaidMinor;
+    const upcomingMinor = sum(upcoming.map((renewal) => renewal.amountMinor)) + (current ? unpaidMinor : 0);
     const elapsed = daysBetween(from, today) + 1;
     const length = daysBetween(from, to);
     const paceOf = (spentSoFar: number, budget: number | null, still: number) => {
@@ -225,12 +231,12 @@ export class SpendingService {
       until: dayBefore(to),
       currency,
       ratesOn: rates.publishedOn,
-      missing: [...missing].sort(),
+      missing: missing(),
       spentMinor,
       receivedMinor,
       budgetMinor,
       carriedMinor,
-      safeDailyMinor: budgetMinor !== null && current ? Math.floor(Math.max(0, budgetMinor - spentMinor - upcomingMinor) / daysBetween(today, to)) : null,
+      safeDailyMinor: user.budgetsEnabled && budgetMinor !== null && current ? Math.floor(Math.max(0, budgetMinor - spentMinor - upcomingMinor) / daysBetween(today, to)) : null,
       committedMinor,
       upcomingMinor,
       pace: paceOf(spentMinor, budgetMinor, upcomingMinor),
@@ -243,8 +249,12 @@ export class SpendingService {
   }
 
   private async alert(userId: string) {
+    const { budgetsEnabled, spendingPlan, _count } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { budgetsEnabled: true, spendingPlan: { select: { budgetMinor: true } }, _count: { select: { budgets: true } } },
+    });
+    if (!budgetsEnabled || (_count.budgets === 0 && spendingPlan?.budgetMinor == null)) return;
     const summary = await this.summary(userId);
-    if (!summary.budgetsEnabled) return;
     const reached = (spent: number, budget: number) => [80, 100].filter((level) => (budget > 0 ? spent * 100 >= budget * level : spent > 0));
     const targets = [
       ...(summary.budgetMinor === null ? [] : [{ category: '', spent: summary.spentMinor, budget: summary.budgetMinor }]),
@@ -278,72 +288,67 @@ export class SpendingService {
   }
 
   async insights(userId: string, count: number) {
-    const [user, plan] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { homeCurrency: true, timeZone: true, monthStartDay: true } }),
-      this.prisma.spendingPlan.findUnique({ where: { userId } }),
+    const [user, currency] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true, monthStartDay: true } }),
+      this.accounts.shownCurrency(userId),
     ]);
     const startDay = user.monthStartDay;
     const current = monthOf(localDate(user.timeZone), startDay);
     const months = [current];
     while (months.length < count) months.unshift(previousMonth(months[0]!));
-    const periods = months.map((month) => ({ month, ...periodOf(month, startDay) }));
+    const periods = months.map((month) => ({ month, ...periodOf(month, startDay), receivedMinor: 0, categories: new Map<string, number>() }));
+    const latest = periods.at(-1)!;
     const [expenses, rates, known] = await Promise.all([
       this.prisma.expense.findMany({
-        where: { userId, trashedAt: null, spentOn: { gte: dateValue(periods[0]!.from), lt: dateValue(periods.at(-1)!.to) } },
+        where: { userId, trashedAt: null, direction: { not: 'transfer' }, spentOn: { gte: dateValue(periods[0]!.from), lt: dateValue(latest.to) } },
         select: { title: true, amountMinor: true, currency: true, direction: true, category: true, merchant: true, knownMerchant: { select: { id: true, name: true } }, spentOn: true },
         orderBy: { spentOn: 'asc' },
       }),
       this.rates.table(),
       this.prisma.merchant.findMany({ where: { userId }, select: { id: true, name: true, aliases: true } }),
     ]);
-    const currency = user.homeCurrency ?? plan?.currency ?? expenses[0]?.currency ?? 'EGP';
-    const missing = new Set<string>();
-    const shown = (amountMinor: number, from: string) => {
-      if (from === currency) return amountMinor;
-      const converted = convertMinor(amountMinor, from, currency, rates.rates);
-      if (converted === null) missing.add(from);
-      return converted ?? 0;
-    };
-    const rows = expenses.map((expense) => ({
-      ...expense,
-      day: dateText(expense.spentOn),
-      amount: shown(Number(expense.amountMinor), expense.currency) * (expense.direction === 'refund' ? -1 : 1),
-      spending: expense.direction === 'spent' || expense.direction === 'refund',
-    }));
+    const { shown, missing } = shownIn(currency, rates.rates);
+    const byMonth = new Map(periods.map((period) => [period.month, period]));
+    const spentOnDay = new Map<string, number>();
+    const entities = new Map<string, ReturnType<typeof merchantFor<(typeof known)[number]>>>();
     const merchants = new Map<string, { merchantId: string | null; merchant: string; count: number; totalMinor: number; lastOn: string }>();
-    for (const row of rows.filter((candidate) => candidate.direction === 'spent')) {
-      const text = (row.merchant ?? row.title).trim();
-      const entity = row.knownMerchant ?? merchantFor(known, text);
+    for (const expense of expenses) {
+      const day = dateText(expense.spentOn);
+      const period = byMonth.get(monthOf(day, startDay))!;
+      const amount = shown(expense.amountMinor, expense.currency, day) * (expense.direction === 'refund' ? -1 : 1);
+      if (expense.direction === 'received') {
+        period.receivedMinor += amount;
+        continue;
+      }
+      period.categories.set(expense.category, (period.categories.get(expense.category) ?? 0) + amount);
+      spentOnDay.set(day, (spentOnDay.get(day) ?? 0) + amount);
+      const text = (expense.merchant ?? expense.title).trim();
+      if (!expense.knownMerchant && !entities.has(text)) entities.set(text, merchantFor(known, text));
+      const entity = expense.knownMerchant ?? entities.get(text);
       const key = entity?.id ?? text.toLowerCase();
-      const seen = merchants.get(key) ?? { merchantId: entity?.id ?? null, merchant: entity?.name ?? text, count: 0, totalMinor: 0, lastOn: row.day };
-      merchants.set(key, { ...seen, count: seen.count + 1, totalMinor: seen.totalMinor + row.amount, lastOn: row.day });
-    }
-    const latest = periods.at(-1)!;
-    const days: { day: string; spentMinor: number }[] = [];
-    for (let day = latest.from; day < latest.to; day = dateText(new Date(dateValue(day).getTime() + dayMs))) {
-      days.push({ day, spentMinor: rows.filter((row) => row.spending && row.day === day).reduce((total, row) => total + row.amount, 0) });
+      const seen = merchants.get(key) ?? { merchantId: entity?.id ?? null, merchant: entity?.name ?? text, count: 0, totalMinor: 0, lastOn: day };
+      merchants.set(key, { ...seen, count: seen.count + (expense.direction === 'spent' ? 1 : 0), totalMinor: seen.totalMinor + amount, lastOn: day });
     }
     return {
       currency,
-      missing: [...missing].sort(),
-      periods: periods.map(({ month, from, to }) => {
-        const inside = rows.filter((row) => row.day >= from && row.day < to);
-        const categories = new Map<string, number>();
-        for (const row of inside.filter((candidate) => candidate.spending)) categories.set(row.category, (categories.get(row.category) ?? 0) + row.amount);
-        return {
-          month,
-          from,
-          until: dayBefore(to),
-          spentMinor: [...categories.values()].reduce((total, amount) => total + amount, 0),
-          receivedMinor: inside.filter((row) => row.direction === 'received').reduce((total, row) => total + row.amount, 0),
-          categories: [...categories].map(([category, spentMinor]) => ({ category, spentMinor })).sort((a, b) => b.spentMinor - a.spentMinor),
-        };
-      }),
+      missing: missing(),
+      periods: periods.map(({ month, from, to, receivedMinor, categories }) => ({
+        month,
+        from,
+        until: dayBefore(to),
+        spentMinor: [...categories.values()].reduce((total, amount) => total + amount, 0),
+        receivedMinor,
+        categories: [...categories].map(([category, spentMinor]) => ({ category, spentMinor })).sort((a, b) => b.spentMinor - a.spentMinor),
+      })),
       merchants: [...merchants.values()]
+        .filter((merchant) => merchant.count > 0)
         .sort((a, b) => b.totalMinor - a.totalMinor)
         .slice(0, 10)
         .map((merchant) => ({ ...merchant, averageMinor: Math.round(merchant.totalMinor / merchant.count) })),
-      days,
+      days: Array.from({ length: daysBetween(latest.from, latest.to) }, (_, index) => {
+        const day = dateText(new Date(dateValue(latest.from).getTime() + index * dayMs));
+        return { day, spentMinor: spentOnDay.get(day) ?? 0 };
+      }),
     };
   }
 
@@ -383,43 +388,38 @@ export class SpendingService {
     return `${['date', 'title', 'merchant', 'type', 'amount', 'currency', 'category', 'account', 'to account', 'note', 'card', 'label', 'source', 'id'].join(',')}\r\n${lines.map((line) => `${line}\r\n`).join('')}`;
   }
 
-  async transactions(userId: string, { cursor, limit = 100, ...filters }: TransactionsDto) {
-    const where = transactionsWhere(userId, filters);
-    const [rows, count, user, rates, account] = await Promise.all([
+  async transactions(userId: string, { cursor, limit = 100, min, max, ...filters }: TransactionsDto) {
+    const [currency, rates] = await Promise.all([this.accounts.shownCurrency(userId), this.rates.table()]);
+    const where: Prisma.ExpenseWhereInput = {
+      AND: [transactionsWhere(userId, filters), min === undefined && max === undefined ? {} : { OR: await this.worth(userId, { min, max }, currency, rates.rates) }],
+    };
+    const [rows, count, account] = await Promise.all([
       this.prisma.expense.findMany({ where: cursor ? { AND: [where, after(readCursor(cursor))] } : where, orderBy: transactionOrder, take: limit + 1 }),
       cursor ? null : this.prisma.expense.count({ where }),
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { homeCurrency: true } }),
-      this.rates.table(),
       filters.account ? this.prisma.moneyAccount.findFirst({ where: { id: filters.account, userId } }) : null,
     ]);
     const expenses = rows.slice(0, limit).map(present);
     const last = rows.length > limit ? expenses.at(-1)! : null;
-    const currency = user.homeCurrency ?? 'EGP';
-    const missing = new Set<string>();
-    const shown = (amountMinor: number, from: string) => {
-      if (from === currency) return amountMinor;
-      const converted = convertMinor(amountMinor, from, currency, rates.rates);
-      if (converted === null) missing.add(from);
-      return converted;
-    };
+    const { shown, missing } = shownIn(currency, rates.rates);
     const days = [...new Set(expenses.map((expense) => expense.spentOn))];
     const [sameDays, balances] = await Promise.all([
       days.length
         ? this.prisma.expense.findMany({ where: { AND: [where, { spentOn: { in: days.map(dateValue) } }] }, select: { amountMinor: true, currency: true, direction: true, spentOn: true } })
         : [],
-      account ? this.balancesAfter(account, rates.rates) : null,
+      account && days.length ? this.balancesAfter(account, rates.rates, days.at(-1)!) : null,
     ]);
     const totals = new Map(days.map((day) => [day, { day, spentMinor: 0, receivedMinor: 0 }]));
     for (const expense of sameDays) {
-      const total = totals.get(dateText(expense.spentOn))!;
-      const amount = shown(Number(expense.amountMinor), expense.currency) ?? 0;
+      const day = dateText(expense.spentOn);
+      const total = totals.get(day)!;
+      const amount = shown(expense.amountMinor, expense.currency, day);
       if (expense.direction === 'spent') total.spentMinor += amount;
       if (expense.direction === 'refund') total.spentMinor -= amount;
       if (expense.direction === 'received') total.receivedMinor += amount;
     }
     return {
       currency,
-      missing: [...missing].sort(),
+      missing: missing(),
       count,
       next: last && cursorOf(last),
       days: [...totals.values()],
@@ -427,20 +427,29 @@ export class SpendingService {
     };
   }
 
-  private async balancesAfter(account: MoneyAccount, rates: RateTable) {
+  private async worth(userId: string, { min, max }: Pick<TransactionsDto, 'min' | 'max'>, currency: string, rates: RateTable) {
+    const used = await this.prisma.expense.groupBy({ by: ['currency'], where: { userId, trashedAt: null } });
+    const limit = (amountMinor: number | undefined, to: string) => (amountMinor === undefined || to === currency ? amountMinor : convertMinor(amountMinor, currency, to, rates));
+    return used.flatMap((row) => {
+      const [gte, lte] = [limit(min, row.currency), limit(max, row.currency)];
+      return gte === null || lte === null ? [] : [{ currency: row.currency, amountMinor: { gte, lte } }];
+    });
+  }
+
+  private async balancesAfter(account: MoneyAccount, rates: RateTable, oldestDay: string) {
     const [[current], flows] = await Promise.all([
       this.accounts.balances([account]),
       this.prisma.expense.findMany({
-        where: { userId: account.userId, trashedAt: null, OR: [{ accountId: account.id }, { toAccountId: account.id }] },
+        where: { userId: account.userId, trashedAt: null, spentOn: { gte: dateValue(oldestDay) }, OR: [{ accountId: account.id }, { toAccountId: account.id }] },
         orderBy: transactionOrder,
-        select: { id: true, amountMinor: true, currency: true, direction: true, accountId: true, toAccountId: true },
+        select: { id: true, amountMinor: true, currency: true, direction: true, accountId: true, toAccountId: true, spentOn: true },
       }),
     ]);
     return runningBalances(
       account.id,
       current!.balanceMinor,
       flows.map((flow) => ({ ...flow, amountMinor: Number(flow.amountMinor) })),
-      (amountMinor, from) => (from === account.currency ? amountMinor : convertMinor(amountMinor, from, account.currency, rates)),
+      (amountMinor, from, spentOn) => (from === account.currency ? amountMinor : convertMinor(amountMinor, from, account.currency, rates, dateText(spentOn))),
     );
   }
 
@@ -598,20 +607,13 @@ export class SpendingService {
       this.prisma.merchant.findMany({ where: { userId }, select: { id: true, aliases: true } }),
     ]);
     const cardIdOf = (input: CreateExpenseDto) => cards.find((card) => card.accountId === input.accountId && card.last4 === input.cardDigits)?.id ?? null;
-    const ids = await this.prisma.$transaction(async (transaction) => {
-      const created: string[] = [];
-      for (const input of inputs) {
-        const expense = await transaction.expense.create({
-          data: { userId, ...expenseData(input, source), cardId: cardIdOf(input), merchantId: merchantFor(merchants, input.merchant ?? input.title)?.id ?? null },
-          select: { id: true },
-        });
-        created.push(expense.id);
-      }
-      return created;
+    const created = await this.prisma.expense.createManyAndReturn({
+      data: inputs.map((input) => ({ userId, ...expenseData(input, source), cardId: cardIdOf(input), merchantId: merchantFor(merchants, input.merchant ?? input.title)?.id ?? null })),
+      select: { id: true },
     });
     this.changes.notify('spending', { userId });
     await this.alert(userId);
-    return ids;
+    return created.map(({ id }) => id);
   }
 
   private async row(userId: string, id: string) {

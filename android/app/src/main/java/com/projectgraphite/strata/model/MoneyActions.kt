@@ -120,7 +120,11 @@ fun Actions.savePlan(plan: SpendingPlan) = store.send("Your budget", "PUT", "/me
 }
 
 fun Actions.saveBudget(category: String, amountMinor: Long?, currency: String) = store.send("The budget for $category", if (amountMinor == null) "DELETE" else "PUT", "/me/budgets/${android.net.Uri.encode(category)}", amountMinor?.let { fields("amountMinor" to it, "currency" to currency) }) {
-    change(Resources.month()) { month -> month.copy(categories = if (month.categories.any { it.category == category }) month.categories.map { if (it.category == category) it.copy(budgetMinor = amountMinor) else it } else month.categories + CategorySpend(category, budgetMinor = amountMinor)) }
+    change(Resources.month()) { month ->
+        val budgets = month.budgets.filter { it.category != category } + listOfNotNull(amountMinor?.let { Budget(category, it, currency) })
+        if (currency != month.currency) return@change month.copy(budgets = budgets)
+        month.copy(budgets = budgets, categories = if (month.categories.any { it.category == category }) month.categories.map { if (it.category == category) it.copy(budgetMinor = amountMinor?.plus(it.carriedMinor)) else it } else month.categories + CategorySpend(category, budgetMinor = amountMinor))
+    }
 }
 
 fun Actions.saveCategories(categories: List<Category>, renamed: Map<String, String> = emptyMap()) = store.send(

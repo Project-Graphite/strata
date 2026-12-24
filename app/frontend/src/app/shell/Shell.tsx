@@ -79,7 +79,6 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
   const signedIn = Boolean(auth.user);
   const transitions = useMediaQuery('(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const apps = useMemo(() => enabledApps(auth.user), [auth.user]);
-  const me = useResource<{ budgetsEnabled: boolean }>('/me', true, { live: ['spending'] });
   const dashboards = useResource<{ id: string; name: string }[]>('/me/dashboards', true, { live: ['dashboards'] });
   const invitations = useResource<unknown[]>('/me/invitations', true, { live: ['spaces', 'inbox'] });
   const groups = useMemo(
@@ -87,13 +86,12 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
       navigationTree({
         admin: isAdmin(auth.user),
         apps,
-        budgets: me.data?.budgetsEnabled !== false,
         dashboards: dashboards.data ?? [],
         invitations: invitations.data?.length ?? 0,
         pathname,
         spaces: spaces.data ?? [],
       }),
-    [apps, auth.user, dashboards.data, invitations.data, me.data, pathname, spaces.data],
+    [apps, auth.user, dashboards.data, invitations.data, pathname, spaces.data],
   );
   const showSidebar = auth.user || (!auth.ready && expectSession);
   const navigation = useMemo(() => ({ groups, sidebar: Boolean(showSidebar), ...locate(groups, pathname, search, areaOverride) }), [areaOverride, groups, pathname, search, showSidebar]);

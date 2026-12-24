@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.Money
+import com.projectgraphite.strata.model.Budget
 import com.projectgraphite.strata.model.Category
 import com.projectgraphite.strata.model.Resources
 import com.projectgraphite.strata.model.saveBudget
@@ -71,8 +72,8 @@ fun BudgetsScreen() {
             listOf("expense" to "Spending categories", "income" to "Income categories").forEach { (kind, title) ->
                 item("heading:$kind") { Heading(title, action = "Add") { editing = Category("", "blue", kind = kind) } }
                 panelItems(categories.filter { it.kind == kind }, { "$kind:${it.name}" }) { category ->
-                    val budget = month.categories.find { it.category == category.name }?.budgetMinor
-                    Line(category.name.sentence(), leading = { Badge(categoryIcon(category), Tone.of(category.colour)) }, trailing = { if (kind == "expense") Words(budget?.let { Money.plain(it, month.currency) } ?: "No budget", Type.number, color = if (budget == null) Tone.faint else Tone.ink) }) { editing = category }
+                    val budget = month.budgets.find { it.category == category.name }
+                    Line(category.name.sentence(), leading = { Badge(categoryIcon(category), Tone.of(category.colour)) }, trailing = { if (kind == "expense") Words(budget?.let { Money.format(it.amountMinor, it.currency) } ?: "No budget", Type.number, color = if (budget == null) Tone.faint else Tone.ink) }) { editing = category }
                 }
             }
         }
@@ -93,19 +94,20 @@ fun BudgetsScreen() {
         }
         "start" -> ChoiceSheet("Month starts on day", (1..28).map { Choice(it, it.toString()) }, month.plan.startDay, { picking = "" }) { core.act.savePlan(month.plan.copy(startDay = it)) }
     }
-    editing?.let { category -> CategoryForm(category, categories, month.categories.find { it.category == category.name }?.budgetMinor, month.currency) { editing = null } }
+    editing?.let { category -> CategoryForm(category, categories, month.budgets.find { it.category == category.name }, month.currency) { editing = null } }
 }
 
 @Composable
-private fun CategoryForm(existing: Category, all: List<Category>, budget: Long?, currency: String, onClose: () -> Unit) {
+private fun CategoryForm(existing: Category, all: List<Category>, budget: Budget?, monthCurrency: String, onClose: () -> Unit) {
+    val currency = budget?.currency ?: monthCurrency
     var category by remember { mutableStateOf(existing) }
-    var amount by remember { mutableStateOf(budget) }
+    var amount by remember { mutableStateOf(budget?.amountMinor) }
     val new = existing.name.isEmpty()
     val name = category.name.trim()
     FormSheet(if (new) "New category" else existing.name.sentence(), "Save", onClose, enabled = name.isNotEmpty() && all.none { it.name == name && it.name != existing.name }, onSubmit = {
         val saved = category.copy(name = if (existing.name == "other") "other" else name)
         if (saved != existing) core.act.saveCategories(if (new) all + saved else all.map { if (it.name == existing.name) saved else it }, if (new || saved.name == existing.name) emptyMap() else mapOf(saved.name to existing.name))
-        if (amount != budget) core.act.saveBudget(saved.name, amount?.takeIf { it > 0 }, currency)
+        if (amount != budget?.amountMinor) core.act.saveBudget(saved.name, amount?.takeIf { it > 0 }, currency)
         onClose()
     }) {
         if (existing.name != "other") Field(category.name, { category = category.copy(name = it) }, "Name")

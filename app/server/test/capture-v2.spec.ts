@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anonymise } from '../src/spending/capture/anonymise';
-import { accountFor, AccountRule, autoRecordable, ignoredSender, Movement, pairFor, sameMovement, transferCounterpart } from '../src/spending/capture/matching';
+import { accountFor, AccountRule, autoRecordable, formatOf, ignoredSender, Movement, pairFor, sameMovement, transferCounterpart } from '../src/spending/capture/matching';
 import { fixturesOf, reportOf } from '../src/spending/capture/parser-reports';
 import { parseMessage } from '../src/spending/capture/sms-parser';
 
@@ -98,6 +98,12 @@ describe('Capture v2', () => {
     expect(anonymise('تم تحويل 450 جنيه إلى ahmed@instapay من محمد علي', { amounts: [450], names: ['محمد علي'] }).text).toBe('تم تحويل 100 جنيه إلى sample@instapay من مثال أ');
     const hidden = anonymise('EGP 25 and EGP 26', { amounts: [25, 26] });
     expect([hidden.text, hidden.amount(25), hidden.amount(26), hidden.amount(null), hidden.card('5555'), hidden.name(null)]).toEqual(['EGP 10 and EGP 20', 10, 20, null, '1234', null]);
+  });
+
+  it('sees two messages with the same wording as one format, whatever the shop, amount and day', () => {
+    const format = formatOf('Purchase of EGP 100.00 with card 9911 at CARREFOUR MAADI on 01 DEC 2026', 'CARREFOUR MAADI');
+    expect(formatOf('Purchase of EGP 1,275.50 with card 9911 at UBER on 14 JAN 2027', 'UBER')).toBe(format);
+    expect(formatOf('Refund of EGP 100.00 with card 9911 at CARREFOUR MAADI on 01 DEC 2026', 'CARREFOUR MAADI')).not.toBe(format);
   });
 
   it('stores reported messages without private values and exports them as parseable fixtures', () => {

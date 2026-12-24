@@ -155,6 +155,9 @@ data class CategorySpend(val category: String, val spentMinor: Long = 0, val bud
 data class SpendingPlan(val budgetMinor: Long? = null, val currency: String? = null, val startDay: Int = 1, val rollover: Boolean = false)
 
 @Serializable
+data class Budget(val category: String, val amountMinor: Long, val currency: String)
+
+@Serializable
 data class SpendingMonth(
     val month: String,
     val from: String,
@@ -170,9 +173,12 @@ data class SpendingMonth(
     val pace: Pace? = null,
     val budgetsEnabled: Boolean = true,
     val categories: List<CategorySpend> = emptyList(),
+    val budgets: List<Budget> = emptyList(),
     val plan: SpendingPlan = SpendingPlan(),
     val missing: List<String> = emptyList(),
-)
+) {
+    fun limit(minor: Long? = budgetMinor) = minor.takeIf { budgetsEnabled }
+}
 
 @Serializable
 data class Period(val month: String, val spentMinor: Long = 0, val receivedMinor: Long = 0, val categories: List<CategorySpend> = emptyList())
@@ -181,7 +187,7 @@ data class Period(val month: String, val spentMinor: Long = 0, val receivedMinor
 data class MerchantTotal(val merchant: String, val count: Int = 0, val totalMinor: Long = 0, val averageMinor: Long = 0, val lastOn: String = "")
 
 @Serializable
-data class Insights(val currency: String, val periods: List<Period> = emptyList(), val merchants: List<MerchantTotal> = emptyList(), val days: List<DayTotal> = emptyList())
+data class Insights(val currency: String, val missing: List<String> = emptyList(), val periods: List<Period> = emptyList(), val merchants: List<MerchantTotal> = emptyList(), val days: List<DayTotal> = emptyList())
 
 @Serializable
 data class BalancePoint(val at: String, val balanceMinor: Long, val source: String = "")
@@ -219,7 +225,9 @@ data class Suggestion(
     val title: String? = null,
     val category: String? = null,
     val transfer: SuggestedTransfer? = null,
-)
+) {
+    fun complete(anyAccounts: Boolean = true) = direction != null && amountMinor != null && currency != null && (accountId != null || !anyAccounts)
+}
 
 @Serializable
 data class Capture(val id: String, val sender: String, val text: String, val receivedAt: String, val suggestion: Suggestion = Suggestion())
@@ -274,7 +282,7 @@ data class SavingsGoal(val id: String, val accountId: String? = null, val name: 
 data class Asset(val id: String, val name: String, val kind: String = "other", val currency: String, val valueMinor: Long, val ratePercent: Double? = null, val maturesOn: String? = null)
 
 @Serializable
-data class NetWorth(val currency: String, val accountsMinor: Long = 0, val assetsMinor: Long = 0, val installmentsMinor: Long = 0, val totalMinor: Long = 0, val assets: List<Asset> = emptyList())
+data class NetWorth(val currency: String, val missing: List<String> = emptyList(), val accountsMinor: Long = 0, val assetsMinor: Long = 0, val installmentsMinor: Long = 0, val totalMinor: Long = 0, val assets: List<Asset> = emptyList())
 
 @Serializable
 data class Habit(val id: String, val name: String, val perWeek: Int = 7, val today: String = "", val checkedToday: Boolean = false, val thisWeek: Int = 0, val streak: Int = 0, val recent: List<String> = emptyList())

@@ -176,16 +176,17 @@ private fun NextEvent(event: AgendaEntry, now: LocalDateTime) {
 
 @Composable
 fun MonthCard(month: SpendingMonth, onClick: () -> Unit) = Panel(onClick = onClick) {
+    val budget = month.limit()
     Row(verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
             Words(if (month.safeDailyMinor != null) "Safe to spend a day" else "Spent this month", Type.small)
             MoneyText(month.safeDailyMinor ?: month.spentMinor, month.currency, Type.title, Modifier.padding(top = 2.dp), color = if ((month.safeDailyMinor ?: 0) < 0) Tone.danger else Tone.ink)
         }
-        if (month.budgetMinor != null) Words("${Money.short(month.spentMinor, month.currency)} of ${Money.short(month.budgetMinor + month.carriedMinor, month.currency)}", Type.small)
+        if (budget != null) Words("${Money.short(month.spentMinor, month.currency)} of ${Money.short(budget, month.currency)}", Type.small)
     }
-    if (month.budgetMinor != null && month.budgetMinor > 0) {
-        val spent = month.spentMinor.toFloat() / (month.budgetMinor + month.carriedMinor).coerceAtLeast(1)
-        Meter(spent, if (spent > 1f) Tone.danger else if ((month.pace?.projectedMinor ?: 0) > month.budgetMinor + month.carriedMinor) Tone.warn else Tone.live, Modifier.padding(top = 12.dp), mark = month.passed())
+    if (budget != null && budget > 0) {
+        val spent = month.spentMinor.toFloat() / budget
+        Meter(spent, if (spent > 1f) Tone.danger else if ((month.pace?.projectedMinor ?: 0) > budget) Tone.warn else Tone.live, Modifier.padding(top = 12.dp), mark = month.passed())
     }
 }
 

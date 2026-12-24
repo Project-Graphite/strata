@@ -11,6 +11,7 @@ import { CreateInstallmentDto, UpdateInstallmentDto } from './dto/installments.d
 import { daysBetween } from './periods';
 
 const cardReminderDays = 3;
+const earlyOrLateDays = 14;
 
 export function addMonths(day: string, months: number) {
   const [year, month, date] = day.split('-').map(Number) as [number, number, number];
@@ -97,6 +98,15 @@ export class InstallmentsService implements OnModuleInit {
     return present(updated, await this.today(userId));
   }
 
+  async paidByMessage(userId: string, { amountMinor, currency, spentOn }: { amountMinor: number; currency: string; spentOn: string }) {
+    const plans = await this.prisma.installmentPlan.findMany({ where: { userId, monthlyMinor: amountMinor, currency } });
+    const plan = plans.find((candidate) => {
+      const due = dueDates(candidate)[candidate.paidCount];
+      return due && Math.abs(daysBetween(spentOn, due)) <= earlyOrLateDays;
+    });
+    if (plan) await this.paid(userId, plan.id);
+  }
+
   async remove(userId: string, id: string) {
     const plan = await this.find(userId, id);
     await this.prisma.installmentPlan.delete({ where: { id: plan.id } });
@@ -107,18 +117,18 @@ export class InstallmentsService implements OnModuleInit {
     const today = dateText(now);
     const plans = await this.prisma.installmentPlan.findMany();
     const cards = await this.prisma.moneyAccount.findMany({ where: { kind: 'credit_card', dueDay: { not: null } } });
-    const notes: { userId: string; title: string; body: string }[] = [];
+    const notes: { userId: string; title: string; body: string; link: string }[] = [];
     for (const plan of plans) {
       if (plan.paidCount >= plan.count) continue;
       const due = addMonths(dateText(plan.firstDueOn), plan.paidCount);
       const days = daysBetween(today, due);
       const amount = this.format(Number(plan.monthlyMinor), plan.currency);
       if (days >= 0 && days <= plan.reminderDays && dateText(plan.remindedOn) !== due) {
-        notes.push({ userId: plan.userId, title: `${plan.name} is due ${days === 0 ? 'today' : `on ${readableDay(due)}`}`, body: `${amount}, payment ${plan.paidCount + 1} of ${plan.count}` });
+        notes.push({ userId: plan.userId, title: `${plan.name} is due ${days === 0 ? 'today' : `on ${readableDay(due)}`}`, body: `${amount}, payment ${plan.paidCount + 1} of ${plan.count}`, link: '/spending/recurring' });
         await this.prisma.installmentPlan.update({ where: { id: plan.id }, data: { remindedOn: dateValue(due) } });
       }
       if (days < 0 && dateText(plan.missedOn) !== due) {
-        notes.push({ userId: plan.userId, title: `Missed payment: ${plan.name}`, body: `${amount} was due on ${readableDay(due)}` });
+        notes.push({ userId: plan.userId, title: `Missed payment: ${plan.name}`, body: `${amount} was due on ${readableDay(due)}`, link: '/spending/recurring' });
         await this.prisma.installmentPlan.update({ where: { id: plan.id }, data: { missedOn: dateValue(due) } });
       }
     }
@@ -126,13 +136,13 @@ export class InstallmentsService implements OnModuleInit {
       const account = cards.find((candidate) => candidate.id === card.id)!;
       const due = nextCardDue(today, account.dueDay!);
       if (card.balanceMinor >= 0 || daysBetween(today, due) > cardReminderDays || dateText(account.dueRemindedOn) === due) continue;
-      notes.push({ userId: account.userId, title: `${card.name} is due ${due === today ? 'today' : `on ${readableDay(due)}`}`, body: `${this.format(-card.balanceMinor, card.currency)} owed` });
+      notes.push({ userId: account.userId, title: `${card.name} is due ${due === today ? 'today' : `on ${readableDay(due)}`}`, body: `${this.format(-card.balanceMinor, card.currency)} owed`, link: '/spending/accounts' });
       await this.prisma.moneyAccount.update({ where: { id: card.id }, data: { dueRemindedOn: dateValue(due) } });
     }
     if (notes.length === 0) return;
     await this.inbox.notify(
       this.prisma,
-      notes.map((note) => ({ userId: note.userId, kind: 'payment_due' as const, title: note.title, body: note.body, link: '/spending/accounts' })),
+      notes.map((note) => ({ ...note, kind: 'payment_due' as const })),
     );
   }
 

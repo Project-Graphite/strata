@@ -741,7 +741,7 @@ export const widgetKinds: Record<
   recurring: { title: 'Renewals and spend', group: 'Money', description: 'Monthly subscriptions and the next renewals.', icon: 'repeat', size: 'small', app: 'spending', href: '/spending/recurring', settings: {}, View: Recurring },
   spending: { title: 'Spending this month', group: 'Money', description: 'Spent against your budget this month.', icon: 'wallet', size: 'medium', app: 'spending', href: '/spending', settings: {}, View: SpendingWidget },
   payments: { title: 'Upcoming payments', group: 'Money', description: 'Installments and card payments coming up.', icon: 'wallet', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: PaymentsWidget },
-  savings: { title: 'Savings goals', group: 'Money', description: 'Progress towards your savings goals.', icon: 'shield', size: 'small', app: 'spending', href: '/spending/net-worth', settings: {}, View: SavingsWidget },
+  savings: { title: 'Savings goals', group: 'Money', description: 'Progress towards your savings goals.', icon: 'shield', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: SavingsWidget },
   shortcuts: { title: 'Shortcuts', group: 'Notes and links', description: 'Links to the sites you use most.', icon: 'link', size: 'wide', settings: { links: [] }, View: Shortcuts, Settings: ShortcutsSettings },
   inbox: { title: 'Inbox', group: 'Notes and links', description: 'Your latest notifications.', icon: 'bell', size: 'medium', href: '/inbox', settings: {}, View: Inbox },
   capture: { title: 'Quick note', group: 'Notes and links', description: 'Jot a note straight from Home and see your latest ones.', icon: 'plus', size: 'medium', app: 'pages', href: '/pages/quick-notes', settings: {}, View: Capture },

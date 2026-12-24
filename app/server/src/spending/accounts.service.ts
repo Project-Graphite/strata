@@ -3,7 +3,7 @@ import { MoneyAccount, Prisma } from '@prisma/client';
 import { ChangesService } from '../changes/changes.service';
 import { convertMinor, ExchangeRatesService, RateTable } from '../exchange-rates/exchange-rates.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { dayMs } from '../recurrence/dates';
+import { dateText, dayMs } from '../recurrence/dates';
 import { CreateAccountDto, CreateCardDto, UpdateAccountDto, UpdateCardDto } from './dto/accounts.dto';
 
 const historyDays = 90;
@@ -16,21 +16,32 @@ export interface AccountFlow {
   accountId: string | null;
   toAccountId: string | null;
   createdAt: Date;
+  occurredAt: Date | null;
+  spentOn: Date;
+  source: string;
 }
+
+export const givenBalance = { OR: [{ source: { not: 'manual' } }, { balanceMinor: { not: 0 } }] } satisfies Prisma.AccountBalanceWhereInput;
 
 export const cardKindOf = (accountKind: string) => (accountKind === 'credit_card' ? 'credit' : accountKind === 'prepaid' ? 'prepaid' : 'debit');
 
 export const flowSign = (accountId: string, flow: Pick<AccountFlow, 'direction' | 'accountId' | 'toAccountId'>) =>
   flow.accountId === accountId ? (flow.direction === 'received' || flow.direction === 'refund' ? 1 : -1) : flow.toAccountId === accountId ? 1 : 0;
 
-export function balanceOf(account: Pick<MoneyAccount, 'id' | 'currency' | 'balanceMinor' | 'balanceAt'>, flows: AccountFlow[], rates: RateTable) {
+type AnchoredAccount = Pick<MoneyAccount, 'id' | 'currency' | 'balanceMinor' | 'balanceAt'> & { knownAt?: Date };
+
+function movedAfterBalance({ balanceAt, knownAt }: AnchoredAccount, flow: AccountFlow) {
+  const movedAt = flow.occurredAt ?? (flow.source === 'import' ? flow.spentOn : null);
+  return movedAt && knownAt && movedAt.getTime() !== knownAt.getTime() ? movedAt > knownAt : flow.createdAt > balanceAt;
+}
+
+export function balanceOf(account: AnchoredAccount, flows: AccountFlow[], rates: RateTable) {
   const missing = new Set<string>();
   let balanceMinor = Number(account.balanceMinor);
   for (const flow of flows) {
-    if (flow.createdAt <= account.balanceAt) continue;
     const sign = flowSign(account.id, flow);
-    if (!sign) continue;
-    const amount = flow.currency === account.currency ? Number(flow.amountMinor) : convertMinor(Number(flow.amountMinor), flow.currency, account.currency, rates);
+    if (!sign || !movedAfterBalance(account, flow)) continue;
+    const amount = flow.currency === account.currency ? Number(flow.amountMinor) : convertMinor(Number(flow.amountMinor), flow.currency, account.currency, rates, dateText(flow.spentOn));
     if (amount === null) missing.add(flow.currency);
     else balanceMinor += sign * amount;
   }
@@ -47,6 +58,15 @@ export class AccountsService {
 
   async list(userId: string) {
     return this.balances(await this.prisma.moneyAccount.findMany({ where: { userId }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] }));
+  }
+
+  async shownCurrency(userId: string) {
+    const oldest = { orderBy: { createdAt: 'asc' }, take: 1, select: { currency: true } } as const;
+    const { homeCurrency, spendingPlan, budgets, moneyAccounts, expenses, assets } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { homeCurrency: true, spendingPlan: { select: { currency: true } }, budgets: oldest, moneyAccounts: oldest, expenses: { ...oldest, where: { trashedAt: null } }, assets: oldest },
+    });
+    return homeCurrency ?? spendingPlan?.currency ?? [...budgets, ...moneyAccounts, ...expenses, ...assets][0]?.currency ?? 'EGP';
   }
 
   async cards(userId: string) {
@@ -226,10 +246,17 @@ export class AccountsService {
   async balances(accounts: MoneyAccount[]) {
     if (accounts.length === 0) return [];
     const ids = accounts.map((account) => account.id);
+    const known = await this.prisma.accountBalance.groupBy({ by: ['accountId'], where: { accountId: { in: ids }, ...givenBalance }, _max: { recordedAt: true } });
+    const anchored = accounts.map((account) => ({ ...account, knownAt: known.find((row) => row.accountId === account.id)?._max.recordedAt ?? undefined }));
     const [flows, cards, history, rates] = await Promise.all([
       this.prisma.expense.findMany({
-        where: { trashedAt: null, OR: [{ accountId: { in: ids } }, { toAccountId: { in: ids } }] },
-        select: { amountMinor: true, currency: true, direction: true, accountId: true, toAccountId: true, createdAt: true },
+        where: {
+          trashedAt: null,
+          OR: anchored.map(({ id, balanceAt, knownAt }) => ({
+            AND: [{ OR: [{ accountId: id }, { toAccountId: id }] }, { OR: [{ createdAt: { gt: balanceAt } }, ...(knownAt ? [{ occurredAt: { gt: knownAt } }] : [])] }],
+          })),
+        },
+        select: { amountMinor: true, currency: true, direction: true, accountId: true, toAccountId: true, createdAt: true, occurredAt: true, spentOn: true, source: true },
       }),
       this.prisma.card.findMany({ where: { accountId: { in: ids } }, orderBy: { position: 'asc' }, select: { ...cardFields, accountId: true } }),
       this.prisma.accountBalance.findMany({
@@ -239,7 +266,7 @@ export class AccountsService {
       }),
       this.rates.table(),
     ]);
-    return accounts.map((account) => ({
+    return anchored.map((account) => ({
       id: account.id,
       name: account.name,
       kind: account.kind,

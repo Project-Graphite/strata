@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FormDialog, Icon, Select, tagColors, TextField, type IconName, type TagColor } from '../../../ui';
+import { FormDialog, Icon, Select, tagColors, TextButton, TextField, type IconName, type TagColor } from '../../../ui';
 import { useAuth } from '../../../shared/session/auth';
 import { accountKindOptions, categoryName, owedKinds, type AccountKind, type MoneyAccount } from '../spending';
 import { fromMinor, toMinor } from '../subscriptions';
@@ -29,12 +29,14 @@ export function AccountEditor({
   currency,
   onClose,
   onSaved,
+  seen,
 }: {
   account?: MoneyAccount;
   accounts: MoneyAccount[];
   currency: string;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (account: MoneyAccount) => void;
+  seen?: { sender: string; cardDigits: string | null };
 }) {
   const auth = useAuth();
   const saving = useAction();
@@ -44,9 +46,19 @@ export function AccountEditor({
   const [fundedBy, setFundedBy] = useState(account?.fundedByAccountId ?? '');
   const [colour, setColour] = useState<TagColor | ''>(account?.colour ?? '');
   const [icon, setIcon] = useState<IconName | ''>(account?.icon ?? '');
+  const [more, setMore] = useState(Boolean(account?.institution || account?.handle || account?.colour || account?.icon || (account?.fundedByAccountId && account.kind !== 'credit_card')));
   const owed = owedKinds.includes(kind);
   const shownBalance = account ? fromMinor(Math.abs(account.balanceMinor), account.currency) : '';
   const funders = accounts.filter((other) => other.id !== account?.id && (!other.archivedAt || other.id === fundedBy));
+
+  const funderField = funders.length > 0 && (
+    <Select
+      label={kind === 'credit_card' ? 'Paid off from' : 'Topped up from'}
+      onChange={setFundedBy}
+      options={[{ value: '', label: 'Not set' }, ...funders.map((other) => ({ value: other.id, label: other.name }))]}
+      value={fundedBy}
+    />
+  );
 
   return (
     <FormDialog
@@ -86,8 +98,8 @@ export function AccountEditor({
         };
         void saving
           .run(async () => {
-            await auth.request(account ? `/accounts/${account.id}` : `/me/accounts`, { method: account ? 'PATCH' : 'POST', body: JSON.stringify(body) });
-            onSaved();
+            const saved = await auth.request<MoneyAccount>(account ? `/accounts/${account.id}` : `/me/accounts`, { method: account ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+            onSaved(saved);
             return `${account ? 'Saved' : 'Added'} ${body.name}.`;
           }, 'Could not save the account')
           .then((saved) => saved && onClose());
@@ -95,7 +107,7 @@ export function AccountEditor({
       submitLabel={account ? 'Save changes' : 'Add account'}
       title={account ? 'Edit account' : 'New account'}
     >
-      <TextField autoComplete="off" autoFocus defaultValue={account?.name} label="Name" maxLength={60} {...form.field('name')} />
+      <TextField autoComplete="off" autoFocus defaultValue={account?.name ?? seen?.sender} label="Name" maxLength={60} {...form.field('name')} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Type" onChange={setKind} options={accountKindOptions} value={kind} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
@@ -113,31 +125,26 @@ export function AccountEditor({
             presets={[{ label: 'Last day', value: '31' }]}
           />
         )}
-        <TextField autoComplete="off" defaultValue={account?.institution ?? ''} label="Bank or provider (optional)" maxLength={60} {...form.field('institution')} />
-        {funders.length > 0 && (
-          <Select
-            label="Funded by"
-            onChange={setFundedBy}
-            options={[{ value: '', label: 'Nothing' }, ...funders.map((other) => ({ value: other.id, label: other.name }))]}
-            value={fundedBy}
-          />
-        )}
-        <Select label="Colour" onChange={setColour} options={colourOptions} value={colour} />
-        <Select label="Icon" onChange={setIcon} options={iconOptions} value={icon} />
+        {kind === 'credit_card' && funderField}
       </div>
       {kind !== 'cash' && (
-        <>
-          <TextField
-            autoComplete="off"
-            defaultValue={account?.handle ?? ''}
-            dir="auto"
-            label="InstaPay address or wallet number (optional)"
-            maxLength={120}
-            {...form.field('handle')}
-          />
-          {!account && <TextField inputMode="numeric" label="Card endings (optional)" {...form.field('cardDigits')} />}
-          <TextField defaultValue={account?.senders.join(', ')} label="SMS chats or apps (optional)" {...form.field('senders')} />
-        </>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {!account && <TextField defaultValue={seen?.cardDigits ?? ''} inputMode="numeric" label="Card endings (optional)" placeholder="1234, 5678" {...form.field('cardDigits')} />}
+          <TextField defaultValue={account?.senders.join(', ') ?? seen?.sender} label="Names its messages come from (optional)" placeholder="CIB, InstaPay" {...form.field('senders')} />
+        </div>
+      )}
+      {more ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField autoComplete="off" defaultValue={account?.institution ?? ''} label="Bank or provider (optional)" maxLength={60} {...form.field('institution')} />
+          {kind !== 'cash' && (
+            <TextField autoComplete="off" defaultValue={account?.handle ?? ''} dir="auto" label="InstaPay address or wallet number (optional)" maxLength={120} {...form.field('handle')} />
+          )}
+          {kind !== 'credit_card' && funderField}
+          <Select label="Colour" onChange={setColour} options={colourOptions} value={colour} />
+          <Select label="Icon" onChange={setIcon} options={iconOptions} value={icon} />
+        </div>
+      ) : (
+        <TextButton label="More details" onClick={() => setMore(true)} />
       )}
     </FormDialog>
   );
