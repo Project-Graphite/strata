@@ -1,8 +1,25 @@
-![Strata landing page](.images/landing.png)
+<p align="center"><img src=".images/icon.png" width="96" alt="Strata"></p>
 
-# Strata
+<h1 align="center">Strata</h1>
 
-A free, open source personal workspace for your tasks, agenda, notes, whiteboards, spending and files. Live at [strata.project-graphite.com](https://strata.project-graphite.com).
+<p align="center">Your tasks, calendar, notes, whiteboards, spending and files in one place.<br>On the web and on Android, free and open source.</p>
+
+<p align="center">
+  <img src=".images/tour.webp" width="900" alt="A short tour of Strata: the home page, the calendar and a page on the web, while on the phone a task is ticked off and a bank text arrives and turns into an expense">
+</p>
+
+I built Strata because my life was spread across Notion and a handful of other apps, and none of them knew what the
+others were up to. Now the same calendar has the dentist, the invoice I still have to send and the subscription
+that renews that day.
+
+| ![Two phones: a text from a bank arrives and the payment is already at the top of the list, and the Money page with what is safe to spend a day](.images/bank.png) | ![A whiteboard called Where does the sofa go, with a room, furniture and sticky notes](.images/board.png) |
+| --- | --- |
+| A bank text comes in, and the Android app writes the expense down. That's the part I wanted most. | A board, for whatever won't fit in a list. |
+
+Use it at [strata.project-graphite.com](https://strata.project-graphite.com) or
+[run it on your own server](docs/installation.md#host-it-yourself). How it got here, including the version I didn't
+like opening, is on [project-graphite.com/strata](https://project-graphite.com/strata). The person, the sofa and the
+bank in the pictures are made up.
 
 ## What it does
 
