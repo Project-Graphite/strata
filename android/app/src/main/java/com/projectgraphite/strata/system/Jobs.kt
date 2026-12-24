@@ -11,6 +11,7 @@ import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.ApiException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -67,7 +68,7 @@ class BackgroundWork : JobService() {
                 !error.retryLater
             }
             jobFinished(params, !done)
-        }
+        }.apply { invokeOnCompletion { if (it != null && it !is CancellationException) jobFinished(params, true) } }
         return true
     }
 

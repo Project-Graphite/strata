@@ -99,13 +99,13 @@ fun AgendaRow(entry: AgendaEntry, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Words(if (entry.allDay || entry.start.length <= 10) "All day" else Days.clock(start.toLocalTime()), Type.number.merge(Type.label), Modifier.width(if (Days.twelveHour) 62.dp else 46.dp), color = if (past) Tone.faint else Tone.soft, lines = 1)
-        Box(Modifier.width(3.dp).height(32.dp).clip(CircleShape).background(entry.calendar?.color?.let(Tone::of) ?: Tone.kind(entry.kind)))
+        Box(Modifier.width(3.dp).height(32.dp).clip(CircleShape).background(Tone.kind(entry.kind)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Words(entry.title, Type.body, color = if (past) Tone.muted else Tone.ink, lines = 2)
             listOfNotNull(
                 end?.takeIf { !entry.allDay && it != start }?.let { "until ${if (it.toLocalDate() == start.toLocalDate()) Days.clock(it.toLocalTime()) else "${Days.label(it.toLocalDate())} ${Days.clock(it.toLocalTime())}"}" },
                 entry.location?.takeIf(String::isNotBlank),
-                entry.calendar?.name?.takeIf(String::isNotBlank),
+                entry.calendar,
                 when (entry.kind) {
                     "renewal" -> "Renews"
                     "birthday" -> "Birthday"
@@ -119,7 +119,8 @@ fun AgendaRow(entry: AgendaEntry, onClick: () -> Unit) {
 
 fun Navigator.open(entry: AgendaEntry) {
     when (entry.kind) {
-        "event" -> if (entry.calendar == null) open(Route.Event(entry.itemId)) else core.store.say("${entry.title} comes from ${entry.calendar.name.ifEmpty { "another calendar" }}")
+        "event" -> open(Route.Event(entry.itemId))
+        "external" -> core.store.say("${entry.title} comes from ${entry.calendar}")
         "task" -> open(Route.Task(entry.itemId))
         "birthday" -> open(Route.Person(entry.itemId))
         else -> open(Route.Recurring)

@@ -17,6 +17,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -42,7 +45,16 @@ const val DEFAULT_SERVER = BuildConfig.SERVER
 
 class ApiException(val status: Int, message: String, val retryLater: Boolean = false) : Exception(message)
 
-class Reply(val status: Int, val body: String, val etag: String?)
+class Reply(val status: Int, val body: String, val etag: String?) {
+    fun <T> read(serializer: KSerializer<T>): T = try {
+        json.decodeFromString(serializer, body)
+    } catch (_: SerializationException) {
+        throw ApiException(status, "This version of Strata cannot read the server's answer. Update the app and try again.", retryLater = true)
+    }
+}
+
+@Serializable
+private class Granted(val accessToken: String)
 
 interface Transport {
     suspend fun send(method: String, path: String, body: String? = null, etag: String? = null, key: String? = null): Reply
@@ -104,7 +116,7 @@ class Api(private val vault: Vault, private val settings: Settings, private val 
     }.flowOn(Dispatchers.IO)
 
     suspend fun startSession(reply: Reply) = withContext(Dispatchers.IO) {
-        keep(json.parseToJsonElement(reply.body).text("accessToken")!!)
+        keep(reply.read(Granted.serializer()).accessToken)
     }
 
     suspend fun adoptCookie(value: String) = withContext(Dispatchers.IO) {
@@ -144,7 +156,7 @@ class Api(private val vault: Vault, private val settings: Settings, private val 
             if (error.status == 401) onSessionEnded()
             throw error
         }
-        keep(json.parseToJsonElement(reply.body).text("accessToken")!!)
+        keep(reply.read(Granted.serializer()).accessToken)
     }
 
     private fun keep(token: String): String {

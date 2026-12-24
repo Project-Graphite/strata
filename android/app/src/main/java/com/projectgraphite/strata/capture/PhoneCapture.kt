@@ -15,7 +15,6 @@ import com.projectgraphite.strata.core.Vault
 import com.projectgraphite.strata.core.given
 import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.core.reply
-import com.projectgraphite.strata.core.text
 import com.projectgraphite.strata.system.Jobs
 import java.io.IOException
 import java.time.Duration
@@ -29,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -37,6 +37,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 private const val BOOK = "book"
 private const val HISTORY_DAYS = 90L
 private const val RENEW_DAYS = 14L
+
+@Serializable
+private class Connection(val token: String, val expiresAt: String? = null)
 
 enum class CaptureAttention(val title: String) { Reconnect("Reconnect this phone"), Renew("Renew the bank message connection"), Access("Allow notification access"), Paused("Choose which bank messages to read") }
 
@@ -103,8 +106,8 @@ class PhoneCapture(private val context: Context, private val api: Api, private v
     )
 
     suspend fun connect(owner: String, password: String, code: String?) {
-        val answer = json.parseToJsonElement(api.send("POST", "/me/captures/device", given("password" to password, "code" to code).toString()).body)
-        change { it.copy(endpoint = address(), token = answer.text("token")!!, expiresAt = answer.text("expiresAt"), owner = owner, needsReconnect = false).retried() }
+        val connection = api.send("POST", "/me/captures/device", given("password" to password, "code" to code).toString()).read(Connection.serializer())
+        change { it.copy(endpoint = address(), token = connection.token, expiresAt = connection.expiresAt, owner = owner, needsReconnect = false).retried() }
         Jobs.sendCaptures(context)
     }
 

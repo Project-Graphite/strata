@@ -44,7 +44,6 @@ import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.Node
 import com.projectgraphite.strata.core.atomLabel
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.core.mark
 import com.projectgraphite.strata.core.text
 import com.projectgraphite.strata.model.Note
@@ -63,6 +62,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.buffer
@@ -210,6 +210,6 @@ suspend fun uploadFile(context: Context, uri: Uri, spaceId: String?, folderId: S
         return null
     }
     var id: String? = null
-    online("Uploading") { id = json.parseToJsonElement(core.api.upload(if (spaceId == null) "/me/files${if (folderId == null) "" else "?folderId=$folderId"}" else "/spaces/$spaceId/files", name, content.toRequestBody("application/octet-stream".toMediaType())).body).text("id") }
+    online("Uploading") { id = core.api.upload(if (spaceId == null) "/me/files${if (folderId == null) "" else "?folderId=$folderId"}" else "/spaces/$spaceId/files", name, content.toRequestBody("application/octet-stream".toMediaType())).read(JsonElement.serializer()).text("id") }
     return id?.let { Uploaded(it, name, content) }
 }

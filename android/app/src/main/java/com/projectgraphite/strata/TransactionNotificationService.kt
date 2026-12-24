@@ -10,11 +10,13 @@ import com.projectgraphite.strata.capture.FinanceApps
 import com.projectgraphite.strata.capture.RecentMessages
 import com.projectgraphite.strata.capture.capturePayload
 import java.lang.ref.WeakReference
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 
 class TransactionNotificationService : NotificationListenerService() {
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val oneByOne = Dispatchers.IO.limitedParallelism(1)
     private val recent = RecentMessages()
 
     @Volatile
@@ -25,9 +27,9 @@ class TransactionNotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         listening = WeakReference(this)
-        executor.execute {
+        core.scope.launch(oneByOne) {
             val since = core.capture.page.seenUntil
-            activeNotifications.orEmpty().filter { it.postTime > since && mayCapture(it.packageName) }.forEach(::capture)
+            activeNotifications.orEmpty().filter { it.postTime > since }.forEach(::onNotificationPosted)
         }
     }
 
@@ -35,13 +37,8 @@ class TransactionNotificationService : NotificationListenerService() {
         if (listening.get() == this) listening.clear()
     }
 
-    override fun onDestroy() {
-        executor.shutdown()
-        super.onDestroy()
-    }
-
     override fun onNotificationPosted(posted: StatusBarNotification) {
-        if (mayCapture(posted.packageName)) executor.execute { capture(posted) }
+        if (mayCapture(posted.packageName)) core.scope.launch(oneByOne) { capture(posted) }
     }
 
     private fun mayCapture(packageName: String) = FinanceApps.find(packageName) != null || isTextApp(packageName)

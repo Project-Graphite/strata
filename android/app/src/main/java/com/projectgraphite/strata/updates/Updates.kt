@@ -16,7 +16,6 @@ import com.projectgraphite.strata.core.Api
 import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.Settings
 import com.projectgraphite.strata.core.await
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.core.reply
 import com.projectgraphite.strata.push.Alerts
 import com.projectgraphite.strata.system.Jobs
@@ -98,7 +97,7 @@ class Updates(private val context: Context, private val api: Api, private val se
         if (before is UpdateState.Installing) return@withLock
         current.value = UpdateState.Checking
         current.value = try {
-            val found = newestRelease(json.decodeFromString(ListSerializer(GitHubRelease.serializer()), call(BuildConfig.RELEASES).reply().body), BuildConfig.VERSION_NAME)
+            val found = newestRelease(call(BuildConfig.RELEASES).reply().read(ListSerializer(GitHubRelease.serializer())), BuildConfig.VERSION_NAME)
             settings.keep(CHECKED_AT, Instant.now().toString())
             when {
                 found == null -> UpdateState.UpToDate.also { folder.deleteRecursively() }

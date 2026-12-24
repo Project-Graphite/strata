@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -55,12 +57,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.projectgraphite.strata.Session
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.Notice
 import com.projectgraphite.strata.ui.design.Corner
+import com.projectgraphite.strata.ui.design.Empty
 import com.projectgraphite.strata.ui.design.Glyph
 import com.projectgraphite.strata.ui.design.Icons
 import com.projectgraphite.strata.ui.design.LocalReducedMotion
@@ -92,7 +96,7 @@ fun StrataUi(arrived: MutableState<Intent?>) {
 
 @Composable
 private fun Workspace(arrived: MutableState<Intent?>) {
-    val navigator = rememberSaveable(saver = Navigator.Saver) { Navigator() }
+    val navigator = rememberSaveable(saver = Navigator.Saver) { Navigator() }.also { failures.navigator = it }
     val still = LocalReducedMotion.current
     val scenes = remember { SeekableTransitionState(navigator.place) }
     val transition = rememberTransition(scenes, "place")
@@ -117,11 +121,18 @@ private fun Workspace(arrived: MutableState<Intent?>) {
     }
     CompositionLocalProvider(LocalNavigator provides navigator) {
         transition.AnimatedContent(Modifier.fillMaxSize(), transitionSpec = { movement(initialState, targetState) }) { place ->
-            Box(Modifier.fillMaxSize().background(Tone.paper)) {
+            Column(Modifier.fillMaxSize().background(Tone.paper)) {
                 val route = place.stack.lastOrNull()
-                kept.SaveableStateProvider(route?.let { "${place.stack.size}:$it" } ?: place.tab.name) {
-                    if (route == null) Root(place.tab) else Screen(route)
+                val key = route?.let { "${place.stack.size}:$it" } ?: place.tab.name
+                val reason = failures.reason(place)
+                Box(Modifier.weight(1f)) {
+                    if (reason == null) kept.SaveableStateProvider(key) { if (route == null) Root(place.tab) else Screen(route) }
+                    else Failed(reason, route != null) {
+                        kept.removeState(key)
+                        failures.forget(place)
+                    }
                 }
+                if (route == null) TabBar(place.tab)
             }
         }
         navigator.draft?.let { CaptureSheet(it) { navigator.draft = null } }
@@ -138,16 +149,18 @@ private fun movement(from: Place, to: Place): ContentTransform {
 }
 
 @Composable
-private fun Root(tab: Tab) = Column(Modifier.fillMaxSize()) {
-    Box(Modifier.weight(1f)) {
-        when (tab) {
-            Tab.Today -> TodayScreen()
-            Tab.Plan -> PlanScreen()
-            Tab.Money -> MoneyScreen()
-            Tab.Library -> LibraryScreen()
-        }
-    }
-    TabBar(tab)
+private fun Root(tab: Tab) = when (tab) {
+    Tab.Today -> TodayScreen()
+    Tab.Plan -> PlanScreen()
+    Tab.Money -> MoneyScreen()
+    Tab.Library -> LibraryScreen()
+}
+
+@Composable
+private fun Failed(reason: String, opened: Boolean, onRetry: () -> Unit) = Column(Modifier.fillMaxSize()) {
+    if (opened) Bar("") else Spacer(Modifier.statusBarsPadding())
+    Empty(Icons.refresh, "This screen ran into a problem", "Only this screen failed. Everything else in Strata still works.", action = "Try again", onAction = onRetry)
+    Words(reason, Type.tiny, Modifier.fillMaxWidth().padding(horizontal = 36.dp), lines = 4, align = TextAlign.Center)
 }
 
 @Composable

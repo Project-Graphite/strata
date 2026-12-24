@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.Days
 import com.projectgraphite.strata.core.fields
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.core.localId
 import com.projectgraphite.strata.core.scaled
 import com.projectgraphite.strata.core.text
@@ -77,8 +76,7 @@ import com.projectgraphite.strata.ui.watch
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.JsonElement
 
 private val meals = listOf("breakfast", "lunch", "dinner")
 
@@ -129,7 +127,7 @@ fun RecipesScreen() {
                 QuietButton("Make a shopping list", {
                     scope.launch {
                         online("Making a shopping list") {
-                            val made = json.parseToJsonElement(core.api.send("POST", "/me/meal-plan/shopping-list", fields("from" to week).toString()).body)
+                            val made = core.api.send("POST", "/me/meal-plan/shopping-list", fields("from" to week).toString()).read(JsonElement.serializer())
                             core.store.say("${made.text("added")} added to Shopping" + if (made.text("already") == "0") "" else ", ${made.text("already")} already there")
                         }
                     }
@@ -147,7 +145,7 @@ fun RecipesScreen() {
         val url = if ("://" in typed) typed else "https://$typed"
         scope.launch {
             core.store.say("Reading the page")
-            online("Reading a recipe") { editing = json.decodeFromString(Recipe.serializer(), JsonObject(json.parseToJsonElement(core.api.send("POST", "/recipes/import", fields("url" to url).toString()).body).jsonObject + fields("id" to localId(), "sourceUrl" to url)).toString()) }
+            online("Reading a recipe") { editing = core.api.send("POST", "/recipes/import", fields("url" to url).toString()).read(Recipe.serializer()).copy(id = localId(), sourceUrl = url) }
         }
     }
     editing?.let { RecipeForm(it, isNew = true) { editing = null } }

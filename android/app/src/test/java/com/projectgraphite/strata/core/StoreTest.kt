@@ -282,6 +282,30 @@ class StoreTest {
     }
 
     @Test
+    fun `an answer this version cannot read leaves what is kept on screen`() = runTest {
+        val goals = Resource("/goals", ListSerializer(Item.serializer()), setOf("goals"))
+        storage.saveBody("/items", setOf("items"), StoredBody("""[{"id":"a"}]""", null, now, stale = true))
+        server.answer = { Reply(200, """[{"id":{"value":"a"}}]""", "e1") }
+        val store = store()
+        store.watch(items)
+        store.watch(goals)
+        advanceUntilIdle()
+        assertEquals(View(listOf(Item("a")), loading = false), store.view(items).value)
+        assertTrue(store.view(goals).value.error!!.startsWith("This version of Strata"))
+        assertFalse("/goals" in storage.bodies)
+    }
+
+    @Test
+    fun `a change stays queued when the answer to it cannot be read`() = runTest {
+        server.answer = { Reply(200, "<html>Sign in to this network</html>", null) }
+        val store = store()
+        store.send("The new item", "POST", "/items", localId = "local-1")
+        advanceUntilIdle()
+        assertEquals(1, store.pending.value)
+        assertEquals(1, storage.queue.single().attempts)
+    }
+
+    @Test
     fun `a daily answer is stale the next day`() = runTest {
         val today = Resource("/today", ListSerializer(Item.serializer()), setOf("items"), daily = true)
         val store = store()

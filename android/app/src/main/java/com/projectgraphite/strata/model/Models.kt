@@ -76,9 +76,6 @@ data class TaskList(val id: String, val spaceId: String? = null, val title: Stri
 data class Comment(val id: String, val body: String = "", val parentId: String? = null, val blockId: String? = null, val author: Person? = null, val createdAt: String = "", val resolvedAt: String? = null)
 
 @Serializable
-data class CalendarSource(val id: String, val name: String = "", val color: String? = null)
-
-@Serializable
 data class AgendaEntry(
     val kind: String,
     val itemId: String,
@@ -88,8 +85,10 @@ data class AgendaEntry(
     val start: String,
     val end: String? = null,
     val location: String? = null,
-    val calendar: CalendarSource? = null,
-)
+    val calendar: String? = null,
+) {
+    val happening get() = kind == "event" || kind == "external"
+}
 
 @Serializable
 data class Guest(val id: String, val name: String = "", val email: String? = null, val response: String? = null, val note: String? = null)
@@ -378,7 +377,7 @@ data class Contact(
 
 @Serializable
 data class Recipe(
-    val id: String,
+    val id: String = "",
     val title: String,
     val servings: Int? = null,
     val prepMinutes: Int? = null,

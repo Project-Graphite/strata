@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 @Serializable
 private class ChangeEvent(val topic: String? = null, val itemId: String? = null, val version: Long? = null, val state: Map<String, Long>? = null)
@@ -47,7 +48,7 @@ class Sync(private val api: Api, private val store: Store, private val scope: Co
 
     suspend fun once() {
         if (!store.flush()) return
-        store.reconcile(json.decodeFromString(ChangeState.serializer(), api.send("GET", "/me/changes/state").body).state)
+        store.reconcile(api.send("GET", "/me/changes/state").read(ChangeState.serializer()).state)
         prefetched().forEach { store.refresh(it, force = false) }
     }
 
@@ -59,8 +60,8 @@ class Sync(private val api: Api, private val store: Store, private val scope: Co
                 store.flush()
                 var greeted = false
                 api.events("/me/changes").collect { message ->
-                    failures = 0
                     val event = json.decodeFromString(ChangeEvent.serializer(), message)
+                    failures = 0
                     if (event.topic != null) {
                         store.nudge(event.topic, event.itemId, event.version)
                     } else if (!greeted) {
@@ -70,6 +71,8 @@ class Sync(private val api: Api, private val store: Store, private val scope: Co
                     }
                 }
             } catch (_: IOException) {
+                failures++
+            } catch (_: SerializationException) {
                 failures++
             } catch (error: ApiException) {
                 if (error.status == 401) return
