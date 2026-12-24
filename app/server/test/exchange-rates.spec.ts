@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertMinor, parseEgyptRates, parseOpenRates, parseRates, ratesSourcesOf } from '../src/exchange-rates/exchange-rates.service';
+import { convertMinor, RateHistory, parseEgyptRates, parseOpenRates, parseRates, ratesSourcesOf } from '../src/exchange-rates/exchange-rates.service';
 
 const xml = `<gesmes:Envelope><Cube><Cube time='2026-10-05'>
   <Cube currency='USD' rate='1.1204'/><Cube currency='JPY' rate='177.28'/><Cube currency='GBP' rate='0.84720'/>
@@ -52,6 +52,38 @@ describe('open.er-api.com fallback for the Egyptian pound', () => {
     expect(parseOpenRates(feed)).toEqual({ publishedOn: '2026-10-14', rates: [{ currency: 'EGP', perEuro: 59.71 }] });
     expect(() => parseOpenRates(JSON.stringify({ result: 'error', 'error-type': 'quota-reached' }))).toThrow('no Egyptian pound rate');
     expect(() => parseOpenRates('<html>down</html>')).toThrow();
+  });
+});
+
+describe('currencies the ECB leaves out', () => {
+  it('reads the Gulf and Jordanian currencies from the CBE page and from the fallback', () => {
+    const row = (name: string, buy: string, sell: string) => `<tr><td class="c">\n ${name}\n </td><td class="c">\n ${buy}\n </td><td class="c">\n ${sell}\n </td></tr>`;
+    const { rates } = parseEgyptRates(`<p>Rates for Date: 23/12/2026</p><table>${row('Euro', '60.0000', '60.0000')}${row('Saudi Riyal', '14.0000', '16.0000')}${row('Kuwaiti Dinar', '150.0000', '150.0000')}</table>`);
+    expect(rates).toEqual([
+      { currency: 'EGP', perEuro: 60 },
+      { currency: 'SAR', perEuro: 4 },
+      { currency: 'KWD', perEuro: 0.4 },
+    ]);
+    const feed = JSON.stringify({ result: 'success', base_code: 'EUR', time_last_update_unix: 1_791_936_001, rates: { EUR: 1, EGP: 59.71, AED: 4.1, JOD: 0.79 } });
+    expect(parseOpenRates(feed).rates).toEqual([
+      { currency: 'EGP', perEuro: 59.71 },
+      { currency: 'AED', perEuro: 4.1 },
+      { currency: 'JOD', perEuro: 0.79 },
+    ]);
+  });
+});
+
+describe('rates by day', () => {
+  it('uses the last rate published by that day, and the latest one for days before the first', () => {
+    const rates = new RateHistory(
+      new Map([
+        ['EUR', [{ publishedOn: '2026-01-01', perEuro: 1 }]],
+        ['EGP', [{ publishedOn: '2026-01-05', perEuro: 40 }, { publishedOn: '2026-01-10', perEuro: 50 }, { publishedOn: '2026-02-01', perEuro: 60 }]],
+      ]),
+    );
+    expect(['2025-06-01', '2026-01-05', '2026-01-09', '2026-01-10', '2026-03-01'].map((day) => convertMinor(100, 'EUR', 'EGP', rates, day))).toEqual([6000, 4000, 4000, 5000, 6000]);
+    expect(convertMinor(100, 'EUR', 'EGP', rates)).toBe(6000);
+    expect(convertMinor(100, 'EUR', 'KWD', rates, '2026-01-05')).toBeNull();
   });
 });
 

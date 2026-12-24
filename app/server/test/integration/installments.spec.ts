@@ -42,8 +42,8 @@ describe('Installments and card due dates against Postgres', () => {
       select: { title: true, body: true, link: true },
     });
     expect(notes).toEqual([
-      { title: 'valU phone is due on Wed 31 Mar', body: expect.stringMatching(/^EGP\s1,000\.00, payment 3 of 6$/), link: '/spending/accounts' },
-      { title: 'Missed payment: valU phone', body: expect.stringMatching(/^EGP\s1,000\.00 was due on Wed 31 Mar$/), link: '/spending/accounts' },
+      { title: 'valU phone is due on Wed 31 Mar', body: expect.stringMatching(/^EGP\s1,000\.00, payment 3 of 6$/), link: '/spending/recurring' },
+      { title: 'Missed payment: valU phone', body: expect.stringMatching(/^EGP\s1,000\.00 was due on Wed 31 Mar$/), link: '/spending/recurring' },
       { title: 'CIB Visa is due on Tue 20 Apr', body: expect.stringMatching(/^EGP\s2,500\.00 owed$/), link: '/spending/accounts' },
     ]);
     expect(await strata.prisma.inboxNotification.count({ where: { userId: viewer.id, kind: 'payment_due' } })).toBe(0);

@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Asset, SavingsGoal } from '@prisma/client';
 import { ChangesService } from '../changes/changes.service';
-import { convertMinor, ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { convertMinor, ExchangeRatesService, shownIn } from '../exchange-rates/exchange-rates.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { dateText, dateValue } from '../recurrence/dates';
 import { AccountsService } from './accounts.service';
@@ -64,28 +64,21 @@ export class WealthService {
   }
 
   async netWorth(userId: string) {
-    const [user, plan, accounts, assets, installments, rates] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { homeCurrency: true } }),
-      this.prisma.spendingPlan.findUnique({ where: { userId }, select: { currency: true } }),
-      this.prisma.moneyAccount.findMany({ where: { userId } }).then((rows) => this.accounts.balances(rows)),
+    const [currency, accounts, assets, installments, rates] = await Promise.all([
+      this.accounts.shownCurrency(userId),
+      this.prisma.moneyAccount.findMany({ where: { userId, archivedAt: null } }).then((rows) => this.accounts.balances(rows)),
       this.prisma.asset.findMany({ where: { userId }, orderBy: [{ valueMinor: 'desc' }, { name: 'asc' }] }),
       this.prisma.installmentPlan.findMany({ where: { userId } }),
       this.rates.table(),
     ]);
-    const currency = user.homeCurrency ?? plan?.currency ?? accounts[0]?.currency ?? assets[0]?.currency ?? 'EGP';
-    const missing = new Set<string>();
-    const total = (rows: { amountMinor: number | bigint; currency: string }[]) =>
-      rows.reduce((sum, row) => {
-        const converted = row.currency === currency ? Number(row.amountMinor) : convertMinor(Number(row.amountMinor), row.currency, currency, rates.rates);
-        if (converted === null) missing.add(row.currency);
-        return sum + (converted ?? 0);
-      }, 0);
+    const { shown, missing } = shownIn(currency, rates.rates);
+    const total = (rows: { amountMinor: number | bigint; currency: string }[]) => rows.reduce((sum, row) => sum + shown(row.amountMinor, row.currency), 0);
     const accountsMinor = total(accounts.map((account) => ({ amountMinor: account.balanceMinor, currency: account.currency })));
     const assetsMinor = total(assets.map((asset) => ({ amountMinor: asset.valueMinor, currency: asset.currency })));
     const installmentsMinor = total(installments.map((plan) => ({ amountMinor: Number(plan.monthlyMinor) * (plan.count - plan.paidCount), currency: plan.currency })));
     return {
       currency,
-      missing: [...missing].sort(),
+      missing: missing(),
       accountsMinor,
       assetsMinor,
       installmentsMinor,

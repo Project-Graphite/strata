@@ -18,7 +18,7 @@ describe('Bank messages from a phone against Postgres', () => {
   it('records bank texts, asks about the unclear ones, pairs transfers and keeps balances', async () => {
     const owner = await member('texter');
     const viewer = await member('text-reader');
-    const bank = (await owner.call('POST', '/me/accounts', { name: 'NBE', currency: 'EGP', cardDigits: ['1234'], senders: ['BanK-AlAhly'] })).body;
+    const bank = (await owner.call('POST', '/me/accounts', { name: 'NBE', currency: 'EGP' })).body;
     const wallet = (await owner.call('POST', '/me/accounts', { name: 'Vodafone Cash', kind: 'wallet', currency: 'EGP', senders: ['VF-Cash'] })).body;
     const token = (await owner.call('POST', '/me/tokens', { name: 'Phone', scopes: ['spending:capture'], password })).body.token;
     const send = (from: string, text: string) => withToken(token, 'POST', '/me/captures', { from, text, sentStamp: 1791971990000, receivedStamp: 1791972000000, sim: 'sim1' });
@@ -39,7 +39,7 @@ describe('Bank messages from a phone against Postgres', () => {
       sender: 'BanK-AlAhly',
       text: purchase,
       receivedAt: '2026-10-14T09:59:50.000Z',
-      suggestion: { direction: 'spent', amountMinor: 25_000, currency: 'EGP', merchant: 'ZAHRAN MAADI', cardDigits: '1234', accountId: bank.id, availableMinor: 975_000 },
+      suggestion: { direction: 'spent', amountMinor: 25_000, currency: 'EGP', merchant: 'ZAHRAN MAADI', cardDigits: '1234', accountId: null, availableMinor: null },
     });
     const draft = { title: 'Zahran', amountMinor: 25_000, currency: 'EGP', spentOn: '2026-10-14', category: 'groceries', direction: 'spent', accountId: bank.id, merchant: 'ZAHRAN MAADI', cardDigits: '1234' };
     expect((await viewer.call('POST', `/captures/${waiting.id}/record`, draft)).status).toBe(404);
@@ -47,6 +47,7 @@ describe('Bank messages from a phone against Postgres', () => {
     expect((await owner.call('POST', `/captures/${waiting.id}/record`, draft)).body).toMatchObject({ title: 'Zahran', source: 'sms', category: 'groceries', accountId: bank.id, cardDigits: '1234' });
     expect((await owner.call('POST', `/captures/${waiting.id}/record`, draft)).status).toBe(400);
 
+    await owner.call('PATCH', `/accounts/${bank.id}`, { cardDigits: ['1234'], senders: ['BanK-AlAhly'] });
     const again = await send('BanK-AlAhly', 'تم خصم 80.00جم من بطاقة الخصم المباشر رقم ****1234 لدى zahran maadi في 15/10 09:10 المتاح 9,670.00جم');
     expect(again.body.status).toBe('recorded');
     expect((await owner.call('GET', `/expenses/${again.body.expenseId}`)).body).toMatchObject({
@@ -243,13 +244,13 @@ describe('Bank messages from a phone against Postgres', () => {
     const stranger = await member('rule-stranger');
     const admin = await member('fixture-admin', UserRole.ADMIN);
     const send = (from: string, text: string) => owner.call('POST', '/me/captures', { from, text });
-    const cib = (await owner.call('POST', '/me/accounts', { name: 'CIB', currency: 'EGP', senders: ['CIB'] })).body;
+    const cib = (await owner.call('POST', '/me/accounts', { name: 'CIB', currency: 'EGP' })).body;
     const credit = (await owner.call('POST', '/me/accounts', { name: 'CIB credit', kind: 'credit_card', currency: 'EGP' })).body;
 
     const text = 'Your card **7777 was charged for EGP 120.00 at KOSHK EG on 13/10. Call 01012345678';
     expect((await send('CIB', text)).body).toEqual({ status: 'review', expenseId: null });
     const [waiting] = (await owner.call('GET', '/me/captures')).body;
-    expect(waiting.suggestion).toMatchObject({ accountId: cib.id, title: 'KOSHK EG', category: null, confidence: 0.95, templateId: 'cib-card-charged' });
+    expect(waiting.suggestion).toMatchObject({ accountId: null, title: 'KOSHK EG', category: null, confidence: 0.95, templateId: 'cib-card-charged' });
     const correction = { title: 'Koshk', amountMinor: 12_000, currency: 'EGP', spentOn: '2026-10-13', category: 'eating out', direction: 'spent', accountId: credit.id, merchant: 'KOSHK EG', cardDigits: '7777', remember: true, report: true };
     expect((await owner.call('POST', `/captures/${waiting.id}/record`, correction)).body).toMatchObject({ title: 'Koshk', accountId: credit.id, cardDigits: '7777' });
 
@@ -358,7 +359,7 @@ describe('Bank messages from a phone against Postgres', () => {
     const paid = (amount: string, last4 = '1234') => `تم سداد مبلغ ${amount} جم فى بطاقتكم الائتمانية المنتهية بـ ${last4} بتاريخ 05-10-26`;
     const transfer = { direction: 'transfer', kind: 'card_payment', toAccountId: card.id };
 
-    expect((await send(0, debit('6,400.00'))).body.status).toBe('review');
+    expect((await send(0, debit('6,400.00'))).body.status).toBe('recorded');
     const first = await send(1, paid('6400.00'));
     expect(first.body.status).toBe('recorded');
     expect((await owner.call('GET', `/expenses/${first.body.expenseId}`)).body).toMatchObject({ ...transfer, title: 'Card payment', accountId: current.id, amountMinor: 640_000, currency: 'EGP' });

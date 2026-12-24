@@ -24,9 +24,13 @@ const defaultCategories = [
 
 type Client = PrismaService | Prisma.TransactionClient;
 
+const wholeWordBelow = 4;
+const spaced = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const names = (text: string, alias: string) => (alias.length < wholeWordBelow ? spaced(text).includes(spaced(alias)) : text.toLowerCase().includes(alias.toLowerCase()));
+
 export const merchantFor = <T extends Pick<Merchant, 'aliases'>>(merchants: T[], text: string) =>
   merchants
-    .flatMap((merchant) => merchant.aliases.filter((alias) => text.toLowerCase().includes(alias.toLowerCase())).map((alias) => ({ merchant, length: alias.length })))
+    .flatMap((merchant) => merchant.aliases.filter((alias) => names(text, alias)).map((alias) => ({ merchant, length: alias.length })))
     .sort((a, b) => b.length - a.length)[0]?.merchant ?? null;
 
 export const renameOf = (merchant: Pick<Merchant, 'name' | 'aliases'>) => (merchant.aliases.includes(merchant.name) ? null : merchant.name);
@@ -103,6 +107,7 @@ export class CategoriesService {
     const saved = known
       ? await this.prisma.merchant.update({ where: { id: known.id }, data })
       : await this.prisma.merchant.create({ data: { userId, aliases: [input.match], ...data } });
+    await this.sortEarlier(saved);
     this.changes.notify('spending', { userId });
     return presentRule(saved);
   }
@@ -112,6 +117,7 @@ export class CategoriesService {
     await this.assertCategory(userId, input.category);
     const name = input.rename === undefined ? undefined : (input.rename ?? merchant.aliases[0] ?? merchant.name);
     const saved = await this.prisma.merchant.update({ where: { id }, data: { name, category: input.category, ignore: input.ignore } });
+    await this.sortEarlier(saved);
     this.changes.notify('spending', { userId });
     return presentRule(saved);
   }
@@ -120,6 +126,16 @@ export class CategoriesService {
     await this.ownRule(userId, id);
     await this.prisma.merchant.delete({ where: { id } });
     this.changes.notify('spending', { userId });
+  }
+
+  private async sortEarlier({ id, userId, category }: Merchant) {
+    if (!category || category === 'other') return;
+    const [merchants, unsorted] = await Promise.all([
+      this.prisma.merchant.findMany({ where: { userId } }),
+      this.prisma.expense.findMany({ where: { userId, category: 'other', direction: { in: ['spent', 'refund'] } }, select: { id: true, merchant: true, title: true } }),
+    ]);
+    const matching = unsorted.filter((expense) => merchantFor(merchants, expense.merchant ?? expense.title)?.id === id);
+    if (matching.length) await this.prisma.expense.updateMany({ where: { id: { in: matching.map((expense) => expense.id) } }, data: { category } });
   }
 
   private async ownRule(userId: string, id: string) {

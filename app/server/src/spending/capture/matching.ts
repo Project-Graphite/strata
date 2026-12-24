@@ -32,8 +32,17 @@ export interface TransferPair {
 
 export const senderKey = (sender: string) => sender.trim().toLowerCase();
 
-export const autoRecordable = (suggestion: { confidence?: number; accountId: string | null; direction: string | null; amountMinor: number | null; currency: string | null }) =>
-  (suggestion.confidence ?? 0) >= autoRecordConfidence && !!suggestion.accountId && !!suggestion.direction && !!suggestion.amountMinor && !!suggestion.currency;
+export const complete = (suggestion: { accountId: string | null; direction: string | null; amountMinor: number | null; currency: string | null }) =>
+  !!suggestion.accountId && !!suggestion.direction && !!suggestion.amountMinor && !!suggestion.currency;
+
+export const autoRecordable = (suggestion: Parameters<typeof complete>[0] & { confidence?: number }) => (suggestion.confidence ?? 0) >= autoRecordConfidence && complete(suggestion);
+
+export const formatOf = (text: string, merchant: string | null) =>
+  (merchant ? text.replace(merchant, '#') : text)
+    .toLowerCase()
+    .replace(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/g, '#')
+    .replace(/\S*[\d#]\S*/g, '#')
+    .replace(/#(?: #)+/g, '#');
 
 const withinWindow = (a: Date | null, b: Date | null) => !!a && !!b && Math.abs(a.getTime() - b.getTime()) <= matchWindowMs;
 

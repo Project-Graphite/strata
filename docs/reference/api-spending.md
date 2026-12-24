@@ -4,6 +4,12 @@ This page lists the HTTP routes for accounts, cards, expenses, budgets, bank mes
 
 Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column and rate limits. Routes that do not state a limit use the default write limit.
 
+## Amounts in other currencies
+
+Totals are shown in the home currency. Without one, Strata uses the currency of the spending plan, then of the oldest budget, account, transaction or asset, in that order.
+
+Each transaction is converted at the rate of its own day. Days before the first stored rate use the latest one. Balances of accounts and assets use the latest rate. `min` and `max` on `/me/expenses` are in the shown currency.
+
 ## Expenses and budgets
 
 | Method | Path | Auth | Description |
@@ -60,6 +66,7 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | POST | `/me/captures` | `spending:capture` | Receive a bank message from the Android app. Limit 300 per hour. |
 | POST | `/me/captures/device` | Session | Connect a capture device. Limit 30 per hour. |
 | GET | `/me/captures` | `items:read` | List pending captures. |
+| POST | `/me/captures/record` | `items:write` | Record every pending capture that is complete. Answers `{ recorded }`, how many were. |
 | POST | `/captures/:id/record` | `items:write` | Record a capture as a transaction. |
 | POST | `/captures/:id/ignore` | `items:write` | Ignore a capture. |
 | GET | `/me/sender-rules` | `items:read` | List sender rules. |
@@ -68,6 +75,15 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | GET | `/admin/parser-reports` | Admin | List reports about bank message parsing. |
 | GET | `/me/bank-regions` | Session | `{ regions, available }`: the countries whose banks are used to read your messages, and every country with bank formats. |
 | PUT | `/me/bank-regions` | Session | Choose them, with `{ regions }`. |
+
+A capture is recorded without asking when its account, amount, currency and direction are known. A shop without a category goes under `other`, and moves to the right one when a merchant rule gives it a category. A capture stays pending when:
+
+- no account matches it, or its amount, currency or direction could not be read;
+- it looks like a transfer between two of your accounts that you have not confirmed before;
+- it pays a credit card and the paying account is not known;
+- its bank has no known format. Confirming one message is enough: later ones with the same wording are recorded.
+
+Recording a capture checks the other pending ones again, unless it is sent with `remember: false`. A capture that matches a transaction typed by hand on the same day, with the same amount and account, is joined to it.
 
 A country is a two-letter code; `EG` (Egypt) is the only one with bank formats so far. All are on until you turn one off. PayPal, Payoneer and nSave are always read, and a message from any other sender is read by the general rules. Amounts are recognised in every ISO 4217 currency; codes outside EGP, USD, EUR, GBP, SAR, AED, KWD and QAR must be written in capitals.
 
@@ -90,6 +106,8 @@ A country is a two-letter code; `EG` (Egypt) is the only one with bank formats s
 | PATCH | `/assets/:id` | `items:write` | Update an asset. |
 | DELETE | `/assets/:id` | `items:write` | Delete an asset. |
 
+A captured payment of a plan's monthly amount marks the plan's next instalment as paid when it is due within 14 days of the payment. Net worth leaves out archived accounts.
+
 ## Subscriptions
 
 | Method | Path | Auth | Description |
@@ -110,3 +128,5 @@ A country is a two-letter code; `EG` (Egypt) is the only one with bank formats s
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | GET | `/exchange-rates` | `items:read` | List currencies with exchange rates. |
+
+Rates come from the European Central Bank. The Egyptian pound, Saudi riyal, Kuwaiti, Bahraini and Jordanian dinar, UAE dirham, Omani and Qatari riyal come from the Central Bank of Egypt, or from open.er-api.com when its page cannot be read.

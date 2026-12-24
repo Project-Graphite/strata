@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
-import { CapturedMessage, MoneyAccount, Prisma } from '@prisma/client';
+import { CapturedMessage, Merchant, MoneyAccount, Prisma } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { tokenPrefix } from '../../access-tokens/scopes';
 import { AuditService } from '../../audit/audit.service';
@@ -12,14 +12,16 @@ import { SecretBox } from '../../crypto/secret-box.service';
 import { fractionDigits } from '../../exchange-rates/exchange-rates.service';
 import { MaintenanceScheduler } from '../../jobs/maintenance.scheduler';
 import { PrismaService } from '../../prisma/prisma.service';
-import { localDate } from '../../recurrence/dates';
+import { dateValue, localDate } from '../../recurrence/dates';
 import { CaptureMessageDto, IgnoreCaptureDto, RecordCaptureDto } from '../dto/capture.dto';
+import { givenBalance } from '../accounts.service';
 import { CategoriesService, merchantFor, renameOf } from '../categories.service';
 import { guessCategory } from '../merchant-categories';
 import { CreateExpenseDto } from '../dto/spending.dto';
+import { InstallmentsService } from '../installments.service';
 import { SpendingService } from '../spending.service';
 import { chatAllowed, DigitalPaymentApp, MessageDirection, normalise, paymentLabelOf } from './bank-messages';
-import { accountFor, autoRecordable, ignoredSender, leavesAccount, matchWindowMs, Movement, pairFor, paysCard, payoffMatch, payoffWindowMs, sameMovement, transferCounterpart } from './matching';
+import { AccountRule, accountFor, autoRecordable, complete, formatOf, ignoredSender, leavesAccount, matchWindowMs, Movement, pairFor, paysCard, payoffMatch, payoffWindowMs, sameMovement, transferCounterpart } from './matching';
 import { CorrectedFields, fixturesOf, ParsedFields, reportOf } from './parser-reports';
 import { SenderRulesService } from './sender-rules.service';
 import { MovementKind } from './senders/template';
@@ -51,6 +53,14 @@ export interface Suggestion {
   transfer?: { expenseId: string; fromAccountId: string; toAccountId: string } | null;
 }
 
+interface Book {
+  accounts: (MoneyAccount & { cards: { last4: string }[] })[];
+  merchants: Merchant[];
+  rules: AccountRule[];
+  categories: { name: string }[];
+  timeZone: string;
+}
+
 const movementFields = {
   id: true,
   accountId: true,
@@ -72,6 +82,8 @@ const toMajor = (minor: number | null, currency: string | null) => (minor === nu
 
 @Injectable()
 export class CaptureService implements OnModuleInit {
+  private readonly turns = new Map<string, Promise<unknown>>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly box: SecretBox,
@@ -83,6 +95,7 @@ export class CaptureService implements OnModuleInit {
     private readonly auth: AuthService,
     private readonly audit: AuditService,
     private readonly inbox: InboxService,
+    private readonly installments: InstallmentsService,
   ) {}
 
   onModuleInit() {
@@ -124,12 +137,16 @@ export class CaptureService implements OnModuleInit {
     return this.bankRegions(userId);
   }
 
-  async receive(userId: string, input: CaptureMessageDto) {
+  receive(userId: string, input: CaptureMessageDto) {
+    return this.inTurn(userId, () => this.read(userId, input));
+  }
+
+  private async read(userId: string, input: CaptureMessageDto) {
     const sender = input.from.trim();
     if (!chatAllowed(sender, input.allowedChats, input.app, input.text, input.chat)) {
       return { status: 'ignored', reason: 'chat' };
     }
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true, mutedBankRegions: true } });
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { mutedBankRegions: true } });
     const read = parseMessage(sender, input.text, input.app, Object.keys(bankRegions).filter((region) => !user.mutedBankRegions.includes(region)));
     if (read.kind === 'ignored') return { status: 'ignored', reason: read.reason };
     const paymentLabel = paymentLabelOf(sender, input.text, input.app);
@@ -137,20 +154,13 @@ export class CaptureService implements OnModuleInit {
     const seen = await this.prisma.capturedMessage.findUnique({ where: { userId_hash: { userId, hash } }, select: { status: true, expenseId: true } });
     if (seen) return { status: seen.status, expenseId: seen.expenseId };
 
-    const [accounts, merchants, rules, categories] = await Promise.all([
-      this.prisma.moneyAccount.findMany({ where: { userId }, include: { cards: { select: { last4: true } } } }),
-      this.prisma.merchant.findMany({ where: { userId } }),
-      this.senderRules.rulesOf(userId),
-      this.categories.categories(userId),
-    ]);
-    if (ignoredSender(rules, sender, read.cardDigits)) return { status: 'ignored', reason: 'rule' };
-    const known = read.merchant ? merchantFor(merchants, read.merchant) : null;
-    if (known?.ignore) return { status: 'ignored', reason: 'rule' };
-    const account = accountFor(accounts, rules, sender, read.cardDigits, paymentLabel, input.chat ?? null);
+    const book = await this.book(userId);
+    if (ignoredSender(book.rules, sender, read.cardDigits)) return { status: 'ignored', reason: 'rule' };
+    if (read.merchant && merchantFor(book.merchants, read.merchant)?.ignore) return { status: 'ignored', reason: 'rule' };
+    const account = accountFor(book.accounts, book.rules, sender, read.cardDigits, paymentLabel, input.chat ?? null);
     const currency = read.currency ?? account?.currency ?? null;
     const stamp = input.sentStamp ?? input.receivedStamp;
-    const receivedAt = stamp ? new Date(Number(stamp)) : new Date();
-    const suggestion: Suggestion = {
+    const suggestion = await this.filledIn(userId, sender, book, {
       direction: read.direction,
       amountMinor: read.amount !== null && currency ? toMinor(read.amount, currency) : null,
       currency,
@@ -164,29 +174,21 @@ export class CaptureService implements OnModuleInit {
       reference: read.reference,
       confidence: read.confidence,
       templateId: read.templateId,
-      title: (known && renameOf(known)) ?? read.merchant ?? paymentLabel ?? sender,
-      category:
-        read.direction === 'received'
-          ? 'other'
-          : (known?.category ??
-            (read.merchant ? ((await this.knownCategory(userId, read.merchant)) ?? guessCategory(read.merchant, categories)) : paymentLabel === 'InstaPay' ? 'other' : null)),
-    };
-    const ready = autoRecordable(suggestion);
-    const own: Movement = {
-      senders: [sender],
-      reference: read.reference,
-      accountId: suggestion.accountId,
-      amountMinor: suggestion.amountMinor ?? 0,
-      currency: currency ?? '',
-      direction: read.direction ?? '',
-      occurredAt: receivedAt,
-      text: normalise(input.text),
-    };
-    const duplicate = ready && !!(await this.duplicateRow(userId, own));
-    const pair = ready && !duplicate ? pairFor(own, await this.nearby(userId, own), new Map(accounts.map((listed) => [listed.id, listed.handle])), rules) : null;
-    if (pair && !pair.confirmed) suggestion.transfer = { expenseId: pair.expenseId, fromAccountId: pair.fromAccountId, toAccountId: pair.toAccountId };
+    });
     const message = await this.prisma.capturedMessage
-      .create({ data: { userId, sender, textSealed: this.box.seal(input.text), hash, receivedAt, suggestion: sealSuggestion(this.box, suggestion), parserVersion, templateId: read.templateId, confidence: read.confidence } })
+      .create({
+        data: {
+          userId,
+          sender,
+          textSealed: this.box.seal(input.text),
+          hash,
+          receivedAt: stamp ? new Date(Number(stamp)) : new Date(),
+          suggestion: sealSuggestion(this.box, suggestion),
+          parserVersion,
+          templateId: read.templateId,
+          confidence: read.confidence,
+        },
+      })
       .catch((error: unknown) => {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return null;
         throw error;
@@ -194,44 +196,146 @@ export class CaptureService implements OnModuleInit {
     if (!message) return { status: 'review', expenseId: null };
     this.changes.notify('spending', { userId });
 
-    const spentOn = read.occurredOn ?? localDate(user.timeZone, receivedAt);
-    const paid = ready && !duplicate ? await this.payCard(userId, message, suggestion, accounts, spentOn) : undefined;
-    if (paid) return { status: 'recorded', expenseId: paid };
-    if (!ready || (!duplicate && (paid === null || (pair ? !pair.confirmed : !suggestion.category)))) {
-      await this.inbox.notify(this.prisma, [{ userId, kind: 'capture_review', title: `Check ${suggestion.title ?? 'a captured payment'}`, body: 'Strata could not record it on its own. Review it in Spending.', link: '/spending' }]);
-      return { status: 'review', expenseId: null };
+    const expenseId = await this.settle(userId, message, suggestion, book);
+    if (expenseId) return { status: 'recorded', expenseId };
+    await this.inbox.notify(this.prisma, [{ userId, kind: 'capture_review', title: `Check ${suggestion.title ?? 'a captured payment'}`, body: 'Strata could not record it on its own. Review it in Spending.', link: '/spending' }]);
+    return { status: 'review', expenseId: null };
+  }
+
+  recordWaiting(userId: string) {
+    return this.inTurn(userId, async () => ({ recorded: await this.settleWaiting(userId, true) }));
+  }
+
+  private inTurn<T>(userId: string, work: () => Promise<T>) {
+    const turn = (this.turns.get(userId) ?? Promise.resolve()).then(work, work);
+    this.turns.set(userId, turn);
+    const leave = () => void (this.turns.get(userId) === turn && this.turns.delete(userId));
+    turn.then(leave, leave);
+    return turn;
+  }
+
+  private async book(userId: string): Promise<Book> {
+    const [accounts, merchants, rules, categories, { timeZone }] = await Promise.all([
+      this.prisma.moneyAccount.findMany({ where: { userId }, include: { cards: { select: { last4: true } } } }),
+      this.prisma.merchant.findMany({ where: { userId } }),
+      this.senderRules.rulesOf(userId),
+      this.categories.categories(userId),
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timeZone: true } }),
+    ]);
+    return { accounts, merchants, rules, categories, timeZone };
+  }
+
+  private accountOf(sender: string, { accounts, rules }: Book, { accountId, cardDigits, paymentLabel = null }: Suggestion) {
+    return (accounts.find((account) => account.id === accountId) ?? accountFor(accounts, rules, sender, cardDigits, paymentLabel))?.id ?? null;
+  }
+
+  private async filledIn(userId: string, sender: string, book: Book, read: Suggestion): Promise<Suggestion> {
+    const { merchants, categories } = book;
+    const { merchant, paymentLabel = null } = read;
+    const known = merchant ? merchantFor(merchants, merchant) : null;
+    const income = ['other income', 'other'].find((name) => categories.some((category) => category.name === name))!;
+    return {
+      ...read,
+      accountId: this.accountOf(sender, book, read),
+      title: (known && renameOf(known)) ?? merchant ?? paymentLabel ?? sender,
+      category:
+        read.direction === 'received'
+          ? read.movement === 'salary' && categories.some((category) => category.name === 'salary')
+            ? 'salary'
+            : income
+          : (known?.category ?? (merchant ? ((await this.knownCategory(userId, merchant)) ?? guessCategory(merchant, categories)) : paymentLabel === 'InstaPay' ? 'other' : null)),
+    };
+  }
+
+  private async settle(userId: string, message: CapturedMessage, suggestion: Suggestion, { accounts, rules, timeZone }: Book, approved = false) {
+    if (!complete(suggestion)) return null;
+    const text = normalise(this.box.open(message.textSealed!));
+    if (!approved && !autoRecordable(suggestion) && !(await this.confirmedFormat(message, formatOf(text, suggestion.merchant)))) return null;
+    const own: Movement = {
+      senders: [message.sender],
+      reference: suggestion.reference ?? null,
+      accountId: suggestion.accountId,
+      amountMinor: suggestion.amountMinor!,
+      currency: suggestion.currency!,
+      direction: suggestion.direction!,
+      occurredAt: message.receivedAt,
+      text,
+    };
+    const duplicate = await this.duplicateRow(userId, own);
+    const pair = duplicate ? null : pairFor(own, await this.nearby(userId, own), new Map(accounts.map((account) => [account.id, account.handle])), rules);
+    if (pair && !pair.confirmed) {
+      suggestion.transfer = { expenseId: pair.expenseId, fromAccountId: pair.fromAccountId, toAccountId: pair.toAccountId };
+      await this.prisma.capturedMessage.update({ where: { id: message.id }, data: { suggestion: sealSuggestion(this.box, suggestion) } });
     }
+    const spentOn = suggestion.occurredOn ?? localDate(timeZone, message.receivedAt);
+    const paid = duplicate ? undefined : await this.payCard(userId, message, suggestion, accounts, spentOn);
+    if (paid) return paid;
+    if (paid === null || (pair && !pair.confirmed && !approved)) return null;
+    if (pair && !pair.confirmed) await this.senderRules.learnTransfer(userId, message.sender, pair.fromAccountId, pair.toAccountId);
     const draft: CreateExpenseDto = {
       title: suggestion.title!,
       amountMinor: suggestion.amountMinor!,
-      currency: currency!,
+      currency: suggestion.currency!,
       spentOn,
       category: suggestion.category ?? 'other',
-      direction: read.direction!,
+      direction: suggestion.direction!,
       accountId: suggestion.accountId,
-      merchant: read.merchant,
-      cardDigits: read.cardDigits,
-      ...(paymentLabel ? { paymentLabel } : {}),
+      merchant: suggestion.merchant,
+      cardDigits: suggestion.cardDigits,
+      ...(suggestion.paymentLabel ? { paymentLabel: suggestion.paymentLabel } : {}),
     };
-    const expenseId = await this.record(
-      userId,
-      message,
-      pair ? { ...draft, title: 'Transfer', direction: 'transfer', accountId: pair.fromAccountId, toAccountId: pair.toAccountId } : draft,
-    );
-    return { status: 'recorded', expenseId };
+    return this.record(userId, message, pair ? { ...draft, title: 'Transfer', direction: 'transfer', accountId: pair.fromAccountId, toAccountId: pair.toAccountId } : draft);
+  }
+
+  private async settleWaiting(userId: string, approved: boolean) {
+    const [book, waiting] = await Promise.all([
+      this.book(userId),
+      this.prisma.capturedMessage.findMany({ where: { userId, status: 'review', textSealed: { not: null } }, orderBy: { receivedAt: 'asc' }, take: 100 }),
+    ]);
+    const recorded = new Set<string>();
+    for (const message of waiting) {
+      if (!(await this.prisma.capturedMessage.count({ where: { id: message.id, status: 'review' } }))) continue;
+      const suggestion = await this.filledIn(userId, message.sender, book, openSuggestion(this.box, message.suggestion));
+      const expenseId = await this.settle(userId, message, suggestion, book, approved);
+      if (expenseId) recorded.add(message.id);
+    }
+    return recorded.size;
+  }
+
+  private async confirmedFormat(message: CapturedMessage, format: string) {
+    const handled = await this.prisma.capturedMessage.findMany({
+      where: { userId: message.userId, sender: { equals: message.sender, mode: 'insensitive' }, templateId: null, status: { in: ['recorded', 'ignored'] }, textSealed: { not: null } },
+      orderBy: { receivedAt: 'desc' },
+      take: 50,
+      select: { textSealed: true, suggestion: true, expense: { select: { direction: true, amountMinor: true, currency: true, trashedAt: true } } },
+    });
+    for (const { textSealed, suggestion, expense } of handled) {
+      const read = openSuggestion(this.box, suggestion);
+      if (formatOf(normalise(this.box.open(textSealed!)), read.merchant) !== format) continue;
+      return !!expense && !expense.trashedAt && expense.direction === read.direction && Number(expense.amountMinor) === read.amountMinor && expense.currency === read.currency;
+    }
+    return false;
   }
 
   async pending(userId: string) {
     const rows = await this.prisma.capturedMessage.findMany({ where: { userId, status: 'review', textSealed: { not: null } }, orderBy: { receivedAt: 'desc' }, take: 100 });
-    return rows.map((row) => ({ id: row.id, sender: row.sender, text: this.box.open(row.textSealed!), receivedAt: row.receivedAt, suggestion: openSuggestion(this.box, row.suggestion) }));
+    if (rows.length === 0) return [];
+    const book = await this.book(userId);
+    return rows.map((row) => {
+      const suggestion = openSuggestion(this.box, row.suggestion);
+      return { id: row.id, sender: row.sender, text: this.box.open(row.textSealed!), receivedAt: row.receivedAt, suggestion: { ...suggestion, accountId: this.accountOf(row.sender, book, suggestion) } };
+    });
   }
 
-  async recordReviewed(userId: string, id: string, { remember, report, ...input }: RecordCaptureDto) {
-    const message = await this.waiting(userId, id);
-    const expenseId = await this.record(userId, message, input);
-    if (remember) await this.learn(userId, message, input);
-    if (report) await this.report(userId, message, input, expenseId);
-    return this.spending.get(userId, expenseId);
+  recordReviewed(userId: string, id: string, { remember, report, ...input }: RecordCaptureDto) {
+    return this.inTurn(userId, async () => {
+      const message = await this.waiting(userId, id);
+      const expenseId = await this.record(userId, message, input);
+      if (remember) await this.learn(userId, message, input);
+      if (report) await this.report(userId, message, input, expenseId);
+      if (remember !== false) await this.settleWaiting(userId, false);
+      return this.spending.get(userId, expenseId);
+    });
   }
 
   async ignore(userId: string, id: string, input: IgnoreCaptureDto) {
@@ -275,10 +379,9 @@ export class CaptureService implements OnModuleInit {
       occurredAt: message.receivedAt,
       text: '',
     };
-    const expenseId =
-      (await this.joinDuplicate(userId, own, enriched)) ??
-      (await this.joinTransfer(userId, direction, own, enriched)) ??
-      (await this.spending.capture(userId, enriched, 'sms'));
+    const joined = (await this.joinDuplicate(userId, own, enriched)) ?? (await this.joinTransfer(userId, direction, own, enriched));
+    const expenseId = joined ?? (await this.joinTyped(userId, own, enriched)) ?? (await this.spending.capture(userId, enriched, 'sms'));
+    if (!joined && enriched.kind === 'installment') await this.installments.paidByMessage(userId, enriched);
     const merchants = enriched.merchant ? await this.prisma.merchant.findMany({ where: { userId } }) : [];
     await this.prisma.$transaction([
       this.prisma.capturedMessage.update({ where: { id: message.id }, data: { status: 'recorded', expenseId } }),
@@ -317,7 +420,7 @@ export class CaptureService implements OnModuleInit {
       where: {
         userId,
         trashedAt: null,
-        source: 'sms',
+        captureId: { not: null },
         direction: own.direction,
         OR: [...(own.reference ? [{ reference: own.reference }] : []), { amountMinor: own.amountMinor, currency: own.currency, occurredAt: this.window(own) }],
       },
@@ -337,9 +440,35 @@ export class CaptureService implements OnModuleInit {
     return duplicate.id;
   }
 
+  private async joinTyped(userId: string, own: Movement, input: CreateExpenseDto) {
+    if (own.direction === 'transfer') return null;
+    const typed = await this.prisma.expense.findFirst({
+      where: {
+        userId,
+        trashedAt: null,
+        source: 'manual',
+        captureId: null,
+        direction: own.direction,
+        amountMinor: own.amountMinor,
+        currency: own.currency,
+        spentOn: dateValue(input.spentOn),
+        AND: [
+          { OR: [{ accountId: null }, { accountId: own.accountId }] },
+          { OR: [{ cardDigits: null }, { cardDigits: input.cardDigits ?? null }] },
+          { OR: [{ paymentLabel: null }, { paymentLabel: input.paymentLabel ?? null }] },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, merchant: true },
+    });
+    if (!typed) return null;
+    await this.spending.update(userId, typed.id, { accountId: own.accountId, cardDigits: input.cardDigits, paymentLabel: input.paymentLabel, merchant: typed.merchant ?? input.merchant });
+    return typed.id;
+  }
+
   private async nearby(userId: string, own: Movement) {
     const rows = await this.prisma.expense.findMany({
-      where: { userId, trashedAt: null, source: 'sms', direction: { in: ['spent', 'received'] }, amountMinor: own.amountMinor, currency: own.currency, occurredAt: this.window(own) },
+      where: { userId, trashedAt: null, captureId: { not: null }, direction: { in: ['spent', 'received'] }, amountMinor: own.amountMinor, currency: own.currency, occurredAt: this.window(own) },
       select: movementFields,
     });
     return rows.map((row) => this.movementOf(row));
@@ -363,7 +492,7 @@ export class CaptureService implements OnModuleInit {
     const window = { gte: new Date(at - payoffWindowMs), lte: new Date(at + payoffWindowMs) };
     const [recorded, waiting] = await Promise.all([
       this.prisma.expense.findMany({
-        where: { userId, trashedAt: null, source: 'sms', occurredAt: window, ...(card ? { direction: 'spent', kind: 'transfer' } : { direction: 'transfer', kind: 'card_payment' }) },
+        where: { userId, trashedAt: null, captureId: { not: null }, occurredAt: window, ...(card ? { direction: 'spent', kind: 'transfer' } : { direction: 'transfer', kind: 'card_payment' }) },
         select: { id: true, accountId: true, toAccountId: true, amountMinor: true, currency: true, occurredAt: true, _count: { select: { captures: true } } },
       }),
       this.prisma.capturedMessage.findMany({ where: { userId, status: 'review', receivedAt: window, id: { not: message.id } }, select: { id: true, receivedAt: true, suggestion: true } }),
@@ -447,7 +576,7 @@ export class CaptureService implements OnModuleInit {
   private async reportBalance(accountId: string, availableMinor: number, at: Date) {
     const [account, newer] = await Promise.all([
       this.prisma.moneyAccount.findUniqueOrThrow({ where: { id: accountId } }),
-      this.prisma.accountBalance.count({ where: { accountId, source: 'sms', recordedAt: { gt: at } } }),
+      this.prisma.accountBalance.count({ where: { accountId, recordedAt: { gt: at }, ...givenBalance } }),
     ]);
     if (account.kind === 'credit_card' && account.creditLimitMinor === null) return;
     const balanceMinor = account.kind === 'credit_card' ? availableMinor - Number(account.creditLimitMinor) : availableMinor;
@@ -458,11 +587,12 @@ export class CaptureService implements OnModuleInit {
   }
 
   private async knownCategory(userId: string, merchant: string) {
-    const known = await this.prisma.expense.findFirst({
+    const used = await this.prisma.expense.groupBy({
+      by: ['category'],
       where: { userId, trashedAt: null, merchant: { equals: merchant, mode: 'insensitive' }, direction: { in: ['spent', 'refund'] } },
-      orderBy: { createdAt: 'desc' },
-      select: { category: true },
+      _max: { updatedAt: true },
+      orderBy: { _max: { updatedAt: 'desc' } },
     });
-    return known?.category ?? null;
+    return (used.find(({ category }) => category !== 'other') ?? used[0])?.category ?? null;
   }
 }

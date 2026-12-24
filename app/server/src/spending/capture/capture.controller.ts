@@ -37,6 +37,13 @@ export class CaptureController {
     return this.captures.pending(user.id);
   }
 
+  @Post('me/captures/record')
+  @Scope('items:write')
+  @HttpCode(200)
+  recordWaiting(@CurrentUser() user: AuthenticatedUser) {
+    return this.captures.recordWaiting(user.id);
+  }
+
   @Post('captures/:id/record')
   @Scope('items:write')
   record(@CurrentUser() user: AuthenticatedUser, @Param('id', UuidPipe) id: string, @Body() input: RecordCaptureDto) {
