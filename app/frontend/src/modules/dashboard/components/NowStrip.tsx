@@ -68,8 +68,8 @@ export function NowStrip() {
   const next = summary.data?.nextEvent;
   const needs = summary.data
     ? ([
-        [summary.data.toReview, 'To review', '/spending'],
-        [summary.data.payments.missed, summary.data.payments.missed === 1 ? 'Missed payment' : 'Missed payments', '/spending/accounts'],
+        [summary.data.toReview, 'To confirm', '/spending'],
+        [summary.data.payments.missed, summary.data.payments.missed === 1 ? 'Missed payment' : 'Missed payments', '/spending/recurring'],
         [summary.data.payments.upcoming, summary.data.payments.upcoming === 1 ? 'Payment this week' : 'Payments this week', '/spending/accounts'],
         [summary.data.invitations, summary.data.invitations === 1 ? 'Invitation' : 'Invitations', '/spaces/invitations'],
         [summary.data.unread, 'Unread', '/inbox'],
@@ -120,7 +120,7 @@ export function NowStrip() {
               <Stat
                 label="Safe to spend today"
                 value={
-                  <Link className="text-ink no-underline hover:underline" to="/spending/budgets">
+                  <Link className="text-ink no-underline hover:underline" to="/spending">
                     {money(summary.data.safeToSpend.amountMinor, summary.data.safeToSpend.currency)}
                   </Link>
                 }

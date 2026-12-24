@@ -107,7 +107,7 @@ export function SavingsWidget() {
       </Placeholder>
     );
   }
-  if (goals.data.length === 0) return <WidgetEmpty action={<ButtonLink label="Add a goal" to="/spending/net-worth" />} icon="shield" title="No savings goals yet" />;
+  if (goals.data.length === 0) return <WidgetEmpty action={<ButtonLink label="Add a goal" to="/spending/accounts" />} icon="shield" title="No savings goals yet" />;
   return (
     <div className="grid gap-3">
       <ul className="m-0 grid list-none gap-3 p-0">
@@ -127,7 +127,7 @@ export function SavingsWidget() {
           </li>
         ))}
       </ul>
-      {goals.data.length > 4 && <ShowAll count={goals.data.length} href="/spending/net-worth" />}
+      {goals.data.length > 4 && <ShowAll count={goals.data.length} href="/spending/accounts" />}
     </div>
   );
 }

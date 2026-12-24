@@ -7,7 +7,7 @@ import { SpendingFirstRunSkeleton, SpendingFrame } from '../components/SpendingF
 import { categoryName, spendingHref, spendingLive, type SpendingInsights } from '../spending';
 import { fromMinor, money } from '../subscriptions';
 import { useWeekStart } from '../../tasks/tasks';
-import { formatDate, formatMonth, formatRange } from '../../../shared/lib/time';
+import { formatDate, formatMonth } from '../../../shared/lib/time';
 import { useResource } from '../../../shared/api/useResource';
 import { MissingRates } from '../components/Stats';
 
@@ -81,8 +81,7 @@ export function SpendingInsightsPage() {
               </StatGrid>
               <div className="grid items-start gap-8 lg:grid-cols-2">
                 <Section title="Spent each month">
-                  <MonthBarsSkeleton rows={periodRows} />
-                  <TableSkeleton columns={3} rows={periodRows} />
+                  <TableSkeleton columns={4} rows={periodRows} />
                 </Section>
                 <Section title="Compared with the month before">
                   {categoryRows ? (
@@ -93,7 +92,7 @@ export function SpendingInsightsPage() {
                     </Empty>
                   )}
                 </Section>
-                <Section title="Where it went">
+                <Section title="Where you go most">
                   {merchantRows ? (
                     <RowsSkeleton rows={merchantRows} trail={<SkeletonLine className="shrink-0" width="w-16" />} />
                   ) : (
@@ -129,20 +128,6 @@ export function SpendingInsightsPage() {
 }
 
 const quiet = (insights: SpendingInsights) => insights.periods.every((period) => period.spentMinor === 0 && period.receivedMinor === 0);
-
-function MonthBarsSkeleton({ rows }: { rows: number }) {
-  return (
-    <ul aria-hidden="true" className="m-0 grid list-none gap-2 p-0">
-      {rowsOf(rows).map((row) => (
-        <li className="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 text-small" key={row}>
-          <SkeletonLine width="w-20" />
-          <Skeleton className="h-2 rounded-full" />
-          <SkeletonLine width="w-20" />
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function TableSkeleton({ columns, rows }: { columns: number; rows: number }) {
   const cells = (Cell: 'th' | 'td') =>
@@ -195,22 +180,12 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
       <MissingRates currencies={insights.missing} />
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <Section title="Spent each month">
-          <ul aria-hidden="true" className="m-0 grid list-none gap-2 p-0">
-            {periods.map((period) => (
-              <li className="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 text-small" key={period.month}>
-                <span className="text-muted">{labelOf(period)}</span>
-                <span className="h-2 overflow-hidden rounded-full bg-line-soft">
-                  <span className="block h-full rounded-full bg-ink" style={{ width: `${(period.spentMinor / highest) * 100}%` }} />
-                </span>
-                <span className="text-right tabular-nums text-ink">{money(period.spentMinor, currency)}</span>
-              </li>
-            ))}
-          </ul>
           <div className="overflow-x-auto">
             <table className="insights-table">
               <thead>
                 <tr>
                   <th scope="col">Month</th>
+                  <td aria-hidden="true" />
                   <th scope="col">Spent</th>
                   <th scope="col">Received</th>
                 </tr>
@@ -218,7 +193,12 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
               <tbody>
                 {periods.map((period) => (
                   <tr key={period.month}>
-                    <th scope="row">{formatRange(period.from, period.until)}</th>
+                    <th scope="row">{labelOf(period)}</th>
+                    <td aria-hidden="true" className="w-2/5">
+                      <span className="block h-2 overflow-hidden rounded-full bg-line-soft">
+                        <span className="block h-full rounded-full bg-ink" style={{ width: `${(period.spentMinor / highest) * 100}%` }} />
+                      </span>
+                    </td>
                     <td>{money(period.spentMinor, currency)}</td>
                     <td>{money(period.receivedMinor, currency)}</td>
                   </tr>
@@ -263,7 +243,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
           )}
         </Section>
 
-        <Section title="Where it went">
+        <Section title="Where you go most">
           {merchants.length === 0 ? (
             <Empty level={3} title={emptyMerchants.title}>
               {emptyMerchants.hint}
@@ -272,6 +252,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
             <ul className="panel-rows">
               {merchants.map((merchant) => (
                 <ListRow
+                  href={`${spendingHref('transactions')}?from=${periods[0]!.from}&until=${current.until}&q=${encodeURIComponent(merchant.merchant)}`}
                   key={merchant.merchantId ?? merchant.merchant}
                   meta={<>{merchant.count} {merchant.count === 1 ? 'time' : 'times'} · {money(merchant.averageMinor, currency)} on average · last {formatDate(merchant.lastOn)}</>}
                   title={merchant.merchant}

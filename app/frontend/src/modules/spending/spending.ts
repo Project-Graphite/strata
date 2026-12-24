@@ -43,17 +43,17 @@ export const directionOptions: { value: ExpenseDirection; label: string }[] = [
 
 export type AccountKind = 'bank_current' | 'bank_savings' | 'credit_card' | 'prepaid' | 'wallet' | 'online' | 'bnpl' | 'loan' | 'cash' | 'investment';
 
-export const accountKindOptions: { value: AccountKind; label: string; plural: string; icon: IconName }[] = [
-  { value: 'bank_current', label: 'Bank account', plural: 'Bank accounts', icon: 'home' },
-  { value: 'bank_savings', label: 'Savings account', plural: 'Savings accounts', icon: 'lock' },
-  { value: 'credit_card', label: 'Credit card', plural: 'Credit cards', icon: 'wallet' },
-  { value: 'prepaid', label: 'Prepaid card', plural: 'Prepaid cards', icon: 'wallet' },
-  { value: 'wallet', label: 'Wallet', plural: 'Wallets', icon: 'wallet' },
-  { value: 'online', label: 'Online account', plural: 'Online accounts', icon: 'monitor' },
-  { value: 'bnpl', label: 'Buy now, pay later', plural: 'Buy now, pay later', icon: 'clock' },
-  { value: 'loan', label: 'Loan', plural: 'Loans', icon: 'key' },
-  { value: 'cash', label: 'Cash', plural: 'Cash', icon: 'wallet' },
-  { value: 'investment', label: 'Investment', plural: 'Investments', icon: 'target' },
+export const accountKindOptions: { value: AccountKind; label: string; icon: IconName }[] = [
+  { value: 'bank_current', label: 'Bank account', icon: 'home' },
+  { value: 'bank_savings', label: 'Savings account', icon: 'lock' },
+  { value: 'credit_card', label: 'Credit card', icon: 'wallet' },
+  { value: 'prepaid', label: 'Prepaid card', icon: 'wallet' },
+  { value: 'wallet', label: 'Wallet', icon: 'wallet' },
+  { value: 'online', label: 'Online account', icon: 'monitor' },
+  { value: 'bnpl', label: 'Buy now, pay later', icon: 'clock' },
+  { value: 'loan', label: 'Loan', icon: 'key' },
+  { value: 'cash', label: 'Cash', icon: 'wallet' },
+  { value: 'investment', label: 'Investment', icon: 'target' },
 ];
 
 export const owedKinds: AccountKind[] = ['credit_card', 'loan', 'bnpl'];
@@ -292,7 +292,7 @@ export interface SpendingMonth {
   expenses: Expense[];
 }
 
-export type SpendingTab = 'overview' | 'transactions' | 'accounts' | 'budgets' | 'recurring' | 'insights' | 'net-worth';
+export type SpendingTab = 'overview' | 'transactions' | 'accounts' | 'recurring' | 'insights';
 
 export const spendingHref = (tab: SpendingTab, params?: URLSearchParams) => {
   const kept = new URLSearchParams([...(params ?? [])].filter(([key]) => key === 'month')).toString();

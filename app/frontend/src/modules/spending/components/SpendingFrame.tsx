@@ -48,7 +48,7 @@ export function SpendingFrame({
   toolbar?: ReactNode;
 }) {
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | 'phone' | 'categories' | 'rules'>();
-  const loadedAccounts = useResource<MoneyAccount[]>((dialog === 'new' || dialog === 'import' || dialog === 'phone' || dialog === 'rules') && !accounts ? '/me/accounts' : null, true);
+  const loadedAccounts = useResource<MoneyAccount[]>((dialog === 'new' || dialog === 'import' || dialog === 'rules') && !accounts ? '/me/accounts' : null, true);
   const loadedCategories = useCategories(dialog === 'categories' && !categories);
   const editedCategories = categories ?? loadedCategories.data;
 
@@ -59,22 +59,14 @@ export function SpendingFrame({
           <ActionsMenu
             items={[
               [
-                {
-                  label: 'Edit',
-                  items: [
-                    { label: 'Categories', onSelect: () => setDialog('categories') },
-                    { label: 'Rules', onSelect: () => setDialog('rules') },
-                  ],
-                },
-                {
-                  label: 'Import',
-                  items: [
-                    { label: 'A statement', onSelect: () => setDialog('import') },
-                    { label: 'From your phone', onSelect: () => setDialog('phone') },
-                  ],
-                },
+                { label: 'Connect your phone', onSelect: () => setDialog('phone') },
+                { label: 'Import a statement', onSelect: () => setDialog('import') },
+                { label: 'Export CSV', onSelect: () => setDialog('export') },
               ],
-              [{ label: 'Export CSV', onSelect: () => setDialog('export') }],
+              [
+                { label: 'Categories', onSelect: () => setDialog('categories') },
+                { label: 'Message rules', onSelect: () => setDialog('rules') },
+              ],
             ]}
             name="spending"
           />
@@ -104,9 +96,7 @@ export function SpendingFrame({
         )}
         {dialog === 'import' && <ExpenseImport accounts={accounts ?? loadedAccounts.data ?? []} currency={currency} onAdded={() => onChanged?.()} onClose={() => setDialog(undefined)} />}
         {dialog === 'export' && <ExportDialog onClose={() => setDialog(undefined)} />}
-        {dialog === 'phone' && (
-          <PhoneSetup accounts={accounts ?? loadedAccounts.data ?? []} onClose={() => setDialog(undefined)} />
-        )}
+        {dialog === 'phone' && <PhoneSetup onClose={() => setDialog(undefined)} />}
         {editedCategories && dialog === 'categories' && (
           <CategoriesEditor categories={editedCategories} onClose={() => setDialog(undefined)} onSaved={() => onChanged?.()} />
         )}

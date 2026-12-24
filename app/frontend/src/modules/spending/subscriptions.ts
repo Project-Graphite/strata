@@ -48,12 +48,22 @@ export const billingCycles = [
   ['FREQ=MONTHLY;INTERVAL=6', 'Every six months'],
 ] as const;
 
+const formats = new Map<string, Intl.NumberFormat>();
+
+function formatOf(currency: string) {
+  const known = formats.get(currency);
+  if (known) return known;
+  const format = new Intl.NumberFormat(undefined, { style: 'currency', currency });
+  formats.set(currency, format);
+  return format;
+}
+
 function fractionDigits(currency: string) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  return formatOf(currency).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
 export function money(amountMinor: number, currency: string) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amountMinor / 10 ** fractionDigits(currency));
+  return formatOf(currency).format(amountMinor / 10 ** fractionDigits(currency));
 }
 
 export function toMinor(amount: string, currency: string) {

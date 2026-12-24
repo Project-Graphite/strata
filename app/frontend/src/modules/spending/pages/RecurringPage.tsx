@@ -9,6 +9,7 @@ import { capitalised, formatDate } from '../../../shared/lib/time';
 import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { Amount } from '../components/Amount';
+import { Instalments } from '../components/Instalments';
 import { Section } from '../../../shared/components/Page';
 import { AddButtonSkeleton, AmountRowsSkeleton, ButtonSkeleton, IconButtonSkeleton, StatsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 import { SpendingFrame } from '../components/SpendingFrame';
@@ -102,7 +103,7 @@ export function RecurringPage() {
                 <AddButtonSkeleton />
               </span>
             }
-            title="Next renewals"
+            title="Subscriptions"
           >
             {!statCount ? (
               <Empty loading title={empty.title}>
@@ -170,11 +171,11 @@ export function RecurringPage() {
           <Section
             action={
               <span className="flex items-center gap-2">
-                <ActionsMenu items={[{ label: 'Import subscriptions from a statement', onSelect: () => setImporting(true) }]} name="subscriptions" />
+                <ActionsMenu items={[{ label: 'Import from a statement', onSelect: () => setImporting(true) }]} name="subscriptions" />
                 <AddButton label="New subscription" onClick={() => setEditing('new')} />
               </span>
             }
-            title="Next renewals"
+            title="Subscriptions"
           >
             {summary.data.totals.length === 0 ? (
               <Empty level={3} title={empty.title}>
@@ -188,6 +189,7 @@ export function RecurringPage() {
               <ul className="panel-rows">{summary.data.upcoming.map((subscription) => subscriptionRow(subscription, capitalised(formatDate(subscription.nextRenewal))))}</ul>
             )}
           </Section>
+          <Instalments currency={currency} />
           {summary.data.categories.length > 0 && (
             <Section title="By category">
               <ul className="panel-rows">

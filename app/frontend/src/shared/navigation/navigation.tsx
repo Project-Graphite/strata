@@ -81,7 +81,6 @@ function spaceNode(space: Space, features: string[]): NavNode {
 export function navigationTree({
   admin,
   apps,
-  budgets,
   dashboards,
   invitations,
   pathname = '',
@@ -89,7 +88,6 @@ export function navigationTree({
 }: {
   admin: boolean;
   apps: AppEntry[];
-  budgets: boolean;
   dashboards: { id: string; name: string }[];
   invitations: number;
   pathname?: string;
@@ -113,9 +111,7 @@ export function navigationTree({
             icon: app.icon,
             within: app.within,
             keep: app.keep,
-            children: app.sections
-              ?.filter((section) => budgets || !section.budgets || inside(pathname, section.href))
-              .map((section) => ({ id: `${app.key}:${section.href}`, label: section.label, href: section.href, tab: section.tab })),
+            children: app.sections?.map((section) => ({ id: `${app.key}:${section.href}`, label: section.label, href: section.href, tab: section.tab })),
             ...(app.key === 'pages' && {
               tree: { spaceId: null, kind: 'note', writable: true },
               add: { label: 'Add a page', spaceId: null, kind: 'note' },

@@ -3,7 +3,6 @@ import type { IconName } from '../../ui';
 interface Section {
   href: string;
   label: string;
-  budgets?: boolean;
   tab?: false;
 }
 
@@ -102,10 +101,8 @@ export const appCatalogue: AppEntry[] = [
       { href: '/spending', label: 'Overview' },
       { href: '/spending/transactions', label: 'Transactions' },
       { href: '/spending/accounts', label: 'Accounts' },
-      { href: '/spending/budgets', label: 'Budgets', budgets: true },
       { href: '/spending/recurring', label: 'Recurring' },
       { href: '/spending/insights', label: 'Insights' },
-      { href: '/spending/net-worth', label: 'Net worth' },
     ],
   },
   {
