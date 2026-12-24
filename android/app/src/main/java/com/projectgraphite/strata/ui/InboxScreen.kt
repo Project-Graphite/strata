@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.Days
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.model.InboxItem
 import com.projectgraphite.strata.model.Page
 import com.projectgraphite.strata.model.Resources
@@ -60,7 +59,7 @@ fun InboxScreen() {
             if (page < first.totalPages) item("more:$page") {
                 LaunchedEffect(page) {
                     try {
-                        older += json.decodeFromString(Page.serializer(InboxItem.serializer()), core.api.send("GET", "/me/inbox?page=${page + 1}").body).results
+                        older += core.api.send("GET", "/me/inbox?page=${page + 1}").read(Page.serializer(InboxItem.serializer())).results
                         page++
                     } catch (_: IOException) {
                         core.store.say("Older notifications need a connection")

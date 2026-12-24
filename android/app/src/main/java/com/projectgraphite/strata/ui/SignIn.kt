@@ -48,7 +48,6 @@ import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.DEFAULT_SERVER
 import com.projectgraphite.strata.core.Reply
 import com.projectgraphite.strata.core.fields
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.core.text
 import com.projectgraphite.strata.ui.design.Field
 import com.projectgraphite.strata.ui.design.PrimaryButton
@@ -100,11 +99,11 @@ fun SignIn(arrived: MutableState<Intent?>) {
     }
 
     suspend fun proceed(reply: Reply) {
-        val answer = json.parseToJsonElement(reply.body)
+        val answer = reply.read(JsonObject.serializer())
         when {
             answer.text("accessToken") != null -> core.enter(reply)
             answer.text("challenge") != null -> challenge = answer.text("challenge")
-            "twoStep" in (answer as JsonObject) -> challenge = ""
+            "twoStep" in answer -> challenge = ""
             answer.text("choose") != null -> {
                 linking = answer.text("email")
                 if (answer.text("choose") == "email") login = linking.orEmpty()
@@ -174,7 +173,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
             } else {
                 if (google) QuietButton("Continue with Google", {
                     attempt {
-                        json.parseToJsonElement(core.api.public("POST", "/auth/google/start", fields()).body).text("url")?.let {
+                        core.api.public("POST", "/auth/google/start", fields()).read(JsonObject.serializer()).text("url")?.let {
                             core.settings.keep(GOOGLE_STATE, Uri.parse(it).getQueryParameter("state"))
                             context.browse(it)
                         }

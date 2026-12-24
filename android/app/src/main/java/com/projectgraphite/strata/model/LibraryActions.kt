@@ -44,7 +44,7 @@ fun Actions.createJournalPage(day: LocalDate): String {
 suspend fun mendDocument(server: Transport, path: String, body: String): Boolean {
     if (!documentPath.matches(path)) return false
     val ops = (json.parseToJsonElement(body).jsonObject.getValue("ops") as JsonArray).map { it.jsonObject }
-    val current = json.decodeFromString(Document.serializer(), server.send("GET", path).body).blocks.map(::readNode)
+    val current = server.send("GET", path).read(Document.serializer()).blocks.map(::readNode)
     rebase(ops, current).chunked(MOST_OPS).forEach { server.send("PATCH", path, fields("ops" to it).toString()) }
     return true
 }

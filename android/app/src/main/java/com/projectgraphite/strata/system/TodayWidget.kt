@@ -28,9 +28,12 @@ class TodayWidget : AppWidgetProvider() {
     private fun draw(context: Context) {
         val waiting = goAsync()
         core.scope.launch {
-            core.ready()
-            refresh(context)
-            waiting.finish()
+            try {
+                core.ready()
+                refresh(context)
+            } finally {
+                waiting.finish()
+            }
         }
     }
 

@@ -85,13 +85,16 @@ class AlertReceiver : BroadcastReceiver() {
         context.getSystemService(NotificationManager::class.java).cancel(intent.getIntExtra(ALERT, 0))
         val waiting = goAsync()
         core.scope.launch {
-            core.ready()
-            if (core.settings.signedIn) {
-                val known = core.store.cached(Resources.today)?.find { it.id == task } ?: core.store.cached(Resources.task(task)) ?: Task(task, title = "a task")
-                if (intent.action == TOMORROW) core.act.reschedule(known, Days.today().plusDays(1)) else if (!known.done) core.act.toggle(known)
-                Jobs.send(context)
+            try {
+                core.ready()
+                if (core.settings.signedIn) {
+                    val known = core.store.cached(Resources.today)?.find { it.id == task } ?: core.store.cached(Resources.task(task)) ?: Task(task, title = "a task")
+                    if (intent.action == TOMORROW) core.act.reschedule(known, Days.today().plusDays(1)) else if (!known.done) core.act.toggle(known)
+                    Jobs.send(context)
+                }
+            } finally {
+                waiting.finish()
             }
-            waiting.finish()
         }
     }
 

@@ -28,7 +28,6 @@ import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.Days
 import com.projectgraphite.strata.core.Money
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.model.Expense
 import com.projectgraphite.strata.model.Resources
 import com.projectgraphite.strata.model.Transactions
@@ -98,7 +97,7 @@ fun TransactionsScreen(query: String, title: String) {
     LaunchedEffect(nearEnd, next, failed) {
         if (!nearEnd || next == null || failed) return@LaunchedEffect
         try {
-            older += json.decodeFromString(Transactions.serializer(), core.api.send("GET", "/me/expenses?limit=100&cursor=${Uri.encode(next)}${if (filter.isEmpty()) "" else "&$filter"}").body)
+            older += core.api.send("GET", "/me/expenses?limit=100&cursor=${Uri.encode(next)}${if (filter.isEmpty()) "" else "&$filter"}").read(Transactions.serializer())
         } catch (_: IOException) {
             failed = true
         } catch (_: ApiException) {

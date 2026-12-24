@@ -80,7 +80,7 @@ fun TodayScreen() {
     val invitations = if ((home?.invitations ?: 0) > 0) data(Resources.invitations).orEmpty() else emptyList()
     val plans = agenda.orEmpty().filter { it.kind != "task" }
     val dayPlans = plans.filter { Days.local(it.start).toLocalDate() <= today && it.ends() >= today && (it.allDay || (it.end?.let(Days::local) ?: Days.local(it.start).plusHours(1)) > now) }
-    val next = dayPlans.firstOrNull { it.kind == "event" && !it.allDay } ?: plans.firstOrNull { it.kind == "event" && !it.allDay && Days.local(it.start) > now }
+    val next = dayPlans.firstOrNull { it.happening && !it.allDay } ?: plans.firstOrNull { it.happening && !it.allDay && Days.local(it.start) > now }
     val (overdue, due) = tasks.data.orEmpty().partition { it.dueDate != null && Days.day(it.dueDate) < today }
 
     Column {
@@ -153,7 +153,7 @@ private fun NextEvent(event: AgendaEntry, now: LocalDateTime) {
     val context = LocalContext.current
     val start = Days.local(event.start)
     val running = start <= now
-    val details = if (event.calendar == null) data(Resources.event(event.itemId)) else null
+    val details = if (event.kind == "event") data(Resources.event(event.itemId)) else null
     Panel(onClick = { navigator.open(event) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Words(

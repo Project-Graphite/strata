@@ -1,7 +1,10 @@
 package com.projectgraphite.strata
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.ViewTreeObserver
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,6 +36,20 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (!passOn(intent)) arrived.value = intent
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent) = finished { super.dispatchTouchEvent(event) }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent) = finished { super.dispatchGenericMotionEvent(event) }
+
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent) = finished { super.dispatchKeyEvent(event) }
+
+    private inline fun finished(dispatch: () -> Boolean): Boolean = try {
+        dispatch()
+    } catch (error: Throwable) {
+        (application as StrataApp).uncaughtException(Thread.currentThread(), error)
+        true
     }
 
     override fun onStart() {

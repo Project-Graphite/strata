@@ -176,7 +176,7 @@ class Store(
     }
 
     private fun adopt(localId: String, reply: Reply) {
-        val realId = json.parseToJsonElement(reply.body).run { text("id") ?: text("noteId") } ?: return
+        val realId = reply.read(JsonElement.serializer()).run { text("id") ?: text("noteId") } ?: return
         realIds[localId] = realId
         scope.launch(disk) { storage.replaceId(localId, realId) }
     }
@@ -223,7 +223,7 @@ class Store(
             stale = waiting.value > 0
             try {
                 val reply = transport.send("GET", path, etag = etag)
-                val data = if (reply.status == 304) null else withContext(work) { json.decodeFromString(resource.serializer, reply.body) }
+                val data = if (reply.status == 304) null else withContext(work) { reply.read(resource.serializer) }
                 if (writes.get() != before) {
                     stale = true
                     return

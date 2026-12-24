@@ -20,12 +20,13 @@ import java.security.GeneralSecurityException
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonElement
 
 private const val GOOGLE = "com.google.android.gms"
 private const val SUBTYPE = "wp:"
@@ -42,7 +43,7 @@ enum class PushRoute { Instant, Polling }
 @Serializable
 class PushMessage(val kind: String = "", val title: String, val link: String = "/inbox", val body: String? = null)
 
-class Push(private val context: Context, private val api: Api, private val settings: Settings, private val vault: Vault, private val scope: CoroutineScope) {
+class Push(private val context: Context, private val api: Api, private val settings: Settings, private val vault: Vault) {
     private val current = MutableStateFlow(if (settings.text(ENDPOINT) == null) PushRoute.Polling else PushRoute.Instant)
 
     val route: StateFlow<PushRoute> = current.asStateFlow()
@@ -56,7 +57,7 @@ class Push(private val context: Context, private val api: Api, private val setti
         } catch (_: PackageManager.NameNotFoundException) {
             return
         }
-        val key = json.parseToJsonElement(api.send("GET", "/push/key").body).text("publicKey") ?: return
+        val key = api.send("GET", "/push/key").read(JsonElement.serializer()).text("publicKey") ?: return
         val channel = settings.text(CHANNEL) ?: UUID.randomUUID().toString().also { settings.keep(CHANNEL, it) }
         context.sendBroadcast(
             Intent("com.google.iid.TOKEN_REQUEST").setPackage(GOOGLE)
@@ -116,10 +117,13 @@ class Push(private val context: Context, private val api: Api, private val setti
         } catch (_: GeneralSecurityException) {
             settings.keep(ENDPOINT, null)
             current.value = PushRoute.Polling
-            scope.launch { begin() }
-            return
+            return Jobs.catchUp(context)
         }
-        Alerts.show(context, json.decodeFromString(PushMessage.serializer(), opened.decodeToString()))
+        try {
+            Alerts.show(context, json.decodeFromString(PushMessage.serializer(), opened.decodeToString()))
+        } catch (_: SerializationException) {
+            return Jobs.catchUp(context)
+        }
         if (!core.visible.value) Jobs.catchUp(context)
     }
 
@@ -150,6 +154,8 @@ class PushReceiver : BroadcastReceiver() {
                         core.push.registered(registration)
                     } catch (_: IOException) {
                         Jobs.catchUp(context)
+                    } catch (_: ApiException) {
+                        Jobs.keepRunning(context)
                     } finally {
                         waiting.finish()
                     }

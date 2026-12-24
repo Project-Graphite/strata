@@ -27,7 +27,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +39,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 
 enum class Session { Opening, SignedOut, SignedIn }
@@ -56,7 +56,7 @@ class Core(val context: Context) {
 
     val act = Actions(store)
     val capture = PhoneCapture(context, api, settings, scope)
-    val push = Push(context, api, settings, vault, scope)
+    val push = Push(context, api, settings, vault)
     val updates = Updates(context, api, settings)
     val visible = MutableStateFlow(false)
 
@@ -79,19 +79,20 @@ class Core(val context: Context) {
         }
         scope.launch {
             ready()
+            capture.begin()
+            visible.filter { it }.collect { capture.check() }
+        }
+        scope.launch {
+            ready()
             Alerts.prepare(context)
             Jobs.keepRunning(context)
-            capture.begin()
-            visible.filter { it }.collect {
-                capture.check()
-                updates.checkOften()
-            }
+            visible.filter { it }.collect { updates.checkOften() }
         }
     }
 
     suspend fun ready() = session.first { it != Session.Opening }
 
-    private suspend fun follow() = coroutineScope {
+    private suspend fun follow() = supervisorScope {
         launch {
             store.view(Resources.me).map { it.data }.filterNotNull().collect {
                 Days.apply(it.timeZone, it.timeFormat, it.weekStart, context)
@@ -130,9 +131,12 @@ class Core(val context: Context) {
     }
 
     private suspend fun open() {
-        store.open(Resources.startup)
-        store.peek(Resources.me)?.let { Days.apply(it.timeZone, it.timeFormat, it.weekStart, context) }
-        current.value = Session.SignedIn
+        try {
+            store.open(Resources.startup)
+            store.peek(Resources.me)?.let { Days.apply(it.timeZone, it.timeFormat, it.weekStart, context) }
+        } finally {
+            current.value = Session.SignedIn
+        }
     }
 
     private suspend fun leave(reason: String?) {

@@ -28,7 +28,6 @@ import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.ApiException
 import com.projectgraphite.strata.core.Days
 import com.projectgraphite.strata.core.Money
-import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.model.Note
 import com.projectgraphite.strata.model.Resources
 import com.projectgraphite.strata.model.SearchHit
@@ -71,7 +70,7 @@ fun SearchScreen() {
         if (words.isEmpty()) beyond = emptyList() else {
             delay(200)
             beyond = try {
-                json.decodeFromString(SearchResults.serializer(), core.api.send("GET", "/search?q=${Uri.encode(typed.trim())}").body).items.mapNotNull(::found)
+                core.api.send("GET", "/search?q=${Uri.encode(typed.trim())}").read(SearchResults.serializer()).items.mapNotNull(::found)
             } catch (_: IOException) {
                 emptyList()
             } catch (_: ApiException) {
@@ -111,7 +110,7 @@ private suspend fun onThisPhone(words: List<String>): List<Hit> {
         addAll(notes(store.cached(Resources.pages), "Pages", Icons.page) { Route.Note(it.id) })
         addAll(notes(store.cached(Resources.quickNotes), "Quick notes", Icons.note) { Route.Note(it.id) })
         addAll(notes(store.cached(Resources.boards), "Boards", Icons.board) { Route.Board(it.id) })
-        store.cached(core.act.agenda()).orEmpty().filter { it.kind == "event" && it.calendar == null && matches(it.title, it.location) }.distinctBy { it.itemId }.forEach { add(Hit(it.itemId, it.title, Days.label(Days.local(it.start).toLocalDate()), Icons.calendar, "Events", Route.Event(it.itemId))) }
+        store.cached(core.act.agenda()).orEmpty().filter { it.kind == "event" && matches(it.title, it.location) }.distinctBy { it.itemId }.forEach { add(Hit(it.itemId, it.title, Days.label(Days.local(it.start).toLocalDate()), Icons.calendar, "Events", Route.Event(it.itemId))) }
         store.cached(Resources.transactions)?.expenses.orEmpty().filter { matches(it.title, it.merchant, it.category, it.note) }.forEach { add(Hit(it.id, it.title, "${Money.format(it.amountMinor, it.currency)} · ${Days.label(it.spentOn)}", Icons.wallet, "Transactions", Route.Transaction(it.id))) }
         store.cached(Resources.people).orEmpty().filter { matches(it.name, it.relationship, it.email) }.forEach { add(Hit(it.id, it.name, it.relationship.orEmpty(), Icons.person, "People", Route.Person(it.id))) }
         store.cached(Resources.bookmarks).orEmpty().filter { matches(it.title, it.url, it.siteName) }.forEach { add(Hit(it.id, it.title, it.siteName ?: it.url, Icons.bookmark, "Bookmarks", Route.Bookmarks)) }
