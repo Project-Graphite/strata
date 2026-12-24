@@ -239,7 +239,7 @@ describe('GET /me/changes', () => {
   let base: string;
 
   beforeAll(async () => {
-    vi.stubEnv('IP_HASH_SALT', 'ip-hash-salt-that-is-long-enough-to-pass');
+    vi.stubEnv('DATA_ENCRYPTION_KEY', Buffer.alloc(32, 7).toString('base64'));
     const module = await Test.createTestingModule({
       imports: [Infrastructure, ChangesModule],
       controllers: [ProbeController],

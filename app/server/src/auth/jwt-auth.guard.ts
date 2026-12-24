@@ -1,18 +1,25 @@
-import { ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { AuthGuard } from '@nestjs/passport';
+import { JwtService } from '@nestjs/jwt';
 import { scopeKey, tokenPrefix, type TokenScope } from '../access-tokens/scopes';
 import { TokenAuthenticator } from '../access-tokens/token-authenticator';
 import type { AuthenticatedRequest } from './auth.types';
+import { JwtStrategy, type AccessTokenPayload } from './jwt.strategy';
 import { publicKey } from './public.decorator';
 
 @Injectable()
-export class JwtAuthGuard extends AuthGuard('jwt') {
+export class JwtAuthGuard implements CanActivate {
+  private readonly accessTokenSecret: string;
+
   constructor(
     private readonly reflector: Reflector,
     private readonly tokens: TokenAuthenticator,
+    private readonly jwt: JwtService,
+    private readonly sessions: JwtStrategy,
+    config: ConfigService,
   ) {
-    super();
+    this.accessTokenSecret = config.getOrThrow<string>('AUTH_ACCESS_TOKEN_SECRET');
   }
 
   async canActivate(context: ExecutionContext) {
@@ -20,7 +27,17 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const header = request.headers.authorization ?? '';
     if (!header.startsWith(`Bearer ${tokenPrefix}`)) {
-      return (await super.canActivate(context)) as boolean;
+      const [, scheme, token] = /(\S+)\s+(\S+)/.exec(header) ?? [];
+      if (!token || scheme?.toLowerCase() !== 'bearer') {
+        throw new UnauthorizedException();
+      }
+      const payload = await this.jwt
+        .verifyAsync<AccessTokenPayload>(token, { secret: this.accessTokenSecret, algorithms: ['HS256'] })
+        .catch(() => {
+          throw new UnauthorizedException();
+        });
+      request.user = await this.sessions.validate(payload);
+      return true;
     }
     const user = await this.tokens.authenticate(header.slice('Bearer '.length));
     if (!user) {

@@ -3,6 +3,7 @@ import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '@prisma/client';
 import * as Sentry from '@sentry/nestjs';
 import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '../auth/auth.types';
 
 const logger = new Logger('Errors');
 
@@ -21,7 +22,7 @@ export class ApiExceptionFilter extends BaseExceptionFilter {
     const request = host.switchToHttp().getRequest<Request>();
     const response = host.switchToHttp().getResponse<Response>();
     const requestId = response.locals.requestId as string | undefined;
-    const userId = (request.user as { id?: string } | undefined)?.id;
+    const userId = (request as Partial<AuthenticatedRequest>).user?.id;
     const route = request.route ? `${request.baseUrl}${String(request.route.path)}` : request.path;
     logger.error({
       requestId,

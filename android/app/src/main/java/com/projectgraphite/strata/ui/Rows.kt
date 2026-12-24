@@ -31,7 +31,6 @@ import com.projectgraphite.strata.core.Money
 import com.projectgraphite.strata.model.AgendaEntry
 import com.projectgraphite.strata.model.Category
 import com.projectgraphite.strata.model.Expense
-import com.projectgraphite.strata.model.Resources
 import com.projectgraphite.strata.model.Task
 import com.projectgraphite.strata.ui.design.Badge
 import com.projectgraphite.strata.ui.design.CheckCircle
@@ -146,9 +145,6 @@ fun categoryIcon(category: Category?): ImageVector = when (category?.name?.lower
 }
 
 fun String.sentence(): String = replaceFirstChar(Char::uppercase)
-
-@Composable
-fun categoryNamed(name: String): Category? = data(Resources.categories)?.find { it.name == name }
 
 @Composable
 fun MoneyText(minor: Long, currency: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Tone.ink, sign: String = "") {

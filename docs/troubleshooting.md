@@ -7,7 +7,7 @@ Troubleshooting lists known symptoms of Strata, their causes and their resolutio
 | Symptom | Cause | Resolution |
 | :--- | :--- | :--- |
 | The server exits with `Missing or invalid settings: <names>` | The named environment variables are missing or fail validation. | Set them as described in [Configuration](configuration.md). |
-| The server exits with `AUTH_ACCESS_TOKEN_SECRET, DATA_ENCRYPTION_KEY or IP_HASH_SALT still hold the development defaults` | `NODE_ENV` is `production` and a secret contains `change-me`. | Generate real secrets. `DATA_ENCRYPTION_KEY` is 32 random bytes in base64. |
+| The server exits with `AUTH_ACCESS_TOKEN_SECRET or DATA_ENCRYPTION_KEY still hold the development defaults` | `NODE_ENV` is `production` and a secret contains `change-me`. | Generate real secrets. `DATA_ENCRYPTION_KEY` is 32 random bytes in base64. |
 | `REDIS_URL` is reported as invalid in production | `REDIS_URL` is required when `NODE_ENV` is `production` and must start with `redis://` or `rediss://`. | Set `REDIS_URL`. |
 | `GOOGLE_CLIENT_SECRET` is reported as invalid | `GOOGLE_CLIENT_ID` is set without a secret of at least 16 characters. | Set `GOOGLE_CLIENT_SECRET`, or unset `GOOGLE_CLIENT_ID`. |
 | `GET /api/v1/ready` returns `503 Database is unavailable` | PostgreSQL does not answer a `SELECT 1`. | Check `DATABASE_URL` and the database. |

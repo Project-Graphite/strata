@@ -1,7 +1,6 @@
 package com.projectgraphite.strata.ui.design
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
@@ -49,7 +48,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -512,17 +510,6 @@ fun Skeleton(rows: Int = 6) = Column(Modifier.padding(horizontal = Gutter).clip(
             Box(Modifier.size(24.dp).clip(CircleShape).background(Tone.lineSoft))
             Box(Modifier.fillMaxWidth(if (index % 3 == 0) .7f else .5f).height(12.dp).clip(CircleShape).background(glow))
         }
-    }
-}
-
-@Composable
-fun Modifier.appear(): Modifier {
-    if (LocalReducedMotion.current) return this
-    val shown = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { shown.animateTo(1f, tween(220, easing = Settle)) }
-    return graphicsLayer {
-        alpha = shown.value
-        translationY = (1f - shown.value) * 10.dp.toPx()
     }
 }
 

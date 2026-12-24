@@ -10,7 +10,7 @@ import { RedisService } from '../src/redis/redis.service';
 const token = 'metrics-token-that-is-long-enough-to-pass';
 
 beforeAll(() => {
-  vi.stubEnv('IP_HASH_SALT', 'ip-hash-salt-that-is-long-enough-to-pass');
+  vi.stubEnv('DATA_ENCRYPTION_KEY', Buffer.alloc(32, 7).toString('base64'));
 });
 
 afterAll(() => {

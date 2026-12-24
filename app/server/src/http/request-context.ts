@@ -12,7 +12,7 @@ export function addressHash(address: string, salt: string | Buffer) {
 }
 
 function addressSalt() {
-  return process.env.IP_HASH_SALT || Buffer.from(hkdfSync('sha256', Buffer.from(process.env.DATA_ENCRYPTION_KEY!, 'base64'), Buffer.alloc(0), 'address-hash', 32));
+  return Buffer.from(hkdfSync('sha256', Buffer.from(process.env.DATA_ENCRYPTION_KEY!, 'base64'), Buffer.alloc(0), 'address-hash', 32));
 }
 
 export function networkOf(request: Request) {

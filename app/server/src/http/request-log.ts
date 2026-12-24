@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import type { AuthenticatedRequest } from '../auth/auth.types';
 import { authFailures, httpDuration, httpRequests, httpServerErrors } from '../metrics/metrics';
 import { networkOf } from './request-context';
 
@@ -28,7 +29,7 @@ export function requestLog(request: Request, response: Response, next: NextFunct
       route,
       status,
       durationMs,
-      userId: (request.user as { id?: string } | undefined)?.id,
+      userId: (request as Partial<AuthenticatedRequest>).user?.id,
       ...(denied || request.path.startsWith('/api/v1/auth/') ? networkOf(request) : {}),
     });
   });

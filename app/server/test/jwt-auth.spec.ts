@@ -2,7 +2,6 @@ import { Controller, Get, INestApplication, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule, JwtService } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Scope } from '../src/access-tokens/scopes';
@@ -57,7 +56,7 @@ describe('JwtAuthGuard', () => {
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      imports: [PassportModule, JwtModule.register({})],
+      imports: [JwtModule.register({})],
       controllers: [ProbeController],
       providers: [
         JwtStrategy,
@@ -148,7 +147,7 @@ describe('JwtAuthGuard as the global guard', () => {
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      imports: [PassportModule, JwtModule.register({})],
+      imports: [JwtModule.register({})],
       controllers: [UnmarkedController],
       providers: [
         JwtStrategy,

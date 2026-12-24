@@ -24,7 +24,6 @@ The server validates its environment when it starts. A missing or invalid value 
 | `TRUST_PROXY` | integer 0 to 5 | `1` | Number of trusted proxy hops for `X-Forwarded-For`. `0` ignores the header and uses the socket address. |
 | `REDIS_URL` | URL | `redis://localhost:6379` | Redis URL (`redis://` or `rediss://`). Required when `NODE_ENV` is `production`. |
 | `FILES_ROOT` | absolute path | `/data/files` | Directory for uploaded files. |
-| `IP_HASH_SALT` | string | derived from `DATA_ENCRYPTION_KEY` | Salt for hashing client IP addresses. At least 32 characters when set. |
 | `SIGNUP_MODE` | `open`, `invite`, `closed` | `open` | Who may create an account. See [Host it yourself](installation.md#host-it-yourself). |
 | `INVITED_EMAILS` | string | unset | Comma-separated addresses that may register while `SIGNUP_MODE` is `invite`. |
 | `EMAIL_HOST` | string | unset | SMTP host. When unset, email delivery is off and operations that must send email fail with `Email delivery is not configured`. |
@@ -48,7 +47,7 @@ The server validates its environment when it starts. A missing or invalid value 
 When `NODE_ENV` is `production`:
 
 - `REDIS_URL` is required.
-- The server refuses to start if `AUTH_ACCESS_TOKEN_SECRET`, the decoded `DATA_ENCRYPTION_KEY` or `IP_HASH_SALT` contains `change-me`.
+- The server refuses to start if `AUTH_ACCESS_TOKEN_SECRET` or the decoded `DATA_ENCRYPTION_KEY` contains `change-me`.
 
 ### Frontend development server
 

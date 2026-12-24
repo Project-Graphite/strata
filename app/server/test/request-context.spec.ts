@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { hkdfSync, randomBytes } from 'node:crypto';
 import type { Request } from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { auditEvent } from '../src/audit/audit.service';
@@ -6,6 +6,8 @@ import { agentFamily } from '../src/auth/device';
 import { addressHash, networkOf, requestContext } from '../src/http/request-context';
 
 const request = (ip: string | undefined, userAgent?: string) => ({ ip, headers: { 'user-agent': userAgent } }) as unknown as Request;
+
+const derivedSalt = (key: Buffer) => Buffer.from(hkdfSync('sha256', key, Buffer.alloc(0), 'address-hash', 32));
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -20,16 +22,11 @@ describe('client address hashing', () => {
     expect(addressHash('203.0.113.7', randomBytes(32).toString('base64'))).not.toBe(hash);
   });
 
-  it('salts with IP_HASH_SALT, or with a key derived from DATA_ENCRYPTION_KEY when it is unset', () => {
-    vi.stubEnv('DATA_ENCRYPTION_KEY', randomBytes(32).toString('base64'));
-    vi.stubEnv('IP_HASH_SALT', '');
-    const derived = networkOf(request('198.51.100.1')).address;
-    vi.stubEnv('IP_HASH_SALT', 'a-production-salt-that-is-long-enough-to-pass');
-    const salted = networkOf(request('198.51.100.1')).address;
+  it('salts with a key derived from DATA_ENCRYPTION_KEY', () => {
+    const key = randomBytes(32);
+    vi.stubEnv('DATA_ENCRYPTION_KEY', key.toString('base64'));
 
-    expect(derived).toMatch(/^[0-9a-f]{16}$/);
-    expect(salted).toBe(addressHash('198.51.100.1', 'a-production-salt-that-is-long-enough-to-pass'));
-    expect(salted).not.toBe(derived);
+    expect(networkOf(request('198.51.100.1')).address).toBe(addressHash('198.51.100.1', derivedSalt(key)));
     expect(networkOf(request(undefined)).address).toBeNull();
   });
 });
@@ -52,9 +49,10 @@ describe('user agent family', () => {
 
 describe('audit rows during a request', () => {
   it('carry the hashed address and agent family on auth events only', () => {
-    vi.stubEnv('IP_HASH_SALT', 'a-production-salt-that-is-long-enough-to-pass');
+    const key = randomBytes(32);
+    vi.stubEnv('DATA_ENCRYPTION_KEY', key.toString('base64'));
     const store = { requestId: 'request-id', request: request('192.0.2.10', 'curl/8.15.0') };
-    const network = { address: addressHash('192.0.2.10', 'a-production-salt-that-is-long-enough-to-pass'), agent: 'Script' };
+    const network = { address: addressHash('192.0.2.10', derivedSalt(key)), agent: 'Script' };
 
     requestContext.run(store, () => {
       expect(auditEvent('user-id', 'sign_in_failed', { reason: 'password' })).toEqual({
