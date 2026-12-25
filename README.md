@@ -23,7 +23,7 @@ bank in the pictures are made up.
 
 ## What it does
 
-- **Home, Tasks and Agenda**: widget dashboards, task lists and boards, and Day, Week, Month and List calendars with RSVPs and Google Calendar sync.
+- **Home, Tasks and Agenda**: widget dashboards, epics and boards, and Day, Week, Month and List calendars with RSVPs and Google Calendar sync.
 - **Pages and Boards**: notes with live co-editing and version history, and Excalidraw whiteboards you can embed in pages.
 - **Spending**: accounts, budgets, recurring subscriptions and net worth. The Android app captures bank texts and payment notifications.
 - **Android app**: native Kotlin and Compose, works offline and updates itself from GitHub releases.

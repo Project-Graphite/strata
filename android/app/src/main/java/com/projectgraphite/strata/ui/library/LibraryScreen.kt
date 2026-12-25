@@ -117,7 +117,7 @@ private fun Places(pages: Int?, boards: Int?) {
         Place("Quick notes", Icons.note, "yellow", count(quick, "note", "None yet"), Route.QuickNotes),
         Place("Journal", Icons.journal, "purple", if (mood == null) "How is today?" else "${moods[mood - 1]} today", Route.Journal()),
         Place("Boards", Icons.board, "teal", count(boards, "board", "None yet"), Route.Boards),
-        Place("Bookmarks", Icons.bookmark, "red", if (unread == 0) "All read" else unread?.let { "$it to read" }, Route.Bookmarks),
+        Place("Bookmarks", Icons.bookmark, "red", if (unread == 0) "All read" else unread?.let { "$it to read later" }, Route.Bookmarks),
         Place("Files", Icons.folder, "brown", space?.let { if (it == 0L) "Empty" else "${fileSize(it)} used" }, Route.Files()),
         Place("Goals", Icons.target, "orange", count(goals, "goal", "None yet"), Route.Goals),
         Place("Habits", Icons.habit, "green", habits?.let { all -> if (all.isEmpty()) "None yet" else "${all.count { it.checkedToday }} of ${all.size} today" }, Route.Habits),

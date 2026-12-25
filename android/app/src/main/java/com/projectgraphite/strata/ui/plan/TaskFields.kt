@@ -62,8 +62,8 @@ fun RepeatSheet(selected: String?, onClose: () -> Unit, onPick: (String?) -> Uni
 
 @Composable
 fun PlaceSheet(selected: TaskPlace, onClose: () -> Unit, spaces: Boolean = true, onPick: (TaskPlace) -> Unit) = ChoiceSheet(
-    if (spaces) "Where it goes" else "List",
-    listOf(Choice(TaskPlace(selected.spaceId.takeIf { !spaces }), if (spaces) "Your tasks" else "No list", icon = Icons.person)) +
+    if (spaces) "Where it goes" else "Epic",
+    listOf(Choice(TaskPlace(selected.spaceId.takeIf { !spaces }), if (spaces) "Your tasks" else "General", icon = Icons.person)) +
         data(Resources.lists).orEmpty().filter { spaces && it.spaceId == null || !spaces && it.spaceId == selected.spaceId }.map { Choice(TaskPlace(it.spaceId, it.id), it.title, icon = Icons.list) } +
         if (spaces) data(Resources.spaces).orEmpty().filter { it.editable }.map { Choice(TaskPlace(it.id), it.name, "Space", dot = Tone.of(it.color)) } else emptyList(),
     selected,
@@ -72,7 +72,7 @@ fun PlaceSheet(selected: TaskPlace, onClose: () -> Unit, spaces: Boolean = true,
 )
 
 @Composable
-fun LabelSheet(spaceId: String?, selected: List<Tag>, onClose: () -> Unit, onChange: (List<Tag>) -> Unit) = Sheet(onClose, "Labels") {
+fun LabelSheet(spaceId: String?, selected: List<Tag>, onClose: () -> Unit, onChange: (List<Tag>) -> Unit) = Sheet(onClose, "Tags") {
     val resource = if (spaceId == null) Resources.tags else Resources.spaceTags(spaceId)
     val tags = data(resource).orEmpty()
     var chosen by remember { mutableStateOf(selected) }
@@ -85,7 +85,7 @@ fun LabelSheet(spaceId: String?, selected: List<Tag>, onClose: () -> Unit, onCha
         Field(typed, { typed = it }, "Find or create", Modifier.weight(1f))
         if (typed.isNotBlank() && tags.none { it.name.equals(typed.trim(), true) }) QuietButton("Create", {
             val tag = Tag(localId(), typed.trim(), listOf("blue", "green", "orange", "purple", "pink", "teal", "yellow", "red")[tags.size % 8], spaceId)
-            core.store.send("The label ${tag.name}", "POST", if (spaceId == null) "/me/tags" else "/spaces/$spaceId/tags", fields("name" to tag.name, "color" to tag.color), localId = tag.id) { change(resource) { it + tag } }
+            core.store.send("The tag ${tag.name}", "POST", if (spaceId == null) "/me/tags" else "/spaces/$spaceId/tags", fields("name" to tag.name, "color" to tag.color), localId = tag.id) { change(resource) { it + tag } }
             toggle(tag)
             typed = ""
         })

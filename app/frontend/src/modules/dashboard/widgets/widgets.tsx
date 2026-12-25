@@ -653,7 +653,7 @@ export const widgetKinds: Record<
   countdown: { title: 'Countdown', group: 'Your day', description: 'Days left until a date.', icon: 'gift', size: 'small', settings: {}, View: Countdown, Settings: CountdownSettings },
   recurring: { title: 'Renewals and spend', group: 'Money', description: 'Monthly subscriptions and the next renewals.', icon: 'repeat', size: 'small', app: 'spending', href: '/spending/recurring', settings: {}, View: Recurring },
   spending: { title: 'Spending this month', group: 'Money', description: 'Spent against your budget this month.', icon: 'wallet', size: 'medium', app: 'spending', href: '/spending', settings: {}, View: SpendingWidget },
-  payments: { title: 'Upcoming payments', group: 'Money', description: 'Installments and card payments coming up.', icon: 'wallet', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: PaymentsWidget },
+  payments: { title: 'Upcoming payments', group: 'Money', description: 'Instalments and card payments coming up.', icon: 'wallet', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: PaymentsWidget },
   savings: { title: 'Savings goals', group: 'Money', description: 'Progress towards your savings goals.', icon: 'shield', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: SavingsWidget },
   shortcuts: { title: 'Shortcuts', group: 'Notes and links', description: 'Links to the sites you use most.', icon: 'link', size: 'wide', settings: { links: [] }, View: Shortcuts, Settings: ShortcutsSettings },
   inbox: { title: 'Inbox', group: 'Notes and links', description: 'Your latest notifications.', icon: 'bell', size: 'medium', href: '/inbox', settings: {}, View: Inbox },

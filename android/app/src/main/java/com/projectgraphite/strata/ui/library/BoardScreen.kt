@@ -138,7 +138,7 @@ fun BoardScreen(id: String) {
                 MenuItem("Rename", Icons.text) { naming = true }.takeIf { note.editable },
                 MenuItem(if (note.pinnedAt == null) "Pin" else "Unpin", Icons.pin) { core.act.pin(note) }.takeIf { note.editable },
                 MenuItem("Share the link", Icons.link) { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, core.settings.server + address), null)) },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(note, note.name)
                     navigator.back()
                 }.takeIf { note.editable },

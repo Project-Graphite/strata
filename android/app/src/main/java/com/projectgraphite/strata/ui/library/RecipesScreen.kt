@@ -248,7 +248,7 @@ fun RecipeScreen(id: String) {
             listOf(
                 MenuItem("Put it on the meal plan", Icons.calendar) { planning = true },
                 MenuItem("Edit", Icons.text) { editing = true },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(recipe)
                     navigator.back()
                 },

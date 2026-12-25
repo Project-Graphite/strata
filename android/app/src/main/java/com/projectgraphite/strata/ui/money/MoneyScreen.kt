@@ -75,7 +75,7 @@ fun MoneyScreen() {
     }
 
     Column {
-        RootHeader("Money")
+        RootHeader("Spending")
         Scrolling(root = true) {
             item("month") {
                 Row(Modifier.fillMaxWidth().padding(start = Gutter + 4.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {

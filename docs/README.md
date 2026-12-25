@@ -4,7 +4,7 @@ Strata is a free, open source personal workspace for tasks, agenda, pages, white
 
 ## Capabilities
 
-- Tasks with lists, boards, repeat rules, comments and attachments.
+- Tasks with epics, boards, repeat rules, comments and attachments.
 - An agenda with Day, Week, Month and List views, guests with RSVPs, date polls and Google Calendar sync.
 - Pages with live co-editing, comments and version history, and Excalidraw boards.
 - Spending: accounts, cards, transactions, budgets, instalments, savings goals, net worth and recurring subscriptions.
@@ -22,7 +22,7 @@ Strata is a free, open source personal workspace for tasks, agenda, pages, white
 | Frontend | React, Vite |
 | Storage | PostgreSQL, Redis, a files volume |
 | Licence | MIT |
-| Status | Pre-1.0, package version `0.1.0` |
+| Status | Released. See the [latest release](https://github.com/Project-Graphite/strata/releases/latest) |
 | Live address | [strata.project-graphite.com](https://strata.project-graphite.com) |
 | Source | [github.com/Project-Graphite/strata](https://github.com/Project-Graphite/strata) |
 

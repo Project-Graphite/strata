@@ -8,7 +8,7 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-enum class EntryKind(val label: String) { Task("Task"), Expense("Money"), Event("Event"), Note("Note"), Bookmark("Link") }
+enum class EntryKind(val label: String) { Task("Task"), Expense("Spending"), Event("Event"), Note("Note"), Bookmark("Link") }
 
 data class QuickEntry(
     val kind: EntryKind,

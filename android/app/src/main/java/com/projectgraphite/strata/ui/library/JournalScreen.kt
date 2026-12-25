@@ -85,11 +85,11 @@ fun JournalScreen(day: String?) {
         if (summary != null) {
             val agenda = summary.agenda.filter { it.kind != "task" }
             if (agenda.isNotEmpty()) {
-                item("agenda-heading") { Heading("Plans") }
+                item("agenda-heading") { Heading("On the agenda") }
                 panelItems(agenda, { "agenda-${it.kind}-${it.itemId}-${it.start}" }) { entry -> AgendaRow(entry) { navigator.open(entry) } }
             }
             if (summary.tasks.isNotEmpty()) {
-                item("tasks-heading") { Heading("Finished") }
+                item("tasks-heading") { Heading("Done") }
                 panelItems(summary.tasks, { it.id }) { TaskRow(it.copy(status = "done"), showDate = false) }
             }
             if (summary.habits.isNotEmpty()) {
@@ -97,7 +97,7 @@ fun JournalScreen(day: String?) {
                 panelItems(summary.habits, { it.id }) { habit -> Line(habit.name, leading = { Glyph(Icons.check, "Done", tint = Tone.live, size = 20.dp) }) }
             }
             if (summary.transactions.isNotEmpty()) {
-                item("money-heading") { Heading("Money") }
+                item("money-heading") { Heading("Spending") }
                 panelItems(summary.transactions, { it.id }) { spent ->
                     val received = spent.direction == "received" || spent.direction == "refund"
                     Line(spent.title, trailing = { Words("${if (received) "+" else ""}${Money.plain(spent.amountMinor, spent.currency)} ${spent.currency}", Type.number, color = if (received) Tone.live else Tone.ink, lines = 1) }) { navigator.open(Route.Transaction(spent.id)) }

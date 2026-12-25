@@ -121,7 +121,7 @@ fun Actions.settle(goal: Goal, status: String) {
         change(LibraryResources.finishedGoals) { goals -> listOf(goal.copy(status = to)).filter { to != "active" } + goals.filter { it.id != goal.id } }
     }
     send(status)
-    store.say(when (status) { "done" -> "Reached ${goal.title}"; "dropped" -> "Let go of ${goal.title}"; else -> "${goal.title} is active again" }, "Undo") { send(goal.status) }
+    store.say(when (status) { "done" -> "Marked ${goal.title} as done"; "dropped" -> "Dropped ${goal.title}"; else -> "${goal.title} is active again" }, "Undo") { send(goal.status) }
 }
 
 fun Actions.trash(goal: Goal) = trash(goal.id, goal.title) { listOf(Resources.goals, LibraryResources.finishedGoals).forEach { list -> change(list) { goals -> goals.filter { it.id != goal.id } } } }

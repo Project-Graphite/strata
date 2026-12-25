@@ -10,7 +10,7 @@ import com.projectgraphite.strata.core.json
 import com.projectgraphite.strata.ui.design.Icons
 import kotlinx.serialization.Serializable
 
-enum class Tab(val label: String, val icon: ImageVector) { Today("Today", Icons.today), Plan("Plan", Icons.plan), Money("Money", Icons.wallet), Library("Library", Icons.library) }
+enum class Tab(val label: String, val icon: ImageVector) { Today("Today", Icons.today), Plan("Plan", Icons.plan), Money("Spending", Icons.wallet), Library("Library", Icons.library) }
 
 @Serializable
 sealed interface Route {

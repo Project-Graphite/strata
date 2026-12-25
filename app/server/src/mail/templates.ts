@@ -159,7 +159,7 @@ export const passwordChangedEmail = (link: Link, { name }: { name: string }) =>
     subject: 'Your Strata password was changed',
     preheader: 'Every device was signed out.',
     greeting: hi(name),
-    lines: ['The password of your Strata account was just changed. Every device was signed out and your access tokens were revoked.'],
+    lines: ['The password of your Strata account was just changed. Every device was signed out, your access tokens and private calendar link were revoked, and your webhooks were turned off.'],
     prompt: 'If this was not you, reset it again now:',
     actions: [resetPassword(link)],
   });
@@ -176,7 +176,7 @@ export const emailChangeRequestedEmail = (link: Link, { name }: { name: string }
 
 export const sessionReusedEmail = (link: Link, { name, device, at }: { name: string; device: string; at: Date }) =>
   compose(link, {
-    subject: 'Someone may have your session',
+    subject: 'Someone may be signed in to your Strata account',
     preheader: 'Every device was signed out.',
     greeting: hi(name),
     lines: [`A sign-in to your Strata account on ${device} was used again after it had already been renewed, at ${at.toUTCString()}. That usually means someone else has a copy of it, so every device was signed out.`],
@@ -189,7 +189,7 @@ export const newDeviceEmail = (link: Link, { name, device, at }: { name: string;
     subject: 'New sign-in to your Strata account',
     preheader: `Signed in from ${device}.`,
     greeting: hi(name),
-    lines: [`Your Strata account was just signed in to from a new device: ${device}, at ${at.toUTCString()}.`],
+    lines: [`Someone just signed in to your Strata account from a new device: ${device}, at ${at.toUTCString()}.`],
     prompt: 'If this was you, there is nothing to do. If not, reset your password now, then sign out the devices you do not recognise:',
     actions: [resetPassword(link), securityLog(link)],
   });

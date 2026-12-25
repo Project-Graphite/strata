@@ -77,7 +77,7 @@ class Actions(internal val store: Store) {
             if (parent != null) store.change(Resources.task(parent.id)) { it.copy(subtasks = it.subtasks + task) }
             plan(task)
         }
-        if (tagIds.isNotEmpty()) store.send("The labels of $title", "PUT", "/items/$id/tags", fields("tagIds" to tagIds))
+        if (tagIds.isNotEmpty()) store.send("The tags of $title", "PUT", "/items/$id/tags", fields("tagIds" to tagIds))
         return task
     }
 

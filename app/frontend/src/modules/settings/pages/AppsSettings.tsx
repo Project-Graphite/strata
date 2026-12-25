@@ -90,7 +90,7 @@ export function AppsSettings() {
         <ul className="panel-rows">
           <ListRow
             lead={<Icon name="download" size={18} />}
-            meta="Installs like an app and records bank texts and payment notifications in Spending."
+            meta="An Android app that records bank texts and payment notifications in Spending."
             title="Strata for Android"
             trail={
               <TextLink external href={androidReleasesPageUrl}>
