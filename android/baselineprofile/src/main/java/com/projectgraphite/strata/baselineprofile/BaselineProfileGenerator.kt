@@ -21,7 +21,7 @@ class BaselineProfileGenerator {
     @Test
     fun everyday() = rule.collect(packageName = APP) {
         open()
-        val tabs = listOf("Plan", "Money", "Library").map { device.findObject(tab(it)).visibleCenter }
+        val tabs = listOf("Plan", "Spending", "Library").map { device.findObject(tab(it)).visibleCenter }
         val add = device.findObject(By.desc("Add something")).visibleCenter
         scroll()
         tabs.forEach {

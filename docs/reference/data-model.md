@@ -12,7 +12,7 @@ Pages, tasks, events, boards, files, lists, bookmarks, goals, people, recipes an
 
 | Entity | Table | Fields |
 | :--- | :--- | :--- |
-| `User` | `users` | `id`, `email`, `handle`, `display_name`, `password_hash`, `verified_at`, `time_zone`, `time_format`, `tidy_summary`, `weekly_review`, `home_currency`, `week_start`, `weekend_days`, `month_start_day`, `budgets_enabled`, `features`, `email_kinds`, `app_order`, `task_composer`, `inbox_muted`, `journal_reminder`, `calendar_feed_hash`, `avatar_id`, `is_active`, `role`, `created_at`, `updated_at` |
+| `User` | `users` | `id`, `email`, `handle`, `display_name`, `password_hash`, `verified_at`, `time_zone`, `time_format`, `tidy_summary`, `weekly_review`, `home_currency`, `muted_bank_regions`, `week_start`, `weekend_days`, `month_start_day`, `budgets_enabled`, `features`, `email_kinds`, `app_order`, `task_composer`, `inbox_muted`, `journal_reminder`, `calendar_feed_hash`, `avatar_id`, `is_active`, `role`, `created_at`, `updated_at` |
 | `VerificationToken` | `verification_tokens` | `id`, `user_id`, `purpose`, `email`, `token_hash`, `expires_at`, `created_at` |
 | `RefreshSession` | `refresh_sessions` | `id`, `user_id`, `token_hash`, `device_hash`, `device_label`, `signed_in_at`, `last_used_at`, `expires_at`, `revoked_at`, `created_at` |
 | `TwoStepCredential` | `two_step_credentials` | `user_id`, `secret_encrypted`, `confirmed_at`, `last_used_step`, `created_at` |

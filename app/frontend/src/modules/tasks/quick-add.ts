@@ -115,7 +115,7 @@ export function quickSuggestions(text: string, knownTags: string[], now = new Da
     return knownTags
       .filter((name) => !/\s/.test(name) && name.toLowerCase().startsWith(word.slice(1)) && `#${name.toLowerCase()}` !== word)
       .slice(0, 6)
-      .map((name) => ({ insert: `#${name}`, label: name, hint: 'Label' }));
+      .map((name) => ({ insert: `#${name}`, label: name, hint: 'Tag' }));
   }
   if (word.startsWith('!')) {
     return [3, 2, 1].filter((level) => `!${level}`.startsWith(word) && `!${level}` !== word).map((level) => ({ insert: `!${level}`, label: `${priorityNames[level]} priority`, hint: `!${level}` }));

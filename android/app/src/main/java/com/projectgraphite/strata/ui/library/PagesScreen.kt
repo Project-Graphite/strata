@@ -138,7 +138,7 @@ fun PageMenu(note: Note, onClose: () -> Unit) {
             MenuItem(if (note.pinnedAt == null) "Pin" else "Unpin", Icons.pin) { core.act.pin(note) }.takeIf { note.editable },
             MenuItem("Turn into a page", Icons.page) { core.act.updateNote(note, fields("quick" to false)) { it.copy(quick = false) } }.takeIf { note.quick && note.editable },
             MenuItem("Add a page inside", Icons.plus) { navigator.open(Route.Note(core.act.createPage(parent = note))) }.takeIf { note.editable && note.kind == "note" && !note.quick },
-            MenuItem("Move to the trash", Icons.trash, danger = true) { core.act.trash(note, note.name) }.takeIf { note.editable },
+            MenuItem("Move to trash", Icons.trash, danger = true) { core.act.trash(note, note.name) }.takeIf { note.editable },
         ),
         onClose,
         note.name,

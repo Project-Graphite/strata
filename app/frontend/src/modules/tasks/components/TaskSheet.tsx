@@ -126,7 +126,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
         detail.mutate(() => before);
         throw reason;
       }
-    }, 'Could not change the labels');
+    }, 'Could not change the tags');
   }
 
   function create() {
@@ -315,7 +315,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
               <div className="task-labels">
                 <Select
                   disabled={!editable || !tags.data?.some((tag) => !labels.some((label) => label.id === tag.id))}
-                  label="Labels"
+                  label="Tags"
                   onChange={(tagId) => {
                     const tag = tags.data?.find((candidate) => candidate.id === tagId);
                     if (tag) saveLabels([...labels, tag]);
@@ -324,11 +324,11 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
                   hint={
                     editable && tags.data?.length === 0 ? (
                       <>
-                        No labels yet. <Link to={space ? spaceHref(space, 'tags') : '/settings/tags'}>{space ? 'Create labels for this space' : 'Create your labels'}</Link>
+                        No tags yet. <Link to={space ? spaceHref(space, 'tags') : '/settings/tags'}>{space ? 'Create tags for this space' : 'Create your tags'}</Link>
                       </>
                     ) : undefined
                   }
-                  placeholder={tags.data?.length ? 'Add a label' : 'No labels in this space'}
+                  placeholder={tags.data?.length ? 'Add a tag' : 'No tags in this space'}
                   value=""
                 />
                 {labels.length > 0 && (

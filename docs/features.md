@@ -4,14 +4,14 @@ This page describes each area of Strata, its behaviour and its limits. The sideb
 
 ## Home
 
-A dashboard of widgets. The top row shows what is next, what is due or overdue, the safe-to-spend figure for today and anything that needs attention. Further widgets include the clock, renewals and spend, today, the agenda, weather, places and feeds. Dashboards are stored per account (`/me/dashboards`).
+A dashboard of widgets. The top row shows what is next, what is due or overdue, the safe-to-spend figure for today and anything that needs attention. Further widgets include the clock, renewals and spend, today, the agenda, weather and news. Dashboards are stored per account (`/me/dashboards`).
 
 ## Tasks
 
 A task has a title, due date, optional due time and time zone, priority, repeat rule, reminder, assignee, status and description.
 
 - Status is `open`, `in_progress` or `done`.
-- Tasks belong to lists, which can be shown as a list or as a board with columns.
+- Tasks belong to epics, which can be shown as a list or as a board with columns.
 - Tasks can have subtasks, comments with reactions, attachments and activity history.
 - A task can be completed, reopened, moved and shared.
 - Repeat rules are at most 300 characters.

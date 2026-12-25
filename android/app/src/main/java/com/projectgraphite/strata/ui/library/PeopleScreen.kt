@@ -169,7 +169,7 @@ fun PersonScreen(id: String) {
         MenuSheet(
             listOf(
                 MenuItem("Edit", Icons.text) { editing = true },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(person)
                     navigator.back()
                 },

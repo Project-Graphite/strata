@@ -23,7 +23,7 @@ class AlertGroup(val id: String, val label: String, val kinds: List<Pair<String,
 val alertGroups = listOf(
     AlertGroup("tasks", "Tasks", listOf("task_due" to "Due", "task_assigned" to "Assigned to you")),
     AlertGroup("agenda", "Agenda", listOf("event_soon" to "Events starting soon", "event_response" to "RSVP and date-poll answers", "birthday" to "Birthdays")),
-    AlertGroup("spending", "Money", listOf("capture_review" to "Captured payments to check", "payment_due" to "Payments due", "subscription_due" to "Subscriptions due", "budget_alert" to "Budget alerts")),
+    AlertGroup("spending", "Spending", listOf("capture_review" to "Captured payments to check", "payment_due" to "Payments due", "subscription_due" to "Subscriptions due", "budget_alert" to "Budget alerts")),
     AlertGroup("collaboration", "Comments and changes", listOf("comment" to "Comments and mentions", "watching" to "Changes to things you watch")),
     AlertGroup("spaces", "Spaces", listOf("invitation" to "Invitations", "member_joined" to "Someone joined", "role_changed" to "Your role changed", "removed_from_space" to "You were removed from a space")),
     AlertGroup("journal", "Journal and summaries", listOf("journal_reminder" to "Daily journal reminder", "weekly_review" to "Weekly review", "tidy_summary" to "Tidy summaries")),

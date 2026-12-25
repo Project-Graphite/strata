@@ -120,7 +120,7 @@ fun TodayScreen() {
                 }
             }
             if (month != null) item("money") {
-                Heading("Money")
+                Heading("Spending")
                 MonthCard(month) { navigator.show(Tab.Money) }
             }
             if (habits.isNotEmpty()) item("habits") {

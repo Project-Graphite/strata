@@ -155,7 +155,7 @@ fun CaptureSheet(draft: CaptureDraft, onClose: () -> Unit) = Sheet(onClose) {
                 Pill(shownTime?.let(Days::clock) ?: "Time", shownTime != null, Icons.clock) { picking = "time" }
                 Pill(if (shownPriority == 0) "Priority" else priorities[shownPriority], shownPriority > 0, Icons.flag, dot = priorityColor(shownPriority).takeIf { shownPriority > 0 }) { picking = "priority" }
                 Pill(place.label() ?: "Your tasks", place != TaskPlace(), Icons.list) { picking = "place" }
-                Pill(if (shownLabels.isEmpty()) "Labels" else shownLabels.joinToString { it.name }, shownLabels.isNotEmpty()) { picking = "labels" }
+                Pill(if (shownLabels.isEmpty()) "Tags" else shownLabels.joinToString { it.name }, shownLabels.isNotEmpty()) { picking = "labels" }
             }
             EntryKind.Event -> Pills {
                 Pill(Days.label(shownDay ?: Days.today()), true, Icons.calendar) { picking = "day" }

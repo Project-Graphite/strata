@@ -213,7 +213,7 @@ private fun Status(state: CaptureState, onConnect: () -> Unit) = Panel(Modifier.
         null -> if (state.connected) {
             Triple("Reading your bank messages", "New payments show up on Today, ready to confirm.", null)
         } else {
-            Triple("Let your bank messages fill in Money", "Strata reads messages from the senders and apps you choose, and nothing else. They go to your account to be confirmed; until they are sent they stay encrypted on this phone.", "Connect this phone" to onConnect)
+            Triple("Let your bank messages fill in Spending", "Strata reads messages from the senders and apps you choose, and nothing else. They go to your account to be confirmed; until they are sent they stay encrypted on this phone.", "Connect this phone" to onConnect)
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

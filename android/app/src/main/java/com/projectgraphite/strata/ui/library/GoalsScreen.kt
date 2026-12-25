@@ -71,17 +71,17 @@ fun GoalsScreen() {
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     fun begin() { editing = Goal(localId(), "", startsOn = Days.today().withDayOfYear(1).toString()) }
     Detail("Goals", { IconAction(Icons.plus, "New goal", { begin() }) }) {
-        item("filter") { Segments(listOf(false to "Active", true to "Finished"), finished, { finished = it }, Modifier.padding(bottom = 12.dp)) }
+        item("filter") { Segments(listOf(false to "Active", true to "Done or dropped"), finished, { finished = it }, Modifier.padding(bottom = 12.dp)) }
         loaded(view, 4) { goals ->
             if (goals.isEmpty()) item("empty") {
-                if (finished) Empty(Icons.target, "No finished goals", "Goals you reach or let go of are kept here.")
+                if (finished) Empty(Icons.target, "Nothing finished yet", "Goals you mark as done or drop are kept here.")
                 else Empty(Icons.target, "No goals yet", "Pick one thing you want done this month, this quarter or this year.", action = "New goal", onAction = { begin() })
             }
             items(goals, Goal::id) { goal ->
                 Panel(Modifier.animateItem().padding(bottom = 8.dp), onClick = { openId = goal.id }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Words(goal.title, Type.strong, Modifier.weight(1f), lines = 3)
-                        Words(if (finished) (if (goal.status == "done") "Reached" else "Let go") else periodName(goal), Type.label, color = if (goal.status == "done") Tone.live else Tone.muted, lines = 1)
+                        Words(if (finished) (if (goal.status == "done") "Done" else "Dropped") else periodName(goal), Type.label, color = if (goal.status == "done") Tone.live else Tone.muted, lines = 1)
                     }
                     goal.progress?.let { Meter(it.toFloat(), Tone.of("orange"), Modifier.padding(top = 12.dp)) }
                     listOfNotNull(goal.measure(), goal.tasks.takeIf { it.total > 0 }?.let { "${it.done} of ${it.total} tasks" }, goal.habitCount.takeIf { it > 0 }?.let { "$it habit${if (it == 1) "" else "s"}" }).joinToString(" · ").takeIf(String::isNotEmpty)?.let { Words(it, Type.small, Modifier.padding(top = 8.dp)) }
@@ -112,7 +112,7 @@ private fun GoalSheet(goal: Goal, onEdit: () -> Unit, onClose: () -> Unit) = She
     detail?.taskList?.forEach { TaskRow(it) }
     detail?.habits?.takeIf { it.isNotEmpty() }?.let { Column(Modifier.padding(top = 8.dp)) { HabitStrip(it) } }
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PrimaryButton(if (goal.status == "active") "Reached" else "Make active again", {
+        PrimaryButton(if (goal.status == "active") "Mark as done" else "Make active again", {
             core.act.settle(goal, if (goal.status == "active") "done" else "active")
             onClose()
         }, Modifier.weight(1f))
@@ -125,11 +125,11 @@ private fun GoalSheet(goal: Goal, onEdit: () -> Unit, onClose: () -> Unit) = She
                     onClose()
                     onEdit()
                 },
-                MenuItem("Let go of it", Icons.close) {
+                MenuItem("Drop", Icons.close) {
                     core.act.settle(goal, "dropped")
                     onClose()
                 }.takeIf { goal.status == "active" },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(goal)
                     onClose()
                 },

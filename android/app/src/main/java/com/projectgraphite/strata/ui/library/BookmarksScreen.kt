@@ -42,7 +42,7 @@ fun BookmarksScreen() {
         loaded(view) { all ->
             val (done, unread) = all.partition { it.readAt != null }
             val shown = if (read) done.sortedByDescending(Bookmark::readAt) else unread
-            item("filter") { Segments(listOf(false to "To read ${unread.size}", true to "Read ${done.size}"), read, { read = it }, Modifier.padding(bottom = 12.dp)) }
+            item("filter") { Segments(listOf(false to "Read later ${unread.size}", true to "Read ${done.size}"), read, { read = it }, Modifier.padding(bottom = 12.dp)) }
             if (shown.isEmpty()) {
                 item("empty") {
                     if (read) Empty(Icons.bookmark, "Nothing read yet", "Swipe a bookmark to the right once you have read it.")
@@ -50,7 +50,7 @@ fun BookmarksScreen() {
                 }
             }
             panelItems(shown, Bookmark::id) { bookmark ->
-                SwipeRow(if (read) "To read" else "Read", { core.act.read(bookmark, !read) }, "Trash", { core.act.trash(bookmark) }) {
+                SwipeRow(if (read) "Read later" else "Read", { core.act.read(bookmark, !read) }, "Trash", { core.act.trash(bookmark) }) {
                     Line(
                         bookmark.title.ifEmpty { bookmark.url },
                         subtitle = "${bookmark.siteName?.takeIf(String::isNotBlank) ?: bookmark.url.substringAfter("://").removePrefix("www.").substringBefore('/')} · ${Days.moment(bookmark.readAt ?: bookmark.createdAt)}",
@@ -65,7 +65,7 @@ fun BookmarksScreen() {
             listOf(
                 MenuItem(if (bookmark.readAt == null) "Mark as read" else "Mark as unread", Icons.check) { core.act.read(bookmark, bookmark.readAt == null) },
                 MenuItem("Share", Icons.link) { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, bookmark.url), null)) },
-                MenuItem("Move to the trash", Icons.trash, danger = true) { core.act.trash(bookmark) },
+                MenuItem("Move to trash", Icons.trash, danger = true) { core.act.trash(bookmark) },
             ),
             { chosen = null },
             bookmark.title,

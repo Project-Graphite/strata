@@ -100,7 +100,7 @@ describe('The security log against Postgres', () => {
       },
     });
     const replay = () => fetch(`${strata.base}/auth/refresh`, { method: 'POST', headers: { Origin: 'http://localhost:4104', Cookie: `strata_refresh=${token}` } });
-    const alerts = () => strata.mail.filter((message) => message.to === owner.email && message.subject === 'Someone may have your session');
+    const alerts = () => strata.mail.filter((message) => message.to === owner.email && message.subject === 'Someone may be signed in to your Strata account');
 
     expect((await replay()).status).toBe(401);
     expect(await strata.prisma.refreshSession.count({ where: { userId: owner.id, revokedAt: null } })).toBe(0);

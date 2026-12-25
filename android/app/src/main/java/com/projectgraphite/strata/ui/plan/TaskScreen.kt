@@ -94,8 +94,8 @@ fun TaskScreen(id: String) {
                             if (shown.dueDate == null) null else ({ Setting("Time", shown.dueTime?.let { Days.clock(LocalTime.parse(it)) }, Icons.clock, onClear = shown.dueTime?.let { { core.act.updateTask(shown, fields("dueTime" to null)) { it.copy(dueTime = null) } } }) { picking = "time" } }),
                             { Setting("Repeat", repeatLabel(shown.repeatRule), Icons.repeat) { picking = "repeat" } },
                             { Setting("Priority", priorities[shown.priority].takeIf { shown.priority > 0 }, Icons.flag, valueColor = priorityColor(shown.priority)) { picking = "priority" } },
-                            { Setting("List", TaskPlace(listId = shown.listId).label(), Icons.list) { picking = "place" } },
-                            { Setting("Labels", shown.labels.joinToString { it.name }.takeIf(String::isNotEmpty), Icons.bookmark) { picking = "labels" } },
+                            { Setting("Epic", TaskPlace(listId = shown.listId).label(), Icons.list) { picking = "place" } },
+                            { Setting("Tags", shown.labels.joinToString { it.name }.takeIf(String::isNotEmpty), Icons.bookmark) { picking = "labels" } },
                             if (shown.spaceId == null) null else ({ Setting("Assigned to", shown.assignee?.displayName, Icons.person, onClear = shown.assignee?.let { { assign(shown, null) } }) { picking = "assignee" } }),
                         ),
                     )
@@ -146,7 +146,7 @@ fun TaskScreen(id: String) {
         "priority" -> PrioritySheet(task.priority, { picking = "" }) { priority -> core.act.updateTask(task, fields("priority" to priority)) { it.copy(priority = priority) } }
         "place" -> PlaceSheet(TaskPlace(task.spaceId, task.listId), { picking = "" }, spaces = false) { place -> core.act.updateTask(task, fields("listId" to place.listId)) { it.copy(listId = place.listId) } }
         "labels" -> LabelSheet(task.spaceId, task.labels, { picking = "" }) { labels ->
-            core.store.send("The labels of ${task.title}", "PUT", "/items/$id/tags", fields("tagIds" to labels.map { it.id })) { change(Resources.task(id)) { it.copy(labels = labels) } }
+            core.store.send("The tags of ${task.title}", "PUT", "/items/$id/tags", fields("tagIds" to labels.map { it.id })) { change(Resources.task(id)) { it.copy(labels = labels) } }
         }
         "assignee" -> ChoiceSheet("Assigned to", data(Resources.members(task.spaceId!!)).orEmpty().map { Choice(Person(it.userId, it.handle, it.displayName), it.displayName, "@${it.handle}") }, task.assignee, { picking = "" }) { assign(task, it) }
     }

@@ -44,19 +44,19 @@ export function DataSettings() {
               <IconButton
                 disabled={exporting.busy}
                 icon="download"
-                label="Export your data"
+                label="Export your account details"
                 onClick={() =>
                   void exporting.run(async () => {
                     const data = await auth.request<object>('/me/export');
                     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'strata-export.json');
                     return 'Your export is downloading.';
-                  }, 'Could not export your data')
+                  }, 'Could not export your account details')
                 }
               />
             }
             label="Export"
           >
-            Everything Strata holds about you, as a JSON file.
+            Your account details, as a JSON file.
           </SettingsRow>
           <SettingsRow
             action={<ActionsMenu items={[{ label: 'Delete account…', onSelect: () => setRemoving(true) }]} name="your account" />}

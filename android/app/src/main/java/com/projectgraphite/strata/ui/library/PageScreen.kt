@@ -297,7 +297,7 @@ private fun OpenPage(note: Note, id: String) {
                 MenuItem("Add a page inside", Icons.plus) { navigator.open(Route.Note(core.act.createPage(parent = note))) }.takeIf { note.editable && !note.quick && !note.journal },
                 MenuItem("Share the link", Icons.link) { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${core.settings.server}/pages/${note.slug.ifEmpty { core.store.resolve(id) }}"), null)) },
                 MenuItem("Open on the web", Icons.open) { context.browse("/pages/${core.store.resolve(id)}") },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(note, note.name)
                     navigator.back()
                 }.takeIf { note.editable },

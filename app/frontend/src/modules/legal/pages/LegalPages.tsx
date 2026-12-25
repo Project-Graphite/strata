@@ -115,7 +115,8 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
           that transaction; one that did not is deleted entirely.
         </p>
         <p className="m-0 text-muted">
-          When you choose Report parsing, Strata saves a copy of that message with amounts, card
+          When you choose Report a wrong reading and leave the box ticked, Strata saves a copy of that
+          message with amounts, card
           digits, names, phone numbers, account handles and long numbers replaced by samples, so the
           parser can be improved. Administrators can read these copies. They are deleted with your
           account.
@@ -128,7 +129,7 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
           is deleted, a note of the deletion with the account’s internal id, the hashed address and
           the browser family is kept for 365 days. Captured message text is deleted after 90 days,
           and anything in the trash is deleted for good after 30 days. What you add stays until you
-          delete it or your account.
+          delete it or your account. What you add to a shared space stays with the space.
         </p>
       </Section>
       <Section level={level} title="Google">
@@ -159,8 +160,39 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       <Section level={level} title="Other services">
         <p className="m-0 text-muted">
           There are no ads, no analytics and no tracking cookies. The only third-party script is
-          Google’s file picker, which loads when you choose to import from Google Drive. Email is
-          sent through an SMTP provider.
+          Google’s file picker, which loads when you choose to import from Google Drive.
+        </p>
+        <p className="m-0 text-muted">
+          Email is sent through an SMTP provider, which receives the address and the message: account
+          and security notices, invitations and the notification emails you switch on.
+        </p>
+        <p className="m-0 text-muted">
+          When you set or change a password, Strata sends the first 5 characters of its SHA-1 hash to
+          Have I Been Pwned to check it against known data breaches. The password itself is never sent.
+        </p>
+        <p className="m-0 text-muted">
+          For the weather widget, Open-Meteo receives the place name you search for and the chosen
+          place’s coordinates, rounded to one decimal place. These requests come from the Strata server,
+          not from your device.
+        </p>
+        <p className="m-0 text-muted">
+          The Strata server also fetches the web addresses you give it, so those sites receive its
+          requests: bookmarks and link cards, recipes you import, news feeds and calendars you follow.
+          A webhook sends details of the changes you chose to the address you set.
+        </p>
+        <p className="m-0 text-muted">
+          Exchange rates come from the European Central Bank and the Central Bank of Egypt, or from
+          open.er-api.com when the latter cannot be reached. Nothing about you is sent.
+        </p>
+        <p className="m-0 text-muted">
+          Notifications travel through your browser’s push service, run by Google, Mozilla, Apple or
+          Microsoft, or through Google’s for the Android app. Their content is encrypted, so the push
+          service cannot read it.
+        </p>
+        <p className="m-0 text-muted">
+          A YouTube video in a page loads from YouTube’s no-cookie address, so YouTube receives your
+          network address. An event’s location links to OpenStreetMap, which is contacted only if you
+          follow the link. The Android app asks GitHub for new versions and downloads updates from it.
         </p>
         <p className="m-0 text-muted">
           When error reporting is switched on, an unexpected server error sends a report to Sentry
@@ -171,9 +203,16 @@ export function Privacy({ level }: { level?: 2 | 3 }) {
       </Section>
       <Section level={level} title="Your control">
         <p className="m-0 text-muted">
-          You can export everything Strata holds about you, and deleting your account removes it
-          from the database straight away, apart from the deletion note above, and from backups as
-          they rotate out.
+          In Settings, Your data, you can download your account details as a JSON file. It holds
+          nothing else. To keep a copy of other things, export transactions as a CSV file from
+          Spending, a page as Markdown or a board as an image from its menu, download your files from
+          Files, and follow your events in another calendar with a private calendar link from Agenda,
+          Calendars. There is no single export of everything, and tasks and bookmarks have none.
+        </p>
+        <p className="m-0 text-muted">
+          Deleting your account removes the account, your own items and files, and the spaces only you
+          belong to, from the database straight away, apart from the deletion note above, and from
+          backups as they rotate out. What you added to a space other people belong to stays there.
         </p>
       </Section>
       <Section level={level} title="Contact">
@@ -192,8 +231,9 @@ export function Terms({ level }: { level?: 2 | 3 }) {
       <Section level={level} title="The service">
         <p className="m-0 text-muted">
           Strata is a free personal workspace built by Project Graphite. It is provided as is, without
-          any warranty, and may change, pause or stop. Keep your own copy of anything important by
-          exporting it.
+          any warranty, and may change, pause or stop. Keep your own copy of anything important: you can
+          export transactions as CSV and pages as Markdown, and download your files. There is no single
+          export of everything.
         </p>
       </Section>
       <Section level={level} title="Your account">

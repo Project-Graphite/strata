@@ -120,7 +120,7 @@ describe('AuthService refresh', () => {
     expect(Date.now() - since.getTime()).toBeGreaterThanOrEqual(60 * 60_000 - 1_000);
     expect(Date.now() - since.getTime()).toBeLessThanOrEqual(60 * 60_000 + 1_000);
     expect(first.mail.trySend).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'reader@example.com', subject: 'Someone may have your session', text: expect.stringContaining('Firefox on Linux') }),
+      expect.objectContaining({ to: 'reader@example.com', subject: 'Someone may be signed in to your Strata account', text: expect.stringContaining('Firefox on Linux') }),
     );
     expect(first.audit.record).toHaveBeenCalledWith('user-id', 'refresh_token_reused', { device: 'Firefox on Linux', emailed: true });
 

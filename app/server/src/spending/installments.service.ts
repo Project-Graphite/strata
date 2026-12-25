@@ -161,7 +161,7 @@ export class InstallmentsService implements OnModuleInit {
 
   private async find(userId: string, id: string) {
     const plan = await this.prisma.installmentPlan.findFirst({ where: { id, userId } });
-    if (!plan) throw new NotFoundException('Installment plan not found');
+    if (!plan) throw new NotFoundException('Instalment plan not found');
     return plan;
   }
 }

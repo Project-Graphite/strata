@@ -127,7 +127,7 @@ fun FilesScreen(query: String, title: String) {
             listOfNotNull(
                 MenuItem("Open", Icons.open) { open(entry) },
                 MenuItem("Rename", Icons.text) { renaming = entry }.takeIf { spaceId == null },
-                MenuItem("Move to the trash", Icons.trash, danger = true) {
+                MenuItem("Move to trash", Icons.trash, danger = true) {
                     if (spaceId == null) core.act.trash(entry, query)
                     else core.act.trash(entry.id, entry.name) { change(Resources.drive(query)) { listing -> listing.copy(entries = listing.entries.filter { it.id != entry.id }) } }
                 },
