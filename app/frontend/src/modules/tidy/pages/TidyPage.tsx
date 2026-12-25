@@ -7,7 +7,6 @@ import { fileSize, fileTypeNames } from '../../files/files';
 import { useAllSpaces } from '../../spaces/spaces';
 import { useAction } from '../../../shared/api/useAction';
 import { useResource, type Resource } from '../../../shared/api/useResource';
-import { FolderScan } from './FolderScan';
 import { NotificationsLink } from '../../inbox/components/NotificationsLink';
 import { Page, Section } from '../../../shared/components/Page';
 import { useSectionTabs } from '../../../shared/navigation/navigation';
@@ -323,17 +322,10 @@ function TidyHistory() {
   );
 }
 
-export function TidyPage({ section }: { section: 'suggestions' | 'yours' | 'folder' | 'history' }) {
+export function TidyPage({ section }: { section: 'suggestions' | 'yours' | 'history' }) {
   return (
-    <Page
-      tabs={useSectionTabs('tidy')}
-      description={
-        section === 'folder' &&
-        'Strata looks through a folder on this computer for duplicate, large and old files. Nothing is uploaded, and the results are gone when you leave this page.'
-      }
-      title="Tidy"
-    >
-      {section === 'history' ? <TidyHistory /> : section === 'folder' ? <FolderScan /> : section === 'yours' ? <TidyYours /> : <TidySuggestions />}
+    <Page tabs={useSectionTabs('tidy')} title="Tidy">
+      {section === 'history' ? <TidyHistory /> : section === 'yours' ? <TidyYours /> : <TidySuggestions />}
       {section === 'suggestions' && (
         <NotificationsLink>{`A weekly Tidy summary on Mondays at ${clockTime('09:00')}, only when Tidy finds something.`}</NotificationsLink>
       )}

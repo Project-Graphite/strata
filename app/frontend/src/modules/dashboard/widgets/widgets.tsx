@@ -24,12 +24,11 @@ import { Capture } from './capture-widget';
 import { PaymentsWidget, SavingsWidget, SpendingWidget } from './money-widgets';
 import { News, NewsSettings, Weather, WeatherSettings } from './outside-widgets';
 import { Birthdays, Goals, Journal } from './plans-widgets';
-import { quoteFor } from './quotes';
-import { CalendarWidget, DayProgress } from './time-widgets';
+import { CalendarWidget } from './time-widgets';
 import { LinkRowsSkeleton, PageLinks, PageLinksSkeleton, ShowAll, SplitRowsSkeleton, useListRows, WidgetEmpty, type SettingsProps, type WidgetProps } from './widget-parts';
 import { clockTime, profileDay } from '../../../shared/lib/time';
 
-export type WidgetType = 'clock' | 'today' | 'tasks' | 'shortcuts' | 'recurring' | 'inbox' | 'agenda' | 'calendar' | 'countdown' | 'focus' | 'progress' | 'tidy' | 'weather' | 'news' | 'capture' | 'habits' | 'journal' | 'goals' | 'birthdays' | 'pages' | 'board' | 'bookmarks' | 'files' | 'quote' | 'spending' | 'payments' | 'savings';
+export type WidgetType = 'clock' | 'today' | 'tasks' | 'shortcuts' | 'recurring' | 'inbox' | 'agenda' | 'calendar' | 'countdown' | 'tidy' | 'weather' | 'news' | 'capture' | 'habits' | 'journal' | 'goals' | 'birthdays' | 'pages' | 'board' | 'bookmarks' | 'files' | 'spending' | 'payments' | 'savings';
 export const widgetGroups = ['Your day', 'Money', 'Notes and links', 'Around you'] as const;
 export type WidgetGroup = (typeof widgetGroups)[number];
 export type WidgetSize = 'small' | 'medium' | 'wide' | 'full';
@@ -398,16 +397,6 @@ function Agenda() {
   );
 }
 
-function Quote() {
-  const [text, author] = quoteFor(profileDay());
-  return (
-    <figure className="widget-quote">
-      <blockquote className="m-0 text-lg leading-snug text-ink">{text}</blockquote>
-      <figcaption className="text-small text-muted">{author}</figcaption>
-    </figure>
-  );
-}
-
 function Countdown({ configure, settings }: WidgetProps) {
   const label = typeof settings.label === 'string' && settings.label ? settings.label : 'the day';
   if (typeof settings.date !== 'string') {
@@ -433,80 +422,6 @@ function CountdownSettings({ onChange, settings }: SettingsProps) {
     <div className="grid gap-3">
       <TextField label="Label" maxLength={60} onChange={(event) => onChange({ ...settings, label: event.currentTarget.value })} value={typeof settings.label === 'string' ? settings.label : ''} />
       <DatePicker label="Date" onChange={(date) => onChange({ ...settings, date: date || undefined })} size="small" value={typeof settings.date === 'string' ? settings.date : ''} />
-    </div>
-  );
-}
-
-const minuteMs = 60_000;
-
-function Focus({ settings }: WidgetProps) {
-  const focusMinutes = typeof settings.minutes === 'number' ? settings.minutes : 25;
-  const breakMinutes = typeof settings.breakMinutes === 'number' ? settings.breakMinutes : 5;
-  const [phase, setPhase] = useState<'focus' | 'break'>('focus');
-  const [left, setLeft] = useState(focusMinutes * minuteMs);
-  const [endsAt, setEndsAt] = useState<number>();
-  const duration = (phase === 'focus' ? focusMinutes : breakMinutes) * minuteMs;
-  const [chosenDuration, setChosenDuration] = useState(duration);
-  if (duration !== chosenDuration) {
-    setChosenDuration(duration);
-    if (endsAt === undefined) setLeft(duration);
-  }
-
-  useEffect(() => {
-    if (endsAt === undefined) return;
-    const timer = window.setInterval(() => {
-      const remaining = endsAt - Date.now();
-      if (remaining > 0) {
-        setLeft(remaining);
-        return;
-      }
-      const next = phase === 'focus' ? 'break' : 'focus';
-      setPhase(next);
-      setEndsAt(undefined);
-      setLeft((next === 'focus' ? focusMinutes : breakMinutes) * minuteMs);
-    }, 1_000);
-    return () => window.clearInterval(timer);
-  }, [endsAt, phase, focusMinutes, breakMinutes]);
-
-  const seconds = Math.ceil(left / 1_000);
-  return (
-    <div className="grid gap-3">
-      <div>
-        <p className="widget-figure" role="timer">
-          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-        </p>
-        <p className="m-0 mt-1 text-small text-muted">{phase === 'focus' ? 'Focus' : 'Break'}</p>
-      </div>
-      <Meter label={`${phase === 'focus' ? 'Focus' : 'Break'} done`} value={1 - left / duration} />
-      <div className="flex flex-wrap gap-2">
-        <Button label={endsAt === undefined ? 'Start' : 'Pause'} onClick={() => setEndsAt(endsAt === undefined ? Date.now() + left : undefined)} primary={endsAt === undefined} />
-        <Button
-          label="Reset"
-          onClick={() => {
-            setEndsAt(undefined);
-            setPhase('focus');
-            setLeft(focusMinutes * minuteMs);
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function FocusSettings({ onChange, settings }: SettingsProps) {
-  const choice = (key: 'minutes' | 'breakMinutes', label: string, options: number[], fallback: number) => (
-    <Select
-      label={label}
-      onChange={(minutes) => onChange({ ...settings, [key]: Number(minutes) })}
-      options={options.map((minutes) => ({ value: String(minutes), label: `${minutes} minutes` }))}
-      size="small"
-      value={String(typeof settings[key] === 'number' ? settings[key] : fallback)}
-    />
-  );
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {choice('minutes', 'Focus', [15, 25, 50], 25)}
-      {choice('breakMinutes', 'Break', [5, 10, 15], 5)}
     </div>
   );
 }
@@ -736,8 +651,6 @@ export const widgetKinds: Record<
   journal: { title: 'Journal', group: 'Your day', description: "Today's mood, your last two weeks and today's page.", icon: 'pencil', size: 'small', app: 'journal', href: '/journal', settings: {}, View: Journal },
   goals: { title: 'Goals', group: 'Your day', description: 'Your active goals and how far along they are.', icon: 'target', size: 'medium', app: 'goals', href: '/goals', settings: {}, View: Goals },
   countdown: { title: 'Countdown', group: 'Your day', description: 'Days left until a date.', icon: 'gift', size: 'small', settings: {}, View: Countdown, Settings: CountdownSettings },
-  focus: { title: 'Focus timer', group: 'Your day', description: 'A focus timer with breaks.', icon: 'target', size: 'small', settings: { minutes: 25, breakMinutes: 5 }, View: Focus, Settings: FocusSettings },
-  progress: { title: 'Day progress', group: 'Your day', description: 'How much of the day, week, month and year has gone.', icon: 'clock', size: 'small', settings: {}, View: DayProgress },
   recurring: { title: 'Renewals and spend', group: 'Money', description: 'Monthly subscriptions and the next renewals.', icon: 'repeat', size: 'small', app: 'spending', href: '/spending/recurring', settings: {}, View: Recurring },
   spending: { title: 'Spending this month', group: 'Money', description: 'Spent against your budget this month.', icon: 'wallet', size: 'medium', app: 'spending', href: '/spending', settings: {}, View: SpendingWidget },
   payments: { title: 'Upcoming payments', group: 'Money', description: 'Installments and card payments coming up.', icon: 'wallet', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: PaymentsWidget },
@@ -753,5 +666,4 @@ export const widgetKinds: Record<
   weather: { title: 'Weather', group: 'Around you', description: 'The forecast where you are.', icon: 'compass', size: 'small', settings: { unit: 'celsius' }, View: Weather, Settings: WeatherSettings },
   news: { title: 'News', group: 'Around you', description: 'Headlines from feeds you choose.', icon: 'mail', size: 'medium', settings: { feeds: [], count: 5 }, View: News, Settings: NewsSettings },
   birthdays: { title: 'Birthdays', group: 'Around you', description: 'Whose birthday is coming up.', icon: 'users', size: 'small', app: 'people', href: '/people', settings: {}, View: Birthdays },
-  quote: { title: 'Quote of the day', group: 'Around you', description: 'A new quote every day.', icon: 'quote', size: 'medium', settings: {}, View: Quote },
 };

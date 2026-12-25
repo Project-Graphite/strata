@@ -261,7 +261,6 @@ export function App() {
             <Route element={<AppRoute app="tidy" />}>
               <Route path="tidy" element={<TidyPage key="suggestions" section="suggestions" />} />
               <Route path="tidy/yours" element={<TidyPage key="yours" section="yours" />} />
-              <Route path="tidy/folder" element={<TidyPage key="folder" section="folder" />} />
               <Route path="tidy/history" element={<TidyPage key="history" section="history" />} />
             </Route>
             <Route path="inbox" element={<InboxPage />} />

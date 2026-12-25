@@ -28,7 +28,7 @@ export const routePages: [pattern: string, module: string][] = [
   ['^/recipes$', 'modules/recipes/pages/RecipesPage'],
   ['^/recipes/plan$', 'modules/recipes/pages/MealPlanPage'],
   ['^/recipes/[^/]+$', 'modules/recipes/pages/RecipePage'],
-  ['^/tidy(/(yours|folder|history))?$', 'modules/tidy/pages/TidyPage'],
+  ['^/tidy(/(yours|history))?$', 'modules/tidy/pages/TidyPage'],
   ['^/inbox$', 'modules/inbox/pages/InboxPage'],
   ['^/more$', 'app/shell/MorePage'],
   ['^/spaces$', 'modules/spaces/pages/SpacesPage'],

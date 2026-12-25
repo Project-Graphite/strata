@@ -77,10 +77,6 @@ function validCountdown({ label, date }: Record<string, unknown>) {
   );
 }
 
-function validFocus({ minutes, breakMinutes }: Record<string, unknown>) {
-  return (minutes === undefined || [15, 25, 50].includes(minutes as number)) && (breakMinutes === undefined || [5, 10, 15].includes(breakMinutes as number));
-}
-
 function validWeather({ place, unit }: Record<string, unknown>) {
   const spot = place as { name?: unknown; latitude?: unknown; longitude?: unknown } | undefined;
   return (
@@ -128,9 +124,6 @@ function checkedLayout(layout: LayoutDto): Prisma.InputJsonObject {
     }
     if (widget.type === 'news' && !validNews(widget.settings)) {
       throw new BadRequestException('News takes at most 5 https:// feed addresses and shows 3, 5 or 10 stories');
-    }
-    if (widget.type === 'focus' && !validFocus(widget.settings)) {
-      throw new BadRequestException('Focus lasts 15, 25 or 50 minutes, with a break of 5, 10 or 15 minutes');
     }
   }
   if (layout.background && Boolean(layout.background.colour) === Boolean(layout.background.imageId)) {

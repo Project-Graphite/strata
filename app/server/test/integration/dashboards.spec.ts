@@ -19,11 +19,10 @@ describe('Dashboards against Postgres', () => {
         { id: 'a', type: 'today', size: 'full', settings: {} },
         { id: 'b', type: 'shortcuts', size: 'wide', settings: { links: [{ label: 'Mail', url: 'https://mail.example.com' }] } },
         { id: 'c', type: 'countdown', size: 'small', settings: { label: 'Trip', date: '2026-12-20' } },
-        { id: 'd', type: 'focus', size: 'small', settings: { minutes: 50, breakMinutes: 10 } },
         { id: 'e', type: 'tidy', size: 'small', settings: {} },
         { id: 'f', type: 'weather', size: 'small', settings: { place: { name: 'Lisbon, Portugal', latitude: 38.72, longitude: -9.13 }, unit: 'celsius' } },
         { id: 'g', type: 'news', size: 'medium', settings: { feeds: ['https://example.com/feed.xml'], count: 5 } },
-        ...['calendar', 'progress', 'journal', 'goals', 'birthdays', 'files'].map((type) => ({ id: type, type, size: 'small', settings: {} })),
+        ...['calendar', 'journal', 'goals', 'birthdays', 'files'].map((type) => ({ id: type, type, size: 'small', settings: {} })),
       ],
     };
     const saved = await owner.call('PATCH', `/me/dashboards/${home.id}`, { name: 'Mornings', layout });
@@ -37,7 +36,6 @@ describe('Dashboards against Postgres', () => {
       [[{ id: 'a', type: 'clock', size: 'small', settings: { notes: 'x'.repeat(5_000) } }], 'oversized settings'],
       [[{ id: 'a', type: 'countdown', size: 'small', settings: { label: 'Trip', date: 'soon' } }], 'countdown without a date'],
       [[{ id: 'a', type: 'countdown', size: 'small', settings: { label: 'x'.repeat(61), date: '2026-12-20' } }], 'long countdown label'],
-      [[{ id: 'a', type: 'focus', size: 'small', settings: { minutes: 90 } }], 'unsupported focus length'],
       [[{ id: 'a', type: 'weather', size: 'small', settings: { place: { name: 'Nowhere', latitude: 95, longitude: 0 } } }], 'impossible latitude'],
       [[{ id: 'a', type: 'news', size: 'small', settings: { feeds: ['http://example.com/feed'] } }], 'plain http feed'],
     ] as const) {
@@ -103,7 +101,7 @@ describe('Dashboards against Postgres', () => {
     const owner = await member('resetter');
     const other = await member('reset-peeker');
     const [home] = (await owner.call('GET', '/me/dashboards')).body;
-    await owner.call('PATCH', `/me/dashboards/${home.id}`, { layout: { widgets: [{ id: 'a', type: 'quote', x: 0, y: 0, w: 6, settings: {} }], background: { colour: 'teal' } } });
+    await owner.call('PATCH', `/me/dashboards/${home.id}`, { layout: { widgets: [{ id: 'a', type: 'weather', x: 0, y: 0, w: 6, settings: {} }], background: { colour: 'teal' } } });
 
     const reset = await owner.call('PATCH', `/me/dashboards/${home.id}`, { template: 'work' });
     expect(reset.status).toBe(200);

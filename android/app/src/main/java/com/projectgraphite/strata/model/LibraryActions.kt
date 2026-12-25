@@ -94,17 +94,17 @@ fun Actions.trash(bookmark: Bookmark) = trash(bookmark.id, bookmark.title) { cha
 
 fun Actions.createFolder(name: String, parentId: String?, query: String) {
     val folder = DriveEntry(localId(), "folder", name, updatedAt = now())
-    store.send(name, "POST", "/folders", given("name" to name, "parentId" to parentId), localId = folder.id) { change(Resources.drive(query)) { it.copy(entries = listOf(folder) + it.entries) } }
+    store.send(name, "POST", "/me/folders", given("name" to name, "parentId" to parentId), localId = folder.id) { change(Resources.drive(query)) { it.copy(entries = listOf(folder) + it.entries) } }
 }
 
-fun Actions.rename(entry: DriveEntry, name: String, query: String) = store.send("Renaming ${entry.name}", "PATCH", "/drive/${entry.id}", fields("name" to name)) {
+fun Actions.rename(entry: DriveEntry, name: String, query: String) = store.send("Renaming ${entry.name}", "PATCH", "/me/drive/${entry.id}", fields("name" to name)) {
     change(Resources.drive(query)) { listing -> listing.copy(entries = listing.entries.swapped({ it.id == entry.id }) { it.copy(name = name) }) }
 }
 
 fun Actions.trash(entry: DriveEntry, query: String) {
     val ids = fields("itemIds" to listOf(entry.id))
-    store.send("Deleting ${entry.name}", "POST", "/drive/trash", ids) { change(Resources.drive(query)) { listing -> listing.copy(entries = listing.entries.filter { it.id != entry.id }) } }
-    store.say("Moved ${entry.name} to the trash", "Undo") { store.send("Restoring ${entry.name}", "POST", "/drive/restore", ids) { change(Resources.drive(query)) { it.copy(entries = it.entries + entry) } } }
+    store.send("Deleting ${entry.name}", "POST", "/me/drive/trash", ids) { change(Resources.drive(query)) { listing -> listing.copy(entries = listing.entries.filter { it.id != entry.id }) } }
+    store.say("Moved ${entry.name} to the trash", "Undo") { store.send("Restoring ${entry.name}", "POST", "/me/drive/restore", ids) { change(Resources.drive(query)) { it.copy(entries = it.entries + entry) } } }
 }
 
 fun Actions.saveGoal(goal: Goal, isNew: Boolean) {

@@ -139,7 +139,6 @@ export const appCatalogue: AppEntry[] = [
     sections: [
       { href: '/tidy', label: 'In spaces' },
       { href: '/tidy/yours', label: 'Yours' },
-      { href: '/tidy/folder', label: 'This computer' },
       { href: '/tidy/history', label: 'History' },
     ],
   },
