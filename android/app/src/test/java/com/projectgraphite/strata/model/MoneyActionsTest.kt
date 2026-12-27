@@ -1,5 +1,6 @@
 package com.projectgraphite.strata.model
 
+import com.projectgraphite.strata.core.Days
 import com.projectgraphite.strata.core.FakeServer
 import com.projectgraphite.strata.core.FakeStorage
 import com.projectgraphite.strata.core.Store
@@ -76,5 +77,19 @@ class MoneyActionsTest {
         advanceUntilIdle()
         val body = json.parseToJsonElement(server.sent.single { it.path == "/captures/c1/record" }.body!!).jsonObject
         assertEquals(listOf("transfer", "nbe", "wallet"), listOf("direction", "accountId", "toAccountId").map { body.getValue(it).jsonPrimitive.content })
+    }
+
+    @Test
+    fun `cancelling a subscription shows in its details and in the list`() = runTest {
+        val act = actions()
+        val netflix = Subscription("s1", "Netflix", 24_000, "EGP", startDate = "2026-01-05")
+        act.store.put(Resources.subscriptions, listOf(netflix))
+        act.store.put(Resources.subscription("s1"), netflix)
+        act.cancel(netflix, true)
+        val shown = act.store.peek(Resources.subscription("s1"))!!
+        assertEquals(Days.today().toString(), shown.cancelledOn)
+        assertEquals(listOf(shown), act.store.peek(Resources.subscriptions))
+        advanceUntilIdle()
+        assertEquals("/subscriptions/s1/cancel", server.sent.single { it.method == "POST" }.path)
     }
 }

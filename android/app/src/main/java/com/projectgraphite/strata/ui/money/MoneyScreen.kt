@@ -150,7 +150,7 @@ private fun Summary(month: SpendingMonth, current: Boolean, onBudget: () -> Unit
         )
     }
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        Fact("Spent", month.spentMinor, month.currency)
+        if (safe != null) Fact("Spent", month.spentMinor, month.currency)
         Fact("Received", month.receivedMinor, month.currency, Tone.live)
         if (month.upcomingMinor > 0) Fact("Still to pay", month.upcomingMinor, month.currency)
     }

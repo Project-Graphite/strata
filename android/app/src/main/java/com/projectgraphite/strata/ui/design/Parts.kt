@@ -430,14 +430,14 @@ fun BareField(value: String, onChange: (String) -> Unit, label: String, modifier
     }
 
 @Composable
-fun Setting(label: String, value: String?, icon: ImageVector, onClear: (() -> Unit)? = null, valueColor: Color = Tone.ink, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 54.dp).padding(start = 16.dp, end = if (onClear == null) 16.dp else 4.dp),
+fun Setting(label: String, value: String?, icon: ImageVector, onClear: (() -> Unit)? = null, valueColor: Color = Tone.ink, onClick: (() -> Unit)? = null) = Row(
+    Modifier.fillMaxWidth().then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)).heightIn(min = 54.dp).padding(start = 16.dp, end = if (onClear == null) 16.dp else 4.dp),
     horizontalArrangement = Arrangement.spacedBy(14.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Glyph(icon, tint = Tone.muted, size = 20.dp)
     Words(label, Type.body, if (value == null) Modifier.weight(1f) else Modifier, color = if (value == null) Tone.muted else Tone.soft, lines = 1)
-    if (value != null) Words(value, Type.body, Modifier.weight(1f), color = valueColor, lines = 1, align = TextAlign.End)
+    if (value != null) Words(value, Type.body, Modifier.weight(1f), color = valueColor, lines = if (onClick == null) 2 else 1, align = TextAlign.End)
     if (onClear != null) IconAction(Icons.close, "Clear $label", onClear, tint = Tone.muted)
 }
 

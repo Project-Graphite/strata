@@ -5,10 +5,17 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.content.IntentCompat
 import com.projectgraphite.strata.MainActivity
 import com.projectgraphite.strata.core
 import com.projectgraphite.strata.core.EntryKind
+import com.projectgraphite.strata.ui.design.Tone
 import com.projectgraphite.strata.ui.library.uploadFile
 import kotlinx.coroutines.launch
 
@@ -66,7 +73,7 @@ fun Navigator.follow(link: String): Boolean {
         "spending" -> when (id) {
             "transactions" -> open(Route.Transactions())
             "accounts" -> open(Route.Accounts)
-            "recurring" -> open(Route.Recurring)
+            "recurring" -> open(uri.getQueryParameter("subscription")?.let(Route::Subscription) ?: Route.Recurring)
             "insights" -> open(Route.Insights)
             "net-worth" -> open(Route.Accounts)
             "budgets" -> open(Route.Budgets)
@@ -101,5 +108,19 @@ fun Context.browse(address: String, browser: Intent? = null) {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { selector = browser })
     } catch (_: ActivityNotFoundException) {
         core.store.say("No app on this phone opens that link")
+    }
+}
+
+fun Context.map(location: String) {
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(location)}"))) }.onFailure { core.store.say("No map app on this phone") }
+}
+
+private val address = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)
+
+fun String.linked(): AnnotatedString = buildAnnotatedString {
+    append(this@linked)
+    address.findAll(this@linked).forEach { found ->
+        val url = found.value.trimEnd('.', ',', ';', ')')
+        addLink(LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(color = Tone.of("blue"), textDecoration = TextDecoration.Underline))), found.range.first, found.range.first + url.length)
     }
 }

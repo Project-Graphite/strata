@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.projectgraphite.strata.core.json
+import com.projectgraphite.strata.model.AgendaEntry
 import com.projectgraphite.strata.ui.design.Icons
 import kotlinx.serialization.Serializable
 
@@ -16,11 +17,13 @@ enum class Tab(val label: String, val icon: ImageVector) { Today("Today", Icons.
 sealed interface Route {
     @Serializable data class Task(val id: String) : Route
     @Serializable data class Event(val id: String) : Route
+    @Serializable data class CalendarEvent(val entry: AgendaEntry) : Route
     @Serializable data class Transaction(val id: String) : Route
     @Serializable data class Transactions(val query: String = "", val title: String = "Transactions") : Route
     @Serializable data class Account(val id: String) : Route
     @Serializable data object Accounts : Route
     @Serializable data object Recurring : Route
+    @Serializable data class Subscription(val id: String) : Route
     @Serializable data object Insights : Route
     @Serializable data object Wealth : Route
     @Serializable data object Budgets : Route
