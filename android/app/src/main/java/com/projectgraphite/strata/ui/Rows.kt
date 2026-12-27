@@ -119,9 +119,10 @@ fun AgendaRow(entry: AgendaEntry, onClick: () -> Unit) {
 fun Navigator.open(entry: AgendaEntry) {
     when (entry.kind) {
         "event" -> open(Route.Event(entry.itemId))
-        "external" -> core.store.say("${entry.title} comes from ${entry.calendar}")
+        "external" -> open(Route.CalendarEvent(entry))
         "task" -> open(Route.Task(entry.itemId))
         "birthday" -> open(Route.Person(entry.itemId))
+        "renewal" -> open(Route.Subscription(entry.itemId))
         else -> open(Route.Recurring)
     }
 }

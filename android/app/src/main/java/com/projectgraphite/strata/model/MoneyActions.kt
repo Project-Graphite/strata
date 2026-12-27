@@ -1,6 +1,7 @@
 package com.projectgraphite.strata.model
 
 import com.projectgraphite.strata.core.Days
+import com.projectgraphite.strata.core.Store
 import com.projectgraphite.strata.core.fields
 import com.projectgraphite.strata.core.given
 import kotlinx.serialization.json.JsonObject
@@ -67,10 +68,15 @@ fun Actions.saveSubscription(subscription: Subscription, existing: Boolean) = st
         "trialEndsOn" to subscription.trialEndsOn,
     ),
     localId = subscription.id.takeIf { !existing },
-) { change(Resources.subscriptions) { list -> if (existing) list.map { if (it.id == subscription.id) subscription else it } else list + subscription } }
+) { if (existing) replace(subscription) else change(Resources.subscriptions) { it + subscription } }
 
 fun Actions.cancel(subscription: Subscription, cancelled: Boolean) = store.send(subscription.name, "POST", "/subscriptions/${subscription.id}/${if (cancelled) "cancel" else "resume"}") {
-    change(Resources.subscriptions) { list -> list.map { if (it.id == subscription.id) it.copy(cancelledOn = if (cancelled) Days.today().toString() else null) else it } }
+    replace(subscription.copy(cancelledOn = if (cancelled) Days.today().toString() else null))
+}
+
+private fun Store.replace(subscription: Subscription) {
+    change(Resources.subscriptions) { list -> list.map { if (it.id == subscription.id) subscription else it } }
+    change(Resources.subscription(subscription.id)) { subscription }
 }
 
 fun Actions.delete(subscription: Subscription) = store.send("Deleting ${subscription.name}", "DELETE", "/subscriptions/${subscription.id}") { change(Resources.subscriptions) { list -> list.filter { it.id != subscription.id } } }

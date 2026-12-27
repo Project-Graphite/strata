@@ -153,7 +153,7 @@ private fun NextEvent(event: AgendaEntry, now: LocalDateTime) {
     val context = LocalContext.current
     val start = Days.local(event.start)
     val running = start <= now
-    val details = if (event.kind == "event") data(Resources.event(event.itemId)) else null
+    val call = if (event.kind == "event") data(Resources.event(event.itemId))?.meetingUrl else data(Resources.calendarEvent(event))?.meetingUrl
     Panel(onClick = { navigator.open(event) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Words(
@@ -170,7 +170,7 @@ private fun NextEvent(event: AgendaEntry, now: LocalDateTime) {
         }
         Words(event.title, Type.heading, Modifier.padding(top = 4.dp), lines = 2)
         if (!event.location.isNullOrBlank()) Words(event.location, Type.small, Modifier.padding(top = 4.dp), lines = 1)
-        details?.meetingUrl?.takeIf { start.minusMinutes(15) <= now }?.let { PrimaryButton("Join", { context.browse(it) }, Modifier.fillMaxWidth().padding(top = 12.dp), icon = Icons.video) }
+        call?.takeIf { start.minusMinutes(15) <= now }?.let { PrimaryButton("Join", { context.browse(it) }, Modifier.fillMaxWidth().padding(top = 12.dp), icon = Icons.video) }
     }
 }
 

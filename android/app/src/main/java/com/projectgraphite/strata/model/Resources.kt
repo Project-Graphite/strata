@@ -1,5 +1,6 @@
 package com.projectgraphite.strata.model
 
+import android.net.Uri
 import com.projectgraphite.strata.core.HALF_DAY
 import com.projectgraphite.strata.core.Resource
 import kotlinx.serialization.KSerializer
@@ -61,11 +62,17 @@ object Resources {
 
     fun event(id: String) = Resource("/events/$id", Event.serializer(), setOf("items"))
 
+    fun calendarEvent(entry: AgendaEntry) = Resource("/calendars/${entry.calendarId}/event?uid=${Uri.encode(entry.uid)}", CalendarEvent.serializer(), setOf("items"))
+
     fun month(month: String? = null) = Resource("/me/spending${if (month == null) "" else "?month=$month"}", SpendingMonth.serializer(), setOf("spending", "items"), daily = month == null)
 
     fun transactions(query: String) = if (query.isEmpty()) transactions else Resource("/me/expenses?limit=60&$query", Transactions.serializer(), setOf("spending", "items"))
 
     fun expense(id: String) = Resource("/expenses/$id", Expense.serializer(), setOf("spending"))
+
+    fun subscription(id: String) = Resource("/subscriptions/$id", Subscription.serializer(), setOf("subscriptions"), daily = true)
+
+    fun subscriptionPrices(id: String) = list("/subscriptions/$id/prices", SubscriptionPrice.serializer(), "subscriptions")
 
     fun day(day: String) = Resource("/me/journal/$day", DaySummary.serializer(), setOf("journal", "items", "tasks", "habits", "spending"))
 

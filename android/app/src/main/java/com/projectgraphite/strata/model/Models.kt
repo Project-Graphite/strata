@@ -86,6 +86,8 @@ data class AgendaEntry(
     val end: String? = null,
     val location: String? = null,
     val calendar: String? = null,
+    val calendarId: String? = null,
+    val uid: String? = null,
 ) {
     val happening get() = kind == "event" || kind == "external"
 }
@@ -114,6 +116,9 @@ data class Event(
     val guests: List<Guest> = emptyList(),
     val headcount: Headcount = Headcount(),
 )
+
+@Serializable
+data class CalendarEvent(val repeatRule: String? = null, val meetingUrl: String? = null, val description: String = "", val organizer: String? = null)
 
 @Serializable
 data class SubscribedCalendar(val id: String, val name: String = "", val host: String = "", val lastError: String? = null, val events: Int = 0)
@@ -248,10 +253,14 @@ data class Subscription(
     val category: String = "other",
     val paymentLabel: String? = null,
     val cancelUrl: String? = null,
+    val usedBy: String? = null,
     val reminderDays: Int? = null,
     val lastUsedOn: String? = null,
     val cancelledOn: String? = null,
 )
+
+@Serializable
+data class SubscriptionPrice(val amountMinor: Long, val currency: String, val effectiveFrom: String)
 
 @Serializable
 data class PeriodTotal(val currency: String, val yearlyMinor: Long = 0, val monthlyMinor: Long = 0)

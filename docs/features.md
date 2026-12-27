@@ -56,7 +56,7 @@ A native Kotlin and Compose app in `android/`, installed from the `strata.apk` a
 
 ## Subscriptions
 
-Recurring subscriptions with price history, a summary of next renewals and the monthly total. A subscription can be marked as used, cancelled and resumed.
+Recurring subscriptions with price history, a summary of next renewals and the monthly total. A subscription can be marked as used, cancelled and resumed. In the Android app, each subscription opens on its own page with its price, next renewal, reminder and price history.
 
 ## Files
 

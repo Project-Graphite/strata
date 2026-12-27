@@ -1,7 +1,5 @@
 package com.projectgraphite.strata.ui.plan
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +52,7 @@ import com.projectgraphite.strata.ui.design.Type
 import com.projectgraphite.strata.ui.design.Words
 import com.projectgraphite.strata.ui.design.panelItems
 import com.projectgraphite.strata.ui.loaded
+import com.projectgraphite.strata.ui.map
 import com.projectgraphite.strata.ui.watch
 import java.time.Duration
 import java.time.LocalDate
@@ -120,7 +119,7 @@ fun EventScreen(id: String) {
                         }
                     }
                     item("where") {
-                        Heading("Place", action = "Map".takeIf { !shown.location.isNullOrBlank() }) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(shown.location)}"))) }.onFailure { core.store.say("No map app on this phone") } }
+                        Heading("Place", action = "Map".takeIf { !shown.location.isNullOrBlank() }) { context.map(shown.location!!) }
                         Panel(padding = PaddingValues(horizontal = 16.dp)) {
                             BareField(shown.location.orEmpty(), { edited = shown.copy(location = it) }, "Where it is", Modifier.padding(vertical = 14.dp))
                             BareField(shown.meetingUrl.orEmpty(), { edited = shown.copy(meetingUrl = it) }, "Link to the call", Modifier.padding(vertical = 14.dp), keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri), single = true)
