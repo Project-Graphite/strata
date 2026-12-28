@@ -11,7 +11,7 @@ import { usePagePrimary } from '../../../shared/components/Page';
 import { IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
 const tagNameChecks = [required('Enter a tag name.'), atMost(40, 'Use at most 40 characters.')];
-const empty = { title: 'No tags yet', hint: 'Tags you make here can be added to anything in this space.' };
+const empty = { title: 'No tags yet', hint: 'Tags made here can be added to anything in the space.' };
 
 const byName = (a: Tag, b: Tag) => a.name.localeCompare(b.name);
 
@@ -33,7 +33,7 @@ export function SpaceTags() {
       {tags.error ? (
         <LoadError error={tags.error} onRetry={tags.reload} />
       ) : !tags.data ? (
-        <Placeholder label="Loading the tags in this space">
+        <Placeholder label="Loading space tags">
           {rows ? (
             <RowsSkeleton detail={false} rows={rows} trail={editable && <IconButtonSkeleton />} />
           ) : (
@@ -87,7 +87,7 @@ export function SpaceTags() {
                 const updated = await auth.request<Tag>(`/tags/${editing.id}`, { method: 'PATCH', body: JSON.stringify(nameAndColorFrom(target)) });
                 tags.mutate((current) => current.map((tag) => (tag.id === updated.id ? updated : tag)).sort(byName));
                 return `Saved ${updated.name}.`;
-              }, editing === 'new' ? 'Could not add the tag' : 'Could not save the tag')
+              }, editing === 'new' ? "Couldn't add tag" : "Couldn't save tag")
               .then((saved) => saved && setEditing(undefined));
           }}
           submitLabel={editing === 'new' ? 'Add tag' : 'Save changes'}
@@ -106,7 +106,7 @@ export function SpaceTags() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete tag"
-          errorFallback="Could not delete the tag"
+          errorFallback="Couldn't delete tag"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/tags/${deleting.id}`, { method: 'DELETE' });
@@ -116,7 +116,7 @@ export function SpaceTags() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          It comes off every item it was on, and the items themselves stay.
+          Removes the tag from all items. Items stay.
         </ConfirmDialog>
       )}
     </>

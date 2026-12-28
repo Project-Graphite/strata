@@ -68,10 +68,10 @@ fun NotificationsScreen() {
                 core.push.choose(next)
             } catch (_: IOException) {
                 kinds = before
-                core.store.say("You are offline, so the notifications did not change")
+                core.store.say("You are offline. Reconnect and try changing the setting again.")
             } catch (error: ApiException) {
                 kinds = before
-                core.store.say("The notifications did not change. ${error.message}")
+                core.store.say("Couldn't save notification settings. ${error.message}")
             }
         }
     }
@@ -81,7 +81,7 @@ fun NotificationsScreen() {
             item {
                 Panel(Modifier.padding(top = 8.dp)) {
                     Words("Notifications are off", Type.heading)
-                    Words("Android does not let Strata show any yet, so due tasks, events and payments stay silent.", Type.small, Modifier.padding(top = 6.dp), color = Tone.soft)
+                    Words("Allow notifications to get task, event and payment reminders on this phone.", Type.small, Modifier.padding(top = 6.dp), color = Tone.soft)
                     PrimaryButton("Allow notifications", {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else context.openAlertSettings()
                     }, Modifier.fillMaxWidth().padding(top = 16.dp))
@@ -95,13 +95,13 @@ fun NotificationsScreen() {
                     listOf(
                         {
                             Line(
-                                if (route == PushRoute.Instant) "They arrive at once" else "Checked every 30 minutes",
-                                subtitle = if (route == PushRoute.Instant) "Sent encrypted through Google; only this phone can read them" else "Google’s push service has not answered on this phone, so Strata looks for news itself",
+                                if (route == PushRoute.Instant) "Push notifications" else "Checked every 30 minutes",
+                                subtitle = if (route == PushRoute.Instant) "Google delivers encrypted notifications that only this phone can read." else "Google push notifications are unavailable. Strata checks for notifications instead.",
                                 leading = { Badge(Icons.bell, if (route == PushRoute.Instant) Tone.live else Tone.warn) },
                             )
                         },
-                        { Line("Show a test notification", leading = { Badge(Icons.message) }) { Alerts.show(context, PushMessage(title = "Notifications work on this phone")) } },
-                        { Line("Sounds and importance", subtitle = "In Android’s settings, for each group below", leading = { Badge(Icons.settings) }) { context.openAlertSettings() } },
+                        { Line("Show a test notification", leading = { Badge(Icons.message) }) { Alerts.show(context, PushMessage(title = "Test notification from Strata")) } },
+                        { Line("Sounds and importance", subtitle = "Change each group in Android settings", leading = { Badge(Icons.settings) }) { context.openAlertSettings() } },
                     ),
                 )
             }

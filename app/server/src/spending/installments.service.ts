@@ -81,7 +81,7 @@ export class InstallmentsService implements OnModuleInit {
   async update(userId: string, id: string, input: UpdateInstallmentDto) {
     const plan = await this.find(userId, id);
     await this.assertAccount(userId, input.accountId);
-    if ((input.paidCount ?? plan.paidCount) > (input.count ?? plan.count)) throw new BadRequestException('More payments are marked paid than the plan has');
+    if ((input.paidCount ?? plan.paidCount) > (input.count ?? plan.count)) throw new BadRequestException('The number of paid instalments exceeds the number in the plan');
     const updated = await this.prisma.installmentPlan.update({
       where: { id },
       data: { ...input, firstDueOn: input.firstDueOn ? dateValue(input.firstDueOn) : undefined },

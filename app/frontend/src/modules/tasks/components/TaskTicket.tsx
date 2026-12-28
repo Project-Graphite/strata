@@ -145,7 +145,7 @@ export function Subtasks({
           replace(subtask);
           throw reason;
         }
-      }, 'Could not update the subtask')
+      }, "Couldn't update subtask")
       .finally(() => setPending((current) => current.filter((id) => id !== subtask.id)));
   }
 
@@ -193,7 +193,7 @@ export function Subtasks({
               update((current) => ({ ...current, subtasks: [...current.subtasks, added], subtaskCounts: { ...current.subtaskCounts, total: current.subtaskCounts.total + 1 } }));
               onChanged();
               return '';
-            }, 'Could not add the subtask');
+            }, "Couldn't add subtask");
           }}
         >
           <input aria-label="Add a subtask" className="min-w-0 flex-1" maxLength={200} onChange={(event) => setTitle(event.currentTarget.value)} placeholder="Add a subtask" type="text" value={title} />
@@ -320,13 +320,13 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
       const saved = await auth.request<Comment>(path, { method, body: JSON.stringify({ ...rest, ...(document ? { document } : {}) }) });
       done(saved);
       return '';
-    }, 'Could not save the comment');
+    }, "Couldn't save comment");
 
   const react = (comment: Comment, emoji: string, on: boolean) =>
     void action.run(async () => {
       replace(await auth.request<Comment>(`/tasks/${taskId}/comments/${comment.id}/reactions/${encodeURIComponent(emoji)}`, { method: on ? 'PUT' : 'DELETE' }));
       return '';
-    }, 'Could not change the reaction');
+    }, "Couldn't change reaction");
 
   const item = (comment: Comment, reply: boolean) => {
     const mine = comment.author?.id === auth.user?.id;
@@ -461,17 +461,17 @@ export function TaskActivity({ editable, members, owner, taskId }: { editable: b
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete comment"
-          errorFallback="Could not delete the comment"
+          errorFallback="Couldn't delete comment"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/tasks/${taskId}/comments/${deleting.id}`, { method: 'DELETE' });
             comments.mutate((current) => current.filter((shown) => shown.id !== deleting.id && shown.parentId !== deleting.id));
             action.report('Deleted the comment.');
           }}
-          title="Delete this comment?"
+          title="Delete comment?"
           tone="danger"
         >
-          {comments.data?.some((shown) => shown.parentId === deleting.id) ? 'Its replies are deleted with it.' : 'This can’t be undone.'}
+          {comments.data?.some((shown) => shown.parentId === deleting.id) ? 'Its replies are deleted with it.' : 'This can’t be undone'}
         </ConfirmDialog>
       )}
     </details>
@@ -514,7 +514,7 @@ export function Attachments({ editable, taskId }: { editable: boolean; taskId: s
                   }
                   const refused = files.length - accepted.length;
                   return refused ? `${refused === 1 ? 'One file is' : `${refused} files are`} over 25 MB.` : '';
-                }, 'Could not attach the file')
+                }, "Couldn't attach file")
               }
             />
           )
@@ -537,7 +537,7 @@ export function Attachments({ editable, taskId }: { editable: boolean; taskId: s
                 onClick={() =>
                   void auth.request<Blob>(`/files/${file.id}`, {}, readBlob).then(
                     (blob) => saveBlob(blob, file.name),
-                    () => show({ message: `Could not download ${file.name}.`, tone: 'error' }),
+                    () => show({ message: `Couldn't download ${file.name}`, tone: 'error' }),
                   )
                 }
                 type="button"
@@ -557,7 +557,7 @@ export function Attachments({ editable, taskId }: { editable: boolean; taskId: s
                         await auth.request(`/tasks/${taskId}/attachments/${file.id}`, { method: 'DELETE' });
                         attachments.mutate((current) => current.filter((shown) => shown.id !== file.id));
                         return `Removed ${file.name}. The file stays in Files.`;
-                      }, 'Could not remove the attachment')
+                      }, "Couldn't remove attachment")
                     }
                     size="small"
                   />
@@ -612,12 +612,12 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
       setAdding(false);
       setQuery('');
       return `Related ${title}.`;
-    }, 'Could not relate the tasks');
+    }, "Couldn't relate tasks");
   }
 
   return (
     <section className="grid gap-3">
-      <SectionHeading action={editable && !adding && <IconButton icon="plus" label="Relate a task" onClick={() => setAdding(true)} size="small" />} level={3} title="Related tasks" />
+      <SectionHeading action={editable && !adding && <IconButton icon="plus" label="Link a task" onClick={() => setAdding(true)} size="small" />} level={3} title="Related tasks" />
       {links.error ? (
         <LoadError compact error={links.error} onRetry={links.reload} />
       ) : !links.data ? (
@@ -644,7 +644,7 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
                         await auth.request(`/items/${taskId}/links/${link.id}`, { method: 'DELETE' });
                         links.reload();
                         return '';
-                      }, 'Could not remove the relation')
+                      }, "Couldn't remove relation")
                     }
                     size="small"
                   />
@@ -678,7 +678,7 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
           <IconButton
             className="justify-self-end"
             icon="x"
-            label="Stop relating a task"
+            label="Cancel linking"
             onClick={() => {
               setAdding(false);
               setQuery('');

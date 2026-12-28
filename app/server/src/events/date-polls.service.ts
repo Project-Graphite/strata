@@ -60,8 +60,8 @@ export class DatePollsService {
 
   async set(userId: string, itemId: string, input: SetPollDto) {
     const event = await this.editableEvent(userId, itemId);
-    if (event.repeatRule) throw new BadRequestException('A repeating event already has its dates');
-    if (input.options.some((option) => dateText(dateValue(option.startsOn)) !== option.startsOn)) throw new BadRequestException('Choose real dates');
+    if (event.repeatRule) throw new BadRequestException('Date polls aren’t available for repeating events');
+    if (input.options.some((option) => dateText(dateValue(option.startsOn)) !== option.startsOn)) throw new BadRequestException('Choose valid dates');
     const wanted = input.options.map((option) => optionKey(option.startsOn, option.startTime));
     if (new Set(wanted).size !== wanted.length) throw new BadRequestException('Offer each date once');
     await this.prisma.$transaction(async (transaction) => {
@@ -86,7 +86,7 @@ export class DatePollsService {
 
   async voteAsMember(userId: string, itemId: string, votes: Record<string, string>) {
     const found = await this.access.assertItem(userId, itemId, 'read');
-    if (found.trashedAt) throw new BadRequestException('Restore this event from the trash before voting');
+    if (found.trashedAt) throw new BadRequestException('Restore event from trash before voting');
     await this.vote(itemId, { userId }, votes);
     const [voter, item] = await Promise.all([this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { displayName: true } }), this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: { title: true, ownerId: true } })]);
     if (item.ownerId !== userId) await this.events.tellHost(itemId, `${voter.displayName} picked dates for “${item.title}”`);
@@ -108,7 +108,7 @@ export class DatePollsService {
   async pick(userId: string, itemId: string, optionId: string) {
     const event = await this.editableEvent(userId, itemId);
     const option = await this.prisma.eventPollOption.findFirst({ where: { id: optionId, itemId } });
-    if (!option) throw new NotFoundException('That date is not part of this poll');
+    if (!option) throw new NotFoundException('Date not in poll');
     const updated = await this.events.update(userId, itemId, this.pickedDetails(event, option));
     await this.prisma.eventPollOption.deleteMany({ where: { itemId } });
     return updated;
@@ -134,7 +134,7 @@ export class DatePollsService {
     const ids = new Set((await this.prisma.eventPollOption.findMany({ where: { itemId }, select: { id: true } })).map((option) => option.id));
     const entries = Object.entries(votes);
     if (entries.length === 0 || entries.some(([optionId, answer]) => !ids.has(optionId) || !Object.hasOwn(answers, answer))) {
-      throw new BadRequestException('Answer yes, maybe or no for the dates in this poll');
+      throw new BadRequestException('Answer yes, maybe or no for poll dates');
     }
     await this.prisma.$transaction(
       entries.map(([optionId, answer]) => {
@@ -164,15 +164,15 @@ export class DatePollsService {
       where: { tokenHash: linkTokenHash(code) },
       select: { id: true, itemId: true, name: true, item: { select: { title: true, trashedAt: true } } },
     });
-    if (!guest || guest.item.trashedAt) throw new NotFoundException('This invitation is no longer open');
+    if (!guest || guest.item.trashedAt) throw new NotFoundException('Invitation no longer open');
     return guest;
   }
 
   private async editableEvent(userId: string, itemId: string) {
     const found = await this.access.assertItem(userId, itemId, 'edit');
-    if (found.trashedAt) throw new BadRequestException('Restore this event from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore event from trash before changing it');
     const event = await this.prisma.event.findUnique({ where: { itemId } });
-    if (!event) throw new NotFoundException('That item is not an event');
+    if (!event) throw new NotFoundException('Not an event');
     return event;
   }
 }

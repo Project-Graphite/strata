@@ -73,7 +73,7 @@ class Updates(private val context: Context, private val api: Api, private val se
         folder.deleteRecursively()
         if (settings.text(BY_HAND) == null) return
         settings.keep(BY_HAND, null)
-        Alerts.update(context, "Strata is now ${BuildConfig.VERSION_NAME}", "Tap to open it")
+        Alerts.update(context, "Updated to Strata ${BuildConfig.VERSION_NAME}", "Tap to open it")
     }
 
     suspend fun checkOften() {
@@ -87,7 +87,7 @@ class Updates(private val context: Context, private val api: Api, private val se
             Jobs.update(context)
         } else if (settings.text(ANNOUNCED) != release.version) {
             settings.keep(ANNOUNCED, release.version)
-            Alerts.update(context, "Strata ${release.version} is out", "Tap to see what changed and install it")
+            Alerts.update(context, "Strata ${release.version} is available", "Tap to see what changed and install it")
         }
         return true
     }
@@ -105,9 +105,9 @@ class Updates(private val context: Context, private val api: Api, private val se
                 else -> UpdateState.Available(found)
             }
         } catch (_: IOException) {
-            if (before.release == null) UpdateState.Failed("Strata could not reach GitHub to look for updates.", null) else before
+            if (before.release == null) UpdateState.Failed("GitHub unavailable. Check your connection and try again.", null) else before
         } catch (error: ApiException) {
-            UpdateState.Failed(if (error.status == 403 || error.status == 429) "GitHub is limiting update checks from this network. Try again in an hour." else "GitHub answered with an error (${error.status}).", before.release)
+            UpdateState.Failed(if (error.status == 403 || error.status == 429) "GitHub is limiting update checks from this network. Try again in an hour." else "Update check failed (GitHub error ${error.status}). Try again later.", before.release)
         }
     }
 
@@ -129,9 +129,9 @@ class Updates(private val context: Context, private val api: Api, private val se
                     ready(release)
                 }
             } catch (error: IOException) {
-                current.value = UpdateState.Failed(error.message ?: "The download stopped.", release)
+                current.value = UpdateState.Failed(error.message ?: "Download interrupted. Try again.", release)
             } catch (error: ApiException) {
-                current.value = UpdateState.Failed("GitHub refused the download (${error.status}).", release)
+                current.value = UpdateState.Failed("Download failed (GitHub error ${error.status}). Try again later.", release)
             }
         }
     }
@@ -183,7 +183,7 @@ class Updates(private val context: Context, private val api: Api, private val se
         }
         if (!matches || !isOurs(file)) {
             folder.deleteRecursively()
-            throw IOException("The downloaded file is not the one Strata published, so it was thrown away.")
+            throw IOException("Strata deleted the update because it failed verification. Download it again.")
         }
         return file
     }
@@ -225,11 +225,11 @@ class Updates(private val context: Context, private val api: Api, private val se
     private fun call(address: String) = client.newCall(Request.Builder().url(address).build())
 
     private fun refusal(status: Int) = when (status) {
-        PackageInstaller.STATUS_FAILURE_BLOCKED -> "This phone blocked the installation."
+        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Installation blocked by the phone"
         PackageInstaller.STATUS_FAILURE_CONFLICT -> "Another copy of Strata with a different signature is installed."
-        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "This version does not run on this phone."
-        PackageInstaller.STATUS_FAILURE_INVALID -> "Android found the file damaged. Download it again."
-        PackageInstaller.STATUS_FAILURE_STORAGE -> "There is not enough free space to install the update."
+        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "Version incompatible with this phone"
+        PackageInstaller.STATUS_FAILURE_INVALID -> "The update file is invalid. Download it again."
+        PackageInstaller.STATUS_FAILURE_STORAGE -> "Free up space, then try installing the update again."
         else -> "Android refused the update."
     }
 }

@@ -13,7 +13,7 @@ import { required, useFormErrors, webAddress } from '../../../shared/lib/validat
 const filters = [
   { value: 'unread', label: 'Read later', empty: 'Nothing to read later', hint: 'Links you save stay here until you’ve read them.' },
   { value: 'read', label: 'Read', empty: 'No read bookmarks yet', hint: 'Bookmarks you’ve opened or marked read show up here.' },
-  { value: 'all', label: 'All', empty: 'No bookmarks yet', hint: 'Save links to read later, from here or by sharing them to Strata from another app.' },
+  { value: 'all', label: 'All', empty: 'No bookmarks yet', hint: 'Save a link here or share it with Strata from another app.' },
 ] as const;
 
 export function BookmarksPage() {
@@ -41,7 +41,7 @@ export function BookmarksPage() {
           return '';
         },
       };
-    }, 'Could not change the bookmark');
+    }, "Couldn't change bookmark");
   }
 
   return (
@@ -67,8 +67,8 @@ export function BookmarksPage() {
               .run(async () => {
                 const { bookmark, fetchError } = await saveBookmark(auth.request, String(values.get('url')).trim());
                 listed.reload();
-                return fetchError ? `Added ${bookmark.title}, but the page couldn’t be read: ${fetchError}` : `Added ${bookmark.title}.`;
-              }, 'Could not add the bookmark')
+                return fetchError ? `Added ${bookmark.title}, but couldn't read page: ${fetchError}` : `Added ${bookmark.title}.`;
+              }, "Couldn't add bookmark")
               .then((saved) => saved && setAdding(false));
           }}
           submitLabel="Add bookmark"

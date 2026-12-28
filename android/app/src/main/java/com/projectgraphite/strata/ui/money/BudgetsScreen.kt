@@ -61,8 +61,8 @@ fun BudgetsScreen() {
                             { Setting("Month starts on day", plan.startDay.toString(), Icons.calendar) { picking = "start" } },
                             {
                                 Row(Modifier.padding(start = 16.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Words("Carry what is left to next month", Type.body, Modifier.weight(1f).padding(vertical = 14.dp), color = Tone.soft)
-                                    Switch(plan.rollover, { core.act.savePlan(plan.copy(rollover = it)) }, "Carry what is left to next month")
+                                    Words("Carry over unused budget", Type.body, Modifier.weight(1f).padding(vertical = 14.dp), color = Tone.soft)
+                                    Switch(plan.rollover, { core.act.savePlan(plan.copy(rollover = it)) }, "Carry over unused budget")
                                 }
                             },
                         ),
@@ -89,7 +89,7 @@ fun BudgetsScreen() {
             }) {
                 AmountField("Budget", amount, currency) { amount = it }
                 CurrencyField(currency) { currency = it }
-                Words("Leave it empty to have no overall budget.", Type.small)
+                Words("Leave blank for no overall budget.", Type.small)
             }
         }
         "start" -> ChoiceSheet("Month starts on day", (1..28).map { Choice(it, it.toString()) }, month.plan.startDay, { picking = "" }) { core.act.savePlan(month.plan.copy(startDay = it)) }
@@ -112,9 +112,9 @@ private fun CategoryForm(existing: Category, all: List<Category>, budget: Budget
     }) {
         if (existing.name != "other") Field(category.name, { category = category.copy(name = it) }, "Name")
         if (new) Segments(listOf("expense" to "Spending", "income" to "Income"), category.kind, { category = category.copy(kind = it) })
-        if (category.kind == "expense") AmountField("Budget a month", amount, currency) { amount = it }
+        if (category.kind == "expense") AmountField("Monthly budget", amount, currency) { amount = it }
         ColourField(category.colour) { category = category.copy(colour = it) }
-        if (!new && existing.name != "other") TextAction("Delete this category", {
+        if (!new && existing.name != "other") TextAction("Delete category", {
             core.act.saveCategories(all.filter { it.name != existing.name })
             onClose()
         }, color = Tone.danger)

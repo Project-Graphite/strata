@@ -35,7 +35,7 @@ export function HabitRow({ actions, habit, onChange }: { actions?: ReactNode; ha
     void saving.run(async () => {
       onChange(await auth.request<Habit>(`/habits/${habit.id}/check-ins/${day}`, { method: habit.recent.includes(day) ? 'DELETE' : 'PUT' }));
       return '';
-    }, 'Could not save the check-in');
+    }, "Couldn't save check-in");
   }
 
   return (

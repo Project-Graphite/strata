@@ -36,7 +36,7 @@ export class SenderRulesService {
 
   async update(userId: string, id: string, input: UpdateSenderRuleDto) {
     const rule = await this.own(userId, id);
-    if (rule.ignore) throw new BadRequestException('Delete this rule to stop ignoring the sender');
+    if (rule.ignore) throw new BadRequestException('Delete the rule to stop ignoring the sender');
     if (input.toAccountId && !rule.toAccountId) throw new BadRequestException('Only transfer rules have a second account');
     const accountId = input.accountId ?? rule.accountId!;
     const toAccountId = rule.toAccountId && (input.toAccountId ?? rule.toAccountId);

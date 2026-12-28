@@ -169,7 +169,7 @@ function WallDisplay({ dashboard }: { dashboard: Dashboard }) {
         </div>
         <ButtonLink label="Exit" to={`/?d=${dashboard.id}`} />
       </header>
-      {mayDim && <p className="mt-4 mb-0 text-small text-muted">This browser may still let the screen turn itself off.</p>}
+      {mayDim && <p className="mt-4 mb-0 text-small text-muted">The screen may turn off during wall display.</p>}
       <div className="mt-8">
         <DashboardGrid
           card={(widget) => {
@@ -270,7 +270,7 @@ export function DashboardHome() {
         });
         dashboards.mutate((all) => all.map((dashboard) => (dashboard.id === saved.id ? saved : dashboard)));
         return `Saved ${saved.name}.`;
-      }, 'Could not save the dashboard')
+      }, "Couldn't save dashboard")
       .then((done) => done && finish(false));
   }
 
@@ -336,10 +336,10 @@ export function DashboardHome() {
             />
           }
           icon="home"
-          title="Make this dashboard yours"
+          title="Customise dashboard"
           variant="page"
         >
-          Pick widgets for your day, your money, your notes and the world around you.
+          Choose widgets to show.
         </EmptyState>
       ) : (
         <DashboardGrid
@@ -439,7 +439,7 @@ export function DashboardHome() {
                       const uploaded = await uploadFile(auth.request, null, files[0]!);
                       change({ background: { imageId: uploaded.id } });
                       return '';
-                    }, 'Could not upload the image')
+                    }, "Couldn't upload image")
                   }
                 />
                 {layout.background && <TextButton label="No background" onClick={() => change({ background: undefined })} />}
@@ -480,7 +480,7 @@ export function DashboardHome() {
                 dashboards.mutate((all) => [...all, created]);
                 navigate(`/?d=${created.id}`);
                 return `Added ${created.name}.`;
-              }, 'Could not add the dashboard')
+              }, "Couldn't add dashboard")
               .then((added) => added && setAdding(false));
           }}
           submitLabel="Add dashboard"
@@ -503,7 +503,7 @@ export function DashboardHome() {
                 });
                 dashboards.mutate((all) => all.map((dashboard) => (dashboard.id === saved.id ? saved : dashboard)));
                 return `Reset ${saved.name}.`;
-              }, 'Could not reset the dashboard')
+              }, "Couldn't reset dashboard")
               .then((done) => done && setResetting(false));
           }}
           submitLabel="Reset layout"
@@ -533,7 +533,7 @@ export function DashboardHome() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete dashboard"
-          errorFallback="Could not delete the dashboard"
+          errorFallback="Couldn't delete dashboard"
           onClose={() => setDeleting(false)}
           onConfirm={async () => {
             await auth.request(`/me/dashboards/${current.id}`, { method: 'DELETE' });
@@ -545,7 +545,7 @@ export function DashboardHome() {
           title={`Delete ${current.name}?`}
           tone="danger"
         >
-          Its layout is removed. Nothing in your spaces is touched.
+          Deletes the layout. Spaces stay unchanged.
         </ConfirmDialog>
       )}
       {discarding && (
@@ -557,7 +557,7 @@ export function DashboardHome() {
           title="Discard your changes?"
           tone="danger"
         >
-          The dashboard goes back to how it was before you started editing.
+          Resets the dashboard to before you started editing.
         </ConfirmDialog>
       )}
     </Page>

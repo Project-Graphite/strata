@@ -35,7 +35,7 @@ export function savePush(request: Request, subscription: PushSubscription, kinds
 }
 
 export async function turnOnPush(request: Request, registration: ServiceWorkerRegistration, publicKey: string, kinds: string[]) {
-  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for Strata in this browser. Allow them in the site settings, then try again.');
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications blocked in this browser. Allow them in site settings, then try again.');
   const subscription =
     (await registration.pushManager.getSubscription()) ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
   return savePush(request, subscription, kinds);

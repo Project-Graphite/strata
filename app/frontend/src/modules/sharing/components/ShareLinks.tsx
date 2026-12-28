@@ -57,17 +57,17 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: 
       <ConfirmDialog
         busyLabel="Turning off…"
         confirmLabel="Turn off link"
-        errorFallback="Could not turn off the link"
+        errorFallback="Couldn't turn off the link"
         onClose={() => setTurningOff(undefined)}
         onConfirm={async () => {
           await auth.request(`/items/${itemId}/share-links/${turningOff.id}`, { method: 'DELETE' });
           links.mutate((current) => current.filter((shown) => shown.id !== turningOff.id));
           action.report('Turned off the link.');
         }}
-        title="Turn off this link?"
+        title="Turn off link?"
         tone="danger"
       >
-        Anyone using this link will lose access.
+        Anyone using the link will lose access.
       </ConfirmDialog>
     );
   }
@@ -87,10 +87,10 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: 
             links.mutate((current) => current.map((shown) => (shown.id === saved.id ? saved : shown)));
             setRenamed(undefined);
             return 'Renamed the link. The old short link no longer works.';
-          }, 'Could not rename the link')
+          }, "Couldn't rename link")
         }
         submitLabel="Rename"
-        title="Rename this link"
+        title="Rename link"
       >
         <TextField autoFocus defaultValue={renamed.slug ?? ''} hint={slugHint} label="Link name" maxLength={40} minLength={3} name="slug" required />
       </FormDialog>
@@ -104,7 +104,7 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: 
         <section aria-label="Anyone with the link" className={`grid gap-3 ${page ? 'border-t border-line pt-5' : ''}`}>
           <SectionHeading action={page && <Hint>This page only</Hint>} level={3} title="Anyone with the link" />
           {space?.defaults?.access.sharers === 'owners' && space.role !== 'owner' ? (
-            <Hint>Only owners of this space can make links.</Hint>
+            <Hint>Only space owners can make links.</Hint>
           ) : (
             <>
               <TextField hint={slugHint} label="Link name (optional)" maxLength={40} onChange={(event) => setSlug(event.currentTarget.value.trim().toLowerCase())} value={slug} />
@@ -124,7 +124,7 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: 
                       links.mutate((current) => [created, ...current]);
                       setSlug('');
                       return 'Created the link.';
-                    }, 'Could not create the link')
+                    }, "Couldn't create link")
                   }
                 />
               </div>
@@ -145,14 +145,14 @@ export function ShareLinks({ editLinks, itemId, noun, onClose, page, spaceId }: 
                   title={
                     editLinks ? (
                       <Select
-                        aria-label="Access for this link"
+                        aria-label="Link access"
                         disabled={changing.busy}
                         onChange={(next) =>
                           void changing.run(async () => {
                             const saved = await auth.request<ShareLink>(`/items/${itemId}/share-links/${link.id}`, { method: 'PATCH', body: JSON.stringify({ access: next }) });
                             links.mutate((current) => current.map((shown) => (shown.id === saved.id ? saved : shown)));
-                            return saved.access === 'edit' ? 'Anyone with this link can now edit.' : 'Anyone with this link can now only view.';
-                          }, 'Could not change the link')
+                            return saved.access === 'edit' ? 'Anyone with the link can now edit.' : 'Anyone with the link can now only view.';
+                          }, "Couldn't change link")
                         }
                         options={accessOptions}
                         quiet

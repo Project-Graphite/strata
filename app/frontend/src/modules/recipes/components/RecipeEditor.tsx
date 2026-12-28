@@ -64,7 +64,7 @@ export function RecipeEditor({
               }),
             );
             return `${recipe ? 'Saved' : 'Added'} ${body.title}.`;
-          }, 'Could not save the recipe')
+          }, "Couldn't save recipe")
           .then((saved) => saved && onClose());
       }}
       submitLabel={recipe ? 'Save changes' : 'Add recipe'}
@@ -99,9 +99,9 @@ export function ImportRecipe({ onClose, onRead }: { onClose: () => void; onRead:
         void reading.run(async () => {
           onRead(await auth.request<RecipeDraft>('/recipes/import', { method: 'POST', body: JSON.stringify({ url }) }));
           return '';
-        }, 'Could not read that recipe');
+        }, "Couldn't read recipe");
       }}
-      submitLabel="Read recipe"
+      submitLabel="Import"
       title="Add a recipe from a link"
     >
       <TextField

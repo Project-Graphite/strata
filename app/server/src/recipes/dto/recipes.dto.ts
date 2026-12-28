@@ -35,7 +35,7 @@ class RecipeFieldsDto {
 
   @IsOptional()
   @Trimmed()
-  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter a web address that starts with https://.' })
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter an https:// web address.' })
   @MaxLength(2_000)
   sourceUrl?: string | null;
 }
@@ -53,7 +53,7 @@ export class UpdateRecipeDto extends RecipeFieldsDto {
 
 export class ImportRecipeDto {
   @Trimmed()
-  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter a web address that starts with https://.' })
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter an https:// web address.' })
   @MaxLength(2_000)
   url!: string;
 }
@@ -83,6 +83,6 @@ export class CreateMealDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(200, { message: 'Keep the note under 200 characters.' })
+  @MaxLength(200, { message: 'Use at most 200 characters for the note.' })
   note?: string;
 }

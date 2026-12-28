@@ -80,7 +80,7 @@ export function TaskPanel({
   const problem = failed?.error ? failed : open.error ? { error: open.error, reload: open.reload } : finished.error ? finished : undefined;
   const empty = completed
     ? { title: 'No finished tasks yet', hint: 'Tasks you finish show up here.' }
-    : { title: 'No tasks yet', hint: addTo ? 'Press New task to add one.' : 'Tasks added to this space show up here.' };
+    : { title: 'No tasks yet', hint: addTo ? 'Press New task to add one.' : 'Tasks added to the space show up here.' };
   const emptyAction = addTo && <Button icon="plus" label="New task" onClick={onCreate} primary />;
   const loaded = ready && shown && (!board || finished.data);
 

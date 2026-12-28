@@ -24,7 +24,7 @@ export function BoardPreview({ boardId, label, live = false }: { boardId: string
   return (
     <div aria-label={label} className="board-preview" role="img">
       {failed ? (
-        <p className="m-0 p-6 text-center text-small">This board could not be shown.</p>
+        <p className="m-0 p-6 text-center text-small">Board unavailable</p>
       ) : thumbnail === undefined ? (
         <Skeleton className="h-40 w-full" />
       ) : thumbnail === null ? (

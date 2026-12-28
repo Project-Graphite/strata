@@ -59,7 +59,7 @@ export function LinkActions({ editor }: { editor: Editor }) {
     close();
     void navigator.clipboard.writeText(new URL(link.href, window.location.origin).href).then(
       () => show({ message: 'Copied the link.' }),
-      () => show({ message: 'Could not copy the link', tone: 'error' }),
+      () => show({ message: "Couldn't copy link", tone: 'error' }),
     );
   };
   const onLink = () => editor.chain().focus().setTextSelection(editor.view.posAtDOM(link.anchor, 0)).extendMarkRange('link');

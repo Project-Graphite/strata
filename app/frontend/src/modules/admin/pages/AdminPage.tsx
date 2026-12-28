@@ -61,7 +61,7 @@ export function AdminPage() {
           <div className="panel-rows">
             <Toggle
               checked={site.data.inviteOnly}
-              description="New accounts need an invite while this is on. People who already have an account aren’t affected."
+              description="Only people with an invitation can sign up. Existing accounts are unaffected."
               disabled={saving.busy}
               label="Invite-only sign-up"
               onChange={(inviteOnly) =>
@@ -72,7 +72,7 @@ export function AdminPage() {
                   });
                   site.mutate(() => saved);
                   return saved.inviteOnly ? 'Sign-up now needs an invite.' : 'Anyone can sign up again.';
-                }, 'Could not save the setting')
+                }, "Couldn't save setting")
               }
             />
           </div>
@@ -90,7 +90,7 @@ export function AdminPage() {
                 });
                 site.mutate(() => saved);
                 return `Everyone can now store up to ${saved.fileQuotaMb} MB.`;
-              }, 'Could not save the storage limit');
+              }, "Couldn't save storage limit");
             }}
           >
             <div className="grid gap-4 sm:grid-cols-2">

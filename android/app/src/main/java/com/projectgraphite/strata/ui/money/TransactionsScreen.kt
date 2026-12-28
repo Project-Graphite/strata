@@ -118,7 +118,7 @@ fun TransactionsScreen(query: String, title: String) {
             val pages = listOf(first) + older
             val totals = pages.flatMap { it.days }.associateBy { it.day }
             val expenses = pages.flatMap { it.expenses }.distinctBy(Expense::id)
-            if (expenses.isEmpty()) item("none") { Empty(Icons.wallet, "No transactions", if (filter.isEmpty()) "Add one with the plus button." else "Nothing matches these filters.") }
+            if (expenses.isEmpty()) item("none") { Empty(Icons.wallet, "No transactions", if (filter.isEmpty()) "Add one with the plus button." else "No matching transactions") }
             expenses.groupBy(Expense::spentOn).forEach { (day, entries) ->
                 stickyHeader("day:$day") {
                     Row(Modifier.fillMaxWidth().background(Tone.paper).padding(start = Gutter + 4.dp, end = Gutter + 16.dp, top = 14.dp, bottom = 8.dp)) {
@@ -188,7 +188,7 @@ fun TransactionScreen(id: String) {
                         Panel(padding = PaddingValues(0.dp)) {
                             Divided(
                                 listOfNotNull(
-                                    { BareField(shown.title, { edited = shown.copy(title = it) }, "What it was", Modifier.padding(16.dp), Type.strong, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), single = true) },
+                                    { BareField(shown.title, { edited = shown.copy(title = it) }, "Description", Modifier.padding(16.dp), Type.strong, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), single = true) },
                                     if (shown.direction == "transfer") null else ({ Setting("Category", shown.category.sentence(), Icons.list) { picking = "category" } }),
                                     { Setting("Date", Days.label(shown.spentOn), Icons.calendar) { picking = "day" } },
                                     { Setting(if (shown.direction == "transfer") "From" else "Account", accounts.find { it.id == shown.accountId }?.name, Icons.card, onClear = shown.accountId?.let { { edited = shown.copy(accountId = null) } }) { picking = "account" } },
@@ -212,7 +212,7 @@ fun TransactionScreen(id: String) {
                     )
                     if (origin.isNotEmpty()) item("origin") { Words(origin.joinToString(", ").sentence(), Type.small, Modifier.padding(horizontal = Gutter + 4.dp, vertical = 14.dp)) }
                     if (stored.merchant != null && shown.category != stored.category) item("rule") {
-                        TextAction("Always file ${stored.merchant} under ${shown.category.sentence()}", {
+                        TextAction("Always categorise ${stored.merchant} as ${shown.category.sentence()}", {
                             core.act.fileMerchant(stored.merchant, shown.category)
                             core.store.say("Saved as a rule")
                         }, Modifier.padding(horizontal = Gutter - 4.dp))

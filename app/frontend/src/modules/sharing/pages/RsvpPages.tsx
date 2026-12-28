@@ -108,7 +108,7 @@ export function RsvpPage() {
   if (invitation.status === 404) {
     return (
       <Page title="Your invitation" titleHidden>
-        <Empty title="This invitation is no longer open" variant="page">
+        <Empty title="Invitation no longer open" variant="page">
           Ask the person who invited you for a new link.
         </Empty>
       </Page>
@@ -144,14 +144,14 @@ export function RsvpPage() {
             });
             invitation.mutate(() => saved!);
             return 'Thanks, your answer is saved. You can change it here any time.';
-          }, 'Could not save your answer');
+          }, "Couldn't save your answer");
         }}
       >
         <p className="m-0 text-ink">Hi {guest.name}.</p>
         {poll.error && <LoadError compact error={poll.error} onRetry={poll.reload} />}
         {poll.data && poll.data.options.length > 0 && (
           <div className="grid gap-2">
-            <p className="m-0 text-small text-muted">The date isn’t fixed yet. Which of these work for you?</p>
+            <p className="m-0 text-small text-muted">Date not fixed yet. Which dates work for you?</p>
             <PollOptions
               busy={voting.busy}
               onVote={(optionId: string, answer: PollAnswer) =>
@@ -162,7 +162,7 @@ export function RsvpPage() {
                   });
                   poll.mutate(() => saved!);
                   return '';
-                }, 'Could not save your answer')
+                }, "Couldn't save your answer")
               }
               options={poll.data.options}
             />
@@ -244,7 +244,7 @@ export function SharePage() {
         <div>
           <p className="page-header-eyebrow">
             Shared {item.kind === 'note' ? 'page' : item.kind}
-            {access === 'edit' && ' · Anyone with this link can edit'}
+            {access === 'edit' && ' · Anyone with the link can edit'}
           </p>
           <h1 className="page-heading">{item.title || 'Untitled'}</h1>
         </div>
@@ -277,10 +277,10 @@ export function SharePage() {
             });
             navigate(new URL(link).pathname);
             return '';
-          }, 'Could not save your answer');
+          }, "Couldn't save your answer");
         }}
       >
-        {shared.data.datePoll && <Hint>The date isn’t fixed yet. Answer here, then say which of the suggested dates work.</Hint>}
+        {shared.data.datePoll && <Hint>Reply to the invitation, then choose the dates that work for you.</Hint>}
         <TextField label="Your name" maxLength={80} {...form.field('name')} />
         <ResponseFields missing={unanswered} onChoose={() => setUnanswered(false)} />
         <TextAreaField label="Note for the host (optional)" maxLength={280} rows={2} {...form.field('note')} />

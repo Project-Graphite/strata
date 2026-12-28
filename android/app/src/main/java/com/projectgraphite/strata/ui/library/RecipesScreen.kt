@@ -104,8 +104,8 @@ fun RecipesScreen() {
             item("week") {
                 Row(Modifier.fillMaxWidth().padding(start = Gutter + 4.dp, end = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Words(Days.span(from, from.plusDays(6)), Type.strong, Modifier.weight(1f), lines = 1)
-                    IconAction(Icons.before, "Week before", { week = from.minusWeeks(1).toString() })
-                    IconAction(Icons.chevron, "Week after", { week = from.plusWeeks(1).toString() })
+                    IconAction(Icons.before, "Previous week", { week = from.minusWeeks(1).toString() })
+                    IconAction(Icons.chevron, "Next week", { week = from.plusWeeks(1).toString() })
                 }
             }
             items((0L..6L).map(from::plusDays), LocalDate::toString) { day ->
@@ -135,13 +135,13 @@ fun RecipesScreen() {
             }
         } else {
             loaded(view) { recipes ->
-                if (recipes.isEmpty()) item("empty") { Empty(Icons.recipe, "No recipes yet", "Bring one in from a web page, or write your own.", action = "Add a recipe") { adding = true } }
+                if (recipes.isEmpty()) item("empty") { Empty(Icons.recipe, "No recipes yet", "Import a recipe from a link or write your own.", action = "Add a recipe") { adding = true } }
                 panelItems(recipes.sortedBy { it.title.lowercase() }, Recipe::id) { recipe -> Line(recipe.title, subtitle = recipe.facts(), leading = { Badge(Icons.recipe, Tone.of("orange")) }) { navigator.open(Route.Recipe(recipe.id)) } }
             }
         }
     }
     if (adding) MenuSheet(listOf(MenuItem("From a web page", Icons.link) { importing = true }, MenuItem("Write it yourself", Icons.text) { editing = Recipe(localId(), "") }), { adding = false }, "Add a recipe")
-    if (importing) NameSheet("From a web page", "Web address", "Read the recipe", { importing = false }, keyboard = KeyboardType.Uri) { typed ->
+    if (importing) NameSheet("From a web page", "Web address", "Import recipe", { importing = false }, keyboard = KeyboardType.Uri) { typed ->
         val url = if ("://" in typed) typed else "https://$typed"
         scope.launch {
             core.store.say("Reading the page")
@@ -150,7 +150,7 @@ fun RecipesScreen() {
     }
     editing?.let { RecipeForm(it, isNew = true) { editing = null } }
     choosing?.let { day -> MealForm(day, view.data.orEmpty(), { choosing = null }) { meal, recipe, note -> core.act.planMeal(day, meal, recipe, note, from) } }
-    removing?.let { meal -> MenuSheet(listOf(MenuItem("Take it off the plan", Icons.close, danger = true) { core.act.removeMeal(meal, from) }), { removing = null }, meal.recipe?.title ?: meal.note) }
+    removing?.let { meal -> MenuSheet(listOf(MenuItem("Remove from plan", Icons.close, danger = true) { core.act.removeMeal(meal, from) }), { removing = null }, meal.recipe?.title ?: meal.note) }
 }
 
 @Composable
@@ -197,7 +197,7 @@ fun RecipeScreen(id: String) {
     }
     Detail("", { if (recipe != null) IconAction(Icons.more, "More", { menu = true }) }) {
         if (recipe == null) {
-            if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.recipe, "This recipe is not here", "It may be in the trash.") }
+            if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.recipe, "Recipe not found", "It may be in the trash.") }
             return@Detail
         }
         item("head") {
@@ -246,7 +246,7 @@ fun RecipeScreen(id: String) {
     if (menu) {
         MenuSheet(
             listOf(
-                MenuItem("Put it on the meal plan", Icons.calendar) { planning = true },
+                MenuItem("Add to meal plan", Icons.calendar) { planning = true },
                 MenuItem("Edit", Icons.text) { editing = true },
                 MenuItem("Move to trash", Icons.trash, danger = true) {
                     core.act.trash(recipe)
@@ -284,8 +284,8 @@ private fun RecipeForm(recipe: Recipe, isNew: Boolean, onClose: () -> Unit) {
         Field(title, { title = it.take(200) }, "Name", keyboard = sentences)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Field(servings, { servings = it.filter(Char::isDigit).take(3) }, "Serves", Modifier.weight(1f), keyboard = digits)
-            Field(prep, { prep = it.filter(Char::isDigit).take(4) }, "Prepare, min", Modifier.weight(1f), keyboard = digits)
-            Field(cook, { cook = it.filter(Char::isDigit).take(4) }, "Cook, min", Modifier.weight(1f), keyboard = digits)
+            Field(prep, { prep = it.filter(Char::isDigit).take(4) }, "Prep (min)", Modifier.weight(1f), keyboard = digits)
+            Field(cook, { cook = it.filter(Char::isDigit).take(4) }, "Cook (min)", Modifier.weight(1f), keyboard = digits)
         }
         Field(ingredients, { ingredients = it }, "Ingredients, one on each line", single = false, minLines = 4, keyboard = sentences)
         Field(steps, { steps = it }, "Steps, one on each line", single = false, minLines = 4, keyboard = sentences)

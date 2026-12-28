@@ -42,7 +42,7 @@ export async function importSources(files: File[]): Promise<ImportSource[]> {
     const path = importPath(file);
     if (paths.has(path)) throw new Error(`More than one selected file has the path ${path}`);
     paths.add(path);
-    const blocked = file.size > 8 * 1024 * 1024 ? 'Over the 8 MB Markdown preparation limit' : preparedBytes + file.size > 64 * 1024 * 1024 ? 'This selection exceeds the 64 MB Markdown preparation limit' : undefined;
+    const blocked = file.size > 8 * 1024 * 1024 ? 'Over the 8 MB Markdown preparation limit' : preparedBytes + file.size > 64 * 1024 * 1024 ? 'Selection exceeds the 64 MB Markdown preparation limit' : undefined;
     if (!blocked) preparedBytes += file.size;
     sources.push({ id: crypto.randomUUID(), path, ...titleAndBody(blocked ? '' : await file.text(), path), notionId: notionId.exec(path.replace(/\.(md|markdown)$/i, ''))?.[1]?.toLowerCase(), blocked });
   }

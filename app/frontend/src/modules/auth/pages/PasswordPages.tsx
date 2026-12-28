@@ -26,14 +26,14 @@ export function ForgotPasswordPage() {
       });
       setSentTo(email);
     } catch (reason) {
-      setError(errorMessage(reason, 'Could not send the reset link'));
+      setError(errorMessage(reason, "Couldn't send reset link"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Page description={sentTo && `If an account uses ${sentTo}, a reset link is on its way. It works for one hour.`} title="Reset your password" variant="panel">
+    <Page description={sentTo && `If ${sentTo} matches an account, check your email for a reset link. It expires in one hour.`} title="Reset your password" variant="panel">
       {!sentTo && (
         <form className="mt-8 grid gap-5" noValidate onSubmit={submit}>
           <TextField autoComplete="email" inputMode="email" label="Email" type="email" {...form.field('email')} />
@@ -72,7 +72,7 @@ export function ResetPasswordPage() {
       });
       setDone(true);
     } catch (reason) {
-      setError(errorMessage(reason, 'Could not reset the password'));
+      setError(errorMessage(reason, "Couldn't reset password"));
     } finally {
       setBusy(false);
     }
@@ -81,7 +81,7 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <Page
-        description="Every device that was signed in has been signed out. Your access tokens and private calendar link were revoked, and your webhooks were turned off."
+        description="Signed out on all devices. Access tokens and private calendar link revoked; webhooks turned off."
         title="Sign in with your new password"
         variant="panel"
       >
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <Page description="Open the whole link from the email, or request a new one." title="This link is incomplete" variant="panel">
+      <Page description="Open the whole link from the email, or request a new one." title="Incomplete link" variant="panel">
         <div className="mt-8">
           <ButtonLink label="Request a new link" large primary to="/forgot-password" />
         </div>

@@ -112,7 +112,7 @@ export function WeatherSettings({ onChange, settings }: SettingsProps) {
       const results = await auth.request<Place[]>(`/widgets/places?name=${encodeURIComponent(query.trim())}`);
       setFound(results);
     } catch (reason) {
-      setProblem(errorMessage(reason, 'Could not search for places'));
+      setProblem(errorMessage(reason, "Couldn't search for places"));
     }
   }
 

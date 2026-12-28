@@ -69,7 +69,7 @@ export class WebhooksService implements OnModuleInit, OnModuleDestroy {
   async create(userId: string, input: CreateWebhookDto) {
     if (input.spaceId) await this.access.assertSpace(userId, input.spaceId, 'read');
     if ((await this.prisma.webhook.count({ where: { userId } })) >= maxWebhooks) {
-      throw new ConflictException(`You can have ${maxWebhooks} webhooks. Delete one you no longer use.`);
+      throw new ConflictException(`Limit of ${maxWebhooks} webhooks. Delete an unused one.`);
     }
     const host = this.checked(input.url).host;
     const secret = `whsec_${randomBytes(32).toString('base64url')}`;

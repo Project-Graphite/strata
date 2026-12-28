@@ -208,7 +208,7 @@ fun Response.reply(): Reply {
             else -> message?.jsonPrimitive?.contentOrNull
         }
     }.getOrNull()
-    throw ApiException(code, message ?: if (code >= 500) "Strata is having trouble. Try again in a moment." else "Strata answered with an error ($code).", code >= 500 || code == 408 || header("Retry-After") != null)
+    throw ApiException(code, message ?: if (code >= 500) "Strata is having trouble. Try again in a moment." else "Request failed (error $code). Try again.", code >= 500 || code == 408 || header("Retry-After") != null)
 }
 
 suspend fun Call.reply(): Reply = withContext(Dispatchers.IO) { await().use { it.reply() } }

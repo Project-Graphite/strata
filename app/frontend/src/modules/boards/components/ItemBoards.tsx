@@ -27,7 +27,7 @@ export function useItemBoards(itemId: string) {
         await auth.request(`/items/${itemId}/links`, { method: 'POST', body: JSON.stringify({ targetId: board.id, kind: 'reference' }) });
         links.reload();
         return `Added ${title} board.`;
-      }, 'Could not add a board'),
+      }, "Couldn't add a board"),
   };
 }
 

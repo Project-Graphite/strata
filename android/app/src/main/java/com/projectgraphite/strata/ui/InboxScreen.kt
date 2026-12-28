@@ -62,7 +62,7 @@ fun InboxScreen() {
                         older += core.api.send("GET", "/me/inbox?page=${page + 1}").read(Page.serializer(InboxItem.serializer())).results
                         page++
                     } catch (_: IOException) {
-                        core.store.say("Older notifications need a connection")
+                        core.store.say("Go online to see older notifications")
                     } catch (error: ApiException) {
                         core.store.say(error.message!!)
                     }

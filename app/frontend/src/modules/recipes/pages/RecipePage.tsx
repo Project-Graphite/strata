@@ -10,8 +10,8 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { PlanMealDialog } from './MealPlanPage';
 
-const emptyIngredients = { title: 'No ingredients yet', hint: 'Edit the recipe to write down what goes into it.' };
-const emptySteps = { title: 'No steps yet', hint: 'Edit the recipe to write down how to make it.' };
+const emptyIngredients = { title: 'No ingredients yet', hint: 'Edit the recipe to add ingredients.' };
+const emptySteps = { title: 'No steps yet', hint: 'Edit the recipe to add steps.' };
 
 export function RecipePage() {
   const { id = '' } = useParams();
@@ -86,7 +86,7 @@ export function RecipePage() {
                             return '';
                           },
                         };
-                      }, 'Could not move the recipe to the trash'),
+                      }, "Couldn't move recipe to the trash"),
                   },
                 ],
               ]}

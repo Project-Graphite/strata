@@ -18,7 +18,7 @@ import { useResource } from '../../../shared/api/useResource';
 
 const emptyStates: Record<Exclude<PagesSection, 'drafts'>, { title: string; hint: string; icon: IconName }> = {
   pages: { title: 'No pages yet', hint: 'Pages hold notes, checklists, tables and anything else you write.', icon: 'file' },
-  'quick-notes': { title: 'No quick notes yet', hint: 'Quick notes are for one-off jots. Write one here or from Home.', icon: 'file' },
+  'quick-notes': { title: 'No quick notes yet', hint: 'Write a quick note here or on Home.', icon: 'file' },
 };
 
 interface PagesTreeControls {

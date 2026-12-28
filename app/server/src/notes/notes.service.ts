@@ -198,7 +198,7 @@ export class NotesService {
       if (recoveryId) {
         const existing = await transaction.item.findUnique({ where: { id: recoveryId }, select: { ...noteFields, ownerId: true, createdById: true, trashedAt: true, archivedAt: true } });
         if (existing) {
-          if (existing.spaceId !== home.spaceId || existing.ownerId !== home.ownerId || existing.createdById !== userId || existing.kind !== (input.board ? ItemKind.BOARD : ItemKind.NOTE) || existing.trashedAt || existing.archivedAt) throw new ConflictException('That recovery ID is already in use. Start a new recovery.');
+          if (existing.spaceId !== home.spaceId || existing.ownerId !== home.ownerId || existing.createdById !== userId || existing.kind !== (input.board ? ItemKind.BOARD : ItemKind.NOTE) || existing.trashedAt || existing.archivedAt) throw new ConflictException('Recovery ID already in use. Start a new recovery.');
           return { item: existing, created: false };
         }
       }
@@ -261,7 +261,7 @@ export class NotesService {
 
   async get(userId: string, address: string) {
     const noteId = isUUID(address) ? address : (await this.prisma.note.findUnique({ where: { slug: address }, select: { itemId: true } }))?.itemId;
-    if (!noteId) throw new NotFoundException('Nothing was found at this address');
+    if (!noteId) throw new NotFoundException('Not found');
     const found = await this.note(userId, noteId, 'read');
     const row = await this.prisma.item.findUniqueOrThrow({ where: { id: noteId }, select: noteFields });
     const parentId = row.note?.parentId ?? null;
@@ -311,9 +311,9 @@ export class NotesService {
     const found = await this.note(userId, noteId, 'edit');
     const home = homeOf(found);
     const organizing = input.parentId !== undefined || input.position !== undefined || input.relativeTo !== undefined || input.template !== undefined || input.quick !== undefined || input.pinned !== undefined;
-    if (!found.permissions.organize && (organizing || input.cover !== undefined)) throw new ForbiddenException('Space editing access is required to organize pages');
+    if (!found.permissions.organize && (organizing || input.cover !== undefined)) throw new ForbiddenException('Space editing access is required to organise pages');
     if (organizing && !found.spaceId && !(await this.prisma.item.count({ where: { id: noteId, ...outsideJournal } }))) throw new ForbiddenException('Journal pages stay out of the page tree');
-    if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore page from trash before changing it');
     if (input.expectedTitle !== undefined && input.title === undefined) throw new BadRequestException('Include a title when checking its previous value');
     if (input.template && found.kind === ItemKind.BOARD) throw new BadRequestException('A board cannot be a template');
     if (found.quick && input.parentId) throw new BadRequestException('A note cannot go inside a page');
@@ -373,7 +373,7 @@ export class NotesService {
       if (input.expectedTitle !== undefined && (await transaction.item.updateMany({
         where: { id: noteId, title: input.expectedTitle },
         data: { title: input.title },
-      })).count !== 1) throw new ConflictException('Someone renamed this page. Your draft is kept; choose which title to use.');
+      })).count !== 1) throw new ConflictException('Someone renamed this page. Your draft is still here. Choose which title to use.');
       await transaction.note.upsert({
         where: { itemId: noteId },
         create: {

@@ -205,7 +205,7 @@ class Actions(internal val store: Store) {
 
     fun ignore(capture: Capture, always: String? = null) {
         store.send("Ignoring a message", "POST", "/captures/${capture.id}/ignore", given("always" to always)) { dropCapture(capture) }
-        store.say(if (always == null) "Ignored" else "Messages like this will be ignored from now on")
+        store.say(if (always == null) "Ignored" else "Similar messages will be ignored")
     }
 
     private fun dropCapture(capture: Capture) {

@@ -20,8 +20,8 @@ export class PageFilesController {
     const page = await this.pages.assertPage(user.id, id, 'read');
     const document = this.realtime.hocuspocus.documents.get(id);
     const cover = await this.prisma.note.findFirst({ where: { itemId: id, coverId: fileId }, select: { itemId: true } });
-    if (!cover && (document ?!documentLinks(document).files.has(fileId) : !await this.prisma.itemLink.findFirst({ where: { sourceItemId: id, targetItemId: fileId, kind: 'ATTACHMENT' }, select: { id: true } }))) throw new NotFoundException('That file is not attached to this page');
-    if (!await this.prisma.item.findFirst({ where: { id: fileId, ...(page.spaceId ? { spaceId: page.spaceId } : { ownerId: page.ownerId }), kind: 'FILE', trashedAt: null }, select: { id: true } })) throw new NotFoundException('That file is not attached to this page');
+    if (!cover && (document ?!documentLinks(document).files.has(fileId) : !await this.prisma.itemLink.findFirst({ where: { sourceItemId: id, targetItemId: fileId, kind: 'ATTACHMENT' }, select: { id: true } }))) throw new NotFoundException('File not attached to the page');
+    if (!await this.prisma.item.findFirst({ where: { id: fileId, ...(page.spaceId ? { spaceId: page.spaceId } : { ownerId: page.ownerId }), kind: 'FILE', trashedAt: null }, select: { id: true } })) throw new NotFoundException('File not attached to the page');
     const file = await this.files.read(fileId);
     response.set(fileHeaders(file));
     return new StreamableFile(file.stream);

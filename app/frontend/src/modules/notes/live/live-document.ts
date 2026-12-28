@@ -105,7 +105,7 @@ export function useLiveDocument(noteId: string, { shareCode, onTitle, localDraft
         else if (event.reason === 'Inactive') refuse('inactive');
         else if (event.reason === 'Edit rejected') refuse('restricted');
         else if (event.code === 1009) refuse('oversized');
-        else if (event.reason === 'This page is too large') websocketProvider.disconnect();
+        else if (event.reason === 'Page too large') websocketProvider.disconnect();
         else websocketProvider.webSocket?.close();
       },
     });
@@ -215,19 +215,19 @@ export function useLiveStatus(connection: Connection, editable: boolean) {
       ? {
           outdated: 'Strata was updated. Reload the page to keep editing',
           closed: 'Access changed. Reload the page to continue',
-          restricted: 'This edit needs member access. Reload the page to continue',
-          oversized: 'That change is too large to send. Download the draft to recover it as smaller pages',
-          removed: 'You were removed from this page. Try again in an hour',
-          inactive: 'You were away, so this page closed. Reload to rejoin',
+          restricted: 'Member access required. Reload to continue',
+          oversized: 'Change too large to send. Download the draft to recover as smaller pages',
+          removed: 'Removed from page. Try again in an hour',
+          inactive: 'Page closed while you were away. Reload to rejoin',
         }[connection.refused]
       : failure
         ? {
-            'too-large': 'This page is too large to save. Download its draft to recover it as smaller pages',
-            'save-failed': 'Could not save to the server. Keep this tab open',
+            'too-large': 'Page too large to save. Download the draft to recover as smaller pages',
+            'save-failed': "Couldn't save to the server. Keep the tab open",
           }[failure]
       : status === 'disconnected'
       ? editable
-        ? draftStatus === 'saved' ? 'Offline. Draft saved on this device' : 'Offline. Keep this tab open to reconnect'
+        ? draftStatus === 'saved' ? 'Offline. Draft saved on this device' : 'Offline. Keep the tab open to reconnect'
         : 'Offline'
       : status === 'connecting'
         ? 'Connecting…'

@@ -22,7 +22,7 @@ export function WatchButton({ itemId }: { itemId: string }) {
 
   return (
     <>
-      <Tip title={watching ? 'You are watching this' : 'Watchers'}>
+      <Tip title={watching ? 'Watching' : 'Watchers'}>
         <PlainIconButton
           aria-expanded={Boolean(anchor)}
           aria-haspopup="menu"
@@ -44,8 +44,8 @@ export function WatchButton({ itemId }: { itemId: string }) {
                     void action.run(async () => {
                       const next = await auth.request<WatchStatus>(`/items/${itemId}/watch`, { method: 'DELETE' });
                       status.mutate(() => next);
-                      return 'You stopped watching this.';
-                    }, 'Could not stop watching');
+                      return 'Stopped watching';
+                    }, "Couldn't stop watching");
                   }}
                 >
                   <EyeGlyph filled={false} />

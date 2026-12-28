@@ -38,7 +38,7 @@ export function CategoriesEditor({ categories, onClose, onSaved }: { categories:
       <ConfirmDialog
         busyLabel="Saving…"
         confirmLabel="Save and move"
-        errorFallback="Could not save the categories"
+        errorFallback="Couldn't save categories"
         onClose={() => setRemoving(undefined)}
         onConfirm={async () => {
           await save();
@@ -49,7 +49,7 @@ export function CategoriesEditor({ categories, onClose, onSaved }: { categories:
         title="Move transactions to Other?"
         tone="danger"
       >
-        <p className="m-0">Saving moves the transactions in these categories to Other, and removes any budgets for them:</p>
+        <p className="m-0">Saving moves transactions to Other and removes budgets for:</p>
         <ul className="m-0 list-disc pl-5">
           {removing.map((category) => (
             <li key={category.name}>
@@ -78,7 +78,7 @@ export function CategoriesEditor({ categories, onClose, onSaved }: { categories:
             await save();
             onSaved();
             return 'Saved the categories.';
-          }, 'Could not save the categories')
+          }, "Couldn't save categories")
           .then((done) => done && onClose());
       }}
       submitLabel="Save changes"

@@ -179,7 +179,7 @@ fun MonthCard(month: SpendingMonth, onClick: () -> Unit) = Panel(onClick = onCli
     val budget = month.limit()
     Row(verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Words(if (month.safeDailyMinor != null) "Safe to spend a day" else "Spent this month", Type.small)
+            Words(if (month.safeDailyMinor != null) "Safe to spend today" else "Spent this month", Type.small)
             MoneyText(month.safeDailyMinor ?: month.spentMinor, month.currency, Type.title, Modifier.padding(top = 2.dp), color = if ((month.safeDailyMinor ?: 0) < 0) Tone.danger else Tone.ink)
         }
         if (budget != null) Words("${Money.short(month.spentMinor, month.currency)} of ${Money.short(budget, month.currency)}", Type.small)

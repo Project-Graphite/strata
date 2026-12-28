@@ -37,7 +37,7 @@ fun CalendarEventScreen(entry: AgendaEntry) {
     Detail("Event") {
         item("title") { Words(entry.title, Type.title, Modifier.padding(horizontal = Gutter + 4.dp, vertical = 10.dp)) }
         loaded(if (view.error == null) view else view.copy(data = CalendarEvent())) { event ->
-            event.meetingUrl?.let { url -> item("join") { PrimaryButton("Join the call", { context.browse(url) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.video) } }
+            event.meetingUrl?.let { url -> item("join") { PrimaryButton("Join meeting", { context.browse(url) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.video) } }
             item("facts") {
                 Panel(padding = PaddingValues(0.dp)) {
                     Divided(

@@ -86,7 +86,7 @@ export function DatabaseView({ editable, noteId, spaceId }: { editable: boolean;
       const saved = await auth.request<NoteDatabase>(`/notes/${noteId}/database`, { method: 'PUT', body: JSON.stringify(body) });
       database.mutate(() => saved);
       return done;
-    }, 'Could not change the database').then((saved) => {
+    }, "Couldn't change database").then((saved) => {
       if (!saved) database.reload();
       return saved;
     });
@@ -97,7 +97,7 @@ export function DatabaseView({ editable, noteId, spaceId }: { editable: boolean;
       const saved = await auth.request<{ values: PropertyValues }>(`/notes/${rowId}/properties`, { method: 'PATCH', body: JSON.stringify({ values, expectedValues }) });
       database.mutate((current) => ({ ...current, rows: current.rows.map((row) => (row.id === rowId ? { ...row, values: saved.values } : row)) }));
       return '';
-    }, 'Could not save that').then((saved) => {
+    }, "Couldn't save").then((saved) => {
       if (!saved) database.reload();
       return saved;
     });
@@ -109,7 +109,7 @@ export function DatabaseView({ editable, noteId, spaceId }: { editable: boolean;
       if (Object.keys(values).length) await auth.request(`/notes/${created.id}/properties`, { method: 'PATCH', body: JSON.stringify({ values }) });
       navigate(noteHref(created));
       return '';
-    }, 'Could not add the page');
+    }, "Couldn't add page");
   }
 
   const chips = (row: DatabaseRow, skip?: string) =>

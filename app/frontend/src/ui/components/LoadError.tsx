@@ -11,7 +11,7 @@ export function LoadError({ compact = false, error, onRetry }: { compact?: boole
     );
   }
   return (
-    <ErrorState onRetry={onRetry} title="This didn’t load">
+    <ErrorState onRetry={onRetry} title="Content unavailable">
       {error}
     </ErrorState>
   );

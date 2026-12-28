@@ -49,7 +49,7 @@ export function PollOptions({
               ))}
               {onPick && (
                 <span className="ml-2">
-                  <TextButton disabled={busy} label="Pick this date" onClick={() => onPick(option)} />
+                  <TextButton disabled={busy} label="Pick date" onClick={() => onPick(option)} />
                 </span>
               )}
             </div>
@@ -86,7 +86,7 @@ export function PollEditor({
         void saving.run(async () => {
           await onSave(filled.map(({ startsOn, startTime }) => ({ startsOn, startTime })));
           return 'Saved the dates.';
-        }, 'Could not save the dates');
+        }, "Couldn't save dates");
       }}
     >
       {rows.map((row, index) => (
@@ -98,7 +98,7 @@ export function PollEditor({
             onChange={(startTime) => update(index, { startTime: startTime || null })}
             value={row.startTime ?? ''}
           />
-          {rows.length > 2 && <IconButton icon="trash" label="Remove this date" onClick={() => setRows(rows.filter((_, at) => at !== index))} />}
+          {rows.length > 2 && <IconButton icon="trash" label="Remove date" onClick={() => setRows(rows.filter((_, at) => at !== index))} />}
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-2">

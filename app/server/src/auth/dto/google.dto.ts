@@ -4,7 +4,7 @@ import { LoginDto } from './login.dto';
 export class GoogleStartDto {
   @IsOptional()
   @IsString()
-  @Length(43, 43, { message: 'This invite link is incomplete. Open the whole link.' })
+  @Length(43, 43, { message: 'Incomplete invite link. Open the full link.' })
   invite?: string;
 }
 

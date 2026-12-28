@@ -18,7 +18,7 @@ export const itemKinds = ['note', 'task', 'event', 'board', 'file', 'list', 'boo
 
 export class ListItemsDto extends PageDto {
   @IsOptional()
-  @IsIn(itemKinds, { message: 'That is not a kind of item.' })
+  @IsIn(itemKinds, { message: 'Invalid item type' })
   kind?: string;
 
   @IsOptional()

@@ -1,10 +1,10 @@
 # Features
 
-This page describes each area of Strata, its behaviour and its limits. The sidebar lists every area, and areas can be reordered and hidden in Settings.
+Overview of every area in Strata. All areas appear in the sidebar and can be reordered or hidden in Settings.
 
 ## Home
 
-A dashboard of widgets. The top row shows what is next, what is due or overdue, the safe-to-spend figure for today and anything that needs attention. Further widgets include the clock, renewals and spend, today, the agenda, weather and news. Dashboards are stored per account (`/me/dashboards`).
+A customisable widget dashboard stored per account (`/me/dashboards`). The top row highlights upcoming items, due or overdue tasks, today's safe-to-spend amount and anything needing attention. Additional widgets include clock, renewals and spending, today's summary, agenda, weather and news.
 
 ## Tasks
 
@@ -34,25 +34,25 @@ Day, Week, Month and List views. Events have a start and end date, optional time
 
 ## Spending
 
-- **Overview** shows the month: spent, left to spend, what is safe to spend a day and what is still to pay, then bank messages to confirm, spending by category with its budgets, account balances and the latest transactions.
+- **Overview**: monthly summary (spent, remaining, daily safe-to-spend and upcoming bills), bank messages to confirm, category budgets, account balances and recent transactions.
 - **Transactions** lists and filters everything by account, card, category, amount and date.
 - **Accounts** holds net worth, accounts with their cards, what you owe, savings goals and things you own.
 - **Recurring** holds subscriptions and instalments.
 - **Insights** compares months, categories and merchants.
 - Transactions can be exported as CSV and imported from a file (with a check step before import). Deleted transactions go to a trash and can be restored.
 - `GET /api/v1/exchange-rates` lists the available currencies.
-- **Captures**: the Android app sends bank texts and payment notifications to `POST /api/v1/me/captures`. A purchase is recorded without asking once its account is known. The others wait under “To confirm”, where they can be saved all at once, one by one, or ignored. When only the account is missing, choosing it on the card saves the purchase and is remembered. Sender rules and merchant rules automate repeats.
+- **Captures**: the Android app sends bank texts and payment notifications to `POST /api/v1/me/captures`. Purchases from known accounts are recorded automatically; others wait under “To confirm” to be saved or ignored. Choosing an account on a pending capture saves it and remembers the sender for future messages. Sender and merchant rules automate recurring patterns.
 - A forwarding app can send messages instead, with a token that holds the `spending:capture` scope.
 
 ## Android app
 
 A native Kotlin and Compose app in `android/`, installed from the `strata.apk` asset of a GitHub release.
 
-- What has been read is kept on the phone, so it opens without a network.
-- Changes made offline wait in an outbox and are sent in order.
-- It shows push notifications for the notices chosen for the device.
-- It captures bank texts and payment notifications for Spending.
-- It updates itself from GitHub releases.
+- Caches data on the device so it works offline.
+- Queues offline edits and syncs them in order once reconnected.
+- Sends push notifications for the alerts enabled on the device.
+- Captures bank texts and payment notifications for Spending.
+- Updates automatically from GitHub releases.
 
 ## Subscriptions
 
@@ -67,7 +67,7 @@ Recurring subscriptions with price history, a summary of next renewals and the m
 
 ## Bookmarks
 
-Links saved to read later. Strata fetches a preview and the article text, and the fetch can be repeated.
+Links saved to read later. Strata fetches a preview and the article text, and you can refresh them at any time.
 
 ## Journal and Habits
 
@@ -82,7 +82,7 @@ Links saved to read later. Strata fetches a preview and the article text, and th
 
 ## Tidy
 
-Rules match items by title text, item kind or file type and attach a tag. A scan, a preview and an apply step produce batches, and the history of batches can be undone. The recorded actions are `archive`, `trash` and `tag`.
+Rules match items by title, item kind or file type to apply tags automatically. Scan, preview and apply changes in batches, with full undo support in history. Supported actions are `archive`, `trash` and `tag`.
 
 ## Weekly review
 

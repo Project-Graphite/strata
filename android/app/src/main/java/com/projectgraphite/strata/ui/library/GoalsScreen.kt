@@ -137,7 +137,7 @@ private fun GoalSheet(goal: Goal, onEdit: () -> Unit, onClose: () -> Unit) = She
             { menu = false },
         )
     }
-    if (measured) NameSheet("Where are you now?", goal.unit?.takeIf(String::isNotBlank) ?: "Amount", "Save", { measured = false }, start = number(goal.current ?: 0.0), keyboard = KeyboardType.Decimal) { typed -> typed.replace(',', '.').toDoubleOrNull()?.let { core.act.saveGoal(goal.copy(current = it), isNew = false) } }
+    if (measured) NameSheet("Current progress", goal.unit?.takeIf(String::isNotBlank) ?: "Amount", "Save", { measured = false }, start = number(goal.current ?: 0.0), keyboard = KeyboardType.Decimal) { typed -> typed.replace(',', '.').toDoubleOrNull()?.let { core.act.saveGoal(goal.copy(current = it), isNew = false) } }
 }
 
 @Composable

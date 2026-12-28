@@ -45,7 +45,7 @@ fun BookmarksScreen() {
             item("filter") { Segments(listOf(false to "Read later ${unread.size}", true to "Read ${done.size}"), read, { read = it }, Modifier.padding(bottom = 12.dp)) }
             if (shown.isEmpty()) {
                 item("empty") {
-                    if (read) Empty(Icons.bookmark, "Nothing read yet", "Swipe a bookmark to the right once you have read it.")
+                    if (read) Empty(Icons.bookmark, "Nothing read yet", "Swipe right to mark a bookmark as read.")
                     else Empty(Icons.bookmark, if (all.isEmpty()) "No bookmarks yet" else "All read", "Share a link to Strata from any app, or add one here.", action = "Add a bookmark") { adding = true }
                 }
             }

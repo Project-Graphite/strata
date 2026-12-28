@@ -50,7 +50,7 @@ suspend fun mendDocument(server: Transport, path: String, body: String): Boolean
 }
 
 fun Actions.saveDocument(id: String, ops: List<JsonObject>, blocks: Blocks) = ops.chunked(MOST_OPS).forEach { part ->
-    store.send("The last change to this page", "PATCH", "/notes/$id/document", fields("ops" to part)) { put(Resources.document(id), Document(blocks = blocks.map(Node::json))) }
+    store.send("Last page change", "PATCH", "/notes/$id/document", fields("ops" to part)) { put(Resources.document(id), Document(blocks = blocks.map(Node::json))) }
 }
 
 fun Actions.createPage(title: String = "", parent: Note? = null, spaceId: String? = parent?.spaceId, board: Boolean = false): String {

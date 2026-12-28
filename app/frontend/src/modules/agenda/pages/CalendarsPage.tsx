@@ -8,7 +8,7 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { AddButtonSkeleton, ButtonSkeleton, IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
-const emptyCalendars = { title: 'No calendars followed yet', hint: 'Calendars you follow show up here, with when they were last checked.' };
+const emptyCalendars = { title: 'No calendars followed yet', hint: 'See when Strata last checked each calendar you follow.' };
 
 interface FollowedCalendar {
   id: string;
@@ -72,7 +72,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
                               void action.run(async () => {
                                 replace(await auth.request<FollowedCalendar>(`/calendars/${calendar.id}/refresh`, { method: 'POST' }));
                                 return `Checked ${calendar.name}.`;
-                              }, 'Could not check the calendar'),
+                              }, 'Calendar check failed'),
                           },
                         ],
                         [{ label: 'Stop following', onSelect: () => setStopping(calendar) }],
@@ -104,7 +104,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
                 });
                 calendars.mutate((current) => [...current, added]);
                 return `Followed ${added.name}.`;
-              }, 'Could not follow that calendar')
+              }, "Couldn't follow calendar")
               .then((done) => done && onClose());
           }}
           submitLabel="Follow calendar"
@@ -118,7 +118,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
         <ConfirmDialog
           busyLabel="Stopping…"
           confirmLabel="Stop following"
-          errorFallback="Could not stop following the calendar"
+          errorFallback="Couldn't stop following the calendar"
           onClose={() => setStopping(undefined)}
           onConfirm={async () => {
             await auth.request(`/calendars/${stopping.id}`, { method: 'DELETE' });
@@ -178,12 +178,12 @@ function GoogleCalendarsSection() {
       const next = await auth.request<GoogleCalendars>(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
       calendars.mutate(() => next);
       return done;
-    }, 'Could not change Google Calendar sync');
+    }, "Couldn't change Google Calendar sync");
   const connect = () =>
     void action.run(async () => {
       await connectGoogle(auth.request, 'calendar', '/agenda/calendars');
       return '';
-    }, 'Could not open Google');
+    }, "Couldn't open Google");
 
   return (
     <Section
@@ -196,7 +196,7 @@ function GoogleCalendarsSection() {
           <IconButton disabled={action.busy} icon="link" label="Connect Google Calendar" onClick={connect} />
         )
       }
-      description="Events from the Google calendars you sync appear in your Agenda, and events you add or change in Strata go to your default Google calendar. Changes on either side arrive within a few minutes."
+      description="Your Agenda shows events from the Google calendars you sync. Events you add or edit in Strata sync to your default Google calendar."
       title="Google Calendar"
     >
       {!status.data ? (
@@ -251,7 +251,7 @@ function GoogleCalendarsSection() {
         <ConfirmDialog
           busyLabel="Stopping…"
           confirmLabel="Stop syncing"
-          errorFallback="Could not stop syncing the calendar"
+          errorFallback="Couldn't stop syncing the calendar"
           onClose={() => setStopping(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/google/calendars/${stopping.id}`, { method: 'DELETE' });
@@ -261,7 +261,7 @@ function GoogleCalendarsSection() {
           title={`Stop syncing ${stopping.name}?`}
           tone="danger"
         >
-          Events Strata brought in from it move to the trash. Events you made in Strata stay, and stay in Google.
+          Imported events move to the trash. Events created in Strata stay in both calendars.
         </ConfirmDialog>
       )}
     </Section>
@@ -285,7 +285,7 @@ export function CalendarsPage() {
       title="Calendars"
     >
       <Section
-        description="Subscribe to this link in Google Calendar, Apple Calendar or Outlook to see your events there. Anyone with the link can see them, so keep it private."
+        description="Subscribe to the link in Google Calendar, Apple Calendar or Outlook to see your events there. Anyone with the link can see them, so keep it private."
         title="Your agenda in other apps"
       >
         {feed.error ? (
@@ -308,7 +308,7 @@ export function CalendarsPage() {
           </div>
         ) : feed.data.enabled ? (
           <div className="flex flex-wrap gap-2">
-            <IconButton disabled={action.busy} icon="refresh" label="Make a new link" onClick={() => setResetting(true)} />
+            <IconButton disabled={action.busy} icon="refresh" label="Replace link" onClick={() => setResetting(true)} />
             <Button disabled={action.busy} label="Turn the link off" onClick={() => setTurningOff(true)} />
           </div>
         ) : (
@@ -322,30 +322,30 @@ export function CalendarsPage() {
                 setUrl(created.url);
                 feed.mutate(() => ({ enabled: true }));
                 return 'Created a calendar link.';
-              }, 'Could not create the link')
+              }, "Couldn't create link")
             }
           />
         )}
       </Section>
       <GoogleCalendarsSection />
       <Section
-        description="Follow a public calendar, such as holidays, fixtures or a shared Google calendar’s secret address. Its events appear in your Agenda, read-only. They are checked again whenever you open the Agenda, and every 15 minutes otherwise."
-        title="Calendars from elsewhere"
+        description="Paste a calendar link, such as a holiday calendar or a secret Google Calendar address. Events are read-only. Strata checks for updates every 15 minutes and when you open Agenda."
+        title="Other calendars"
       >
         <FollowedCalendars following={following} onClose={() => setFollowing(false)} />
       </Section>
       {resetting && (
         <ConfirmDialog
           busyLabel="Making…"
-          confirmLabel="Make a new link"
-          errorFallback="Could not make a new link"
+          confirmLabel="Replace link"
+          errorFallback="Couldn't replace calendar link"
           onClose={() => setResetting(false)}
           onConfirm={async () => {
             const created = await auth.request<{ enabled: boolean; url: string }>('/me/calendar-feed', { method: 'POST' });
             setUrl(created.url);
-            action.report('Made a new calendar link.');
+            action.report('Replaced the calendar link.');
           }}
-          title="Make a new calendar link?"
+          title="Replace the calendar link?"
           tone="danger"
         >
           The old link stops working, so calendars subscribed to it stop updating.
@@ -355,17 +355,17 @@ export function CalendarsPage() {
         <ConfirmDialog
           busyLabel="Turning off…"
           confirmLabel="Turn off link"
-          errorFallback="Could not turn the link off"
+          errorFallback="Couldn't turn link off"
           onClose={() => setTurningOff(false)}
           onConfirm={async () => {
             await auth.request('/me/calendar-feed', { method: 'DELETE' });
             feed.mutate(() => ({ enabled: false }));
             action.report('Turned off the calendar link.');
           }}
-          title="Turn off this link?"
+          title="Turn off link?"
           tone="danger"
         >
-          Calendars subscribed to it stop showing your events.
+          Calendars using the link will stop receiving updates.
         </ConfirmDialog>
       )}
     </Page>

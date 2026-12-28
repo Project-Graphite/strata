@@ -60,7 +60,7 @@ export function GoalEditor({ goal, onClose, onSaved }: { goal?: Goal; onClose: (
               }),
             );
             return `${goal ? 'Saved' : 'Added'} ${body.title}.`;
-          }, 'Could not save the goal')
+          }, "Couldn't save goal")
           .then((saved) => saved && onClose());
       }}
       submitLabel={goal ? 'Save' : 'Add goal'}

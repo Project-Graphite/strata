@@ -63,7 +63,7 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
           });
           setToken(created.token);
           return '';
-        }, 'Could not create the phone token');
+        }, "Couldn't create phone token");
       }}
       submitLabel="Create phone token"
       title="Connect your phone"
@@ -72,7 +72,7 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
         <TextLink external href={androidReleaseUrl}>
           Strata for Android
         </TextLink>{' '}
-        records bank texts and payment notifications by itself: install it and turn on capture there. A token is only needed for another forwarding app.
+        can record bank texts and payment notifications automatically. In Settings, open Bank messages and connect your phone. Only create a token here for a separate forwarding app.
       </Hint>
       <ProofFields form={form} twoStep={Boolean(twoStep.data?.enabled)} />
     </FormDialog>

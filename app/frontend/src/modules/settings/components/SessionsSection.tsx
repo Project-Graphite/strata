@@ -61,7 +61,7 @@ export function SessionsSection() {
         <ConfirmDialog
           busyLabel="Signing out…"
           confirmLabel="Sign out"
-          errorFallback="Could not sign that device out"
+          errorFallback="Couldn't sign device out"
           onClose={() => setSigningOut(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/sessions/${signingOut.id}`, { method: 'DELETE' });
@@ -78,7 +78,7 @@ export function SessionsSection() {
         <ConfirmDialog
           busyLabel="Signing out…"
           confirmLabel="Sign out all others"
-          errorFallback="Could not sign the other devices out"
+          errorFallback="Couldn't sign other devices out"
           onClose={() => setSigningOut(undefined)}
           onConfirm={async () => {
             await auth.request('/me/sessions', { method: 'DELETE' });
@@ -88,7 +88,7 @@ export function SessionsSection() {
           title="Sign out every other device?"
           tone="danger"
         >
-          Your personal access tokens and private calendar link are revoked too, and your webhooks are turned off.
+          Personal access tokens and private calendar link are revoked too, and webhooks are turned off.
         </ConfirmDialog>
       )}
     </>

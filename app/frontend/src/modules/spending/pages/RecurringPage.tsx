@@ -32,10 +32,10 @@ interface Summary {
   stillWorthIt: Subscription[];
 }
 
-const empty = { title: 'No subscriptions yet', hint: 'Add the subscriptions and bills you pay regularly to see what they cost each month and when they renew.' };
+const empty = { title: 'No subscriptions yet', hint: 'Track monthly costs and renewal dates for subscriptions and bills.' };
 const emptyRenewals = { title: 'No renewals coming up', hint: 'Subscriptions show here before they renew.' };
 const sourceList = new Intl.ListFormat('en', { type: 'conjunction' });
-const unusedDescription = 'Nobody has marked these as used in two months.';
+const unusedDescription = 'Subscriptions not marked as used in two months.';
 
 export function RecurringPage() {
   const auth = useAuth();
@@ -135,12 +135,12 @@ export function RecurringPage() {
               {summary.data.home && summary.data.totals.length > 1 && (
                 <Stat
                   detail={`${money(summary.data.home.yearlyMinor, summary.data.home.currency)} over the next year${summary.data.home.ratesOn && summary.data.home.ratesFrom.length ? ` · ${sourceList.format(summary.data.home.ratesFrom)} rates of ${formatDate(summary.data.home.ratesOn)}` : ''}`}
-                  label={`All together, in ${currencyName(summary.data.home.currency)}`}
+                  label={`Total in ${currencyName(summary.data.home.currency)}`}
                   value={
                     <span>
                       ≈{' '}
                       <Amount currency={summary.data.home.currency} minor={summary.data.home.monthlyMinor}>
-                        {' a month'}
+                        {' per month'}
                       </Amount>
                     </span>
                   }
@@ -154,7 +154,7 @@ export function RecurringPage() {
                   value={
                     <span>
                       <Amount currency={total.currency} minor={total.monthlyMinor}>
-                        {' a month'}
+                        {' per month'}
                       </Amount>
                     </span>
                   }
@@ -199,7 +199,7 @@ export function RecurringPage() {
                     title={categoryLabel(category.category)}
                     trail={
                       <Amount currency={category.currency} minor={category.monthlyMinor}>
-                        {' a month'}
+                        {' per month'}
                       </Amount>
                     }
                   />
@@ -220,7 +220,7 @@ export function RecurringPage() {
                         <Amount currency={subscription.currency} minor={subscription.amountMinor} />
                         <Button
                           disabled={action.busy}
-                          label="I used this"
+                          label="Mark as used"
                           onClick={() =>
                             void action.run(async () => {
                               await auth.request(`/subscriptions/${subscription.id}/used`, { method: 'POST' });
@@ -228,8 +228,8 @@ export function RecurringPage() {
                                 ...current,
                                 stillWorthIt: current.stillWorthIt.filter((shown) => shown.id !== subscription.id),
                               }));
-                              return `Noted that you used ${subscription.name}.`;
-                            }, 'Could not update the subscription')
+                              return `Marked ${subscription.name} as used.`;
+                            }, "Couldn't update subscription")
                           }
                         />
                       </>
@@ -246,7 +246,7 @@ export function RecurringPage() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete subscription"
-          errorFallback="Could not delete the subscription"
+          errorFallback="Couldn't delete subscription"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/subscriptions/${deleting.id}`, { method: 'DELETE' });
@@ -256,7 +256,7 @@ export function RecurringPage() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          Its price history and reminders go with it, and this can’t be undone.
+          Deletes price history and reminders. You can’t undo this.
         </ConfirmDialog>
       )}
       {importing && <StatementImport defaultCurrency={currency} onAdded={summary.reload} onClose={() => setImporting(false)} />}

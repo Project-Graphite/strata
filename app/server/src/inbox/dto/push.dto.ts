@@ -26,6 +26,6 @@ export class SavePushSubscriptionDto extends PushEndpointDto {
   @IsArray()
   @ArrayMaxSize(inboxKinds.length)
   @ArrayUnique()
-  @IsIn(inboxKinds, { each: true, message: 'Choose notification kinds from the list.' })
+  @IsIn(inboxKinds, { each: true, message: 'Choose notification types from the list.' })
   kinds!: string[];
 }

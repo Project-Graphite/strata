@@ -122,8 +122,8 @@ export const colorOptions: SelectOption<TagColor>[] = tagColors.map((color) => (
 
 export const roleOptions: SelectOption<SpaceRole>[] = [
   { value: 'owner', label: 'Owner', hint: 'Can manage members' },
-  { value: 'editor', label: 'Editor', hint: 'Can add and change things' },
-  { value: 'viewer', label: 'Viewer', hint: 'Can only look' },
+  { value: 'editor', label: 'Editor', hint: 'Can add and edit items' },
+  { value: 'viewer', label: 'Viewer', hint: 'Can view' },
 ];
 
 export const spaceNameChecks: Check[] = [required('Enter a name.'), atMost(60, 'Use at most 60 characters.')];

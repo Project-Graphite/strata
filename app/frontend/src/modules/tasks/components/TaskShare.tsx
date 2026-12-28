@@ -24,7 +24,7 @@ function SendDialog({ onClose, spaceId, taskId, title }: { onClose: () => void; 
           .run(async () => {
             await auth.request(`/tasks/${taskId}/share`, { method: 'POST', body: JSON.stringify({ userIds: [...chosen], ...(message ? { message } : {}) }) });
             return `Shared ${title} with ${chosen.size === 1 ? others.find((member) => chosen.has(member.userId))?.displayName : `${chosen.size} people`}.`;
-          }, 'Could not share the task')
+          }, "Couldn't share task")
           .then((sent) => sent && onClose());
       }}
       submitDisabled={chosen.size === 0}
@@ -33,10 +33,10 @@ function SendDialog({ onClose, spaceId, taskId, title }: { onClose: () => void; 
     >
       <div className="grid gap-4">
         {members.data && others.length === 0 ? (
-          <Hint>Nobody else is in this space yet.</Hint>
+          <Hint>No one else in the space yet.</Hint>
         ) : (
           <fieldset className="fieldset grid max-h-64 gap-2 overflow-y-auto">
-            <legend className="fieldset-legend">People in this space</legend>
+            <legend className="fieldset-legend">People in the space</legend>
             {others.map((member) => (
               <Checkbox
                 checked={chosen.has(member.userId)}
@@ -77,8 +77,8 @@ export function TaskShare({ editable, spaceId, taskId, title }: { editable: bool
             onSelect: () =>
               void navigator.clipboard
                 .writeText(`${window.location.origin}/tasks?task=${taskId}`)
-                .then(() => show({ message: 'Copied the link. People in this space can open it.' }))
-                .catch(() => show({ message: 'Could not copy the link', tone: 'error' })),
+                .then(() => show({ message: 'Link copied. People in the space can open it.' }))
+                .catch(() => show({ message: "Couldn't copy link", tone: 'error' })),
           },
           ...(spaceId ? [{ label: 'Send to people…', onSelect: () => setOpen('send') }] : []),
           ...(editable ? [{ label: 'Share by link…', onSelect: () => setOpen('links') }] : []),

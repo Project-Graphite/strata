@@ -23,7 +23,7 @@ export function useCreateBoard() {
       const created = await auth.request<Note>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify({ board: true }) });
       navigate(noteHref(created));
       return '';
-    }, 'Could not create the board');
+    }, "Couldn't create board");
   return { busy: creating.busy, create: editable ? create : undefined };
 }
 
@@ -51,7 +51,7 @@ export function BoardGrid() {
   if (listed.data.length === 0) {
     return (
       <Empty action={creating.create && <Button disabled={creating.busy} icon="plus" label="New board" onClick={creating.create} primary />} icon="board" title="No boards yet" variant="page">
-        A board is a blank canvas to draw, sketch and plan on together.
+        Sketch and plan together on a shared canvas.
       </Empty>
     );
   }

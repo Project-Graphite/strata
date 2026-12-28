@@ -102,17 +102,17 @@ function refusal(item: ItemState | undefined, action: TidyActionName, tag: TagHo
   if (item.trashedAt) return action === 'trash' ? 'Already in the trash' : 'In the trash';
   if (action === 'archive' && item.archivedAt) return 'Already archived';
   if (action === 'tag' && (tag!.spaceId !== item.spaceId || tag!.ownerId !== item.ownerId)) return item.spaceId ? 'The tag belongs to another space' : 'Only your own tags go on your own items';
-  if (action === 'tag' && item.tags.some(({ tagId }) => tagId === tag!.id)) return 'Already has this tag';
+  if (action === 'tag' && item.tags.some(({ tagId }) => tagId === tag!.id)) return 'Already has the tag';
   return null;
 }
 
 function undoRefusal(item: ItemState, action: TidyAction, tagId: string | null) {
-  if (!canEdit(item)) return 'You can no longer edit this space';
+  if (!canEdit(item)) return 'Space no longer editable';
   if (action === TidyAction.TRASH) return item.trashedAt ? null : 'No longer in the trash';
   if (item.trashedAt) return 'In the trash';
   if (action === TidyAction.ARCHIVE) return item.archivedAt ? null : 'No longer archived';
-  if (!tagId) return 'The tag was deleted';
-  return item.tags.some((tag) => tag.tagId === tagId) ? null : 'No longer has this tag';
+  if (!tagId) return 'Tag deleted';
+  return item.tags.some((tag) => tag.tagId === tagId) ? null : 'No longer has the tag';
 }
 
 export function nextMondayMorning(timeZone: string, now: Date) {
@@ -168,7 +168,7 @@ export class TidyService implements OnModuleInit {
       copies ? `${counted(copies, 'extra copy', 'extra copies')} (${size(saving)})` : '',
       files.old.length ? counted(files.old.length, 'old upload', 'old uploads') : '',
       account.bookmarks.length ? counted(account.bookmarks.length, 'unread bookmark', 'unread bookmarks') : '',
-      account.goals.length ? counted(account.goals.length, 'goal past its end', 'goals past their end') : '',
+      account.goals.length ? counted(account.goals.length, 'overdue goal', 'overdue goals') : '',
     ].filter(Boolean);
     if (findings.length === 0) return;
     const listed = findings.length === 1 ? findings[0] : `${findings.slice(0, -1).join(', ')} and ${findings.at(-1)}`;
@@ -300,8 +300,8 @@ export class TidyService implements OnModuleInit {
       where: { id: batchId, userId },
       select: { action: true, tagId: true, undoneAt: true, changes: { select: { item: { select: stateFields(userId) } } } },
     });
-    if (!batch) throw new NotFoundException('That change is not in your history');
-    if (batch.undoneAt) throw new BadRequestException('This change was already undone');
+    if (!batch) throw new NotFoundException('Change not in history');
+    if (batch.undoneAt) throw new BadRequestException('Change already undone');
     const skipped: { id: string; title: string | null; reason: string }[] = [];
     const reversible: ItemState[] = [];
     for (const { item } of batch.changes) {

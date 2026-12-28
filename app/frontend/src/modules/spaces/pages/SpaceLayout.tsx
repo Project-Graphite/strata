@@ -83,7 +83,7 @@ export function useSpaceActions(onInvited?: () => void) {
         <ConfirmDialog
           busyLabel="Leaving…"
           confirmLabel="Leave space"
-          errorFallback="Could not leave the space"
+          errorFallback="Couldn't leave space"
           onClose={close}
           onConfirm={async () => {
             await auth.request(`/spaces/${opened.space.id}/members/${auth.user!.id}`, { method: 'DELETE' });
@@ -100,7 +100,7 @@ export function useSpaceActions(onInvited?: () => void) {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete space"
-          errorFallback="Could not delete the space"
+          errorFallback="Couldn't delete space"
           onClose={close}
           onConfirm={async () => {
             await auth.request(`/spaces/${opened.space.id}`, { method: 'DELETE' });
@@ -109,7 +109,7 @@ export function useSpaceActions(onInvited?: () => void) {
           title={`Delete ${opened.space.name}?`}
           tone="danger"
         >
-          Everything in it is deleted for every member straight away, and this can’t be undone.
+          Immediately deletes the space and its contents for all members. You can’t undo this.
         </ConfirmDialog>
       )}
     </>
@@ -142,7 +142,7 @@ export function SpaceLayout() {
           </span>
         }
       >
-        <Placeholder label="Loading this space">
+        <Placeholder label="Loading space">
           <RowsSkeleton rows={3} />
         </Placeholder>
       </Page>

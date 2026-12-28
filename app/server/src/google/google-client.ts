@@ -43,7 +43,7 @@ export function googleHttpError(error: unknown, notFound: string): never {
   if (error instanceof GoogleApiError) {
     if (error.status === 404) throw new NotFoundException(notFound);
     if (error.status === 401 || error.status === 403) throw new ForbiddenException('Google refused access. Connect Google again.');
-    throw new BadGatewayException('Google could not be reached. Try again in a moment.');
+    throw new BadGatewayException('Google unavailable. Try again in a moment.');
   }
   throw error;
 }
@@ -104,7 +104,7 @@ export class GoogleClient {
     const body = await this.token({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: this.redirectUri });
     const payload = claims(String(body.id_token ?? ''));
     if (!issuers.includes(String(payload.iss)) || payload.aud !== this.clientId() || Number(payload.exp) * 1000 < Date.now() || typeof payload.sub !== 'string' || typeof payload.email !== 'string') {
-      throw new Error('Google sent a sign-in token for another app or one that expired');
+      throw new Error('Google sign-in token expired or for another app');
     }
     return {
       identity: {
@@ -181,7 +181,7 @@ export class GoogleClient {
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
       if (response.status === 401) this.forget(userId);
-      throw new GoogleApiError(body?.error?.message ?? `Google answered with HTTP ${response.status}`, response.status);
+      throw new GoogleApiError(body?.error?.message ?? `Google returned HTTP ${response.status}`, response.status);
     }
     return response;
   }

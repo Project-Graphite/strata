@@ -83,7 +83,7 @@ function presentReceived(invitation: Prisma.InvitationGetPayload<{ select: typeo
 }
 
 function gone() {
-  return new NotFoundException('This invite has expired or was withdrawn');
+  return new NotFoundException('Invite expired or withdrawn');
 }
 
 function addressedTo(invitation: { inviteeId: string | null; email: string | null }, user: Invitee) {
@@ -148,10 +148,10 @@ export class InvitationsService {
         })
       : null;
     if (input.handle && !invitee) {
-      throw new NotFoundException('No one uses that handle');
+      throw new NotFoundException('Handle not found');
     }
     if (invitee?.memberships.length) {
-      throw new ConflictException(`@${input.handle} is already a member of this space`);
+      throw new ConflictException(`@${input.handle} is already a space member`);
     }
     const target = invitee ? { inviteeId: invitee.id } : { email: input.email };
     const { token, tokenHash } = newLinkToken();
@@ -229,7 +229,7 @@ export class InvitationsService {
       data: { revokedAt: new Date() },
     });
     if (withdrawn.count === 0) {
-      throw new NotFoundException('That invite is already gone');
+      throw new NotFoundException('Invitation no longer available');
     }
   }
 
@@ -299,7 +299,7 @@ export class InvitationsService {
     }
     if (!addressedTo(invitation, user)) {
       throw new ForbiddenException(
-        'This invite was sent to someone else. Use the account or email address it was sent to, or ask for a new invite.',
+        'Invite sent to someone else. Use the invited account or email address, or ask for a new invite.',
       );
     }
     return invitation;

@@ -21,11 +21,11 @@ export function SpaceInvitations({ space }: { space: Space }) {
   if (pending.data?.length === 0 || (!pending.data && !pending.error && !rows)) return null;
 
   return (
-    <Section title="Waiting for an answer">
+    <Section title="Pending invitations">
       {pending.error ? (
         <LoadError compact error={pending.error} onRetry={pending.reload} />
       ) : !pending.data ? (
-        <Placeholder label="Loading the invites waiting for an answer">
+        <Placeholder label="Loading pending invitations">
           <RowsSkeleton rows={rows} trail={<IconButtonSkeleton />} />
         </Placeholder>
       ) : (
@@ -45,7 +45,7 @@ export function SpaceInvitations({ space }: { space: Space }) {
         <ConfirmDialog
           busyLabel="Withdrawing…"
           confirmLabel="Withdraw invite"
-          errorFallback="Could not withdraw the invite"
+          errorFallback="Couldn't withdraw invite"
           onClose={() => setWithdrawing(undefined)}
           onConfirm={async () => {
             await auth.request(`/invitations/${withdrawing.id}`, { method: 'DELETE' });
@@ -73,7 +73,7 @@ export function InviteToSpaceDialog({ onClose, onInvited, space }: { onClose: ()
       busyLabel="Sending…"
       onClose={onClose}
       onSubmit={(target) => {
-        if (!form.check(target, { who: [required('Enter an email address or a @handle.')], note: noteChecks })) return;
+        if (!form.check(target, { who: [required('Enter an email address or @handle.')], note: noteChecks })) return;
         const values = new FormData(target);
         const who = String(values.get('who')).trim();
         const note = String(values.get('note')).trim();
@@ -87,8 +87,8 @@ export function InviteToSpaceDialog({ onClose, onInvited, space }: { onClose: ()
             }),
           });
           onInvited();
-          return created.emailed ? `Invited ${who}.` : `Invited ${who}, but the email couldn’t be sent.`;
-        }, 'Could not send the invite');
+          return created.emailed ? `Invited ${who}.` : `Invited ${who}, but the email was not sent.`;
+        }, "Couldn't send invite");
       }}
       submitLabel="Send invite"
       title="Invite people"

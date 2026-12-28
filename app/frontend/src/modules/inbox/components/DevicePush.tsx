@@ -52,7 +52,7 @@ export function useDevicePush() {
           )
         : null;
       setDevice({ registration, subscription, kinds });
-    })().catch((reason: unknown) => setCheckError(errorMessage(reason, 'Could not check this device')));
+    })().catch((reason: unknown) => setCheckError(errorMessage(reason, 'Device check failed')));
   }, [request, checks]);
 
   const error = key.error || checkError;
@@ -73,12 +73,12 @@ export function useDevicePush() {
       if (on) {
         const saved = await turnOnPush(request, registration, publicKey, allPushKinds);
         setDevice({ registration, subscription: await registration.pushManager.getSubscription(), kinds: saved.kinds });
-        return 'Notifications are on for this device.';
+        return 'Notifications on for this device';
       }
       if (subscription) await turnOffPush(request, subscription);
       setDevice({ registration, subscription: null, kinds: null });
-      return 'Notifications are off for this device.';
-    }, 'Could not change the notifications');
+      return 'Notifications off for this device';
+    }, "Couldn't change notifications");
   }
 
   async function saveKinds(next: string[]) {

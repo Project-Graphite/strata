@@ -171,7 +171,7 @@ export class EventsService implements OnModuleInit {
         guests: { orderBy: [{ invitedAt: 'asc' }, { id: 'asc' }] },
       },
     });
-    if (!item.event) throw new NotFoundException('That item is not an event');
+    if (!item.event) throw new NotFoundException('Not an event');
     const headcount = { yes: 0, no: 0, maybe: 0, pending: 0 };
     for (const guest of item.guests) headcount[guest.response.toLowerCase() as keyof typeof headcount] += 1;
     return {
@@ -352,7 +352,7 @@ export class EventsService implements OnModuleInit {
   async removeGuest(userId: string, itemId: string, guestId: string) {
     await this.editable(userId, itemId);
     const removed = await this.prisma.eventGuest.deleteMany({ where: { id: guestId, itemId } });
-    if (removed.count === 0) throw new NotFoundException('That guest is already gone');
+    if (removed.count === 0) throw new NotFoundException('Guest no longer on the list');
   }
 
   async rsvpView(code: string) {
@@ -402,12 +402,12 @@ export class EventsService implements OnModuleInit {
       where: { tokenHash: linkTokenHash(code) },
       select: { id: true, itemId: true, name: true, response: true, note: true, item: { select: { title: true, trashedAt: true, event: true } } },
     });
-    if (!guest || guest.item.trashedAt || !guest.item.event) throw new NotFoundException('This invitation is no longer open');
+    if (!guest || guest.item.trashedAt || !guest.item.event) throw new NotFoundException('Invitation no longer open');
     return guest;
   }
 
   private checkedDetails(input: { startsOn: string; startTime: string | null; endsOn: string; endTime: string | null; timeZone: string; repeatRule: string | null }) {
-    if (!input.startTime && input.endTime) throw new BadRequestException('Give the event a start time before an end time');
+    if (!input.startTime && input.endTime) throw new BadRequestException('Set a start time before adding an end time');
     const startsOn = dateValue(input.startsOn);
     const endsOn = dateValue(input.endsOn);
     const first = firstSlot({ startsOn, startTime: input.startTime, endsOn, endTime: input.endTime, timeZone: input.timeZone });
@@ -418,9 +418,9 @@ export class EventsService implements OnModuleInit {
 
   private async editable(userId: string, itemId: string) {
     const found = await this.access.assertItem(userId, itemId, 'edit');
-    if (found.trashedAt) throw new BadRequestException('Restore this event from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore event from trash before changing it');
     const item = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: { title: true, event: true } });
-    if (!item.event) throw new NotFoundException('That item is not an event');
+    if (!item.event) throw new NotFoundException('Not an event');
     return { ...item, event: item.event };
   }
 

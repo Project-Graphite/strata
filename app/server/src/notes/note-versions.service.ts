@@ -96,7 +96,7 @@ export class NoteVersionsService implements OnModuleInit {
 
   private async blockPage(userId: string, noteId: string, access: 'read' | 'edit') {
     const found = await this.notes.note(userId, noteId, access);
-    if (found.kind === ItemKind.BOARD) throw new BadRequestException('Boards have no blocks. Open this one as a board.');
+    if (found.kind === ItemKind.BOARD) throw new BadRequestException('Boards have no blocks. Open as a board.');
     return found;
   }
 
@@ -120,7 +120,7 @@ export class NoteVersionsService implements OnModuleInit {
       where: { id: versionId, itemId: noteId },
       select: { id: true, createdAt: true, state: true },
     });
-    if (!version) throw new NotFoundException('That version is not available');
+    if (!version) throw new NotFoundException('Version unavailable');
     return version;
   }
 }

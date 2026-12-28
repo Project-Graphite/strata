@@ -138,7 +138,7 @@ export function NowStrip() {
                   </span>
                 )
               }
-              label="Needs you"
+              label="To review"
               value={needsTotal > 0 ? needsTotal : <span className="text-muted">All clear</span>}
             />
           </StatGrid>

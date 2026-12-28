@@ -35,7 +35,7 @@ function TrashedText({ noteId }: { noteId: string }) {
   const content = useResource<{ text: string }>(`/notes/${noteId}/content`, true);
   if (content.error) return <LoadError error={content.error} onRetry={content.reload} />;
   if (!content.data) return <LinesSkeleton label="Loading the page" lines={6} />;
-  return <p className="m-0 whitespace-pre-wrap break-words text-body text-ink">{content.data.text || 'This page is empty.'}</p>;
+  return <p className="m-0 whitespace-pre-wrap break-words text-body text-ink">{content.data.text || 'Page is empty'}</p>;
 }
 
 function PageCover({ actions, cover, load }: { actions?: ReactNode; cover: { id: string; alt: string }; load: (fileId: string) => Promise<Blob> }) {
@@ -200,7 +200,7 @@ export function NotePage() {
       note.mutate((current) => ({ ...current, ...saved }));
       setDescribingCover('');
       return '';
-    }, 'Could not add the cover image');
+    }, "Couldn't add cover image");
   }
 
   function save(change: Partial<Note> & { expectedTitle?: string; coverAlt?: string }, done: (saved: Note) => string, fallback: string) {
@@ -225,7 +225,7 @@ export function NotePage() {
       });
       note.mutate((current) => ({ ...current, database: true }));
       return `Turned ${noteTitle(details)} into a database.`;
-    }, 'Could not turn the page into a database');
+    }, "Couldn't turn page into a database");
   }
 
   function setValue(propertyId: string, value: unknown, expected: unknown) {
@@ -236,7 +236,7 @@ export function NotePage() {
       });
       note.mutate((current) => ({ ...current, row: current.row && { ...current.row, values: saved.values } }));
       return '';
-    }, 'Could not save that').then((saved) => {
+    }, "Couldn't save").then((saved) => {
       if (!saved) note.reload();
       return saved;
     });
@@ -257,7 +257,7 @@ export function NotePage() {
   ];
   const settings: NestedMenuItem[] = [
     ...(details.permissions.organize && details.quick
-      ? [{ label: 'Turn into a page', onSelect: () => save({ quick: false }, (saved) => `Turned ${noteTitle(saved)} into a page.`, 'Could not turn the note into a page') }]
+      ? [{ label: 'Turn into a page', onSelect: () => save({ quick: false }, (saved) => `Turned ${noteTitle(saved)} into a page.`, "Couldn't turn note into a page") }]
       : []),
     ...(details.permissions.organize && pageOnly
       ? [
@@ -267,14 +267,14 @@ export function NotePage() {
             onSelect: () =>
               save(
                 { template: !details.template },
-                (saved) => (saved.template ? 'New pages in this space can start from this one.' : 'This page is no longer a template.'),
-                'Could not change the page',
+                (saved) => (saved.template ? 'New pages in this space can start from this one.' : 'No longer a template'),
+                "Couldn't change page",
               ),
           },
         ]
       : []),
     ...(pageOnly && details.editable && !details.database
-      ? [{ label: details.narrow ? 'Use full width' : 'Use narrow width', onSelect: () => save({ narrow: !details.narrow }, () => '', 'Could not change the width') }]
+      ? [{ label: details.narrow ? 'Use full width' : 'Use narrow width', onSelect: () => save({ narrow: !details.narrow }, () => '', "Couldn't change width") }]
       : []),
   ];
   const exported = tools
@@ -288,7 +288,7 @@ export function NotePage() {
               const linked = await Promise.all([...new Set(JSON.stringify(doc).match(/(?<="pageId":")[^"]+/g))].map((id) => auth.request<Note>(`/notes/${id}`).then((page) => [id, noteTitle(page)] as const, () => [id, 'Page'] as const)));
               saveBlob(new Blob([pageMarkdown(doc, { title: noteTitle(details), pageUrl: `${window.location.origin}${noteHref(details)}`, pageTitles: new Map(linked) })], { type: 'text/markdown;charset=utf-8' }), `${noteTitle(details).replace(/[\\/:*?"<>|]+/g, '-')}.md`);
               return '';
-            }, `Could not export the ${pageNoun(details)}`),
+            }, `Couldn't export ${pageNoun(details)}`),
           },
           { label: 'Print or PDF', onSelect: () => window.print() },
         ],
@@ -327,7 +327,7 @@ export function NotePage() {
               <>
                 <IconButton disabled={uploading.busy} icon="upload" label="Change the cover" onClick={() => coverInput.current?.click()} />
                 <IconButton icon="pencil" label="Describe the cover" onClick={() => setDescribingCover(details.cover!.alt)} />
-                <IconButton icon="trash" label="Remove the cover" onClick={() => save({ cover: null }, () => '', 'Could not remove the cover image')} />
+                <IconButton icon="trash" label="Remove the cover" onClick={() => save({ cover: null }, () => '', "Couldn't remove cover image")} />
               </>
             )
           }
@@ -355,7 +355,7 @@ export function NotePage() {
                 }
                 emptyClassName="note-title-extra"
                 icon={null}
-                onPick={(icon) => save({ icon }, () => '', 'Could not change the icon')}
+                onPick={(icon) => save({ icon }, () => '', "Couldn't change icon")}
               />
             )}
             {coverable && !details.cover && (
@@ -367,7 +367,7 @@ export function NotePage() {
           </div>
         )}
         <div className="note-title-row">
-          {details.icon && !details.quick && (details.editable ? <IconPicker icon={details.icon} onPick={(icon) => save({ icon }, () => '', 'Could not change the icon')} /> : <span className="page-icon">{details.icon}</span>)}
+          {details.icon && !details.quick && (details.editable ? <IconPicker icon={details.icon} onPick={(icon) => save({ icon }, () => '', "Couldn't change icon")} /> : <span className="page-icon">{details.icon}</span>)}
           <TitleField>
             <CommitInput
               autoFocus={details.editable && !details.title}
@@ -376,7 +376,7 @@ export function NotePage() {
               label={details.quick ? 'Note title' : 'Page title'}
               maxLength={200}
               multiline={touch}
-              onCommit={(title, expectedTitle) => save({ title, expectedTitle }, () => '', `Could not rename the ${pageNoun(details)}`)}
+              onCommit={(title, expectedTitle) => save({ title, expectedTitle }, () => '', `Couldn't rename ${pageNoun(details)}`)}
               onEnter={(input) => input.closest('article')?.querySelector<HTMLElement>('.note-content')?.focus()}
               placeholder="Untitled"
               readOnly={!details.editable}
@@ -445,13 +445,13 @@ export function NotePage() {
       </div>
       {details.database && <CrashBoundary compact label="The database"><DatabaseView editable={details.permissions.organize} key={details.id} noteId={details.id} spaceId={details.spaceId} /></CrashBoundary>}
       {describingCover !== undefined && details.cover && (
-        <AltTextDialog initial={describingCover} onClose={() => setDescribingCover(undefined)} onSave={(alt) => void save({ coverAlt: alt }, () => '', 'Could not describe the cover image')} />
+        <AltTextDialog initial={describingCover} onClose={() => setDescribingCover(undefined)} onSave={(alt) => void save({ coverAlt: alt }, () => '', "Couldn't describe cover image")} />
       )}
       {open === 'unconvert' && (
         <ConfirmDialog
           busyLabel="Turning back…"
           confirmLabel="Turn back into a page"
-          errorFallback="Could not change the page"
+          errorFallback="Couldn't change page"
           onClose={() => setOpen(undefined)}
           onConfirm={async () => {
             await auth.request(`/notes/${details.id}/database`, { method: 'DELETE' });
@@ -461,7 +461,7 @@ export function NotePage() {
           title="Turn back into a page?"
           tone="danger"
         >
-          The pages inside stay, but the values of their properties are deleted.
+          Nested pages stay, but their property values are deleted.
         </ConfirmDialog>
       )}
       {open === 'share' && <ShareLinks editLinks itemId={details.id} noun={pageNoun(details)} onClose={() => setOpen(undefined)} page={noteHref(details)} spaceId={details.spaceId} />}

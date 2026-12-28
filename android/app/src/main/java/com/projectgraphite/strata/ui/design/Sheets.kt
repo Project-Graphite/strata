@@ -137,8 +137,8 @@ fun DateSheet(title: String, selected: LocalDate?, onClose: () -> Unit, quick: B
 @Composable
 fun MonthBar(month: YearMonth, onChange: (YearMonth) -> Unit, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Words(Days.month(month), Type.strong, Modifier.weight(1f).padding(start = 10.dp))
-    IconAction(Icons.before, "Month before", { onChange(month.minusMonths(1)) })
-    IconAction(Icons.chevron, "Month after", { onChange(month.plusMonths(1)) })
+    IconAction(Icons.before, "Previous month", { onChange(month.minusMonths(1)) })
+    IconAction(Icons.chevron, "Next month", { onChange(month.plusMonths(1)) })
 }
 
 @Composable

@@ -217,7 +217,7 @@ fun BlockRow(editor: PageEditor, row: PageRow, note: Note, editable: Boolean, pl
             is Marker.Check -> Box(Modifier.offset(x = (-3).dp, y = (-5).dp).width(33.dp)) {
                 CheckCircle(marker.checked, "Mark ${row.node.content.plain().ifEmpty { "this line" }} as ${if (marker.checked) "not done" else "done"}", { if (editable) editor.check(marker.itemId, !marker.checked) })
             }
-            is Marker.Toggle -> IconAction(Icons.chevron, if (marker.open) "Fold" else "Unfold", { editor.turn(marker.detailsId) }, Modifier.offset(x = (-12).dp, y = (-5).dp).width(32.dp).rotate(if (marker.open) 90f else 0f), tint = Tone.muted)
+            is Marker.Toggle -> IconAction(Icons.chevron, if (marker.open) "Collapse" else "Expand", { editor.turn(marker.detailsId) }, Modifier.offset(x = (-12).dp, y = (-5).dp).width(32.dp).rotate(if (marker.open) 90f else 0f), tint = Tone.muted)
         }
         val space = Modifier.weight(1f).padding(vertical = 5.dp)
         when {
@@ -225,7 +225,7 @@ fun BlockRow(editor: PageEditor, row: PageRow, note: Note, editable: Boolean, pl
             row.node.type == "codeBlock" -> Box(space.clip(Corner.field).background(Tone.surface).padding(horizontal = 14.dp, vertical = 12.dp)) { RowText(editor, row, editable, "Code") }
             else -> Box(space) { RowText(editor, row, editable, placeholder) }
         }
-        if (comments > 0) IconAction(Icons.message, "$comments comments on this block", onComments, Modifier.offset(x = 10.dp, y = (-5).dp), tint = Tone.warn)
+        if (comments > 0) IconAction(Icons.message, "$comments block comments", onComments, Modifier.offset(x = 10.dp, y = (-5).dp), tint = Tone.warn)
     }
 }
 
@@ -254,7 +254,7 @@ private fun OtherBlock(editor: PageEditor, node: Node, note: Note, editable: Boo
             val fileId = node.attrs.text("fileId")
             val alt = node.attrs.text("alt") ?: node.attrs.text("caption") ?: "Picture"
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (fileId == null) Words("This picture is no longer available", Type.small)
+                if (fileId == null) Words("Picture no longer available", Type.small)
                 else Picture("/notes/${note.id}/files/$fileId", alt, Modifier.fillMaxWidth(((node.number("width") ?: 100) / 100f).coerceIn(.3f, 1f)).combinedClickable(onLongClick = menu) { scope.launch { openFile(context, "/notes/${note.id}/files/$fileId", "$alt.jpg", "image/*") } })
                 node.attrs.text("caption")?.takeIf(String::isNotBlank)?.let { Words(it, Type.small) }
             }
@@ -280,7 +280,7 @@ private fun OtherBlock(editor: PageEditor, node: Node, note: Note, editable: Boo
         }
         else -> Column(card.fillMaxWidth().combinedClickable(onLongClick = menu) { context.browse("/pages/${note.id}") }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             node.content.plain().takeIf(String::isNotBlank)?.let { Words(it, Type.body, lines = 6) }
-            Words("Open on the web to change this block", Type.small)
+            Words("Edit on the web", Type.small)
         }
     }
 }

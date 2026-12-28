@@ -102,7 +102,7 @@ export class RecipesService {
 
   async update(userId: string, itemId: string, input: UpdateRecipeDto) {
     const row = await this.row(userId, itemId, 'edit');
-    if (row.trashedAt) throw new BadRequestException('Restore this recipe from the trash before changing it');
+    if (row.trashedAt) throw new BadRequestException('Restore recipe from trash before changing it');
     await this.prisma.item.update({
       where: { id: itemId },
       data: {
@@ -129,10 +129,10 @@ export class RecipesService {
     try {
       html = await fetchPublic(url, { accept: 'text/html, application/xhtml+xml;q=0.9', maxBytes: 3_000_000, timeoutMs: 10_000 });
     } catch (error) {
-      throw new BadRequestException(error instanceof Error ? error.message : 'The page could not be fetched');
+      throw new BadRequestException(error instanceof Error ? error.message : 'Page unavailable');
     }
     const draft = readRecipe(html);
-    if (!draft) throw new BadRequestException('That page does not describe its recipe in a way Strata can read. Add it by hand instead.');
+    if (!draft) throw new BadRequestException("Couldn't read recipe on page. Enter it manually.");
     return { ...draft, sourceUrl: url };
   }
 
@@ -164,7 +164,7 @@ export class RecipesService {
 
   async removeMeal(userId: string, entryId: string) {
     const { count } = await this.prisma.mealPlanEntry.deleteMany({ where: { id: entryId, userId } });
-    if (count === 0) throw new NotFoundException('That meal is already gone');
+    if (count === 0) throw new NotFoundException('Meal no longer on the plan');
   }
 
   async shoppingList(userId: string, input: ShoppingListDto) {
@@ -194,7 +194,7 @@ export class RecipesService {
   private async row(userId: string, itemId: string, access: 'read' | 'edit') {
     await this.access.assertItem(userId, itemId, access);
     const row = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: recipeFields });
-    if (!row.recipe) throw new NotFoundException('That item is not a recipe');
+    if (!row.recipe) throw new NotFoundException('Not a recipe');
     return row;
   }
 }

@@ -62,7 +62,7 @@ export function SharedTask({ code, task, title }: { code: string; task: SharedTa
                         void download.run(async () => {
                           saveBlob(await load(file.id), file.name);
                           return '';
-                        }, 'Could not download the file')
+                        }, "Couldn't download file")
                       }
                       type="button"
                     >

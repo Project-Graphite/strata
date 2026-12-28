@@ -124,7 +124,7 @@ export function DrivePage() {
       setDialog(undefined);
       listing.reload();
       return `Moved ${moved.length === 1 ? moved[0]!.name : counted(moved.length)} to ${name}.`;
-    }, 'Could not move them');
+    }, "Couldn't move");
 
   const trash = (selection: DriveEntry[]) => {
     const trashed = ownEntries(selection);
@@ -145,21 +145,21 @@ export function DrivePage() {
           return '';
         },
       };
-    }, 'Could not move them to the trash');
+    }, "Couldn't move them to the trash");
   };
 
   const download = (files: DriveEntry[]) =>
     void action.run(async () => {
       for (const file of files.filter((entry) => entry.kind === 'file')) saveBlob(await auth.request<Blob>(`/files/${file.id}`, {}, readBlob), file.name);
-      return files.some((entry) => entry.kind === 'folder') ? 'Folders are not downloaded, only the files you chose.' : '';
-    }, 'Could not download the files');
+      return files.some((entry) => entry.kind === 'folder') ? 'Only selected files will download. Folders are excluded.' : '';
+    }, "Couldn't download files");
 
   const upload = (files: File[]) =>
     void action.run(async () => {
       const message = await uploadFiles(auth.request, spaceId, files, folderId);
       listing.reload();
       return message;
-    }, 'Could not upload the files');
+    }, "Couldn't upload files");
 
   const importFromDrive = () =>
     void action.run(async () => {
@@ -177,7 +177,7 @@ export function DrivePage() {
       const skipped = failed.map((file) => `${file.name}: ${file.reason}`).join('; ');
       if (imported.length === 0) throw new Error(skipped || 'Nothing was imported');
       return `Imported ${imported.length === 1 ? 'one file' : `${imported.length} files`} from Google Drive.${skipped ? ` Skipped ${skipped}.` : ''}`;
-    }, 'Could not import from Google Drive');
+    }, "Couldn't import from Google Drive");
 
   const dragged = (event: DragEvent) => {
     const raw = event.dataTransfer.getData(dragType);
@@ -294,7 +294,7 @@ export function DrivePage() {
                   <Empty
                     action={writable && <FileButton busy={action.busy} inputLabel="Files to upload" label="Upload files" multiple onFiles={upload} />}
                     icon="folder"
-                    title={folderId || spaceId ? 'This folder is empty' : 'No files yet'}
+                    title={folderId || spaceId ? 'Folder is empty' : 'No files yet'}
                     variant="page"
                   >
                     Upload files or drop them here. Everything is private until you share it.
@@ -330,7 +330,7 @@ export function DrivePage() {
               setDialog(undefined);
               listing.reload();
               return `Added ${name}.`;
-            }, 'Could not add the folder')
+            }, "Couldn't add folder")
           }
           submitLabel="Add folder"
           title="New folder"
@@ -347,7 +347,7 @@ export function DrivePage() {
               setDialog(undefined);
               listing.reload();
               return `Saved ${name}.`;
-            }, 'Could not rename it')
+            }, "Couldn't rename")
           }
           submitLabel="Save"
           title={`Rename ${dialog.entry.name}`}

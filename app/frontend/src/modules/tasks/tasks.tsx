@@ -357,7 +357,7 @@ export function useAllTasks(path: string | null) {
         if (!stale) startTransition(() => setState({ key: firstKey, tasks: [first, ...rest].flatMap((result) => result.results), error: '', more: first.totalPages > maxTaskPages }));
       })
       .catch((reason: unknown) => {
-        if (!stale) setState((current) => ({ key: firstKey, tasks: current?.key === firstKey ? current.tasks : undefined, error: errorMessage(reason, 'Could not load your tasks'), more: false }));
+        if (!stale) setState((current) => ({ key: firstKey, tasks: current?.key === firstKey ? current.tasks : undefined, error: errorMessage(reason, 'Tasks unavailable'), more: false }));
       });
     return () => {
       stale = true;

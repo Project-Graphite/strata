@@ -51,7 +51,7 @@ function Matrix({ mine, push }: { mine: Resource<Me>; push: ReturnType<typeof us
         const saved = await auth.request<Me>('/me', { method: 'PATCH', body: JSON.stringify({ inboxMuted: next.inboxMuted, emailKinds: next.emailKinds, ...next.reminders }) });
         mine.mutate(() => saved);
         return message;
-      }, 'Could not change the notifications')
+      }, "Couldn't change notifications")
       .then((done) => done || mine.mutate(() => before));
   }
 
@@ -211,7 +211,7 @@ function Devices({ current }: { current?: string[] | null }) {
                   await auth.request(`/me/push-subscriptions/${device.id}`, { method: 'DELETE' });
                   devices.mutate((shown) => shown.filter((other) => other.id !== device.id));
                   return `${device.browser} no longer gets notifications.`;
-                }, 'Could not stop the notifications')
+                }, "Couldn't stop notifications")
               }
             />
           }
@@ -227,7 +227,7 @@ export function NotificationSettings() {
 
   return (
     <>
-      <Section description="Choose what reaches you in Strata, on this device and by email. Groups and columns can be switched all at once." title="Notifications">
+      <Section description="Choose notifications for Strata, this device and email. Switch an entire group or column on or off at once." title="Notifications">
         {me.error ? (
           <LoadError error={me.error} onRetry={me.reload} />
         ) : !me.data || push.checking ? (
@@ -242,7 +242,7 @@ export function NotificationSettings() {
         <Section description="Shows notifications even when Strata is closed." title="This device">
           <DevicePush push={push} />
         </Section>
-        <Section description="Every device that shows your notifications. Stop one you no longer use." title="Devices that get notifications">
+        <Section description="Stop notifications on devices you no longer use." title="Devices that get notifications">
           <Devices current={push.kinds} key={String(push.kinds !== null)} />
         </Section>
       </div>

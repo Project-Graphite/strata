@@ -25,7 +25,7 @@ export function Copyable({ compact = false, label, value }: { compact?: boolean;
               },
               () => {
                 if (compact) setManualCopy(true);
-                show({ message: compact ? 'Could not copy link.' : 'Could not copy. Select the text and copy it yourself.', tone: 'error' });
+                show({ message: compact ? "Couldn't copy link" : 'Copy failed. Select and copy the text manually.', tone: 'error' });
               },
             )
           }

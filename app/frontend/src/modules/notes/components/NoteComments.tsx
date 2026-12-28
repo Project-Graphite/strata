@@ -32,7 +32,7 @@ export interface CommentAnchors {
 
 const pageAnchors: CommentAnchors = {
   noun: 'text',
-  label: (blockId) => pageAnchorText(blockId)?.trim().slice(0, 80) || 'Text that was removed',
+  label: (blockId) => pageAnchorText(blockId)?.trim().slice(0, 80) || 'Removed text',
   show: showPageBlock,
 };
 
@@ -172,18 +172,18 @@ export function NoteComments({
       setReplying(undefined);
       if (blockId) onQuoteDone();
       return '';
-    }, 'Could not save the comment');
+    }, "Couldn't save comment");
   const edit = (id: string, body: string) =>
     action.run(async () => {
       replace(await auth.request<NoteComment>(`/comments/${id}`, { method: 'PATCH', body: JSON.stringify({ body }) }));
       setEditing(undefined);
       return '';
-    }, 'Could not change the comment');
+    }, "Couldn't change comment");
   const resolve = (id: string, done: boolean) =>
     action.run(async () => {
       replace(await auth.request<NoteComment>(`/comments/${id}/resolved`, { method: done ? 'PUT' : 'DELETE' }));
       return '';
-    }, 'Could not change the comment');
+    }, "Couldn't change comment");
 
   function renderComment(comment: NoteComment) {
     const mine = comment.author?.id === auth.user?.id;
@@ -250,7 +250,7 @@ export function NoteComments({
             <CommentForm
               autoFocus
               key={quoting.id}
-              label={`Comment on this ${anchors.noun}`}
+              label={`Comment on ${anchors.noun}`}
               onCancel={() => {
                 onAnchorDropped?.(quoting.id);
                 onQuoteDone();
@@ -266,7 +266,7 @@ export function NoteComments({
           <ConfirmDialog
             busyLabel="Deleting…"
             confirmLabel="Delete comment"
-            errorFallback="Could not delete the comment"
+            errorFallback="Couldn't delete comment"
             onClose={() => setDeleting(undefined)}
             onConfirm={async () => {
               await auth.request(`/comments/${deleting.id}`, { method: 'DELETE' });
@@ -274,7 +274,7 @@ export function NoteComments({
               if (deleting.blockId) onAnchorDropped?.(deleting.blockId);
               action.report('Deleted the comment.');
             }}
-            title="Delete this comment?"
+            title="Delete comment?"
             tone="danger"
           >
             {deleting.replies === 0

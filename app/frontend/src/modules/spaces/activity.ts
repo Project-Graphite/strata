@@ -38,7 +38,7 @@ export function describeActivity(event: ActivityEvent) {
     case 'item.restored':
       return `${who} restored ${title}`;
     case 'item.deleted':
-      return `${who} deleted ${title} for good`;
+      return `${who} deleted ${title} permanently`;
     case 'task.completed':
       return data.nextDue ? `${who} finished ${title}, next due ${formatDay(String(data.nextDue), { day: 'numeric', month: 'short', year: 'numeric' })}` : `${who} finished ${title}`;
     case 'task.reopened':

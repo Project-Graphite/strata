@@ -15,7 +15,7 @@ export function presentTag(tag: Prisma.TagGetPayload<{ select: typeof tagFields 
 
 function nameTaken(error: unknown): never {
   if (uniqueViolation(error)) {
-    throw new ConflictException('There is already a tag with that name here');
+    throw new ConflictException('Tag name already exists');
   }
   throw error;
 }

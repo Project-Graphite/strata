@@ -4,19 +4,19 @@ export const outageCopy: Record<OutageCondition, { eyebrow: string; title: strin
   offline: {
     eyebrow: 'offline',
     title: 'You are offline',
-    body: 'Strata needs a connection to load your workspace. It carries on by itself as soon as you are back online.',
+    body: 'Strata needs an internet connection. It will retry automatically when you’re back online.',
     page: 'offline.html',
   },
   updating: {
-    eyebrow: 'updating',
-    title: 'Strata is being updated',
-    body: 'This usually takes under a minute. Nothing you saved is lost, and this page comes back by itself.',
+    eyebrow: 'connection',
+    title: 'Connecting to Strata',
+    body: 'Reloads automatically when Strata is available.',
     page: 'maintenance.html',
   },
   failing: {
     eyebrow: 'server error',
     title: 'Strata is having trouble',
-    body: 'The server is answering with errors. It has been noticed, and this page comes back by itself once it recovers.',
+    body: 'Server error. Reloads automatically when the server recovers.',
     page: 'server-error.html',
   },
 };

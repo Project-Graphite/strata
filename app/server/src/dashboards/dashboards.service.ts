@@ -114,16 +114,16 @@ function checkedLayout(layout: LayoutDto): Prisma.InputJsonObject {
     }
     const links = widget.settings.links;
     if (widget.type === 'shortcuts' && !(Array.isArray(links) && links.length <= 24 && links.every(validShortcut))) {
-      throw new BadRequestException('Shortcuts need a label of up to 40 characters and an https:// link, at most 24 of them');
+      throw new BadRequestException('Add up to 24 shortcuts. Each needs a label of up to 40 characters and an https:// link');
     }
     if (widget.type === 'countdown' && !validCountdown(widget.settings)) {
       throw new BadRequestException('A countdown needs a label of up to 60 characters and a date');
     }
     if (widget.type === 'weather' && !validWeather(widget.settings)) {
-      throw new BadRequestException('Weather needs a place with a name and coordinates, in celsius or fahrenheit');
+      throw new BadRequestException('Choose a place with a name and coordinates, then select Celsius or Fahrenheit');
     }
     if (widget.type === 'news' && !validNews(widget.settings)) {
-      throw new BadRequestException('News takes at most 5 https:// feed addresses and shows 3, 5 or 10 stories');
+      throw new BadRequestException('Add up to 5 https:// feeds and choose 3, 5 or 10 stories');
     }
   }
   if (layout.background && Boolean(layout.background.colour) === Boolean(layout.background.imageId)) {
@@ -164,7 +164,7 @@ export class DashboardsService {
   async create(userId: string, input: CreateDashboardDto) {
     const count = await this.prisma.dashboard.count({ where: { userId } });
     if (count >= maxDashboards) {
-      throw new ConflictException(`You can have ${maxDashboards} dashboards. Delete one you no longer use.`);
+      throw new ConflictException(`Limit of ${maxDashboards} dashboards. Delete an unused one.`);
     }
     const dashboard = await this.prisma.dashboard.create({
       data: {
@@ -184,7 +184,7 @@ export class DashboardsService {
       throw new BadRequestException('Set both the start and the end of the time range');
     }
     if (input.showFrom != null && input.showFrom === input.showUntil) {
-      throw new BadRequestException('The time range needs a start and an end that differ');
+      throw new BadRequestException('Start and end times must differ');
     }
     if (input.template && input.layout) throw new BadRequestException('Send a layout or a template, not both');
     const kept = input.template ? await this.prisma.dashboard.findFirst({ where: { id: dashboardId, userId }, select: { layout: true } }) : null;

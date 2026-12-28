@@ -190,13 +190,13 @@ export class GoalsService {
   private async row(userId: string, itemId: string, access: 'read' | 'edit') {
     await this.access.assertItem(userId, itemId, access);
     const row = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: goalFields });
-    if (!row.goal) throw new NotFoundException('That item is not a goal');
+    if (!row.goal) throw new NotFoundException('Not a goal');
     return row;
   }
 
   private async editable(userId: string, itemId: string) {
     const row = await this.row(userId, itemId, 'edit');
-    if (row.trashedAt) throw new BadRequestException('Restore this goal from the trash before changing it');
+    if (row.trashedAt) throw new BadRequestException('Restore goal from trash before changing it');
     return row;
   }
 }

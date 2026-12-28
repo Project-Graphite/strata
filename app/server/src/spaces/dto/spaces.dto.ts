@@ -128,7 +128,7 @@ export class SpaceDefaultsDto {
 }
 
 export class TransferSpaceDto {
-  @IsUUID('all', { message: 'Choose a member to hand the space to.' })
+  @IsUUID('all', { message: 'Choose a member to transfer the space to.' })
   userId!: string;
 }
 

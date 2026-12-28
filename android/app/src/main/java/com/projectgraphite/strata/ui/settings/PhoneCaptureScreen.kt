@@ -108,7 +108,7 @@ fun PhoneCaptureScreen() {
 
     val askForTexts = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         core.capture.check()
-        if (granted) readTexts() else core.store.say("Strata cannot read past texts without that permission")
+        if (granted) readTexts() else core.store.say("Permission needed to read past texts")
     }
     LaunchedEffect(accounts) {
         if (accounts != null && !state.connected && state.senders.isEmpty() && state.packages.isEmpty()) withContext(Dispatchers.IO) { suggested(accounts).let { (senders, packages) -> core.capture.listenTo(senders, packages) } }
@@ -163,7 +163,7 @@ fun PhoneCaptureScreen() {
                                 }
                             },
                             {
-                                Line("Read what is in the notification shade now", leading = { Badge(Icons.refresh) }) {
+                                Line("Read current notifications", leading = { Badge(Icons.refresh) }) {
                                     scope.launch(Dispatchers.IO) {
                                         core.store.say(TransactionNotificationService.readShown()?.let { (shown, queued) -> "Checked $shown notifications and queued ${messages(queued)}" } ?: "Allow notification access first")
                                     }
@@ -181,7 +181,7 @@ fun PhoneCaptureScreen() {
     if (leaving) {
         ConfirmSheet(
             "Disconnect this phone?",
-            "Strata stops reading bank messages here.${if (state.waiting > 0) " ${messages(state.waiting)} not sent yet will be deleted from this phone." else ""}",
+            "Strata will stop reading bank messages on this phone.${if (state.waiting > 0) " Strata will delete ${messages(state.waiting)} from this phone without sending them." else ""}",
             "Disconnect",
             { leaving = false },
         ) { core.capture.disconnect() }
@@ -195,7 +195,7 @@ fun CaptureNotice() {
     Panel(Modifier.padding(bottom = 8.dp), PaddingValues(0.dp)) {
         Line(
             attention.title,
-            subtitle = if (attention == CaptureAttention.Renew) "It ends soon" else "Bank messages are not reaching Strata",
+            subtitle = if (attention == CaptureAttention.Renew) "Expires soon" else "Bank messages are not reaching Strata",
             leading = { Glyph(Icons.message, tint = Tone.warn) },
             trailing = { Glyph(Icons.chevron, tint = Tone.faint, size = 18.dp) },
         ) { navigator.open(Route.PhoneCapture) }
@@ -206,14 +206,14 @@ fun CaptureNotice() {
 private fun Status(state: CaptureState, onConnect: () -> Unit) = Panel(Modifier.padding(top = 8.dp)) {
     val context = LocalContext.current
     val (title, text, action) = when (state.attention) {
-        CaptureAttention.Reconnect -> Triple(state.attention!!.title, "Strata stopped accepting messages from it. Confirm your password and ${if (state.waiting > 0) "the ${messages(state.waiting)} waiting here will be sent" else "it carries on where it stopped"}.", "Reconnect" to onConnect)
-        CaptureAttention.Renew -> Triple(state.attention!!.title, "It ends ${Days.moment(state.expiresAt!!)}. Confirming your password renews it for 90 days.", "Renew" to onConnect)
-        CaptureAttention.Access -> Triple(state.attention!!.title, "This phone is connected, but Android does not let Strata see new messages yet.", "Open settings" to { context.openAccessSettings() })
-        CaptureAttention.Paused -> Triple(state.attention!!.title, "This phone is connected, but no sender or app is chosen below.", null)
+        CaptureAttention.Reconnect -> Triple(state.attention!!.title, "Confirm your password to reconnect this phone. ${if (state.waiting > 0) "Strata will send ${messages(state.waiting)} saved on this phone" else "Strata will resume sending bank messages"}.", "Reconnect" to onConnect)
+        CaptureAttention.Renew -> Triple(state.attention!!.title, "Expires ${Days.moment(state.expiresAt!!)}. Confirm your password to renew for 90 days.", "Renew" to onConnect)
+        CaptureAttention.Access -> Triple(state.attention!!.title, "Allow notification access so Strata can read new bank messages.", "Open settings" to { context.openAccessSettings() })
+        CaptureAttention.Paused -> Triple(state.attention!!.title, "Choose a sender or app below to start reading bank messages.", null)
         null -> if (state.connected) {
-            Triple("Reading your bank messages", "New payments show up on Today, ready to confirm.", null)
+            Triple("Reading your bank messages", "Payments needing confirmation appear on Today.", null)
         } else {
-            Triple("Let your bank messages fill in Spending", "Strata reads messages from the senders and apps you choose, and nothing else. They go to your account to be confirmed; until they are sent they stay encrypted on this phone.", "Connect this phone" to onConnect)
+            Triple("Record payments from bank messages", "Strata reads only messages from the senders and apps you choose. They stay encrypted on this phone until Strata sends them to your account.", "Connect this phone" to onConnect)
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -222,7 +222,7 @@ private fun Status(state: CaptureState, onConnect: () -> Unit) = Panel(Modifier.
     }
     Words(text, Type.small, Modifier.padding(top = 6.dp), color = Tone.soft)
     if (state.waiting > 0 && !state.needsReconnect) Words("${messages(state.waiting)} waiting to be sent.", Type.small, Modifier.padding(top = 8.dp))
-    if (state.evicted > 0) Words("${messages(state.evicted)} dropped, because too many were waiting.", Type.small, Modifier.padding(top = 8.dp), color = Tone.warn)
+    if (state.evicted > 0) Words("Queue full. ${messages(state.evicted)} discarded before sending.", Type.small, Modifier.padding(top = 8.dp), color = Tone.warn)
     if (state.rejected > 0) {
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Words("Strata refused ${messages(state.rejected)}. ${state.lastError.orEmpty()}", Type.small, Modifier.weight(1f), color = Tone.danger)
@@ -251,7 +251,7 @@ private fun Senders(state: CaptureState) = Panel {
     Field(
         typed,
         { typed = it },
-        "Add a sender, as it shows in your messages",
+        "Enter the sender exactly as shown in your texts",
         placeholder = "CIB",
         keyboard = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
         actions = KeyboardActions { add() },
@@ -274,17 +274,17 @@ private fun ConnectSheet(onClose: () -> Unit) {
         scope.launch {
             try {
                 core.capture.connect(owner!!, password, code.trim().ifEmpty { null })
-                core.store.say("This phone is connected")
+                core.store.say("Phone connected")
                 onClose()
             } catch (_: IOException) {
-                error = "Strata could not be reached. Check your connection and try again."
+                error = "Strata unavailable. Check your connection and try again."
             } catch (refused: ApiException) {
                 error = refused.message
             }
             busy = false
         }
     }) {
-        Words("The connection can only send messages to your account. It cannot read anything, and it lasts 90 days.", Type.small, color = Tone.soft)
+        Words("90-day connection. Can send messages to your account but cannot read your data.", Type.small, color = Tone.soft)
         LaunchedEffect(Unit) { focus.requestFocus() }
         Field(password, { password = it }, "Your password", Modifier.focusRequester(focus), keyboard = KeyboardOptions(keyboardType = KeyboardType.Password), transformation = PasswordVisualTransformation(), error = error)
         if (twoStep) Field(code, { code = it }, "Two-step code", keyboard = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false))

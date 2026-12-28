@@ -23,7 +23,7 @@ export function StatementImport({ defaultCurrency, onClose, onAdded }: { default
   return (
     <Dialog onClose={onClose} title="Import subscriptions from a statement">
       <div className="mt-5 grid gap-4">
-        <Hint>Choose a CSV export or a PDF statement from your bank, card or wallet. It is read on this device, and only the subscriptions you keep are saved.</Hint>
+        <Hint>Choose a CSV or PDF statement from your bank, card or wallet. Strata reads it on this device and saves only the subscriptions you keep.</Hint>
         {statement.picker}
         {statement.loaded && (
           <>
@@ -90,7 +90,7 @@ export function StatementImport({ defaultCurrency, onClose, onAdded }: { default
                   }
                   onAdded();
                   return `Added ${chosen.length} subscription${chosen.length === 1 ? '' : 's'}.`;
-                }, 'Could not add the subscriptions')
+                }, "Couldn't add subscriptions")
                 .then((done) => done && onClose())
             }
             primary

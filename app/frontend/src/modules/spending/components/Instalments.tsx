@@ -59,8 +59,8 @@ export function Instalments({ currency }: { currency: string }) {
                                 void action.run(async () => {
                                   const updated = await auth.request<InstallmentPlan>(`/installments/${plan.id}/paid`, { method: 'POST' });
                                   plans.mutate((current) => current.map((shown) => (shown.id === plan.id ? updated : shown)));
-                                  return `Marked a ${plan.name} payment paid.`;
-                                }, 'Could not mark the payment'),
+                                  return `Marked a payment for ${plan.name} as paid.`;
+                                }, "Couldn't mark payment"),
                             },
                           ],
                       [{ label: 'Delete', onSelect: () => setDialog({ remove: plan }) }],
@@ -83,7 +83,7 @@ export function Instalments({ currency }: { currency: string }) {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete plan"
-          errorFallback="Could not delete the plan"
+          errorFallback="Couldn't delete plan"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/installments/${dialog.remove.id}`, { method: 'DELETE' });
@@ -93,7 +93,7 @@ export function Instalments({ currency }: { currency: string }) {
           title={`Delete ${dialog.remove.name}?`}
           tone="danger"
         >
-          Its reminders stop and the payments marked so far are forgotten.
+          Reminders stop and the record of paid instalments is deleted.
         </ConfirmDialog>
       )}
     </Section>

@@ -14,11 +14,11 @@ export function TrashedBanner({ details, onRestored }: { details: NoteDetails; o
         announcePagesChanged();
         onRestored();
         return `Restored ${noteTitle(details)}.`;
-      }, `Could not restore the ${pageNoun(details)}`)} />}
-      title={`This ${pageNoun(details)} is in the trash`}
+      }, `Couldn't restore ${pageNoun(details)}`)} />}
+      title={`The ${pageNoun(details)} is in the trash`}
       tone="warning"
     >
-      {restorable ? 'Restore it to edit it again.' : 'Someone who can edit it can restore it from the trash.'}
+      {restorable ? 'Restore it to edit it again.' : 'Ask someone with edit access to restore it.'}
     </Banner>
   );
 }

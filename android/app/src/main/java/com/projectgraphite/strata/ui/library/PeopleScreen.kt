@@ -81,7 +81,7 @@ private fun Contact.birthdayText(): String? = birthdayIn()?.let { away ->
 private fun Context.reach(address: String) = try {
     startActivity(Intent(if (address.startsWith("tel:")) Intent.ACTION_DIAL else Intent.ACTION_SENDTO, Uri.parse(address)))
 } catch (_: ActivityNotFoundException) {
-    core.store.say("No app on this phone can do that")
+    core.store.say("No compatible app found")
 }
 
 @Composable
@@ -92,7 +92,7 @@ fun PeopleScreen() {
     var adding by remember { mutableStateOf(false) }
     Detail("People", { IconAction(Icons.plus, "Add a person", { adding = true }) }) {
         loaded(view) { people ->
-            if (people.isEmpty()) item("empty") { Empty(Icons.people, "Nobody here yet", "Keep birthdays, phone numbers and gift ideas for the people you care about.", action = "Add a person") { adding = true } }
+            if (people.isEmpty()) item("empty") { Empty(Icons.people, "No people yet", "Keep birthdays, phone numbers and gift ideas for the people you care about.", action = "Add a person") { adding = true } }
             if (people.size > WORTH_FILTERING) item("filter") { SearchBox(filter, { filter = it }, "Find a person", Modifier.padding(horizontal = Gutter).padding(bottom = 4.dp)) }
             val soon = people.filter { (it.birthdayIn() ?: Long.MAX_VALUE) <= SOON }.sortedBy { it.nextBirthday }
             if (filter.isBlank() && soon.isNotEmpty()) {
@@ -121,7 +121,7 @@ fun PersonScreen(id: String) {
     var gifting by remember { mutableStateOf(false) }
     Detail("", { if (person != null) IconAction(Icons.more, "More", { menu = true }) }) {
         if (person == null) {
-            if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.person, "This person is not here", "They may be in the trash.") }
+            if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.person, "Person not found", "They may be in the trash.") }
             return@Detail
         }
         item("head") {
@@ -155,7 +155,7 @@ fun PersonScreen(id: String) {
             }
         }
         item("gifts-heading") { Heading("Gift ideas", action = "Add") { gifting = true } }
-        if (person.giftIdeas.isEmpty()) item("no-gifts") { Words("Nothing yet. Note it down when they mention something they like.", Type.small, Modifier.padding(horizontal = Gutter + 4.dp)) }
+        if (person.giftIdeas.isEmpty()) item("no-gifts") { Words("Add a gift idea when they mention something they like.", Type.small, Modifier.padding(horizontal = Gutter + 4.dp)) }
         panelItems(person.giftIdeas.sortedBy(GiftIdea::done), GiftIdea::id) { idea ->
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 CheckCircle(idea.done, "Mark ${idea.text} as ${if (idea.done) "not given" else "given"}", { core.act.saveGifts(person, person.giftIdeas.map { if (it.id == idea.id) it.copy(done = !it.done) else it }) })

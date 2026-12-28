@@ -4,7 +4,7 @@ import { IsOptionalNotNull } from '../../validation/is-optional-not-null.decorat
 
 export class CreateWebhookDto {
   @IsString()
-  @MaxLength(2_000, { message: 'That address is too long.' })
+  @MaxLength(2_000, { message: 'Address too long' })
   url!: string;
 
   @IsArray()

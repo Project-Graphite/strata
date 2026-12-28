@@ -54,7 +54,7 @@ export function Journal() {
         days: [...current.days.filter((entry) => entry.day !== today), { day: today, mood: next, noteId: todayEntry?.noteId ?? null }],
       }));
       return '';
-    }, 'Could not save the mood');
+    }, "Couldn't save mood");
   }
 
   return (
@@ -109,7 +109,7 @@ export function Journal() {
               const { noteId } = await auth.request<{ noteId: string }>(`/me/journal/${today}/page`, { method: 'POST' });
               navigate(journalPageHref(noteId));
               return '';
-            }, 'Could not open the journal page')
+            }, "Couldn't open journal page")
           }
         />
       )}

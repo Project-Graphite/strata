@@ -242,7 +242,7 @@ function SelectionBlockMenu({ actions, editor, onComment }: { actions: BlockActi
     selector: ({ editor: current }) => selectedBlock(current),
     equalityFn: (a, b) => a?.node === b?.node && a?.pos === b?.pos,
   });
-  return <NestedMenu items={blockItems(editor, actions, block, onComment)} label="Block actions" trigger={<Icon name="more" size={16} />} triggerClassName="toolbar-button" triggerLabel="Change this block" />;
+  return <NestedMenu items={blockItems(editor, actions, block, onComment)} label="Block actions" trigger={<Icon name="more" size={16} />} triggerClassName="toolbar-button" triggerLabel="Change block" />;
 }
 
 function ColourGrid({ color, editor, highlight }: { color?: string; editor: Editor; highlight?: string }) {
@@ -485,7 +485,7 @@ export function CollaborativeEditor({
       .request<{ id: string }>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify({ board: true, parentId: noteId, title: 'Board' }) })
       .then(
         (board) => target.chain().focus().insertContent({ type: 'boardEmbed', attrs: { boardId: board.id } }).run(),
-        () => show({ message: 'Could not add a board.', tone: 'error' }),
+        () => show({ message: "Couldn't add a board", tone: 'error' }),
       );
   }
 
@@ -494,14 +494,14 @@ export function CollaborativeEditor({
       .request<{ id: string }>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify({ parentId: noteId }) })
       .then(
         (page) => target.chain().focus().insertContent([{ type: 'pageLink', attrs: { pageId: page.id } }, { type: 'text', text: ' ' }]).run(),
-        () => show({ message: 'Could not add a page.', tone: 'error' }),
+        () => show({ message: "Couldn't add a page", tone: 'error' }),
       );
   }
 
   function insert(view: EditorView, files: File[], slice: Slice) {
     if (insertFiles(view, files)) return true;
     if (new Blob([JSON.stringify(slice.content.toJSON())]).size <= maxInsertBytes) return false;
-    show({ message: 'That is too much to add at once. Add it in smaller parts.', tone: 'error' });
+    show({ message: 'Too much to add at once. Add in smaller parts.', tone: 'error' });
     return true;
   }
 
@@ -522,7 +522,7 @@ export function CollaborativeEditor({
             : view.state.schema.nodes.fileAttachment!.create({ fileId: uploaded.id, name: file.name, size: uploaded.file?.sizeBytes ?? file.size, mimeType, preview: mimeType === 'application/pdf' });
           if (!view.isDestroyed) view.dispatch(view.state.tr.replaceSelectionWith(node));
         } catch {
-          show({ message: `Could not upload ${file.name}.`, tone: 'error' });
+          show({ message: `Couldn't upload ${file.name}`, tone: 'error' });
         }
       }
       setUploading(undefined);
@@ -673,7 +673,7 @@ const BlockHandle = memo(function BlockHandle({ actions, editor, onComment }: { 
         label="Block actions"
         trigger={<Icon name="grip" size={16} />}
         triggerClassName="note-block-handle"
-        triggerLabel="Move or change this block"
+        triggerLabel="Move or change block"
       />
     </div>
   );

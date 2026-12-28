@@ -5,7 +5,7 @@ import { AuthenticatedRequest } from '../auth/auth.types';
 export class AdminGuard implements CanActivate {
   canActivate(context: ExecutionContext) {
     if (!context.switchToHttp().getRequest<AuthenticatedRequest>().user.isAdmin) {
-      throw new ForbiddenException('Only admins can do this');
+      throw new ForbiddenException('Admins only');
     }
     return true;
   }

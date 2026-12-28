@@ -31,7 +31,7 @@ interface Pending {
 }
 
 const flowLifetimeMs = 10 * 60 * 1000;
-const expired = 'This Google sign-in expired. Start again.';
+const expired = 'Google sign-in expired. Start again.';
 const purposeScopes: Record<GooglePurpose, readonly string[]> = {
   'sign-in': [],
   link: [],
@@ -56,7 +56,7 @@ export class GoogleAuthService {
   }
 
   begin(purpose: GooglePurpose, options: { userId?: string; invite?: string; returnTo?: string; loginHint?: string } = {}) {
-    if (!this.google.enabled) throw new NotFoundException('Google is not set up on this Strata');
+    if (!this.google.enabled) throw new NotFoundException('Google not set up on this server');
     const { loginHint, ...kept } = options;
     const flow: Flow = {
       state: randomBytes(16).toString('base64url'),
@@ -90,7 +90,7 @@ export class GoogleAuthService {
     if (!flow || flow.state !== input.state || flow.expiresAt < Date.now()) throw new UnauthorizedException(expired);
     const grant = await this.google.exchange(input.code, flow.verifier).catch((error: Error) => {
       this.logger.warn(`Google sign-in could not be confirmed: ${error.message}`);
-      throw new BadRequestException('Google could not confirm this sign-in. Try again.');
+      throw new BadRequestException('Google sign-in not confirmed. Try again.');
     });
     if (grant.identity.nonce !== flow.nonce) throw new UnauthorizedException(expired);
     if (flow.purpose === 'sign-in') return this.signIn(grant, flow.invite, device);
@@ -124,7 +124,7 @@ export class GoogleAuthService {
 
   async pickerToken(userId: string) {
     const picker = this.google.picker;
-    if (!picker) throw new NotFoundException('Importing from Google Drive is not set up on this Strata');
+    if (!picker) throw new NotFoundException('Google Drive imports not set up on this server');
     if (!(await this.status(userId)).account?.drive) throw new ForbiddenException('Connect Google Drive first');
     return { token: await this.google.accessToken(userId), ...picker };
   }
@@ -135,7 +135,7 @@ export class GoogleAuthService {
       if (linked.email !== identity.email) await this.prisma.googleAccount.update({ where: { subject: identity.subject }, data: { email: identity.email } });
       return this.auth.signInWithGoogle(linked.userId, device);
     }
-    if (!identity.emailVerified) throw new ForbiddenException('Google has not verified this email address, so it cannot be used to sign in.');
+    if (!identity.emailVerified) throw new ForbiddenException('Google email address not verified. Cannot be used to sign in.');
     const taken = (await this.prisma.user.count({ where: { email: identity.email } })) > 0;
     if (taken || (await this.prisma.knownDevice.count({ where: { deviceHash: device.hash } })) > 0) {
       const reason = taken ? 'email' : 'browser';
@@ -160,7 +160,7 @@ export class GoogleAuthService {
 
   async createFromPending(sealed: string | undefined, device: Device) {
     const pending = this.readPending(sealed);
-    if (pending.reason === 'email') throw new ConflictException('A Strata account already uses this email. Sign in to it to link Google.');
+    if (pending.reason === 'email') throw new ConflictException('Email already used by a Strata account. Sign in to link Google.');
     return this.create(pending, device);
   }
 
@@ -172,9 +172,9 @@ export class GoogleAuthService {
 
   private async linkable(userId: string, subject: string) {
     const owner = await this.prisma.googleAccount.findUnique({ where: { subject }, select: { userId: true } });
-    if (owner && owner.userId !== userId) throw new ConflictException('This Google account is linked to another Strata account.');
+    if (owner && owner.userId !== userId) throw new ConflictException('Google account linked to another Strata account.');
     const current = await this.prisma.googleAccount.findUnique({ where: { userId }, select: { subject: true, email: true } });
-    if (current && current.subject !== subject) throw new ConflictException(`This Strata account is linked to another Google account, ${current.email}.`);
+    if (current && current.subject !== subject) throw new ConflictException(`Strata account linked to another Google account, ${current.email}.`);
     return current;
   }
 

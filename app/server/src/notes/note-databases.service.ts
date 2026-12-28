@@ -22,7 +22,7 @@ export class NoteDatabasesService {
   async get(userId: string, noteId: string) {
     await this.notes.note(userId, noteId, 'read', [ItemKind.NOTE]);
     const schema = await this.prisma.databaseSchema.findUnique({ where: { itemId: noteId } });
-    if (!schema) throw new NotFoundException('This page is not a database');
+    if (!schema) throw new NotFoundException('Page is not a database');
     const rows = await this.prisma.item.findMany({
       where: { kind: ItemKind.NOTE, trashedAt: null, archivedAt: null, note: { parentId: noteId }, AND: this.pages.pagesOf(userId) },
       orderBy: [{ note: { position: 'asc' } }, { createdAt: 'asc' }, { id: 'asc' }],
@@ -40,7 +40,7 @@ export class NoteDatabasesService {
 
   async save(userId: string, noteId: string, input: SaveDatabaseDto) {
     const found = await this.notes.note(userId, noteId, 'edit', [ItemKind.NOTE]);
-    if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore page from trash before changing it');
     if (found.quick) throw new BadRequestException('A note cannot be a database');
     if (!found.permissions.organize) throw new ForbiddenException('Space editing access is required to change the database schema');
     const properties: Property[] = input.properties.map(({ id, name, type, options }) =>
@@ -71,7 +71,7 @@ export class NoteDatabasesService {
       };
       if (input.expectedRevision !== undefined) {
         if (input.expectedRevision === null) {
-          if (before) throw new ConflictException('This page is already a database. Reload it to see the current properties.');
+          if (before) throw new ConflictException('Page is already a database. Reload to see current properties.');
           await transaction.databaseSchema.create({ data: { itemId: noteId, ...settings } });
         } else if ((await transaction.databaseSchema.updateMany({
           where: { itemId: noteId, updatedAt: new Date(input.expectedRevision) },
@@ -101,7 +101,7 @@ export class NoteDatabasesService {
   async remove(userId: string, noteId: string) {
     const found = await this.notes.note(userId, noteId, 'edit', [ItemKind.NOTE]);
     if (!found.permissions.organize) throw new ForbiddenException('Space editing access is required to change the database schema');
-    if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore page from trash before changing it');
     await this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw`SELECT 1 FROM "database_schemas" WHERE "item_id" = ${noteId}::uuid FOR UPDATE`;
       await transaction.noteProperty.deleteMany({ where: { item: { note: { parentId: noteId } } } });
@@ -113,7 +113,7 @@ export class NoteDatabasesService {
 
   async setValues(userId: string, noteId: string, input: SetPropertiesDto) {
     const found = await this.notes.note(userId, noteId, 'edit', [ItemKind.NOTE]);
-    if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore page from trash before changing it');
     const parentId = await this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw`SELECT 1 FROM "items" WHERE "id" = ${noteId}::uuid FOR UPDATE`;
       const note = await transaction.note.findUnique({ where: { itemId: noteId }, select: { parentId: true } });
@@ -130,12 +130,12 @@ export class NoteDatabasesService {
         const current = valueMap(await transaction.noteProperty.findMany({ where: { itemId: noteId } }));
         for (const [id] of entries) {
           if (!Object.hasOwn(input.expectedValues, id)) throw new BadRequestException('Include the previous value for each property being changed');
-          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Someone changed this property. Your draft is kept; choose which value to use.');
+          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Someone changed this property. Your draft is still here. Choose which value to use.');
         }
       }
       const changes = entries.map(([id, value]) => {
         const property = properties.get(id);
-        if (!property) throw new BadRequestException('That property is not part of this database');
+        if (!property) throw new BadRequestException('Property not in database');
         if (value === null || (typeof value === 'string' && !value.trim())) return { id, value: null };
         const normalized = propertyValue(property, value, members);
         if (normalized === undefined) throw new BadRequestException(`${property.name} ${propertyRules[property.type]}`);

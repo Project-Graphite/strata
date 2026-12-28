@@ -214,7 +214,7 @@ export function TreeProvider({ children }: { children: ReactNode }) {
         const saved = await auth.request<Note>(`/notes/${note.id}`, { method: 'PATCH', body: JSON.stringify(change) });
         if (saved.parentId) toggle(saved.parentId, true);
         return '';
-      }, 'Could not move the page');
+      }, "Couldn't move page");
     },
     create: (spaceId, kind) => {
       const space = spaces.data?.find((candidate) => candidate.id === spaceId);
@@ -227,7 +227,7 @@ export function TreeProvider({ children }: { children: ReactNode }) {
         toggle(spaceId ? `space:${spaceId}:${kind === 'board' ? 'boards' : 'pages'}` : 'pages', true);
         navigate(noteHref(created));
         return '';
-      }, kind === 'board' ? 'Could not add the board' : 'Could not add the page');
+      }, kind === 'board' ? "Couldn't add board" : "Couldn't add page");
     },
   };
 

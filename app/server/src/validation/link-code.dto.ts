@@ -1,6 +1,6 @@
 import { IsString, Length, Matches } from 'class-validator';
 
-const incomplete = 'This link is incomplete. Open the whole link.';
+const incomplete = 'Incomplete link. Open the full link.';
 
 export class LinkCodeDto {
   @IsString()

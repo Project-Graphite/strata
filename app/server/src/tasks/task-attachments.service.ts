@@ -62,7 +62,7 @@ export class TaskAttachmentsService {
   async detach(userId: string, taskId: string, fileId: string) {
     const task = await this.tasks.assertTask(userId, taskId, 'edit');
     const { count } = await this.prisma.itemLink.deleteMany({ where: { sourceItemId: taskId, targetItemId: fileId, kind: LinkKind.ATTACHMENT } });
-    if (count === 0) throw new NotFoundException('That file is not attached to this task');
+    if (count === 0) throw new NotFoundException('File not attached to the task');
     await this.watchers.watch(this.prisma, taskId, [userId]);
     this.changes.notify('task-details', { ...audienceOf(task.home), itemId: taskId });
   }

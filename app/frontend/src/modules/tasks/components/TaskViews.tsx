@@ -51,7 +51,7 @@ export function useTaskChanges(update: Update, finished?: Update) {
         }
         return completeTask(auth.request, task, replace);
       },
-      'Could not update the task',
+      "Couldn't update task",
     );
 
   const setStatus = (task: Task, status: Task['status']) =>
@@ -63,7 +63,7 @@ export function useTaskChanges(update: Update, finished?: Update) {
         replace(saved);
         return saved.completedAt && !task.completedAt ? { message: `Completed ${task.title}.`, undo: async () => (replace(await auth.request<Task>(`/tasks/${task.id}/reopen`, { method: 'POST' })), '') } : '';
       },
-      'Could not move the task',
+      "Couldn't move task",
     );
 
   const move = (task: Task, target: { previousId: string | null; nextId: string | null; position: number }) =>
@@ -74,7 +74,7 @@ export function useTaskChanges(update: Update, finished?: Update) {
         replace(await auth.request<Task>(`/tasks/${task.id}/move`, { method: 'POST', body: JSON.stringify({ previousId: target.previousId, nextId: target.nextId }) }));
         return '';
       },
-      'Could not move the task',
+      "Couldn't move task",
     );
 
   const assign = (task: Task, assignee: Task['assignee']) =>
@@ -85,7 +85,7 @@ export function useTaskChanges(update: Update, finished?: Update) {
         replace(await auth.request<Task>(`/tasks/${task.id}`, { method: 'PATCH', body: JSON.stringify({ assigneeId: assignee?.id ?? null }) }));
         return assignee ? `Assigned ${task.title} to ${assignee.displayName}.` : `Unassigned ${task.title}.`;
       },
-      'Could not change the assignee',
+      "Couldn't change assignee",
     );
 
   const setColumn = (task: Task, columnId: string) =>
@@ -96,7 +96,7 @@ export function useTaskChanges(update: Update, finished?: Update) {
         replace(await auth.request<Task>(`/tasks/${task.id}`, { method: 'PATCH', body: JSON.stringify({ columnId }) }));
         return '';
       },
-      'Could not move the task',
+      "Couldn't move task",
     );
 
   return { pending, toggle, setStatus, setColumn, move, assign };
@@ -130,7 +130,7 @@ function GroupRows({
   function reorder(task: Task, to: number) {
     const target = reorderTask(tasks, task.id, to);
     if (!target) {
-      onAnnounce(`${task.title} stays here. Tasks are ordered by due date, and only tasks due the same day can swap places.`);
+      onAnnounce(`Move ${task.title} only among tasks due on the same day.`);
       return false;
     }
     changes.move(task, target);

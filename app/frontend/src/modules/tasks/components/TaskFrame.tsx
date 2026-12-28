@@ -53,7 +53,7 @@ export function TaskFrame({
     [pointerOpener],
   );
   const titleId = useId();
-  const toggleLabel = view === 'modal' ? 'Open in the side panel' : 'Open in the middle of the screen';
+  const toggleLabel = view === 'modal' ? 'Open in side panel' : 'Open in dialog';
   const toggle = viewMenu ?? (!phone && (
     <Tip title={toggleLabel}>
       <PlainIconButton

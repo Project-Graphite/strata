@@ -30,11 +30,11 @@ function Licenses() {
     const controller = new AbortController();
     fetch('/licenses.json', { signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error('Could not load the licences.');
+        if (!response.ok) throw new Error('Licences unavailable');
         setLicenses({ packages: (await response.json()) as OpenSourcePackage[], error: '' });
       })
       .catch((reason: unknown) => {
-        if (!isAbortError(reason)) setLicenses({ error: errorMessage(reason, 'Could not load the licences.') });
+        if (!isAbortError(reason)) setLicenses({ error: errorMessage(reason, 'Licences unavailable') });
       });
     return () => controller.abort();
   }, [attempt]);

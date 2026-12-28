@@ -73,7 +73,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
             !form.check(target, {
               amount: [required('Enter the amount.'), moneyAmount],
               ...(paidWith === 'new-card' ? { cardDigits: [(value) => (/^\d{4}$/.test(value.trim()) ? undefined : 'Enter the last 4 digits of the card.')] } : {}),
-              ...(transfer ? { to: [() => (chosenAccount && toAccountId && chosenAccount !== toAccountId ? undefined : 'Choose the account the money left and the one it went to.')] } : {}),
+              ...(transfer ? { to: [() => (chosenAccount && toAccountId && chosenAccount !== toAccountId ? undefined : 'Choose the sending and receiving accounts.')] } : {}),
             })
           ) {
             return;
@@ -99,7 +99,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
               const saved = await auth.request<Expense>(`/me/expenses`, { method: 'POST', body: JSON.stringify(body) });
               onSaved(saved);
               return `Added ${body.title}.`;
-            }, 'Could not add the transaction')
+            }, "Couldn't add transaction")
             .then((done) => done && onClose());
         }}
       >

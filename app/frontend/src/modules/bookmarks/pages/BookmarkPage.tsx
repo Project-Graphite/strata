@@ -97,17 +97,17 @@ export function BookmarkPage() {
           return '';
         },
       };
-    }, 'Could not change the bookmark');
+    }, "Couldn't change bookmark");
   }
 
   function fetchAgain(current: BookmarkDetails) {
     void run(async () => {
       const page = await auth.request<FetchedPage>(`/bookmarks/${current.id}/fetch`, { method: 'POST' });
-      if (!page.html) throw new Error(`The page couldn’t be read: ${page.fetchError}`);
+      if (!page.html) throw new Error(`Couldn't read page: ${page.fetchError}`);
       const saved = await keepArticle(auth.request, current, page.html);
       mutate(() => saved);
       return `Fetched ${saved.title} again.`;
-    }, 'Could not fetch the page');
+    }, 'Page unavailable');
   }
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function BookmarkPage() {
           </div>
         ) : (
           <Empty action={<Button label="Fetch again" />} loading title="No article saved">
-            The page couldn’t be read, or it has no article text.
+            Page unreadable or has no article text.
           </Empty>
         )}
       </DetailState>
@@ -165,7 +165,7 @@ export function BookmarkPage() {
                             return '';
                           },
                         };
-                      }, 'Could not move the bookmark to the trash'),
+                      }, "Couldn't move bookmark to the trash"),
                   },
                 ],
               ]}
@@ -183,7 +183,7 @@ export function BookmarkPage() {
         <ArticleBody blocks={blocks} />
       ) : (
         <Empty action={<Button label="Fetch again" onClick={() => fetchAgain(details)} />} title="No article saved">
-          {details.description ?? 'The page couldn’t be read, or it has no article text.'}
+          {details.description ?? 'Page unreadable or has no article text.'}
         </Empty>
       )}
     </Page>

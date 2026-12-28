@@ -35,7 +35,7 @@ export function TwoStepForm({ challenge, onRestart }: { challenge: string; onRes
     <Page
       description={
         recovery
-          ? 'Type one of the recovery codes you saved. Each one works once.'
+          ? 'Enter a saved recovery code. Each code works once.'
           : 'Open your authenticator app and type the six-digit code it shows for Strata.'
       }
       title="Enter your code"
@@ -116,7 +116,7 @@ export function LoginPage() {
         <TextField autoComplete="current-password" label="Password" type="password" {...form.field('password')} />
         {error && <Banner tone="danger">{error}</Banner>}
         <Button disabled={busy} label={busy ? 'Signing in…' : 'Sign in'} large primary submit />
-        {google && <GoogleSignInButton onError={(reason) => setError(errorMessage(reason, 'Could not start signing in with Google'))} />}
+        {google && <GoogleSignInButton onError={(reason) => setError(errorMessage(reason, "Couldn't start signing in with Google"))} />}
       </form>
       {error === unverified && email && <ResendVerification email={email} key={email} />}
       <p className="mt-6 text-small text-muted">

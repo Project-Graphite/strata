@@ -127,8 +127,8 @@ export const existingAccountEmail = (link: Link, { name }: { name: string }) =>
     subject: 'Someone tried to create a Strata account with your email',
     preheader: 'Nothing was changed on your account.',
     greeting: hi(name),
-    lines: ['Someone tried to create a new Strata account with this email address, which already has one. Nothing was changed.'],
-    prompt: 'If it was you, sign in instead, or reset your password if you have forgotten it:',
+    lines: ['Someone tried to create another Strata account with your email address. Your account is unchanged.'],
+    prompt: 'If this was you, sign in or reset your password if you forgot it.',
     actions: [resetPassword(link)],
   });
 
@@ -157,10 +157,10 @@ export const passwordResetEmail = (link: Link, { name, token }: { name: string; 
 export const passwordChangedEmail = (link: Link, { name }: { name: string }) =>
   compose(link, {
     subject: 'Your Strata password was changed',
-    preheader: 'Every device was signed out.',
+    preheader: 'All previous sessions ended.',
     greeting: hi(name),
-    lines: ['The password of your Strata account was just changed. Every device was signed out, your access tokens and private calendar link were revoked, and your webhooks were turned off.'],
-    prompt: 'If this was not you, reset it again now:',
+    lines: ['Your Strata password changed. Strata ended all previous sessions, revoked your access tokens and private calendar link, and turned off your webhooks.'],
+    prompt: 'If you didn’t change your password, reset it now.',
     actions: [resetPassword(link)],
   });
 
@@ -169,7 +169,7 @@ export const emailChangeRequestedEmail = (link: Link, { name }: { name: string }
     subject: emailChangeSubject,
     preheader: 'Nothing changes until the new address is confirmed.',
     greeting: hi(name),
-    lines: ['Your Strata account is moving to a new email address. We sent a link there to confirm it, and nothing changes until it is confirmed.'],
+    lines: ['Someone requested a new email address for your Strata account. Your address stays the same until the link sent to the new address is opened.'],
     prompt: 'If you did not ask for this, reset your password now. That cancels the change:',
     actions: [resetPassword(link)],
   });
@@ -179,7 +179,7 @@ export const sessionReusedEmail = (link: Link, { name, device, at }: { name: str
     subject: 'Someone may be signed in to your Strata account',
     preheader: 'Every device was signed out.',
     greeting: hi(name),
-    lines: [`A sign-in to your Strata account on ${device} was used again after it had already been renewed, at ${at.toUTCString()}. That usually means someone else has a copy of it, so every device was signed out.`],
+    lines: [`A sign-in token for ${device} was used again at ${at.toUTCString()} after it had been replaced. Someone else may have a copy. Strata signed out every device.`],
     prompt: 'If you do not recognise this, reset your password now and check your security log:',
     actions: [resetPassword(link), securityLog(link)],
   });
@@ -189,8 +189,8 @@ export const newDeviceEmail = (link: Link, { name, device, at }: { name: string;
     subject: 'New sign-in to your Strata account',
     preheader: `Signed in from ${device}.`,
     greeting: hi(name),
-    lines: [`Someone just signed in to your Strata account from a new device: ${device}, at ${at.toUTCString()}.`],
-    prompt: 'If this was you, there is nothing to do. If not, reset your password now, then sign out the devices you do not recognise:',
+    lines: [`A new device signed in to your Strata account (${device}) at ${at.toUTCString()}.`],
+    prompt: 'If this was you, no action is needed. Otherwise, reset your password now and sign out any unfamiliar devices.',
     actions: [resetPassword(link), securityLog(link)],
   });
 
@@ -210,7 +210,7 @@ export const eventInviteEmail = (link: Link, { name, title, when, token }: { nam
     preheader: `${title}, ${when}.`,
     greeting: hi(name),
     lines: [`You are invited to "${title}" on ${when}.`],
-    prompt: 'Say whether you can come, with no account needed:',
+    prompt: 'Reply without creating an account.',
     actions: [{ label: 'Reply to the invite', url: link(`/rsvp/${token}`) }],
   });
 
@@ -219,7 +219,7 @@ export const strataInviteEmail = (link: Link, { inviter, note, token }: { invite
     subject: 'You are invited to Strata',
     preheader: `${inviter} invited you to Strata.`,
     greeting: hi(),
-    lines: [`${inviter} invited you to Strata, a private workspace for your notes, agenda, subscriptions and files.`],
+    lines: [`${inviter} invited you to Strata, a private workspace for tasks, agenda, pages, spending and files.`],
     note,
     prompt: 'Create your account with this link within 14 days:',
     actions: [{ label: 'Create your account', url: link(`/invite/${token}`) }],
@@ -249,5 +249,5 @@ export const notificationsEmail = (link: Link, { name, entries }: { name: string
     lines: [entries.length === 1 ? 'There is a new notification in your Strata inbox:' : `There are ${entries.length} new notifications in your Strata inbox:`],
     items: entries.map((entry) => ({ title: entry.title, body: entry.body, url: link(entry.link ?? '/inbox') })),
     actions: [{ label: 'Open your inbox', url: link('/inbox') }],
-    footer: { label: 'Choose which notifications reach your email', url: link('/settings/notifications') },
+    footer: { label: 'Email notification settings', url: link('/settings/notifications') },
   });

@@ -89,7 +89,7 @@ export function usePageFollowing(editor: Editor | null, connection: Connection, 
 
   function jump(id: string) {
     if (showPageBlock(positions.get(id) ?? '')) return true;
-    show({ message: 'That collaborator’s block is no longer available.' });
+    show({ message: 'Collaborator’s block no longer available' });
     return false;
   }
 

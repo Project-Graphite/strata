@@ -36,21 +36,21 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
                   columns.mutate((current) => (column ? current.map((shown) => (shown.id === saved.id ? saved : shown)) : [...current, saved]));
                   return column ? `Renamed the column to ${saved.name}.` : `Added the ${saved.name} column.`;
                 },
-                column ? 'Could not rename the column' : 'Could not add the column',
+                column ? "Couldn't rename column" : "Couldn't add column",
               )
               .then((saved) => saved && setEditing(undefined));
           }}
           submitLabel={editing.column ? 'Save' : 'Add column'}
           title={editing.column ? 'Rename column' : 'New column'}
         >
-          <TextField autoFocus defaultValue={editing.column?.name ?? ''} hint="Columns sit between In progress and Done, like QA or Review. Each epic has its own." label="Name" maxLength={30} {...form.field('name')} />
+          <TextField autoFocus defaultValue={editing.column?.name ?? ''} hint="Add columns such as QA or Review between In progress and Done. Each epic has its own columns." label="Name" maxLength={30} {...form.field('name')} />
         </FormDialog>
       )}
       {removing && (
         <ConfirmDialog
           busyLabel="Removing…"
           confirmLabel="Remove column"
-          errorFallback="Could not remove the column"
+          errorFallback="Couldn't remove column"
           onClose={() => setRemoving(undefined)}
           onConfirm={async () => {
             await auth.request(`/task-columns/${removing.id}`, { method: 'DELETE' });

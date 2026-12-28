@@ -17,7 +17,7 @@ const leadOf = (days: SpendingInsights['days'], weekStart: number) => (new Date(
 const spans = ['3', '6', '12', '24'] as const;
 const emptyInsights = { title: 'Nothing to look back on yet', hint: 'Add or import transactions, or connect your phone, to see how your spending moves from month to month.' };
 const emptyCompared = { title: 'Nothing spent in either month', hint: 'Categories show here once there is spending to compare.' };
-const emptyMerchants = { title: 'No spending in these months', hint: 'The places you spend the most show here.' };
+const emptyMerchants = { title: 'No spending in the period', hint: 'The places you spend the most show here.' };
 const labelOf = (period: SpendingInsights['periods'][number]) => formatMonth(period.until);
 
 export function SpendingInsightsPage() {
@@ -83,7 +83,7 @@ export function SpendingInsightsPage() {
                 <Section title="Spent each month">
                   <TableSkeleton columns={4} rows={periodRows} />
                 </Section>
-                <Section title="Compared with the month before">
+                <Section title="Compared with previous month">
                   {categoryRows ? (
                     <TableSkeleton columns={4} rows={categoryRows} />
                   ) : (
@@ -92,7 +92,7 @@ export function SpendingInsightsPage() {
                     </Empty>
                   )}
                 </Section>
-                <Section title="Where you go most">
+                <Section title="Where you spend most">
                   {merchantRows ? (
                     <RowsSkeleton rows={merchantRows} trail={<SkeletonLine className="shrink-0" width="w-16" />} />
                   ) : (
@@ -208,7 +208,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
           </div>
         </Section>
 
-        <Section title="Compared with the month before">
+        <Section title="Compared with previous month">
           {categories.length === 0 ? (
             <Empty level={3} title={emptyCompared.title}>
               {emptyCompared.hint}
@@ -220,7 +220,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
                   <tr>
                     <th scope="col">Category</th>
                     <th scope="col">This month</th>
-                    <th scope="col">Month before</th>
+                    <th scope="col">Previous month</th>
                     <th scope="col">Change</th>
                   </tr>
                 </thead>
@@ -243,7 +243,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
           )}
         </Section>
 
-        <Section title="Where you go most">
+        <Section title="Where you spend most">
           {merchants.length === 0 ? (
             <Empty level={3} title={emptyMerchants.title}>
               {emptyMerchants.hint}

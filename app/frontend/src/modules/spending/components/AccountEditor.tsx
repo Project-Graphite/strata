@@ -101,7 +101,7 @@ export function AccountEditor({
             const saved = await auth.request<MoneyAccount>(account ? `/accounts/${account.id}` : `/me/accounts`, { method: account ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved(saved);
             return `${account ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save the account')
+          }, "Couldn't save account")
           .then((saved) => saved && onClose());
       }}
       submitLabel={account ? 'Save changes' : 'Add account'}
@@ -129,8 +129,8 @@ export function AccountEditor({
       </div>
       {kind !== 'cash' && (
         <div className="grid gap-4 sm:grid-cols-2">
-          {!account && <TextField defaultValue={seen?.cardDigits ?? ''} inputMode="numeric" label="Card endings (optional)" placeholder="1234, 5678" {...form.field('cardDigits')} />}
-          <TextField defaultValue={account?.senders.join(', ') ?? seen?.sender} label="Names its messages come from (optional)" placeholder="CIB, InstaPay" {...form.field('senders')} />
+          {!account && <TextField defaultValue={seen?.cardDigits ?? ''} inputMode="numeric" label="Last 4 digits (optional)" placeholder="1234, 5678" {...form.field('cardDigits')} />}
+          <TextField defaultValue={account?.senders.join(', ') ?? seen?.sender} label="Message senders (optional)" placeholder="CIB, InstaPay" {...form.field('senders')} />
         </div>
       )}
       {more ? (

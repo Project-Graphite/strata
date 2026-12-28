@@ -34,7 +34,7 @@ class StrataApp : Application(), Application.ActivityLifecycleCallbacks, Thread.
     override fun uncaughtException(thread: Thread, error: Throwable) {
         val activity = open
         if (thread !== mainLooper.thread) {
-            core.store.say("Something in the background stopped working. Everything else still works.")
+            core.store.say("A background task stopped. You can keep using Strata.")
         } else if (activity == null || !replacing && !failures.isolate(error)) {
             return system.uncaughtException(thread, error)
         } else if (!replacing) {

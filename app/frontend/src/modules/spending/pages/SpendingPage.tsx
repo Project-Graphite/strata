@@ -97,7 +97,7 @@ export function SpendingPage() {
       await auth.request(`/captures/${message.id}/record`, { method: 'POST', body: JSON.stringify({ ...detailsOf(message), ...(accountId ? { accountId, remember: true } : {}) }) });
       reload();
       return `Saved ${nameOf(message)}.`;
-    }, 'Could not save the transaction');
+    }, "Couldn't save transaction");
 
   return (
     <SpendingFrame
@@ -150,7 +150,7 @@ export function SpendingPage() {
               <Stat
                 detail={`of ${money(shown.budgetMinor!, currency)}${shown.carriedMinor ? `, ${money(shown.carriedMinor, currency)} carried over` : ''}`}
                 label="Left to spend"
-                meter={<Meter label="Spent of the whole budget" value={shown.budgetMinor ? shown.spentMinor / shown.budgetMinor : 1} />}
+                meter={<Meter label="Total budget used" value={shown.budgetMinor ? shown.spentMinor / shown.budgetMinor : 1} />}
                 value={
                   shown.spentMinor > shown.budgetMinor! ? (
                     <Amount currency={currency} danger minor={shown.spentMinor - shown.budgetMinor!} tween>
@@ -165,7 +165,7 @@ export function SpendingPage() {
             {budgeted && shown.safeDailyMinor !== null && (
               <Stat
                 detail={shown.pace && <PaceText budgetMinor={shown.budgetMinor!} pace={shown.pace} spentMinor={shown.spentMinor} />}
-                label="Safe to spend a day"
+                label="Safe to spend today"
                 value={<Amount currency={currency} minor={shown.safeDailyMinor} tween />}
               />
             )}
@@ -187,13 +187,13 @@ export function SpendingPage() {
                   <Button
                     disabled={action.busy}
                     icon="check"
-                    label={ready === waiting.length ? 'Save all' : `Save ${ready} ready`}
+                    label={ready === waiting.length ? 'Save all' : `Save ${ready}`}
                     onClick={() =>
                       void action.run(async () => {
                         const { recorded } = await auth.request<{ recorded: number }>(`/me/captures/record`, { method: 'POST' });
                         reload();
                         return `Saved ${recorded} ${recorded === 1 ? 'transaction' : 'transactions'}.`;
-                      }, 'Could not save them')
+                      }, "Couldn't save")
                     }
                   />
                 )
@@ -216,7 +216,7 @@ export function SpendingPage() {
                             await auth.request(`/captures/${message.id}/ignore`, { method: 'POST' });
                             captures.mutate((current) => current.filter((listed) => listed.id !== message.id));
                             return `Ignored the message from ${nameOf(message)}.`;
-                          }, 'Could not ignore the message')
+                          }, "Couldn't ignore message")
                     }
                     onNewAccount={() => setDialog({ accountFor: message })}
                     onSave={(accountId) => save(message, accountId)}
@@ -235,7 +235,7 @@ export function SpendingPage() {
                 </span>
               )
             }
-            title="Where it went"
+            title="By category"
           >
             {shownCategories(shown).length === 0 ? (
               <Empty level={3} title={emptyCategories.title}>
@@ -328,24 +328,24 @@ export function SpendingPage() {
         <ConfirmDialog
           busyLabel="Ignoring…"
           confirmLabel="Always ignore"
-          errorFallback={`Could not ignore the ${dialog.by}`}
+          errorFallback={`Couldn't ignore ${dialog.by}`}
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/captures/${dialog.ignoreAlways.id}/ignore`, { method: 'POST', body: JSON.stringify({ always: dialog.by }) });
             reload();
-            action.report(`Ignored ${ignoredName(dialog)} from now on.`);
+            action.report(`Future messages matching ${ignoredName(dialog)} will be ignored.`);
           }}
           title={`Always ignore ${ignoredName(dialog)}?`}
           tone="danger"
         >
-          This message and every later one {dialog.by === 'merchant' ? 'naming' : 'from'} {ignoredName(dialog)} are skipped. You can delete the rule under Message rules.
+          Strata will ignore this and future messages {dialog.by === 'merchant' ? 'naming' : 'from'} {ignoredName(dialog)}. Delete the rule in Message rules to stop ignoring them.
         </ConfirmDialog>
       )}
       {typeof dialog === 'object' && 'deleteBudget' in dialog && (
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete budget"
-          errorFallback="Could not delete the budget"
+          errorFallback="Couldn't delete budget"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/budgets/${encodeURIComponent(dialog.deleteBudget)}`, { method: 'DELETE' });
@@ -355,7 +355,7 @@ export function SpendingPage() {
           title={`Delete the ${categoryName(dialog.deleteBudget).toLowerCase()} budget?`}
           tone="danger"
         >
-          Spending in this category is still tracked, without a limit.
+          Category spending is still tracked, without a limit.
         </ConfirmDialog>
       )}
     </SpendingFrame>
@@ -458,7 +458,7 @@ function ReviewCard({
             items={[
               [
                 { label: 'Edit before saving', onSelect: () => onEdit(false) },
-                { label: 'Report a wrong reading', onSelect: () => onEdit(true) },
+                { label: 'Report an error', onSelect: () => onEdit(true) },
               ],
               [
                 ...(suggested.merchant ? [{ label: `Always ignore ${suggested.merchant}`, onSelect: () => onIgnore('merchant') }] : []),
@@ -507,7 +507,7 @@ function SpendingSkeleton({ shape: [stats = 0, reviewCards = 0, categoryRows = 0
             <AddButtonSkeleton />
           </span>
         }
-        title="Where it went"
+        title="By category"
       >
         {categoryRows ? (
           <div className="grid gap-4">
@@ -625,7 +625,7 @@ function CategoryList({
                 </>
               }
             >
-              {limited && <Meter label={`${name} spent of budget`} value={row.budgetMinor ? row.spentMinor / row.budgetMinor : 1} />}
+              {limited && <Meter label={`${name} budget used`} value={row.budgetMinor ? row.spentMinor / row.budgetMinor : 1} />}
             </ListRow>
           );
         })}
@@ -640,7 +640,7 @@ function CategoryList({
 }
 
 const paceText = (pace: Pace, overspent: boolean) =>
-  pace.overOn === null ? 'On track' : overspent ? 'Over budget' : `Over by ${formatDay(pace.overOn, { day: 'numeric', month: 'short' })} at this pace`;
+  pace.overOn === null ? 'On track' : overspent ? 'Over budget' : `Over by ${formatDay(pace.overOn, { day: 'numeric', month: 'short' })} at current pace`;
 
 function PaceText({ budgetMinor, pace, spentMinor }: { budgetMinor: number; pace: Pace; spentMinor: number }) {
   return <span className={pace.overOn ? 'text-danger' : undefined}>{paceText(pace, spentMinor > budgetMinor)}</span>;
@@ -681,7 +681,7 @@ function BudgetDialog({
             await auth.request(`/me/budgets/${encodeURIComponent(chosen)}`, { method: 'PUT', body: JSON.stringify({ amountMinor, currency: chosenCurrency }) });
             onSaved();
             return `${existing ? 'Saved' : 'Added'} the ${categoryName(chosen).toLowerCase()} budget.`;
-          }, 'Could not save the budget')
+          }, "Couldn't save budget")
           .then((done) => done && onClose());
       }}
       submitLabel={existing ? 'Save changes' : 'Add budget'}
@@ -703,7 +703,7 @@ function BudgetDialog({
           defaultValue={existing ? fromMinor(existing.amountMinor, existing.currency) : ''}
           inputMode="decimal"
           key={chosen}
-          label={category ? `${categoryName(category)} each month` : 'Each month'}
+          label={category ? `${categoryName(category)} monthly budget` : 'Monthly budget'}
           {...form.field('amount')}
         />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
@@ -741,7 +741,7 @@ function PlanDialog({ currency, onClose, onSaved, plan }: { currency: string; on
             await auth.request(`/me/spending-plan`, { method: 'PUT', body: JSON.stringify(body) });
             onSaved();
             return 'Saved the budget settings.';
-          }, 'Could not save the budget settings')
+          }, "Couldn't save budget settings")
           .then((done) => done && onClose());
       }}
       submitLabel="Save changes"
@@ -758,7 +758,7 @@ function PlanDialog({ currency, onClose, onSaved, plan }: { currency: string; on
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
       </div>
       <MonthStartField defaultValue={plan.startDay} name="startDay" />
-      <Toggle checked={rollover} label="Carry what’s left into next month" onChange={setRollover} />
+      <Toggle checked={rollover} label="Roll over unused budget to next month" onChange={setRollover} />
     </FormDialog>
   );
 }

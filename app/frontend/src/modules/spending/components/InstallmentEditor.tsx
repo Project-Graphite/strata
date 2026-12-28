@@ -61,7 +61,7 @@ export function InstallmentEditor({
             await auth.request(plan ? `/installments/${plan.id}` : `/me/installments`, { method: plan ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved();
             return `${plan ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save the plan')
+          }, "Couldn't save plan")
           .then((saved) => saved && onClose());
       }}
       submitLabel={plan ? 'Save changes' : 'Add plan'}
@@ -69,7 +69,7 @@ export function InstallmentEditor({
     >
       <TextField autoComplete="off" autoFocus defaultValue={plan?.name} label="Name" maxLength={120} {...form.field('name')} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField defaultValue={plan ? fromMinor(plan.monthlyMinor, plan.currency) : ''} inputMode="decimal" label="Each month" {...form.field('monthly')} />
+        <TextField defaultValue={plan ? fromMinor(plan.monthlyMinor, plan.currency) : ''} inputMode="decimal" label="Monthly payment" {...form.field('monthly')} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
         <TextField defaultValue={plan ? String(plan.count) : '12'} inputMode="numeric" label="Months" {...form.field('count')} />
         <DatePicker label="First payment" onChange={setFirstDueOn} optional={false} value={firstDueOn} />

@@ -75,7 +75,7 @@ export class WidgetsService {
         });
       } catch (error) {
         if (error instanceof UnsafeUrlError) throw new BadRequestException(error.message);
-        throw new BadGatewayException(`Could not read that feed: ${(error as Error).message}`);
+        throw new BadGatewayException(`Couldn't read feed: ${(error as Error).message}`);
       }
       try {
         return parseFeed(body);
@@ -87,7 +87,7 @@ export class WidgetsService {
 
   private async openMeteo<T>(url: string) {
     const response = await fetch(url, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
-    if (!response?.ok) throw new BadGatewayException('The weather service is not answering right now');
+    if (!response?.ok) throw new BadGatewayException('Weather service unavailable. Try again later.');
     return (await response.json()) as T;
   }
 

@@ -64,7 +64,7 @@ fun NetWorthPanel(worth: NetWorth) = Panel {
     MoneyText(worth.totalMinor, worth.currency, Type.display, Modifier.padding(top = 2.dp))
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Fact("In accounts", worth.accountsMinor, worth.currency)
-        if (worth.assetsMinor != 0L) Fact("Things you own", worth.assetsMinor, worth.currency)
+        if (worth.assetsMinor != 0L) Fact("Assets", worth.assetsMinor, worth.currency)
         if (worth.installmentsMinor != 0L) Fact("Instalments left", worth.installmentsMinor, worth.currency, Tone.warn)
     }
     MissingRates(worth.missing)
@@ -81,8 +81,8 @@ fun LazyListScope.wealth(forms: WealthForms, goals: List<SavingsGoal>, assets: L
             leading = { Ring(saved.toFloat() / entry.targetMinor.coerceAtLeast(1), Tone.live, 38.dp) { Words("${saved * 100 / entry.targetMinor.coerceAtLeast(1)}", Type.tiny, color = Tone.ink) } },
         ) { forms.open("goal-menu", goal = entry) }
     }
-    item("assets") { Heading("Things you own", action = "Add") { forms.open("asset") } }
-    if (assets.isEmpty()) item("no-assets") { Panel(onClick = { forms.open("asset") }) { Words("Add gold, certificates, property or a car to count them in.", color = Tone.muted) } }
+    item("assets") { Heading("Assets", action = "Add") { forms.open("asset") } }
+    if (assets.isEmpty()) item("no-assets") { Panel(onClick = { forms.open("asset") }) { Words("Include gold, certificates, property or a car in your net worth.", color = Tone.muted) } }
     panelItems(assets, Asset::id) { entry ->
         Line(
             entry.name,
@@ -134,7 +134,7 @@ private fun GoalForm(existing: SavingsGoal?, onClose: () -> Unit) {
             CurrencyField(goal.currency, Modifier.weight(1f)) { goal = goal.copy(currency = it) }
         }
         DateField("By", goal.dueOn?.let(Days::day)) { goal = goal.copy(dueOn = it.toString()) }
-        AccountField("Follow the balance of", goal.accountId) { goal = goal.copy(accountId = it) }
+        AccountField("Track account balance", goal.accountId) { goal = goal.copy(accountId = it) }
     }
 }
 
@@ -143,7 +143,7 @@ private fun AssetForm(existing: Asset?, onClose: () -> Unit) {
     val currency = homeCurrency()
     var asset by remember { mutableStateOf(existing ?: Asset(localId(), "", "gold", currency, 0)) }
     var rate by remember { mutableStateOf(asset.ratePercent?.toString().orEmpty()) }
-    FormSheet(if (existing == null) "Add something you own" else "Edit ${existing.name}", "Save", onClose, enabled = asset.name.isNotBlank() && asset.valueMinor > 0, onSubmit = {
+    FormSheet(if (existing == null) "Add asset" else "Edit ${existing.name}", "Save", onClose, enabled = asset.name.isNotBlank() && asset.valueMinor > 0, onSubmit = {
         core.act.saveAsset(asset.copy(name = asset.name.trim(), ratePercent = rate.toDoubleOrNull()), existing != null)
         onClose()
     }) {
@@ -154,7 +154,7 @@ private fun AssetForm(existing: Asset?, onClose: () -> Unit) {
             CurrencyField(asset.currency, Modifier.weight(1f)) { asset = asset.copy(currency = it) }
         }
         if (asset.kind == "certificate") {
-            Field(rate, { rate = it }, "Interest a year, in percent", keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            Field(rate, { rate = it }, "Annual interest (%)", keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             DateField("Matures on", asset.maturesOn?.let(Days::day)) { asset = asset.copy(maturesOn = it.toString()) }
         }
     }

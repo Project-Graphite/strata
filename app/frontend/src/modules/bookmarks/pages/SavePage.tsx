@@ -83,7 +83,7 @@ function SaveShared() {
           );
         }
         return '';
-      }, 'Could not save the link')
+      }, "Couldn't save link")
       .then((done) => setFailed(!done));
   }
 
@@ -120,7 +120,7 @@ function SaveShared() {
     return (
       <Page title="Save what you shared" titleHidden>
         <Empty title="Nothing to save" variant="page">
-          Share a link, some text or files to Strata from another app on this device, and they appear here.
+          Share a link, text or files with Strata from another app on this device.
         </Empty>
       </Page>
     );
@@ -148,7 +148,7 @@ function SaveShared() {
                   if (saved.created) await auth.request(`/items/${saved.bookmark.id}/trash`, { method: 'POST' });
                   navigate(`/tasks?task=${task.id}`);
                   return `Added ${title}.`;
-                }, 'Could not make it a task');
+                }, "Couldn't make it a task");
               }}
             />
             {saved ? (
@@ -191,7 +191,7 @@ function SaveShared() {
             await caches.delete(shareCache);
             navigate(shared.files.length || !task ? '/files' : `/tasks?task=${task.id}`);
             return [task && `Added ${taskTitle}.`, uploaded].filter(Boolean).join(' ');
-          }, 'Could not save what you shared');
+          }, "Couldn't save what you shared");
         }}
       >
         {noSpace}

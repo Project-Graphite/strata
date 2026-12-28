@@ -20,7 +20,7 @@ const statusLabels: Record<SentInvitation['status'], string> = {
 };
 
 const emptyReceived = { title: 'No invitations for you', hint: 'When someone invites you to a space, you can accept it here.' };
-const emptySent = { title: 'No invitations sent yet', hint: 'Invite someone to Strata by email or with a link you send yourself.' };
+const emptySent = { title: 'No invitations sent yet', hint: 'Invite someone by email or share an invitation link.' };
 
 export function InvitationsPage() {
   const auth = useAuth();
@@ -44,7 +44,7 @@ export function InvitationsPage() {
       if (accept) await addJoinedSpace(auth.request, spaces, invitation.space.id);
       received.mutate((current) => current.filter((shown) => shown.id !== invitation.id));
       return accept ? `You joined ${invitation.space.name}.` : `Declined the invite to ${invitation.space.name}.`;
-    }, 'Could not answer that invite');
+    }, "Couldn't answer invite");
   }
 
   return (
@@ -141,14 +141,14 @@ export function InvitationsPage() {
         <ConfirmDialog
           busyLabel="Withdrawing…"
           confirmLabel="Withdraw invite"
-          errorFallback="Could not withdraw the invite"
+          errorFallback="Couldn't withdraw invite"
           onClose={() => setWithdrawing(undefined)}
           onConfirm={async () => {
             await auth.request(`/invitations/${withdrawing.id}`, { method: 'DELETE' });
             sent.mutate((current) => current.map((shown) => (shown.id === withdrawing.id ? { ...shown, status: 'withdrawn' } : shown)));
             answering.report(`Withdrew the invite to ${withdrawing.email ?? 'the link'}.`);
           }}
-          title={`Withdraw the invite to ${withdrawing.email ?? 'this link'}?`}
+          title={`Withdraw invite to ${withdrawing.email ?? 'this link'}?`}
           tone="danger"
         >
           The invite stops working straight away.
@@ -158,7 +158,7 @@ export function InvitationsPage() {
       {link && (
         <Dialog onClose={() => setLink('')} title="Invite link ready">
           <div className="mt-4 grid gap-4">
-            <Hint>Send this link to the person you’re inviting. It works once, for 14 days.</Hint>
+            <Hint>Send the link to the person you’re inviting. Works once, for 14 days.</Hint>
             <Copyable value={link} />
             <DialogActions>
               <Button label="Done" large onClick={() => setLink('')} primary />
@@ -192,7 +192,7 @@ function InviteDialog({ onClose, onCreated }: { onClose: () => void; onCreated: 
           });
           onCreated(created.invitation, created.emailed ? null : created.link);
           return created.emailed ? `Invite sent to ${email}.` : email ? 'Email isn’t set up here, so send them the link yourself.' : '';
-        }, 'Could not create the invitation');
+        }, "Couldn't create invitation");
       }}
       submitLabel="Create invitation"
       title="New invitation"

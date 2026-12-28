@@ -49,12 +49,12 @@ export class NoteCommentsService {
   async create(userId: string, noteId: string, input: CreateCommentDto) {
     const found = await this.notes.note(userId, noteId, 'comment');
     const home = homeOf(found);
-    if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before commenting');
+    if (found.trashedAt) throw new BadRequestException('Restore page from trash before commenting');
     if ((await this.prisma.noteComment.count({ where: { itemId: noteId } })) >= maxComments) {
-      throw new ConflictException(`A page can hold ${maxComments} comments. Delete some resolved ones first.`);
+      throw new ConflictException(`Limit of ${maxComments} comments per page. Delete some resolved ones first.`);
     }
     if (input.parentId && !(await this.prisma.noteComment.count({ where: { id: input.parentId, itemId: noteId, parentId: null } }))) {
-      throw new BadRequestException('Reply to a comment on this page');
+      throw new BadRequestException('Reply to a comment on the page');
     }
     const created = await this.prisma.$transaction(async (transaction) => {
       const created = await transaction.noteComment.create({
@@ -101,7 +101,7 @@ export class NoteCommentsService {
   async resolve(userId: string, commentId: string, resolved: boolean) {
     const comment = await this.comment(userId, commentId);
     await this.notes.note(userId, comment.itemId, 'edit');
-    if (comment.parentId) throw new BadRequestException('Resolve the comment that started the thread');
+    if (comment.parentId) throw new BadRequestException('Resolve the first comment in the thread');
     const updated = await this.prisma.noteComment.update({
       where: { id: commentId },
       data: resolved ? { resolvedAt: new Date(), resolvedById: userId } : { resolvedAt: null, resolvedById: null },

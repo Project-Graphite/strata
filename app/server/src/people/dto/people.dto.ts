@@ -23,7 +23,7 @@ class PersonDetailsDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(60, { message: 'Keep the relationship under 60 characters.' })
+  @MaxLength(60, { message: 'Use at most 60 characters for the relationship.' })
   relationship?: string | null;
 
   @IsOptional()
@@ -40,8 +40,8 @@ class PersonDetailsDto {
 
   @IsOptional()
   @IsInt()
-  @Min(1900, { message: 'Enter a year after 1900.' })
-  @Max(2100, { message: 'Enter a real year.' })
+  @Min(1900, { message: 'Enter 1900 or later.' })
+  @Max(2100, { message: 'Enter 2100 or earlier.' })
   birthYear?: number | null;
 
   @IsOptional()
@@ -53,13 +53,13 @@ class PersonDetailsDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(40, { message: 'Keep the phone number under 40 characters.' })
+  @MaxLength(40, { message: 'Use at most 40 characters for the phone number.' })
   phone?: string | null;
 
   @IsOptionalNotNull()
   @Trimmed()
   @IsString()
-  @MaxLength(5_000, { message: 'Keep notes under 5,000 characters.' })
+  @MaxLength(5_000, { message: 'Use at most 5,000 characters for notes.' })
   notes?: string;
 }
 

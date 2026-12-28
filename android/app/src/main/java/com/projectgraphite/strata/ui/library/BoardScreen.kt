@@ -111,8 +111,8 @@ fun BoardScreen(id: String) {
         }
         Box(Modifier.weight(1f).background(boardPaper), contentAlignment = Alignment.Center) {
             when {
-                shapes == null && board.error != null -> Empty(Icons.offline, "This board is not on this phone yet", board.error!!)
-                shapes != null && shapes.isEmpty() -> Empty(Icons.board, "Nothing drawn yet", "Boards are drawn on the web. They show here as soon as you add something.", action = "Draw on the web") { context.browse(address) }
+                shapes == null && board.error != null -> Empty(Icons.offline, "Board not on this phone yet", board.error!!)
+                shapes != null && shapes.isEmpty() -> Empty(Icons.board, "Nothing drawn yet", "Draw on the web to see your board here.", action = "Draw on the web") { context.browse(address) }
                 shapes != null -> Canvas(
                     Modifier
                         .fillMaxSize()

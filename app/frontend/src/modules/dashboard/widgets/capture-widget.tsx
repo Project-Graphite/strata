@@ -16,7 +16,7 @@ export function Capture() {
 
   if (!editable) {
     return (
-      <WidgetEmpty icon="lock" title="Nowhere to save, you can only view this space" />
+      <WidgetEmpty icon="lock" title="View-only space" />
     );
   }
 
@@ -37,7 +37,7 @@ export function Capture() {
       }
       setText('');
       return kind === 'note' ? 'Saved as a note.' : 'Saved as a task.';
-    }, 'Could not save that');
+    }, "Couldn't save");
   }
 
   return (

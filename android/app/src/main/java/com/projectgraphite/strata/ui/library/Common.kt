@@ -172,7 +172,7 @@ fun Picture(path: String, description: String, modifier: Modifier = Modifier, sc
     }
     val shown = picture
     if (shown != null) Image(shown, description, modifier.clip(Corner.small), contentScale = scale)
-    else Box(modifier.fillMaxWidth().height(140.dp).clip(Corner.small).background(Tone.raised), contentAlignment = Alignment.Center) { if (failed) Words("This picture could not be loaded", Type.small) }
+    else Box(modifier.fillMaxWidth().height(140.dp).clip(Corner.small).background(Tone.raised), contentAlignment = Alignment.Center) { if (failed) Words("Picture unavailable", Type.small) }
 }
 
 suspend fun openFile(context: Context, path: String, name: String, mimeType: String?) = online("Opening a file") {
@@ -183,7 +183,7 @@ suspend fun openFile(context: Context, path: String, name: String, mimeType: Str
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file), mimeType ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
-        core.store.say("No app on this phone opens $name")
+        core.store.say("No app to open $name")
     }
 }
 
@@ -206,7 +206,7 @@ suspend fun uploadFile(context: Context, uri: Uri, spaceId: String?, folderId: S
         null to null
     }
     if (name == null || content == null) {
-        core.store.say(if (name == null) "That file can no longer be read, so it was not uploaded" else "$name is larger than 25 MB, the most Strata keeps in one file")
+        core.store.say(if (name == null) "Upload failed. Select the file again so Strata can read it." else "$name exceeds the 25 MB file limit. Choose a smaller file.")
         return null
     }
     var id: String? = null

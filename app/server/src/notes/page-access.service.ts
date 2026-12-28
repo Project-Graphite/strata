@@ -52,7 +52,7 @@ export class PageAccessService {
       : accessFrom(item.ownerId ? (item.ownerId === userId ? SpaceRole.OWNER : null) : item.space?.members[0]?.role ?? null, !item.trashedAt && !item.archivedAt ? item.pageGrants[0]?.role ?? null : null);
     if (!granted) throw new NotFoundException('Page not found');
     const { permissions, role } = granted;
-    if (access !== 'read' && !permissions[access]) throw new ForbiddenException(access === 'share' ? 'You cannot manage sharing for this page' : access === 'comment' ? 'This page is view only' : 'You cannot edit this page');
+    if (access !== 'read' && !permissions[access]) throw new ForbiddenException(access === 'share' ? 'Cannot manage page sharing' : access === 'comment' ? 'View-only page' : 'Cannot edit page');
     return {
       id: item.id, spaceId: item.spaceId, ownerId: item.ownerId, kind: item.kind, title: item.title, trashedAt: item.trashedAt, archivedAt: item.archivedAt,
       quick: item.note?.quick ?? false,

@@ -41,7 +41,7 @@ export class AccessTokensService {
   async create(userId: string, input: CreateAccessTokenDto) {
     await this.auth.reauthenticate(userId, input);
     if ((await this.list(userId)).length >= maxActiveTokens) {
-      throw new ConflictException(`You can have ${maxActiveTokens} tokens at once. Revoke one you no longer use.`);
+      throw new ConflictException(`Limit of ${maxActiveTokens} active tokens. Revoke an unused one.`);
     }
     if (input.spaceId) await this.access.assertSpace(userId, input.spaceId, 'read');
     const token = `${tokenPrefix}${randomBytes(32).toString('base64url')}`;
@@ -67,7 +67,7 @@ export class AccessTokensService {
       data: { scopes: input.scopes, ...(input.name ? { name: input.name } : {}) },
     });
     if (changed.count === 0) {
-      throw new NotFoundException('That token is no longer active');
+      throw new NotFoundException('Token no longer active');
     }
     const token = await this.prisma.accessToken.findUniqueOrThrow({ where: { id: tokenId }, select: tokenFields });
     await this.audit.record(userId, 'access_token_updated', { name: token.name, scopes: token.scopes });
@@ -84,7 +84,7 @@ export class AccessTokensService {
       data: { revokedAt: new Date() },
     });
     if (!token || revoked.count === 0) {
-      throw new NotFoundException('That token is already revoked');
+      throw new NotFoundException('Token already revoked');
     }
     await this.audit.record(userId, 'access_token_revoked', { name: token.name });
   }

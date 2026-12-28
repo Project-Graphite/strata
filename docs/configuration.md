@@ -1,6 +1,6 @@
 # Configuration
 
-Configuration is the set of environment variables the Strata server reads, the site settings stored in the database, and the locations where the server keeps files.
+Strata is configured through environment variables read at startup and site settings stored in the database.
 
 The server validates its environment when it starts. A missing or invalid value stops the process with `Missing or invalid settings: <names>`. Empty values are treated as unset by the validation.
 
@@ -11,7 +11,7 @@ The server validates its environment when it starts. A missing or invalid value 
 | `DATABASE_URL` | string | none | PostgreSQL URL. Must start with `postgres://` or `postgresql://`. |
 | `AUTH_ACCESS_TOKEN_SECRET` | string | none | Secret that signs access tokens (HS256). At least 32 characters. |
 | `AUTH_TRUSTED_ORIGINS` | string | none | Comma-separated list of `http://` or `https://` origins allowed by CORS, for example `https://a.example,https://b.example`. |
-| `DATA_ENCRYPTION_KEY` | string | none | 32 random bytes encoded as base64 (44 characters ending in `=`). Seals stored secrets. |
+| `DATA_ENCRYPTION_KEY` | string | none | 32 random bytes encoded as base64 (44 characters ending in `=`). Encrypts stored secrets. |
 | `APP_URL` | URL | none | Public URL of the app. Used to build links in emails. `http` or `https`, with protocol. |
 | `DEFAULT_FROM_EMAIL` | string | none | The `From` address of outgoing email. |
 
@@ -57,7 +57,7 @@ When `NODE_ENV` is `production`:
 
 ### Local stack values
 
-`compose.yaml` sets development values for the `app` service: `DATABASE_URL`, `REDIS_URL`, `AUTH_TRUSTED_ORIGINS` (`http://localhost:4104,http://localhost:4102`), `APP_URL` (`http://localhost:4104`), `DEFAULT_FROM_EMAIL`, `EMAIL_HOST` (`mailpit`) and `EMAIL_PORT` (`1025`). `AUTH_ACCESS_TOKEN_SECRET`, `DATA_ENCRYPTION_KEY` and the four `GOOGLE_*` variables are read from the host environment, with development defaults for the first two. These defaults are rejected in production.
+`compose.yaml` pre-configures `DATABASE_URL`, `REDIS_URL`, `AUTH_TRUSTED_ORIGINS` (`http://localhost:4104,http://localhost:4102`), `APP_URL` (`http://localhost:4104`), `DEFAULT_FROM_EMAIL`, `EMAIL_HOST` (`mailpit`) and `EMAIL_PORT` (`1025`) for local development. `AUTH_ACCESS_TOKEN_SECRET`, `DATA_ENCRYPTION_KEY` and the `GOOGLE_*` variables are read from your host environment, with development defaults for the first two secrets (rejected in production).
 
 ## Site settings
 
@@ -83,7 +83,7 @@ Admins change site settings through `PATCH /api/v1/admin/site`. Anyone can read 
 | :--- | :--- |
 | Upload size | 25 MB per file |
 | Page document size | 5 MB |
-| Live updates streams | 5 per user, each closed after 15 minutes |
+| Live update streams | 5 per user, each closed after 15 minutes |
 | Refresh session lifetime | 30 days |
 | Access token (JWT) lifetime | 15 minutes |
 | Personal access token lifetime | 1 to 365 days |

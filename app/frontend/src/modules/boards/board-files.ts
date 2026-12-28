@@ -7,7 +7,7 @@ function dataUrl(blob: Blob) {
   return new Promise<DataURL>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as DataURL);
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read the image'));
+    reader.onerror = () => reject(reader.error ?? new Error("Couldn't read image"));
     reader.readAsDataURL(blob);
   });
 }

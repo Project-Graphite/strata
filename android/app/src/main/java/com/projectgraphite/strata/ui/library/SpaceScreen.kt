@@ -72,7 +72,7 @@ private fun Activity.told(): String {
         }
         "item.trashed" -> "$who moved $title to the trash"
         "item.restored" -> "$who restored $title"
-        "item.deleted" -> "$who deleted $title for good"
+        "item.deleted" -> "$who deleted $title permanently"
         "task.completed" -> "$who finished $title${data.text("nextDue")?.let { ", next due ${Days.label(it)}" }.orEmpty()}"
         "task.reopened" -> "$who reopened $title"
         "tag.created" -> "$who added the tag “${data.text("name")}”"
@@ -87,7 +87,7 @@ fun SpaceScreen(id: String) {
     val view by watch(Resources.spaces)
     val space = view.data?.find { it.id == id || it.slug == id }
     if (space != null) OpenSpace(space)
-    else Detail("Space") { if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.spaces, "You cannot open this space", "You may no longer be a member of it.") } }
+    else Detail("Space") { if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.spaces, "Cannot open space", "You may no longer be a member.") } }
 }
 
 @Composable
@@ -121,7 +121,7 @@ private fun OpenSpace(space: Space) {
             "pages" -> {
                 loaded(pages) { all ->
                     val (boards, notes) = all.filter { !it.template }.partition { it.kind == "board" }
-                    if (all.isEmpty()) item("empty") { Empty(Icons.page, "No pages here yet", if (space.editable) "Pages you add here can be read by every member." else "Pages that editors add show here.") }
+                    if (all.isEmpty()) item("empty") { Empty(Icons.page, "No pages here yet", if (space.editable) "Pages you add here can be read by every member." else "Editors can add pages here.") }
                     pageRows(pageTree(notes, open.toSet(), null), open, { turned -> open = if (turned in open) open - turned else open + turned }) { chosen = it }
                     if (boards.isNotEmpty()) {
                         item("boards") { Heading("Boards") }
@@ -132,7 +132,7 @@ private fun OpenSpace(space: Space) {
                 panelItems(listOf(space), { "files" }) { Line("Files in ${space.name}", leading = { Badge(Icons.folder, Tone.of("blue")) }, trailing = { Glyph(Icons.chevron, tint = Tone.faint, size = 18.dp) }) { navigator.open(Route.Files("?spaceId=${space.id}", space.name)) } }
             }
             "tasks" -> loaded(tasks) { page ->
-                if (page.results.isEmpty()) item("empty") { Empty(Icons.checklist, "Nothing to do here", if (space.editable) "Tasks you add here are shared with every member." else "Tasks that editors add show here.") }
+                if (page.results.isEmpty()) item("empty") { Empty(Icons.checklist, "No tasks yet", if (space.editable) "Tasks you add here are shared with every member." else "Editors can add tasks here.") }
                 panelItems(page.results, { it.id }) { TaskRow(it, it.assignee?.displayName) }
                 if (page.totalPages > 1) item("more") { Words("The first ${page.results.size} of ${page.totalResults} tasks. The rest are on the web.", Type.small, Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp)) }
             }

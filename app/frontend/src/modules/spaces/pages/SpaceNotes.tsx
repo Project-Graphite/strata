@@ -13,7 +13,7 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { useSpace, useSpaceMenu } from './SpaceLayout';
 
-const empty = { title: 'No pages yet', hint: 'Pages and boards you add to this space show up here.' };
+const empty = { title: 'No pages yet', hint: 'Pages and boards added to the space show up here.' };
 
 const nested = ['', 'ps-12', 'ps-20', 'ps-28'];
 
@@ -51,7 +51,7 @@ export function SpaceNotes() {
       const created = await auth.request<Note>(`/spaces/${space.id}/notes`, { method: 'POST', body: JSON.stringify(body) });
       navigate(noteHref(created));
       return '';
-    }, 'Could not add the page');
+    }, "Couldn't add page");
   }
 
   useEffect(() => {
@@ -82,7 +82,7 @@ export function SpaceNotes() {
       {notes.error ? (
         <LoadError error={notes.error} onRetry={notes.reload} />
       ) : !notes.data ? (
-        <Placeholder className="grid gap-8" label="Loading the pages in this space">
+        <Placeholder className="grid gap-8" label="Loading space pages">
           {pageRows ? (
             <RowsSkeleton lead={<IconSkeleton />} rows={pageRows} />
           ) : (

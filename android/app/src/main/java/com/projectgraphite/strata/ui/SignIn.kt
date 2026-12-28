@@ -92,7 +92,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
             } catch (failure: ApiException) {
                 error = failure.message
             } catch (_: IOException) {
-                error = "Strata could not be reached. Check your connection."
+                error = "Strata unavailable. Check your connection."
             }
             busy = false
         }
@@ -142,7 +142,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
                 Words("Enter the code from your authenticator app, or a recovery code.", Type.small)
                 Field(code, { code = it }, "Code", Modifier.semantics { contentType = ContentType.SmsOtpCode }, keyboard = KeyboardOptions(imeAction = ImeAction.Go, autoCorrectEnabled = false), actions = KeyboardActions(onGo = { submit() }), error = error)
             } else {
-                if (linking != null) Words("Sign in to your Strata account once and $linking is linked to it, so next time Google signs you straight in.", Type.small)
+                if (linking != null) Words("Sign in to Strata to link $linking. Next time, you can sign in with Google.", Type.small)
                 Field(login, { login = it }, "Email or handle", Modifier.semantics { contentType = ContentType.Username + ContentType.EmailAddress }, keyboard = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next, autoCorrectEnabled = false))
                 Field(
                     password,
@@ -197,8 +197,8 @@ private fun ServerSheet(current: String, onClose: () -> Unit, onChange: (String)
     val address = Api.serverAddress(typed)
     val allowed = address == null || address.startsWith("https") || NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Words("Only change this if you run Strata yourself.", Type.small)
-        Field(typed, { typed = it }, "Address", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), error = if (!allowed) "Strata only connects over https" else "That is not a web address".takeIf { address == null && typed.isNotBlank() })
+        Words("Change only if you run Strata yourself.", Type.small)
+        Field(typed, { typed = it }, "Address", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), error = if (!allowed) "Use an HTTPS address" else "Invalid web address".takeIf { address == null && typed.isNotBlank() })
         PrimaryButton("Use this server", {
             core.settings.server = address!!
             onChange(address)

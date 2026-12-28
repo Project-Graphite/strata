@@ -123,14 +123,14 @@ function ExportDialog({ onClose }: { onClose: () => void }) {
           .run(async () => {
             saveBlob(await auth.request<Blob>(`/me/expenses/export${range ? `?${range}` : ''}`, {}, readBlob), `transactions${from ? `-${from}` : ''}${until ? `-to-${until}` : ''}.csv`);
             return '';
-          }, 'Could not export the transactions')
+          }, "Couldn't export transactions")
           .then((done) => done && onClose())
       }
       submitDisabled={Boolean(from && until && from > until)}
       submitLabel="Export CSV"
       title="Export transactions"
     >
-      <Hint>Leave a date empty to export from the first or up to the last transaction.</Hint>
+      <Hint>Leave From or Until blank to include all earlier or later transactions.</Hint>
       <div className="grid gap-4 sm:grid-cols-2">
         <DatePicker label="From" max={until || undefined} onChange={setFrom} value={from} />
         <DatePicker label="Until" min={from || undefined} onChange={setUntil} value={until} />

@@ -21,9 +21,9 @@ function copy(document: Y.Doc) {
 function at(document: Y.Doc, path: number[]): Xml {
   let node: Xml = document.getXmlFragment('default');
   for (const index of path) {
-    if (node instanceof Y.XmlText) throw new Error('This block cannot be split automatically. Keep the original draft file.');
+    if (node instanceof Y.XmlText) throw new Error('Block cannot be split automatically. Keep the original draft file.');
     const child = node.get(index);
-    if (!(child instanceof Y.XmlElement || child instanceof Y.XmlText)) throw new Error('This block cannot be split automatically. Keep the original draft file.');
+    if (!(child instanceof Y.XmlElement || child instanceof Y.XmlText)) throw new Error('Block cannot be split automatically. Keep the original draft file.');
     node = child;
   }
   return node;
@@ -99,7 +99,7 @@ export function splitPageDraft(document: Y.Doc, kind: 'note' | 'board', maxBytes
     if (state.byteLength <= maxBytes) return [state];
     const point = kind === 'note' ? division(current.getXmlFragment('default')) : undefined;
     const groups = kind === 'board' ? boardGroups(current) : undefined;
-    if ((!point && !groups) || (groups && groups.length < 2)) throw new Error('A block or connected board group is too large to split automatically. Keep the original draft file.');
+    if ((!point && !groups) || (groups && groups.length < 2)) throw new Error('Block or connected board group too large to split automatically. Keep the original draft file.');
     const left = copy(current);
     const right = copy(current);
     try {

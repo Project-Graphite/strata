@@ -74,7 +74,7 @@ fun JournalScreen(day: String?) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Glyph(Icons.journal, tint = Tone.of("purple"), size = 20.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Words(if (pageId == null) "Write about this day" else "Open this day's page", Type.strong, lines = 1)
+                            Words(if (pageId == null) "Write about this day" else "Open day's page", Type.strong, lines = 1)
                             summary?.page?.preview?.takeIf(String::isNotBlank)?.let { Words(it.trim(), Type.small, lines = 4) }
                         }
                         Glyph(if (pageId == null) Icons.plus else Icons.chevron, tint = Tone.faint, size = 18.dp)

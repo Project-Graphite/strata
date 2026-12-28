@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           applySession(restored);
           setReady(true);
         }),
-      (reason: unknown) => setRestoreError(errorMessage(reason, 'Strata could not restore your session.')),
+      (reason: unknown) => setRestoreError(errorMessage(reason, "Couldn't restore your session")),
     );
   }, [applySession]);
 

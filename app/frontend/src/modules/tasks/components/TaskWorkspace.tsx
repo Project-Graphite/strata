@@ -118,7 +118,7 @@ export function TaskWorkspace({
       .run(async () => {
         await auth.request(`/lists/${shownList.id}/view`, { method: 'PUT', body: JSON.stringify({ view: next }) });
         return `${shownList.title} shows as a ${next} now.`;
-      }, 'Could not change how the epic shows')
+      }, "Couldn't change epic view")
       .then((saved) => saved || lists.mutate((current) => current.map((list) => (list.id === shownList.id ? { ...list, view: before } : list))));
   }
 
@@ -136,7 +136,7 @@ export function TaskWorkspace({
           return '';
         },
       };
-    }, 'Could not move the epic to the trash');
+    }, "Couldn't move epic to the trash");
   }
 
   const menu: NestedMenuItem[][] = [
@@ -234,7 +234,7 @@ export function TaskWorkspace({
                   navigate(link({ list: created.id, view: null, completed: false, page: 1 }));
                   return `Added ${created.title}.`;
                 },
-                listDialog === 'rename' ? 'Could not rename the epic' : 'Could not add the epic',
+                listDialog === 'rename' ? "Couldn't rename epic" : "Couldn't add epic",
               )
               .then((saved) => saved && setListDialog(undefined));
           }}

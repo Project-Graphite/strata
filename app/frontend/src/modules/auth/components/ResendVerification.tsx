@@ -15,7 +15,7 @@ export function ResendVerification({ email }: { email: string }) {
       });
       setState('sent');
     } catch (reason) {
-      show({ message: errorMessage(reason, 'Could not send the link'), tone: 'error' });
+      show({ message: errorMessage(reason, "Couldn't send link"), tone: 'error' });
       setState('idle');
     }
   }
@@ -23,7 +23,7 @@ export function ResendVerification({ email }: { email: string }) {
   return (
     <div className="mt-6 text-small text-muted">
       {state === 'sent' ? (
-        <p className="m-0">A new link is on its way. It works for 24 hours.</p>
+        <p className="m-0">Check your email for a new link. It expires in 24 hours.</p>
       ) : (
         <p className="m-0">
           Nothing arrived?{' '}

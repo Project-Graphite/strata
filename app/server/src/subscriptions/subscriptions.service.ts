@@ -105,7 +105,7 @@ export class SubscriptionsService implements OnModuleInit {
     const timeZone = input.timeZone ?? user.timeZone;
     const repeatRule = checkedRule(input.repeatRule);
     const next = nextRenewal({ repeatRule, startDate: dateValue(input.startDate), timeZone }, localDate(timeZone));
-    if (!next) throw new BadRequestException('This billing cycle has no renewals left');
+    if (!next) throw new BadRequestException('No renewals left in the billing cycle');
     const id = await this.prisma.$transaction(async (transaction) => {
       const row = await transaction.subscription.create({
         data: {
@@ -165,7 +165,7 @@ export class SubscriptionsService implements OnModuleInit {
     const timeZone = input.timeZone ?? details.timeZone;
     const scheduleChanged = repeatRule !== details.repeatRule || startDate.getTime() !== details.startDate.getTime() || timeZone !== details.timeZone;
     const next = scheduleChanged ? nextRenewal({ repeatRule, startDate, timeZone }, localDate(timeZone)) : dateText(details.nextRenewal);
-    if (!next) throw new BadRequestException('This billing cycle has no renewals left');
+    if (!next) throw new BadRequestException('No renewals left in the billing cycle');
     const amountMinor = input.amountMinor ?? details.amountMinor;
     const currency = input.currency ?? details.currency;
     await this.prisma.$transaction(async (transaction) => {
@@ -218,7 +218,7 @@ export class SubscriptionsService implements OnModuleInit {
   async resume(userId: string, id: string) {
     const current = await this.own(userId, id);
     const next = nextRenewal(current, localDate(current.timeZone));
-    if (!next) throw new BadRequestException('This billing cycle has no renewals left');
+    if (!next) throw new BadRequestException('No renewals left in the billing cycle');
     await this.prisma.$transaction(async (transaction) => {
       await transaction.subscription.update({ where: { id }, data: { cancelledOn: null, nextRenewal: dateValue(next) } });
       await this.reschedule(transaction, id);

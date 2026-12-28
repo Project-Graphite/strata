@@ -28,15 +28,15 @@ const webhookEvents = [
   ['item.created', 'Something was added'],
   ['item.updated', 'Something was renamed or changed'],
   ['item.trashed', 'Something was moved to the trash'],
-  ['task.completed', 'A task was completed'],
-  ['task.reopened', 'A task was reopened'],
+  ['task.completed', 'Task completed'],
+  ['task.reopened', 'Task reopened'],
   ['member.joined', 'Someone joined a space'],
 ] as const;
 
 function deliveryText(webhook: Webhook) {
   const last = webhook.lastDelivery;
   if (!last) return 'nothing sent yet';
-  return `${last.error ? `failed (${last.error})` : `answered ${last.status}`} ${formatMoment(last.createdAt)}`;
+  return `${last.error ? `failed (${last.error})` : `returned ${last.status}`} ${formatMoment(last.createdAt)}`;
 }
 
 export const emptyWebhooks = { title: 'No webhooks yet', hint: 'A webhook tells your own server when something changes in your spaces.' };
@@ -120,8 +120,8 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
                               void action.run(async () => {
                                 const sent = await auth.request<{ status: number | null; error: string | null }>(`/me/webhooks/${webhook.id}/ping`, { method: 'POST' });
                                 webhooks.reload();
-                                return sent.error ? `The test failed: ${sent.error}` : `The test was delivered (${sent.status}).`;
-                              }, 'Could not send the test'),
+                                return sent.error ? `The test failed: ${sent.error}` : `Test delivered (${sent.status})`;
+                              }, "Couldn't send test"),
                           },
                           {
                             label: webhook.active ? 'Pause' : 'Resume',
@@ -129,7 +129,7 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
                               void action.run(async () => {
                                 replace(await auth.request<Webhook>(`/me/webhooks/${webhook.id}`, { method: 'PATCH', body: JSON.stringify({ active: !webhook.active }) }));
                                 return webhook.active ? `Paused the webhook to ${webhook.host}.` : `Resumed the webhook to ${webhook.host}.`;
-                              }, 'Could not change the webhook'),
+                              }, "Couldn't change webhook"),
                           },
                         ],
                         [{ label: 'Delete', onSelect: () => setRemoving(webhook) }],
@@ -183,7 +183,7 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
               webhooks.mutate((current) => [...current, listed]);
               setSecret(shown);
               return '';
-            }, 'Could not create the webhook');
+            }, "Couldn't create webhook");
           }}
           submitLabel="Create webhook"
           title="New webhook"
@@ -213,7 +213,7 @@ export function ApiSettings({ reference, webhooks }: { reference: ApiReference; 
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete webhook"
-          errorFallback="Could not delete the webhook"
+          errorFallback="Couldn't delete webhook"
           onClose={() => setRemoving(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/webhooks/${removing.id}`, { method: 'DELETE' });

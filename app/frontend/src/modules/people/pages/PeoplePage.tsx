@@ -9,7 +9,7 @@ import { useResource } from '../../../shared/api/useResource';
 import { AvatarSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
 const soonDays = 60;
-const empty = { title: 'No people yet', hint: 'Add the people you care about to keep their birthdays on your agenda, gift ideas and the events you shared.' };
+const empty = { title: 'No people yet', hint: 'Add people to see birthdays in Agenda, save gift ideas and link shared events.' };
 
 function PersonRow({ detail, person }: { detail: string | null; person: Person }) {
   return <ListRow href={`/people/${person.id}`} lead={<Avatar name={person.name} />} meta={detail} title={person.name} />;

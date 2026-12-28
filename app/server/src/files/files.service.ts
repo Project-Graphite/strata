@@ -60,14 +60,14 @@ export class FilesService {
     const file = inspectFile(data, name);
     if (!file) {
       throw new UnsupportedMediaTypeException(
-        'Strata cannot keep this kind of file. Upload images, PDFs, plain text, Office documents or zip files.',
+        'Unsupported file type. Upload an image, PDF, plain text file, Office document or ZIP archive.',
       );
     }
     const { fileQuotaMb } = await this.site.get();
     const used = await this.prisma.file.aggregate({ where: { uploadedById: userId }, _sum: { sizeBytes: true } });
     if ((used._sum.sizeBytes ?? 0) + file.data.length > fileQuotaMb * megabyte) {
       throw new PayloadTooLargeException(
-        `This would take you over your ${fileQuotaMb} MB of file storage. Delete files you no longer need from the trash first.`,
+        `Exceeds your ${fileQuotaMb} MB file storage limit. Delete unneeded files from trash first.`,
       );
     }
     const sha256 = createHash('sha256').update(file.data).digest('hex');
@@ -155,7 +155,7 @@ export class FilesService {
       select: { sha256: true, originalName: true, mimeType: true, sizeBytes: true },
     });
     if (!file) {
-      throw new NotFoundException('This item has no file');
+      throw new NotFoundException('Item has no file');
     }
     return { ...file, inline: inlineTypes.has(file.mimeType), stream: this.store.read(file.sha256) };
   }

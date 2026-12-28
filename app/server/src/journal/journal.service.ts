@@ -105,7 +105,7 @@ export class JournalService {
     if (claimed.count === 1) return { noteId: note.id };
     await this.prisma.item.delete({ where: { id: note.id } });
     const winner = await this.livePage(entry);
-    if (!winner) throw new ConflictException('The journal page changed while it was opening. Try again.');
+    if (!winner) throw new ConflictException('Journal page changed while opening. Try again.');
     return { noteId: winner };
   }
 
@@ -124,7 +124,7 @@ export class JournalService {
   }
 
   private async assertDay(userId: string, day: string) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || dateText(dateValue(day)) !== day) throw new BadRequestException('Choose a real day');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || dateText(dateValue(day)) !== day) throw new BadRequestException('Choose a valid date');
     if (day > (await this.today(userId))) throw new BadRequestException('Journal pages are for today or earlier');
   }
 

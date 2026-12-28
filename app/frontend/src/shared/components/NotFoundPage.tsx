@@ -22,7 +22,7 @@ export function NotFoundPage() {
           </>
         }
         icon="compass"
-        title="This page doesn’t exist"
+        title="Page not found"
         variant="page"
       >
         <p>The link may be wrong, or the page may have moved or been deleted.</p>

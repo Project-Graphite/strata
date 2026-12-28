@@ -62,7 +62,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
               const created = await request<Note>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify({}) });
               navigate(noteHref(created));
               return '';
-            }, 'Could not create the page'),
+            }, "Couldn't create page"),
         },
       ]
     : [];

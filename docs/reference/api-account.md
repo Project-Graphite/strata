@@ -48,7 +48,7 @@ Registration takes `email`, `handle` (3 to 32 characters), `displayName` (1 to 8
 
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| GET | `/me/two-step` | Session | Two-step status. |
+| GET | `/me/two-step` | Session | Two-step sign-in status. |
 | POST | `/me/two-step/setup` | Session | Start setup. Limit 10 per hour. |
 | POST | `/me/two-step/confirm` | Session | Confirm setup with a code. Limit 10 per hour. |
 | DELETE | `/me/two-step` | Session | Turn two-step sign-in off. Limit 10 per hour. |

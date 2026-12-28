@@ -21,14 +21,14 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'tasks',
     label: 'Tasks',
-    description: 'Lists of things to do, with due dates, repeats and a board view, on your own or shared in a space.',
+    description: 'Organise personal or shared tasks with due dates, repeats and a board view.',
     icon: 'check-mark',
     href: '/tasks',
   },
   {
     key: 'agenda',
     label: 'Agenda',
-    description: 'Your day, week and month in one place, with events, connected calendars and what is due.',
+    description: 'See events, connected calendars and due dates by day, week or month.',
     icon: 'calendar',
     href: '/agenda',
     within: ['/events'],
@@ -44,7 +44,7 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'pages',
     label: 'Pages',
-    description: 'Notes and documents you can nest, link and share, plus quick notes for anything in passing.',
+    description: 'Organise, link and share nested pages or write a quick note.',
     icon: 'file',
     href: '/pages',
     within: ['/notes'],
@@ -82,7 +82,7 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'files',
     label: 'Files',
-    description: 'Your own uploads in one library, with everything you attached in spaces beside them.',
+    description: 'Browse personal uploads and files attached in spaces.',
     icon: 'library',
     href: '/files',
     sections: [
@@ -93,7 +93,7 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'spending',
     label: 'Spending',
-    description: 'Accounts, transactions, budgets, recurring payments and your net worth over time.',
+    description: 'Track accounts, transactions, budgets, recurring payments and net worth.',
     icon: 'wallet',
     href: '/spending',
     keep: 'month',
@@ -108,21 +108,21 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'goals',
     label: 'Goals',
-    description: 'Goals for the year, quarter or month, with progress from a number or from linked tasks and habits.',
+    description: 'Track monthly, quarterly or yearly goals with numbers, tasks and habits.',
     icon: 'target',
     href: '/goals',
   },
   {
     key: 'people',
     label: 'People',
-    description: 'Birthdays on your agenda with a reminder the day before, gift ideas, and the events you shared.',
+    description: 'Track birthdays, gift ideas and shared events. Get birthday reminders a day ahead.',
     icon: 'users',
     href: '/people',
   },
   {
     key: 'recipes',
     label: 'Recipes and meals',
-    description: 'Recipes you can paste from a link, a weekly meal plan, and a shopping list made from it.',
+    description: 'Import recipes from links, plan weekly meals and create a shopping list.',
     icon: 'utensils',
     href: '/recipes',
     sections: [
@@ -133,7 +133,7 @@ export const appCatalogue: AppEntry[] = [
   {
     key: 'tidy',
     label: 'Tidy',
-    description: 'Suggestions and rules that file, tag and clear out uploads in your spaces and clutter of your own, with an optional weekly summary.',
+    description: 'Find items to archive or delete, tag new items automatically and get an optional weekly summary.',
     icon: 'sparkles',
     href: '/tidy',
     sections: [

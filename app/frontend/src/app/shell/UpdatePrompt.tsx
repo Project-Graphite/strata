@@ -50,7 +50,7 @@ export function UpdatePrompt() {
           </PlainButton>
         }
         className="pointer-events-auto"
-        message="A new version of Strata is ready."
+        message="Strata update ready"
         role="none"
       />
     </div>

@@ -6,8 +6,8 @@ This page covers running the Strata development stack locally with Docker Compos
 
 | Component | Version | Notes |
 | :--- | :--- | :--- |
-| Docker with Compose | a current release | Builds and runs the whole stack. |
-| Git | any | Clones the repository. |
+| Docker with Compose | Current release | Builds and runs the whole stack. |
+| Git | Any | Clones the repository. |
 | PostgreSQL | 18 | Provided by `compose.yaml` (`postgres:18-alpine`). |
 | Redis | 8.10 | Provided by `compose.yaml` (`redis:8.10-alpine`). |
 | Node.js | 26 | Provided by the image (`node:26-alpine`). Needed on the host only to run commands outside Docker. |
@@ -35,8 +35,8 @@ The stack has five services.
 | :--- | :--- | :--- |
 | `app` | NestJS server, started with `npm run dev` after `npm run prisma:migrate:deploy` | `http://localhost:4102` |
 | `frontend` | Vite dev server, proxies `/api` to `app` | `http://localhost:4104` |
-| `postgres` | PostgreSQL database | not published |
-| `redis` | Redis | not published |
+| `postgres` | PostgreSQL database | Not published |
+| `redis` | Redis | Not published |
 | `mailpit` | Catches every email the server sends | `http://localhost:4125` |
 
 The `app` service applies database migrations before it starts, so the schema is created automatically.
@@ -93,7 +93,9 @@ cp .env.example .env
 docker compose -f compose.prod.yaml up -d --build
 ```
 
-Fill in `.env` before the second command. Compose refuses to start until `APP_URL`, `POSTGRES_PASSWORD`, `AUTH_ACCESS_TOKEN_SECRET`, `DATA_ENCRYPTION_KEY`, `EMAIL_HOST` and `DEFAULT_FROM_EMAIL` are set, and names the first one missing. The database password goes into a connection URL, so keep it to letters and numbers. PostgreSQL stores that password the first time it starts, so changing it later needs an `ALTER USER` too.
+Fill in `.env` before starting Compose. All of `APP_URL`, `POSTGRES_PASSWORD`, `AUTH_ACCESS_TOKEN_SECRET`, `DATA_ENCRYPTION_KEY`, `EMAIL_HOST` and `DEFAULT_FROM_EMAIL` are required; Compose stops and names any missing variable.
+
+Use only letters and numbers for `POSTGRES_PASSWORD` because it is embedded in a connection URL. PostgreSQL stores this password on first start, so changing it later also requires running `ALTER USER`.
 
 Back up the `postgres-data` and `files-data` volumes together with `DATA_ENCRYPTION_KEY`.
 
@@ -103,7 +105,7 @@ Create and verify your own account first, then make it an admin:
 docker compose -f compose.prod.yaml exec app npm run admin:grant --workspace server -- you@example.com
 ```
 
-`SIGNUP_MODE` says who else may register, with an email address or with Google:
+`SIGNUP_MODE` controls who can register, by email or with Google:
 
 | Mode | New accounts |
 | :--- | :--- |
@@ -111,6 +113,6 @@ docker compose -f compose.prod.yaml exec app npm run admin:grant --workspace ser
 | `invite` | Only the addresses in `INVITED_EMAILS` |
 | `closed` | None |
 
-Until one account has been verified, sign-up is open in every mode, so make yours before you share the address. The `inviteOnly` site setting that admins can change still applies on top: while it is on, a new account also needs an invite link. An invite link does not get anyone past `SIGNUP_MODE`.
+Sign-up stays open in every mode until the first account is verified, so create and verify your own account before sharing the URL. The `inviteOnly` site setting still applies on top: when enabled, new accounts also need an invite link, though invite links do not override `SIGNUP_MODE`.
 
-After changing `.env`, run the `up` command again. To update, pull the new code and run it too; database migrations apply at start. The other settings are described in [Configuration](configuration.md).
+To apply `.env` changes or update after `git pull`, run the `docker compose` command again. Pending database migrations run automatically on startup. See [Configuration](configuration.md) for all settings.

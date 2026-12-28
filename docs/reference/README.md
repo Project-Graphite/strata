@@ -1,10 +1,10 @@
 # Reference
 
-The reference documents the Strata HTTP API, its authentication, scopes, rate limits and conventions, and the pages that list every route and the data model.
+HTTP API conventions, authentication, scopes, rate limits and route references for Strata.
 
 ## Pages
 
-- [Account and security](api-account.md): sign-in, profile, sessions, two-step, tokens, webhooks, notifications, dashboards and administration.
+- [Account and security](api-account.md): sign-in, profile, sessions, two-step sign-in, tokens, webhooks, notifications, dashboards and administration.
 - [Spaces and items](api-spaces-items.md): spaces, invitations, items, tags, share links, watchers, activity, search and tidy.
 - [Tasks, agenda and pages](api-tasks-agenda-pages.md): tasks, events, calendars, pages, comments, habits, journal, goals, bookmarks, people and recipes.
 - [Spending and subscriptions](api-spending.md): accounts, expenses, budgets, captures, savings goals, net worth and subscriptions.
@@ -31,7 +31,7 @@ In the route tables, `:name` marks a path parameter. The Auth column holds one o
 | `Public` | No authentication. |
 | `Session` | A signed-in session. Personal access tokens receive `403`. |
 | `Admin` | A signed-in session of an admin or system manager. |
-| a scope | A session, or a personal access token that holds that scope. |
+| A scope | A session, or a personal access token that holds that scope. |
 
 ## Authentication
 
@@ -82,17 +82,17 @@ A token is refused with `403` on any route that has no scope in the tables, and 
 - `GET` routes without a stated limit are not limited.
 - `POST /auth/refresh` also limits each refresh cookie to 20 requests per 900 seconds.
 
-## Repeating a request
+## Idempotent requests
 
-A signed-in `POST` can carry an `Idempotency-Key` header of 8 to 100 letters, numbers, hyphens or underscores. Any other value returns `400`.
+Authenticated `POST` requests can include an `Idempotency-Key` header of 8 to 100 letters, numbers, hyphens or underscores. Invalid keys return `400`.
 
-| Case | Answer |
+| Case | Response |
 | :--- | :--- |
-| First request with the key on that path | Runs, and its status and body are kept for 24 hours. |
-| Repeat after it finished | The same status and body, with `Idempotent-Replayed: true`. |
-| Repeat while it is still running | `409` with `Retry-After: 1`. |
+| First request with the key on that path | Executes normally; status and body are cached for 24 hours. |
+| Retry after completion | Cached status and body, with `Idempotent-Replayed: true`. |
+| Retry while still running | `409` with `Retry-After: 1`. |
 
-Answers of `429` and of `500` and above are not kept, and neither is the answer to a body that did not arrive in full. Without Redis every request runs.
+Responses with status `429` or `5xx`, or from incomplete request bodies, are not cached. If Redis is unavailable, every request executes normally.
 
 ## Live updates
 

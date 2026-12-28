@@ -165,7 +165,7 @@ export class SpacesService {
   }
 
   async transfer(userId: string, spaceId: string, newOwnerId: string) {
-    if (newOwnerId === userId) throw new BadRequestException('Choose someone else to hand the space to');
+    if (newOwnerId === userId) throw new BadRequestException('Choose someone else to transfer the space to');
     await this.access.assertSpace(userId, spaceId, 'manage');
     const owner = await this.changeRole(userId, spaceId, newOwnerId, { role: 'owner' });
     await this.changeRole(userId, spaceId, userId, { role: 'editor' });
@@ -201,7 +201,7 @@ export class SpacesService {
         data: { role: input.role.toUpperCase() as SpaceRole },
       });
       if (changed.count === 0) {
-        throw new NotFoundException('That person is not a member of this space');
+        throw new NotFoundException('Not a space member');
       }
       await this.revokeWhatTheyCannotGrant(transaction, spaceId, memberId, input.role.toUpperCase() as SpaceRole);
       const member = await transaction.spaceMember.findUniqueOrThrow({
@@ -237,7 +237,7 @@ export class SpacesService {
         select: { user: { select: { displayName: true } }, space: { select: { name: true } } },
       });
       if (!member) {
-        throw new NotFoundException('That person is not a member of this space');
+        throw new NotFoundException('Not a space member');
       }
       await transaction.spaceMember.delete({ where: { spaceId_userId: { spaceId, userId: memberId } } });
       await this.revokeWhatTheyCannotGrant(transaction, spaceId, memberId, null);

@@ -56,7 +56,7 @@ function Preview({ entry, onClose, onDownload }: { entry: BrowserEntry; onClose:
         ) : entry.mimeType && previewable(entry.mimeType) ? (
           <FilePreview className="drive-preview" item={entry} />
         ) : (
-          <Hint>There is no preview for this kind of file. Download it to open it.</Hint>
+          <Hint>Preview unavailable for this file type. Download to open.</Hint>
         )}
         </CrashBoundary>
         <DialogActions>
