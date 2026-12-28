@@ -126,7 +126,7 @@ function SaveShared() {
     );
   }
   const title = suggestedTitle(shared);
-  const noSpace = !editable && <Banner tone="danger">You can only view this space, so you can’t add tasks to it.</Banner>;
+  const noSpace = !editable && <Banner tone="danger">View-only space. You can’t add tasks.</Banner>;
 
   if (link) {
     return (

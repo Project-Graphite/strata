@@ -40,7 +40,7 @@ describe('Tasks against Postgres', () => {
     expect((await owner.call('PATCH', `/tasks/${parent.body.id}`, { assigneeId: helper.id })).body.assignee).toMatchObject({ id: helper.id });
     expect((await helper.call('GET', '/me/inbox')).body.results[0]).toMatchObject({
       kind: 'task_assigned',
-      title: 'You were given “Clean the kitchen”',
+      title: 'You were assigned “Clean the kitchen”',
     });
     expect((await viewer.call('GET', `/spaces/${space.id}/tasks?listId=${list.id}`)).body.results.map((task: { id: string }) => task.id)).toEqual([
       parent.body.id,

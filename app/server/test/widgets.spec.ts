@@ -27,7 +27,7 @@ describe('parseFeed', () => {
   });
 
   it('refuses documents that are not feeds', () => {
-    expect(() => parseFeed('<html><title>Shop</title></html>')).toThrow('not an RSS or Atom feed');
+    expect(() => parseFeed('<html><title>Shop</title></html>')).toThrow('Not an RSS or Atom feed');
   });
 
   it('reads hostile feeds without stalling', () => {

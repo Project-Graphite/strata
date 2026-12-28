@@ -59,7 +59,7 @@ export function CommitInput({ autoFocus, className, label, maxLength, multiline 
       />
       {draft && (failed || draft.base !== value) && (
         <div className="grid gap-1 py-1">
-          <Hint>{draft.base !== value ? 'Someone changed this value. Your draft is kept.' : 'Change not saved'}</Hint>
+          <Hint>{draft.base !== value ? 'Value changed by someone else. Your draft is kept.' : 'Change not saved'}</Hint>
           <div className="flex gap-3">
             <TextButton disabled={busy || readOnly} label={draft.base !== value ? 'Save my change' : 'Retry'} onClick={() => void commit(value)} />
             <TextButton disabled={busy} label="Use current value" onClick={() => { setDraft(undefined); setFailed(false); }} />

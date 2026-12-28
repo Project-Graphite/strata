@@ -59,7 +59,7 @@ function presentLink(
 
 function assertNotTrashed(item: { trashedAt: Date | null }) {
   if (item.trashedAt) {
-    throw new BadRequestException('Restore this item from the trash before changing it');
+    throw new BadRequestException('Restore item from trash before changing it');
   }
 }
 

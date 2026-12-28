@@ -61,11 +61,11 @@ export class TaskColumnQueryDto extends SpaceQueryDto {
 
 export class TaskFieldsDto {
   @IsOptional()
-  @IsUUID('all', { message: 'Choose an epic from this space.' })
+  @IsUUID('all', { message: 'Choose an epic from the space.' })
   listId?: string | null;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose a task from this space.' })
+  @IsUUID('all', { message: 'Choose a task from the space.' })
   parentId?: string | null;
 
   @IsOptional()
@@ -87,7 +87,7 @@ export class TaskFieldsDto {
   repeatRule?: string | null;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose someone from this space.' })
+  @IsUUID('all', { message: 'Choose someone from the space.' })
   assigneeId?: string | null;
 
   @IsOptionalNotNull()
@@ -111,7 +111,7 @@ export class TaskFieldsDto {
   type?: string;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose a column from this space.' })
+  @IsUUID('all', { message: 'Choose a column from the space.' })
   columnId?: string | null;
 
   @IsOptional()
@@ -136,7 +136,7 @@ export class UpdateTaskDto extends TaskFieldsDto {
 
 export class ListTasksDto extends PageDto {
   @IsOptional()
-  @Matches(/^(none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i, { message: 'Choose General or an epic from this space.' })
+  @Matches(/^(none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i, { message: 'Choose General or an epic from the space.' })
   listId?: string;
 
   @IsOptional()
@@ -156,7 +156,7 @@ export class ListTasksDto extends PageDto {
 
 export class MoveTaskDto {
   @ValidateIf((input: MoveTaskDto, value) => (value !== undefined && !nullable(value)) || !input.nextId)
-  @IsUUID('all', { message: 'Choose the task to place this one after.' })
+  @IsUUID('all', { message: 'Choose the task to place it after.' })
   previousId?: string | null;
 
   @IsOptional()
@@ -183,7 +183,7 @@ export class ShareTaskDto {
   @IsArray()
   @ArrayMinSize(1, { message: 'Choose who to share the task with.' })
   @ArrayMaxSize(50, { message: 'Share with up to 50 people at once.' })
-  @IsUUID('all', { each: true, message: 'Choose people from this space.' })
+  @IsUUID('all', { each: true, message: 'Choose people from the space.' })
   userIds!: string[];
 
   @IsOptional()

@@ -248,7 +248,7 @@ export function SharePage() {
           </p>
           <h1 className="page-heading">{item.title || 'Untitled'}</h1>
         </div>
-        {content?.kind === 'note' && content.database && <Hint>This link shares the page body. Its database rows and properties are not shared.</Hint>}
+        {content?.kind === 'note' && content.database && <Hint>Shares the page body only. Database rows and properties are not shared.</Hint>}
         {content?.kind === 'note' && (
           <Suspense fallback={<LinesSkeleton label="Loading the page" lines={6} />}>
             <SharedDocument code={code} editable={access === 'edit'} key={`${code}/${content.id}`} noteId={content.id} onTitle={updateTitle} />

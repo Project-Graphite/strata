@@ -31,7 +31,7 @@ function shortSlug() {
 
 function slugTaken(error: unknown): never {
   if (uniqueViolation(error)) {
-    throw new ConflictException('That link name is taken. Try another.');
+    throw new ConflictException('Link name taken. Try another.');
   }
   throw error;
 }
@@ -53,7 +53,7 @@ export class ShareLinksService {
   async create(userId: string, itemId: string, input: CreateShareLinkDto) {
     const item = await this.assertSharing(userId, itemId);
     if (item.trashedAt) {
-      throw new BadRequestException('Restore this item from the trash before sharing it');
+      throw new BadRequestException('Restore item from trash before sharing');
     }
     const target = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: { kind: true, spaceId: true, space: { select: { defaults: true } } } });
     if (input.access === 'edit' && !pageKinds.includes(target.kind)) {
@@ -104,7 +104,7 @@ export class ShareLinksService {
     const access = input.access?.toUpperCase() as ShareAccess | undefined;
     const updated = await this.prisma.shareLink.updateMany({ where: { id: linkId, itemId, ...unexpiredLink() }, data: { slug: input.slug, access } }).catch(slugTaken);
     if (!current || updated.count === 0) {
-      throw new NotFoundException('That link is already turned off');
+      throw new NotFoundException('Link already turned off');
     }
     if (access && access !== current.access) {
       await this.audit.record(userId, 'share_link_access_changed', { itemId, linkId, access: input.access });
@@ -120,7 +120,7 @@ export class ShareLinksService {
       data: { revokedAt: new Date(), slug: null },
     });
     if (revoked.count === 0) {
-      throw new NotFoundException('That link is already turned off');
+      throw new NotFoundException('Link already turned off');
     }
     await this.audit.record(userId, 'share_link_revoked', { itemId, linkId });
     this.realtime.closeShareLink(linkId);
@@ -135,7 +135,7 @@ export class ShareLinksService {
       },
     });
     if (!link) {
-      throw new NotFoundException('This link has expired or was turned off');
+      throw new NotFoundException('Link expired or turned off');
     }
     const { item } = link;
     const state = item.noteDocument ? new Uint8Array(item.noteDocument.state) : null;
@@ -191,7 +191,7 @@ export class ShareLinksService {
     const target = folderId ?? link?.itemId;
     const path = link && target ? await this.drive.ancestors(target, link.itemId) : null;
     if (!link || !target || !path || (await this.prisma.item.count({ where: { id: target, kind: ItemKind.FOLDER } })) === 0) {
-      throw new NotFoundException('This link has expired or was turned off');
+      throw new NotFoundException('Link expired or turned off');
     }
     const entries = await this.drive.entries({ folderId: target });
     return { path, entries: entries.map(({ shared: _shared, ...entry }) => entry) };
@@ -228,7 +228,7 @@ export class ShareLinksService {
     if (link?.itemId === fileId && link.item.kind === ItemKind.FILE) return this.files.read(fileId);
     if (link?.item.kind === ItemKind.FOLDER) {
       const inside = (await this.prisma.item.count({ where: { id: fileId, kind: ItemKind.FILE, trashedAt: null } })) > 0 && (await this.drive.ancestors(fileId, link.itemId)) !== null;
-      if (!inside) throw new NotFoundException('That file is not part of this link');
+      if (!inside) throw new NotFoundException('File not part of the link');
       return this.files.read(fileId);
     }
     const document = link && this.realtime.hocuspocus.documents.get(link.itemId);
@@ -243,7 +243,7 @@ export class ShareLinksService {
             where: { sourceItemId: link.itemId, targetItemId: fileId, kind: LinkKind.ATTACHMENT, target: { trashedAt: null, spaceId: link.item.spaceId } },
             select: { id: true },
           }));
-    if (!attached) throw new NotFoundException('That file is not part of this link');
+    if (!attached) throw new NotFoundException('File not part of the link');
     return this.files.read(fileId);
   }
 }

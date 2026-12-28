@@ -40,7 +40,7 @@ export class TaskAttachmentsService {
   async attach(userId: string, taskId: string, fileId: string) {
     const task = await this.tasks.assertTask(userId, taskId, 'edit');
     if (!(await this.prisma.item.count({ where: { id: fileId, ...inHome(task.home), kind: ItemKind.FILE, trashedAt: null } }))) {
-      throw new BadRequestException('Choose a file from this space');
+      throw new BadRequestException('Choose a file from the space');
     }
     const link = await this.prisma.itemLink.upsert({
       where: { sourceItemId_targetItemId_kind: { sourceItemId: taskId, targetItemId: fileId, kind: LinkKind.ATTACHMENT } },

@@ -15,7 +15,7 @@ export class CreateNoteDto {
   title?: string;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose a page from this space.' })
+  @IsUUID('all', { message: 'Choose a page from the space.' })
   parentId?: string;
 
   @IsOptional()
@@ -23,7 +23,7 @@ export class CreateNoteDto {
   template?: string;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose a template from this space.' })
+  @IsUUID('all', { message: 'Choose a template from the space.' })
   fromNoteId?: string;
 
   @IsOptional()
@@ -35,7 +35,7 @@ export class CreateNoteDto {
   board?: boolean;
 
   @IsOptional()
-  @IsBase64(undefined, { message: 'That page could not be read.' })
+  @IsBase64(undefined, { message: "Couldn't read page." })
   @MaxLength(100_000, { message: 'Page too long to import' })
   state?: string;
 
@@ -65,7 +65,7 @@ export class UpdateNoteDto {
   title?: string;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose a page from this space.' })
+  @IsUUID('all', { message: 'Choose a page from the space.' })
   parentId?: string | null;
 
   @IsOptionalNotNull()
@@ -78,7 +78,7 @@ export class UpdateNoteDto {
   icon?: string | null;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose an image from this space.' })
+  @IsUUID('all', { message: 'Choose an image from the space.' })
   cover?: string | null;
 
   @IsOptionalNotNull()

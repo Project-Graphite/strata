@@ -68,7 +68,7 @@ fun NotificationsScreen() {
                 core.push.choose(next)
             } catch (_: IOException) {
                 kinds = before
-                core.store.say("You are offline. Reconnect and try changing the setting again.")
+                core.store.say("Offline. Reconnect to change the setting.")
             } catch (error: ApiException) {
                 kinds = before
                 core.store.say("Couldn't save notification settings. ${error.message}")

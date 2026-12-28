@@ -410,7 +410,7 @@ try {
   await member.evaluate(`location.hash = '#block-browser-heading'`);
   await member.until(`location.hash === '#block-browser-heading' && document.querySelector('[data-id="browser-heading"]').getAnimations().length > 0`);
   await member.evaluate(`location.hash = '#block-missing'`);
-  await member.until(`document.body.textContent.includes('This linked block is no longer on this page.')`);
+  await member.until(`document.body.textContent.includes('Linked block no longer on the page.')`);
   await member.evaluate(`location.hash = ''; (() => { const content = document.querySelector('.note-content'); content.focus(); const range = document.createRange(); range.selectNodeContents(content.querySelector('[data-id="browser-body"]')); range.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(range); })()`);
   await member.click('Block');
   await member.evaluate(`[...document.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.trim() === 'Move block down').click()`);
@@ -424,10 +424,10 @@ try {
   await member.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await member.type('Page title', 'Local title draft');
   rename('Remote title');
-  await member.until(`document.body.innerText.includes('Someone changed this value')`);
+  await member.until(`document.body.innerText.includes('Value changed by someone else')`);
   assert.equal(await member.evaluate(`document.querySelector('textarea[aria-label="Page title"]').value`), 'Local title draft');
   await member.click('Save my change');
-  await member.until(`document.querySelector('textarea[aria-label="Page title"]').value === 'Local title draft' && !document.body.innerText.includes('Someone changed this value')`);
+  await member.until(`document.querySelector('textarea[aria-label="Page title"]').value === 'Local title draft' && !document.body.innerText.includes('Value changed by someone else')`);
   assert.equal(page.title, 'Local title draft');
   await member.type('Page title', 'Unsent title');
   failDetails = true;
@@ -439,14 +439,14 @@ try {
   await delay(500);
   rename('Conflicting title', false);
   await member.evaluate(`document.querySelector('textarea[aria-label="Page title"]').blur()`);
-  await member.until(`document.body.innerText.includes('Someone changed this value')`);
+  await member.until(`document.body.innerText.includes('Value changed by someone else')`);
   assert.equal(page.title, 'Conflicting title');
   await member.click('Use current value');
   await member.until(`document.querySelector('textarea[aria-label="Page title"]').value === 'Conflicting title'`);
   await member.type('Text', 'Local property draft');
   rowValue = 'Remote property';
   notify('page-databases', 'page');
-  await member.until(`document.body.innerText.includes('Someone changed this value')`);
+  await member.until(`document.body.innerText.includes('Value changed by someone else')`);
   assert.equal(await member.evaluate(`document.querySelector('input[aria-label="Text"]').value`), 'Local property draft');
   await member.click('Use current value');
   await member.until(`document.querySelector('input[aria-label="Text"]').value === 'Remote property'`);
@@ -469,8 +469,8 @@ try {
   const privateEmbed = new Y.XmlElement('boardEmbed');
   privateEmbed.setAttribute('boardId', embeddedBoardId);
   realtime.hocuspocus.documents.get('page').getXmlFragment('default').push([privateEmbed]);
-  await viewer.until(`document.querySelector('.note-content')?.textContent.includes('This board needs its own share link.')`);
-  await editor.until(`document.querySelector('.note-content')?.textContent.includes('This board needs its own share link.')`);
+  await viewer.until(`document.querySelector('.note-content')?.textContent.includes('Board needs its own share link.')`);
+  await editor.until(`document.querySelector('.note-content')?.textContent.includes('Board needs its own share link.')`);
   await member.until(`document.querySelector('.note-board')?.textContent.includes('Nothing drawn yet')`);
   assert.equal(guestBoardRequests, 0);
   failSaves = true;
@@ -565,7 +565,7 @@ try {
   assert.equal(await viewer.evaluate(`document.querySelector('.note-content').getAttribute('contenteditable')`), 'false');
   links.get(linkTokenHash('edit')).revokedAt = new Date();
   realtime.closeShareLink('edit');
-  await editor.until(`document.body.innerText.includes('This link has expired or was turned off')`);
+  await editor.until(`document.body.innerText.includes('Link expired or turned off')`);
   assert.equal(await editor.evaluate(`Boolean(document.querySelector('.note-content'))`), false);
   await viewer.until(`!document.body.textContent.includes('Following Guest')`);
   const privateDraft = new Y.Doc();

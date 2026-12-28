@@ -34,7 +34,7 @@ function setup({ quick = false, organize = true, image = true } = {}) {
 describe('page covers and width', () => {
   it('validates the cover, its description and the width', async () => {
     await expect(messages({ cover: null, coverAlt: 'Boats on the Nile', narrow: true })).resolves.toEqual([]);
-    await expect(messages({ cover: 'photo' })).resolves.toEqual(['Choose an image from this space.']);
+    await expect(messages({ cover: 'photo' })).resolves.toEqual(['Choose an image from the space.']);
     await expect(messages({ coverAlt: 'x'.repeat(501) })).resolves.toEqual(['Descriptions are at most 500 characters long.']);
     await expect(messages({ narrow: null })).resolves.not.toEqual([]);
   });
@@ -55,7 +55,7 @@ describe('page covers and width', () => {
   });
 
   it('refuses files that are not images, covers on notes and covers from page-only editors', async () => {
-    await expect(setup({ image: false }).notes.update('me', 'page', { cover: 'report' })).rejects.toThrow(new BadRequestException('Choose an image from this space'));
+    await expect(setup({ image: false }).notes.update('me', 'page', { cover: 'report' })).rejects.toThrow(new BadRequestException('Choose an image from the space'));
     await expect(setup({ quick: true }).notes.update('me', 'page', { cover: 'photo' })).rejects.toThrow(new BadRequestException('A note cannot have a cover'));
     const pageOnly = setup({ organize: false });
     await expect(pageOnly.notes.update('me', 'page', { cover: 'photo' })).rejects.toThrow(ForbiddenException);

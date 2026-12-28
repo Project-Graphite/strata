@@ -75,7 +75,7 @@ function boardGroups(document: Y.Doc) {
     return current;
   };
   for (const [id, element] of board) {
-    if (!element || typeof element !== 'object') throw new Error('That board draft contains an invalid element. Keep the original file.');
+    if (!element || typeof element !== 'object') throw new Error('Invalid element in board draft. Keep the original file.');
     const references = [element.containerId, element.frameId,
       ...(Array.isArray(element.boundElements) ? element.boundElements.map((entry: { id?: unknown }) => entry?.id) : []),
       ...(element.startBinding && typeof element.startBinding === 'object' && 'elementId' in element.startBinding ? [element.startBinding.elementId] : []),
@@ -141,12 +141,12 @@ export function splitPageDraft(document: Y.Doc, kind: 'note' | 'board', maxBytes
 export async function draftRecoveryParts(file: File): Promise<DraftPart[]> {
   if (file.size > 64 * 1024 * 1024) throw new Error('Automatic draft recovery accepts files up to 64 MB. Keep the original backup.');
   let draft: unknown;
-  try { draft = JSON.parse(await file.text()); } catch { throw new Error('That draft file could not be read'); }
+  try { draft = JSON.parse(await file.text()); } catch { throw new Error("Couldn't read draft file"); }
   if (!draft || typeof draft !== 'object' || !('type' in draft) || draft.type !== 'strata-page' || !('version' in draft) || draft.version !== 1 || !('format' in draft) || draft.format !== editorFormat || !('kind' in draft) || (draft.kind !== 'note' && draft.kind !== 'board')) throw new Error('Choose a Strata page draft from this editor version');
-  if (!('state' in draft) || typeof draft.state !== 'string' || draft.state.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(draft.state)) throw new Error('That draft file could not be read');
+  if (!('state' in draft) || typeof draft.state !== 'string' || draft.state.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(draft.state)) throw new Error("Couldn't read draft file");
   const document = new Y.Doc();
   try {
-    try { Y.applyUpdate(document, Uint8Array.from(atob(draft.state), (character) => character.charCodeAt(0))); } catch { throw new Error('That draft file could not be read'); }
+    try { Y.applyUpdate(document, Uint8Array.from(atob(draft.state), (character) => character.charCodeAt(0))); } catch { throw new Error("Couldn't read draft file"); }
     return splitPageDraft(document, draft.kind).map((state, index, states) => {
       const title = 'title' in draft && typeof draft.title === 'string' ? draft.title.trim().slice(0, 200) : draft.kind === 'board' ? 'Recovered board' : 'Recovered page';
       const partTitle = states.length > 1 ? `${title.slice(0, 160)} (part ${index + 1}/${states.length})` : title;

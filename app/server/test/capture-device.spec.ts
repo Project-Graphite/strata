@@ -48,7 +48,7 @@ describe('Phone capture tokens', () => {
   });
 
   it('mints nothing when the password or code is wrong', async () => {
-    const { service, prisma, audit } = phoneCapture({ reauthenticate: vi.fn(() => Promise.reject(new ForbiddenException('That code is not right'))) });
+    const { service, prisma, audit } = phoneCapture({ reauthenticate: vi.fn(() => Promise.reject(new ForbiddenException('Incorrect code'))) });
 
     await expect(service.connectDevice('user', { password: 'secret', code: '000000' })).rejects.toBeInstanceOf(ForbiddenException);
     expect(prisma.accessToken.updateMany).not.toHaveBeenCalled();

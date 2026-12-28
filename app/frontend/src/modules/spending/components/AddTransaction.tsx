@@ -175,7 +175,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
                 {paidWith === 'new-card' && <TextField autoComplete="off" inputMode="numeric" label="Card ending" maxLength={4} {...form.field('cardDigits')} />}
               </div>
             )}
-            {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
+            {direction === 'spent' && <Checkbox checked={refund} label="Refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
             <TextAreaField label="Note (optional)" maxLength={1000} name="note" rows={2} />
           </div>
         ) : (

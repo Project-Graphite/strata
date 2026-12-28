@@ -66,7 +66,7 @@ describe('Webhooks against Postgres', () => {
     expect(sent).toHaveLength(2);
 
     vi.mocked(postPublic).mockResolvedValue(500);
-    expect((await owner.call('POST', `/me/webhooks/${created.body.id}/ping`)).body).toMatchObject({ event: 'ping', status: 500, error: 'The address answered with status 500' });
+    expect((await owner.call('POST', `/me/webhooks/${created.body.id}/ping`)).body).toMatchObject({ event: 'ping', status: 500, error: 'The server returned status 500' });
     expect((await owner.call('PATCH', `/me/webhooks/${created.body.id}`, { active: false })).body.active).toBe(false);
     expect((await owner.call('DELETE', `/me/webhooks/${created.body.id}`)).status).toBe(204);
     expect(await strata.prisma.webhookDelivery.count({ where: { webhookId: created.body.id } })).toBe(0);

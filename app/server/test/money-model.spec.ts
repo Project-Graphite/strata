@@ -18,24 +18,24 @@ const expense = { title: 'Villa', currency: 'EGP', spentOn: '2026-10-10' };
 describe('Money model', () => {
   it('accepts amounts up to 10^13 minor units for spending and keeps subscriptions at their old cap', async () => {
     expect(await problems(CreateExpenseDto, { ...expense, amountMinor: 10_000_000_000_000 }, 'amountMinor')).toEqual([]);
-    expect(await problems(CreateExpenseDto, { ...expense, amountMinor: 10_000_000_000_001 }, 'amountMinor')).toEqual(['That price is too large.']);
+    expect(await problems(CreateExpenseDto, { ...expense, amountMinor: 10_000_000_000_001 }, 'amountMinor')).toEqual(['Price too large.']);
     expect(await problems(CreateAssetDto, { name: 'Land', currency: 'EGP', valueMinor: 9_000_000_000_000 }, 'valueMinor')).toEqual([]);
     expect(await problems(AddToGoalDto, { amountMinor: -10_000_000_000_000 }, 'amountMinor')).toEqual([]);
     expect(await problems(AddToGoalDto, { amountMinor: -10_000_000_000_001 }, 'amountMinor')).not.toEqual([]);
-    expect(await problems(CreateSubscriptionDto, { amountMinor: 100_000_001 }, 'amountMinor')).toEqual(['That price is too large.']);
+    expect(await problems(CreateSubscriptionDto, { amountMinor: 100_000_001 }, 'amountMinor')).toEqual(['Price too large.']);
   });
 
   it('allows large negative balances and only the new account kinds', async () => {
     expect(await problems(CreateAccountDto, { name: 'Mortgage', currency: 'EGP', kind: 'loan', balanceMinor: -10_000_000_000_000 }, 'balanceMinor')).toEqual([]);
     expect(await problems(CreateAccountDto, { name: 'Mortgage', currency: 'EGP', balanceMinor: -10_000_000_000_001 }, 'balanceMinor')).toHaveLength(1);
-    expect(await problems(CreateAccountDto, { name: 'Mortgage', currency: 'EGP', balanceMinor: 10_000_000_000_001 }, 'balanceMinor')).toEqual(['That balance is too large.']);
+    expect(await problems(CreateAccountDto, { name: 'Mortgage', currency: 'EGP', balanceMinor: 10_000_000_000_001 }, 'balanceMinor')).toEqual(['Balance too large.']);
     expect(await problems(CreateAccountDto, { name: 'CIB', currency: 'EGP', kind: 'bank' }, 'kind')).toEqual(['Choose an account type from the list.']);
     expect(await problems(CreateAccountDto, { name: 'valU', currency: 'EGP', kind: 'bnpl' }, 'kind')).toEqual([]);
   });
 
   it('keeps the month start between the 1st and the 28th', async () => {
     expect(await problems(UpdateProfileDto, { monthStartDay: 25 }, 'monthStartDay')).toEqual([]);
-    expect(await problems(UpdateProfileDto, { monthStartDay: 29 }, 'monthStartDay')).toEqual(['Months start on day 1 to 28.']);
+    expect(await problems(UpdateProfileDto, { monthStartDay: 29 }, 'monthStartDay')).toEqual(['Choose a start day from 1 to 28.']);
   });
 
   it('derives the transaction kind from its direction', () => {

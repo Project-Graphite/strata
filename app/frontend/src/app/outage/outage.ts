@@ -3,7 +3,7 @@ export type OutageCondition = 'offline' | 'updating' | 'failing';
 export const outageCopy: Record<OutageCondition, { eyebrow: string; title: string; body: string; page: string }> = {
   offline: {
     eyebrow: 'offline',
-    title: 'You are offline',
+    title: 'Offline',
     body: 'Strata needs an internet connection. It will retry automatically when you’re back online.',
     page: 'offline.html',
   },

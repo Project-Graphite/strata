@@ -244,7 +244,7 @@ class StoreTest {
         store.watch(goals)
         advanceUntilIdle()
         assertFalse(store.view(goals).value.loading)
-        assertTrue(store.view(goals).value.error!!.startsWith("You are offline"))
+        assertTrue(store.view(goals).value.error!!.startsWith("Offline"))
 
         server.answer = { if (it.method == "GET") Reply(200, """[{"id":"g"}]""", "e1") else throw ApiException(503, "Down", retryLater = true) }
         store.refresh(goals)
@@ -291,7 +291,7 @@ class StoreTest {
         store.watch(goals)
         advanceUntilIdle()
         assertEquals(View(listOf(Item("a")), loading = false), store.view(items).value)
-        assertTrue(store.view(goals).value.error!!.startsWith("This version of Strata"))
+        assertTrue(store.view(goals).value.error!!.startsWith("Couldn't read server response"))
         assertFalse("/goals" in storage.bodies)
     }
 

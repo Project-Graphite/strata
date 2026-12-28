@@ -20,7 +20,7 @@ const networkErrors: Record<string, string> = {
   EAI_AGAIN: 'That address could not be found',
   ECONNREFUSED: 'That address refused the connection',
   ECONNRESET: 'That address closed the connection',
-  ETIMEDOUT: 'That address took too long to answer',
+  ETIMEDOUT: 'Address timed out',
   EHOSTUNREACH: 'That address could not be reached',
   ENETUNREACH: 'That address could not be reached',
 };
@@ -29,7 +29,7 @@ function plainError(error: NodeJS.ErrnoException) {
   if (!error.code) return error;
   if (networkErrors[error.code]) return new FetchError(networkErrors[error.code]!, error.code === 'ETIMEDOUT' ? 'timeout' : 'unreachable');
   return /CERT|TLS|SSL/.test(error.code)
-    ? new FetchError('That address has an invalid security certificate', 'certificate')
+    ? new FetchError('Invalid security certificate', 'certificate')
     : new FetchError('Connection failed', 'unreachable');
 }
 
@@ -104,9 +104,9 @@ const guardedLookup: LookupFunction = (hostname, options, callback) => {
 };
 
 function guard(outgoing: ClientRequest, timeoutMs: number, reject: (error: Error) => void) {
-  const deadline = setTimeout(() => outgoing.destroy(new FetchError('That address took too long to answer', 'timeout')), timeoutMs);
+  const deadline = setTimeout(() => outgoing.destroy(new FetchError('Address timed out', 'timeout')), timeoutMs);
   outgoing.on('close', () => clearTimeout(deadline));
-  outgoing.on('timeout', () => outgoing.destroy(new FetchError('That address took too long to answer', 'timeout')));
+  outgoing.on('timeout', () => outgoing.destroy(new FetchError('Address timed out', 'timeout')));
   outgoing.on('error', (error: NodeJS.ErrnoException) => reject(plainError(error)));
   return outgoing;
 }
@@ -142,7 +142,7 @@ export async function fetchPublic(text: string, options: SafeFetchOptions): Prom
         }
         if (status !== 200) {
           response.resume();
-          reject(new FetchError(`The address answered with status ${status}`, 'status', status));
+          reject(new FetchError(`The server returned status ${status}`, 'status', status));
           return;
         }
         if (Number(response.headers['content-length'] ?? 0) > options.maxBytes) {

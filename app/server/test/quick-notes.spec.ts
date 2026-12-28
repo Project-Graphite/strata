@@ -42,7 +42,7 @@ describe('Notes alongside pages', () => {
     const { notes, prisma } = setup(false);
     await expect(notes.create('me', 'home', { quick: true, parentId: 'trips' })).rejects.toThrow(new BadRequestException('A note cannot go inside a page'));
     await expect(notes.create('me', 'home', { quick: true, board: true })).rejects.toThrow(new BadRequestException('A board cannot be a note'));
-    await expect(notes.create('me', 'home', { parentId: 'jot' })).rejects.toThrow(new BadRequestException('Choose a page from this space'));
+    await expect(notes.create('me', 'home', { parentId: 'jot' })).rejects.toThrow(new BadRequestException('Choose a page from the space'));
     expect(prisma.item.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: 'jot', note: { quick: false } }) }));
   });
 

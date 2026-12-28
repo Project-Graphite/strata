@@ -65,7 +65,7 @@ interface SessionUser {
 }
 
 function handleTaken() {
-  return new ConflictException('That handle is taken');
+  return new ConflictException('Handle taken');
 }
 
 function emailUnavailable() {
@@ -333,7 +333,7 @@ export class AuthService implements OnModuleInit {
     if (!(await this.twoStep.verify(record.userId, code))) {
       await this.audit.record(record.userId, 'sign_in_failed', { reason: 'code', device: device.label });
       await this.attempts.failed(record.user.email, device.address);
-      throw new UnauthorizedException('That code is not right');
+      throw new UnauthorizedException('Incorrect code');
     }
     const consumed = await this.prisma.signInChallenge.deleteMany({ where: { id: record.id } });
     if (consumed.count === 0 || !record.user.isActive) {
@@ -414,7 +414,7 @@ export class AuthService implements OnModuleInit {
       record.purpose !== TokenPurpose.RESET_PASSWORD ||
       record.expiresAt <= new Date()
     ) {
-      throw new UnauthorizedException('This password reset link expired or was already used. Request a new link.');
+      throw new UnauthorizedException('Password reset link expired or already used. Request a new one.');
     }
     await this.passwords.assertNotBreached(password);
     const now = new Date();
@@ -521,7 +521,7 @@ export class AuthService implements OnModuleInit {
       }
       if (!(await this.twoStep.verify(userId, proof.code))) {
         await this.reauthenticationFailed(user, 'code');
-        throw new ForbiddenException('That code is not right');
+        throw new ForbiddenException('Incorrect code');
       }
     }
     return user;

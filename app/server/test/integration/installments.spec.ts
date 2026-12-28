@@ -51,9 +51,9 @@ describe('Installments and card due dates against Postgres', () => {
     const agenda = (await owner.call('GET', '/agenda?from=2027-03-01&to=2027-05-01')).body;
     expect(agenda.filter((entry: { kind: string }) => entry.kind === 'payment').map((entry: { start: string; title: string; spaceId: string | null }) => [entry.start, entry.title, entry.spaceId])).toEqual([
       ['2027-03-20', 'CIB Visa payment due', null],
-      ['2027-03-31', 'valU phone installment', null],
+      ['2027-03-31', 'valU phone instalment', null],
       ['2027-04-20', 'CIB Visa payment due', null],
-      ['2027-04-30', 'valU phone installment', null],
+      ['2027-04-30', 'valU phone instalment', null],
     ]);
     expect((await viewer.call('GET', '/agenda?from=2027-03-01&to=2027-05-01')).body).toEqual([]);
     expect((await owner.call('DELETE', `/installments/${phone.id}`)).status).toBe(204);

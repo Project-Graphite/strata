@@ -64,10 +64,10 @@ describe('Task validation', () => {
   });
 
   it('needs at least one neighbour to move a task', async () => {
-    await expect(messages(MoveTaskDto, {})).resolves.toEqual(['Choose the task to place this one after.']);
-    await expect(messages(MoveTaskDto, { previousId: null, nextId: null })).resolves.toEqual(['Choose the task to place this one after.']);
+    await expect(messages(MoveTaskDto, {})).resolves.toEqual(['Choose the task to place it after.']);
+    await expect(messages(MoveTaskDto, { previousId: null, nextId: null })).resolves.toEqual(['Choose the task to place it after.']);
     await expect(messages(MoveTaskDto, { nextId: '1f0f4c38-7f0b-4b1e-9d3c-2b8e8a0c1d2e' })).resolves.toEqual([]);
-    await expect(messages(MoveTaskDto, { previousId: 'nope', nextId: '1f0f4c38-7f0b-4b1e-9d3c-2b8e8a0c1d2e' })).resolves.toEqual(['Choose the task to place this one after.']);
+    await expect(messages(MoveTaskDto, { previousId: 'nope', nextId: '1f0f4c38-7f0b-4b1e-9d3c-2b8e8a0c1d2e' })).resolves.toEqual(['Choose the task to place it after.']);
   });
 });
 

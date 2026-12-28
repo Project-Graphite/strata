@@ -13,7 +13,7 @@ export type ArticleBlock =
   | { type: 'code'; text: string }
   | { type: 'image'; src: string; alt: string };
 
-const unreadable = () => new BadRequestException('That article could not be read');
+const unreadable = () => new BadRequestException("Couldn't read article");
 
 function record(value: unknown) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw unreadable();

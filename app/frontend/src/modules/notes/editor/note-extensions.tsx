@@ -395,7 +395,7 @@ export function blockMenuExtension(actions: BlockActions) {
 const linkClick = ({ event }: { event: Event }) => event.target instanceof Element && Boolean(event.target.closest('a'));
 
 function BoardEmbed({ extension, node }: NodeViewProps) {
-  if (extension.options.shared) return <NodeViewWrapper className="note-board"><Hint>This board needs its own share link.</Hint></NodeViewWrapper>;
+  if (extension.options.shared) return <NodeViewWrapper className="note-board"><Hint>Board needs its own share link.</Hint></NodeViewWrapper>;
   const boardId = uuidOrNull(node.attrs.boardId);
   return (
     <NodeViewWrapper className="note-board">

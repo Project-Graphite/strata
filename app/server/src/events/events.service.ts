@@ -326,7 +326,7 @@ export class EventsService implements OnModuleInit {
         dueDates(plan)
           .slice(plan.paidCount)
           .filter((day) => day >= from && day < to)
-          .map((day) => ({ kind: 'payment' as const, itemId: plan.id, spaceId: null, title: `${plan.name} installment`, allDay: true, start: day, end: null, location: null })),
+          .map((day) => ({ kind: 'payment' as const, itemId: plan.id, spaceId: null, title: `${plan.name} instalment`, allDay: true, start: day, end: null, location: null })),
       ),
       ...cards.flatMap((account) => {
         const days: string[] = [];
@@ -380,7 +380,7 @@ export class EventsService implements OnModuleInit {
       where: { ...liveShareLink(code), item: { trashedAt: null, kind: ItemKind.EVENT } },
       select: { itemId: true },
     });
-    if (!link) throw new NotFoundException('This link has expired or was turned off');
+    if (!link) throw new NotFoundException('Link expired or turned off');
     const { token, tokenHash } = newLinkToken();
     const { title } = await this.prisma.item.findUniqueOrThrow({ where: { id: link.itemId }, select: { title: true } });
     await this.tellHost(link.itemId, `${input.name} ${answered[input.response]} “${title}”`, input.note);

@@ -89,7 +89,7 @@ export class NotesController {
 
   private async recoverInto(userId: string, spaceId: string | null, request: Request, recoveryId?: string) {
     if (!request.is('application/octet-stream')) throw new BadRequestException('Send the draft file itself as the request body');
-    if (recoveryId !== undefined && !isUUID(recoveryId)) throw new BadRequestException('The recovery ID is invalid');
+    if (recoveryId !== undefined && !isUUID(recoveryId)) throw new BadRequestException('Invalid recovery ID');
     return this.uploads.run(userId, async () => this.notes.recover(userId, spaceId, await readBody(request, maxDraftFileBytes, 'Draft files can be at most 8 MB'), recoveryId));
   }
 

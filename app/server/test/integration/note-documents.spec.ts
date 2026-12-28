@@ -45,7 +45,7 @@ describe('Page documents against Postgres', () => {
     expect(await strata.prisma.noteVersion.count({ where: { itemId: note.id } })).toBe(1);
 
     const refused = await owner.call('PATCH', path, { ops: [{ op: 'delete', id: first }, { op: 'delete', id: randomUUID() }] });
-    expect(refused).toMatchObject({ status: 409, body: { message: 'This page changed. Reload it and try again.' } });
+    expect(refused).toMatchObject({ status: 409, body: { message: 'Page changed. Reload and try again.' } });
     expect((await owner.call('GET', path)).body).toEqual(changed.body);
 
     expect((await viewer.call('PATCH', path, { ops: [{ op: 'delete', id: first }] })).status).toBe(403);

@@ -204,7 +204,7 @@ describe('Account email flows', () => {
         displayName: 'New',
         password: 'another long password',
       }),
-    ).rejects.toThrow(new ConflictException('That handle is taken'));
+    ).rejects.toThrow(new ConflictException('Handle taken'));
     expect(prisma.user.create).not.toHaveBeenCalled();
   });
 

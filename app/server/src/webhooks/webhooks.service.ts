@@ -162,7 +162,7 @@ export class WebhooksService implements OnModuleInit, OnModuleDestroy {
       'X-Strata-Signature': signature(this.box.open(delivery.webhook.secretSealed), timestamp, body),
     };
     const outcome = await postPublic(this.box.open(delivery.webhook.urlSealed), body, headers, 10_000).then(
-      (status) => ({ status, error: status >= 200 && status < 300 ? null : `The address answered with status ${status}` }),
+      (status) => ({ status, error: status >= 200 && status < 300 ? null : `The server returned status ${status}` }),
       (error: Error) => ({ status: null, error: error.message.slice(0, 200) }),
     );
     await this.prisma.webhookDelivery.update({

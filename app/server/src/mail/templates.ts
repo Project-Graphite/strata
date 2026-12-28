@@ -149,9 +149,9 @@ export const passwordResetEmail = (link: Link, { name, token }: { name: string; 
     subject: 'Reset your Strata password',
     preheader: 'Choose a new password within the next hour.',
     greeting: hi(name),
-    prompt: 'Someone asked to reset the password of your Strata account. Choose a new one with this link within the next hour:',
+    prompt: 'We received a request to reset your Strata password. Use this link within one hour to choose a new password:',
     actions: [{ label: 'Choose a new password', url: link(`/reset-password?token=${token}`) }],
-    after: ['If that was not you, ignore this email and your password stays the same.'],
+    after: ['If you didn’t request a reset, ignore this email. Your password won’t change.'],
   });
 
 export const passwordChangedEmail = (link: Link, { name }: { name: string }) =>

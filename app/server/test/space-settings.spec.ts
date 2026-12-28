@@ -63,7 +63,7 @@ describe('columns per epic', () => {
     };
     const access = { assertHome: vi.fn(async () => ({ spaceId: null, ownerId: 'me' })) };
     const tasks = new TasksService(prisma as never, access as never, {} as never, {} as never, {} as never, { notify: vi.fn() } as never, {} as never);
-    await expect(tasks.createColumn('me', null, { name: 'Review', listId: 'their-epic' })).rejects.toThrow('Choose an epic from this space');
+    await expect(tasks.createColumn('me', null, { name: 'Review', listId: 'their-epic' })).rejects.toThrow('Choose an epic from the space');
     expect(prisma.item.count).toHaveBeenCalledWith({ where: { id: 'their-epic', ownerId: 'me', kind: 'LIST', trashedAt: null } });
 
     prisma.item.count.mockResolvedValueOnce(1);
