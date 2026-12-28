@@ -38,7 +38,7 @@ export function SpendingWidget() {
       <p className="m-0 text-h2 text-ink tabular-nums">
         {money(spentMinor, currency)} <span className="text-small text-muted">{budgeted ? `of ${money(budgetMinor, currency)}` : 'spent'}</span>
       </p>
-      {budgeted && <Meter label="Spent of the budget" value={budgetMinor ? spentMinor / budgetMinor : 1} />}
+      {budgeted && <Meter label="Budget used" value={budgetMinor ? spentMinor / budgetMinor : 1} />}
       {budgeted && safeDailyMinor !== null && <Hint>{money(safeDailyMinor, currency)} a day to stay on budget</Hint>}
       <ul className="widget-list">
         {expenses.slice(0, 4).map((expense) => (

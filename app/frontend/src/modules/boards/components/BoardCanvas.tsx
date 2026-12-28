@@ -410,7 +410,7 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
     async (file: File) => {
       if (!homed) throw new Error('Images need a space');
       if (imageBytes.current + file.size > maxBoardImageBytes) {
-        show({ message: `Images on a board can add up to ${fileSize(maxBoardImageBytes)}. ${file.name} does not fit.`, tone: 'error' });
+        show({ message: `Board images can total up to ${fileSize(maxBoardImageBytes)}. Reduce the size of ${file.name} or remove another image.`, tone: 'error' });
         throw new Error('Too large');
       }
       setUploading((count) => count + 1);

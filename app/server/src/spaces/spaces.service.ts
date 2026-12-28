@@ -165,7 +165,7 @@ export class SpacesService {
   }
 
   async transfer(userId: string, spaceId: string, newOwnerId: string) {
-    if (newOwnerId === userId) throw new BadRequestException('Choose someone else to hand the space to');
+    if (newOwnerId === userId) throw new BadRequestException('Choose someone else to transfer the space to');
     await this.access.assertSpace(userId, spaceId, 'manage');
     const owner = await this.changeRole(userId, spaceId, newOwnerId, { role: 'owner' });
     await this.changeRole(userId, spaceId, userId, { role: 'editor' });

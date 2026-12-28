@@ -20,7 +20,7 @@ export default function MarkdownImportDialog({ plan, spaceId, onClose, onDone }:
     <Dialog dismissible={!action.busy} onClose={onClose} title="Review page import">
       <div className="mt-5 grid gap-4">
         <Hint>{ready.length} pages ready; {plan.pages.length - ready.length} skipped. Nothing is uploaded until you start. Original images are kept unchanged; missing or unsupported images keep their descriptions.</Hint>
-        <Hint>Completed pages are kept on failure. Save import progress before closing or reloading, then load it in Import with the original source folder to resume. CSV databases are not available yet.</Hint>
+        <Hint>Imported pages are kept if the import stops. Save progress before closing or reloading. To resume, load that file and the original folder in Import. CSV databases aren’t supported.</Hint>
         <p className="m-0 text-small text-muted" role="status">{completed} of {ready.length} completed · {plan.uploaded.size} images uploaded</p>
         {plan.pages.length === 0 && <Hint>No Markdown files were found. Choose unzipped Markdown files or a Notion export folder.</Hint>}
         <ul className="panel-rows max-h-96 overflow-y-auto">

@@ -7,7 +7,7 @@ import { DayText } from '../../validation/day-text.decorator';
 
 const Name = () => applyDecorators(Trimmed(), IsString(), Length(1, 120, { message: 'Name the plan in 1 to 120 characters.' }));
 const Count = () => applyDecorators(IsInt(), Min(1), Max(120, { message: 'Plans run for 1 to 120 months.' }));
-const ReminderDays = () => applyDecorators(IsInt(), Min(0), Max(14, { message: 'Remind 0 to 14 days before.' }));
+const ReminderDays = () => applyDecorators(IsInt(), Min(0), Max(14, { message: 'Set a reminder 0 to 14 days before payment.' }));
 const AccountId = () => IsUUID('all', { message: 'Choose an account from the list.' });
 
 export class CreateInstallmentDto {

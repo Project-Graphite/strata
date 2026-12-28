@@ -62,7 +62,7 @@ export function DataSettings() {
             action={<ActionsMenu items={[{ label: 'Delete account…', onSelect: () => setRemoving(true) }]} name="your account" />}
             label="Delete account"
           >
-            Your account and everything in it, permanently.
+            Permanently delete your account, personal items and files, and any spaces where you’re the only member.
           </SettingsRow>
         </SettingsRows>
       </Section>
@@ -93,7 +93,7 @@ export function DataSettings() {
           title="Delete your account?"
         >
           <Hint>
-            This can’t be undone. Backups that still hold your data expire on their normal schedule.
+            You can’t undo this. Your contributions to spaces with other members stay there. Backups expire on their usual schedule.
           </Hint>
           <ProofFields form={removalForm} twoStep={enabled} />
         </FormDialog>

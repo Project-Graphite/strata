@@ -117,7 +117,7 @@ fun SettingsScreen() {
                     listOf(
                         { Setting("Currency", me.homeCurrency ?: "Not set", Icons.wallet) { picking = "currency" } },
                         { Setting("Time zone", me.timeZone.substringAfterLast('/').replace('_', ' '), Icons.location) { picking = "zone" } },
-                        { Setting("Clock", timeFormats.find { it.first == me.timeFormat }?.second, Icons.clock) { picking = "clock" } },
+                        { Setting("Time format", timeFormats.find { it.first == me.timeFormat }?.second, Icons.clock) { picking = "clock" } },
                         { Setting("Week starts on", dayName(me.weekStart), Icons.calendar) { picking = "week" } },
                     ),
                 )
@@ -127,7 +127,7 @@ fun SettingsScreen() {
                     listOf<@Composable () -> Unit>(
                         { Go("Signed-in devices", Icons.phone) { navigator.open(Route.Devices) } },
                         { Go("Trash", Icons.trash) { navigator.open(Route.Trash) } },
-                        { Go("Password, two-step and data", Icons.open) { context.browse("/settings/security") } },
+                        { Go("Password, two-step sign-in and data", Icons.open) { context.browse("/settings/security") } },
                         { Go("Connected apps and calendars", Icons.open) { context.browse("/settings/apps") } },
                     ) + if (me.role == "admin") listOf<@Composable () -> Unit>({ Go("Administration", Icons.open) { context.browse("/admin") } }) else emptyList(),
                 )
@@ -155,8 +155,8 @@ fun SettingsScreen() {
         }
         "currency" -> ChoiceSheet("Currency", remember { Currency.getAvailableCurrencies().sortedBy { it.currencyCode }.map { Choice(it.currencyCode, it.currencyCode, it.getDisplayName(Locale.ENGLISH)) } }, me.homeCurrency, { picking = "" }) { code -> change("Your currency", "homeCurrency", code) { it.copy(homeCurrency = code) } }
         "zone" -> ChoiceSheet("Time zone", remember { ZoneId.getAvailableZoneIds().filter { '/' in it && !it.startsWith("Etc") && !it.startsWith("SystemV") }.sortedBy { if (it == ZoneId.systemDefault().id) "" else it }.map { Choice(it, it.substringAfterLast('/').replace('_', ' '), it.substringBefore('/')) } }, me.timeZone, { picking = "" }) { zone -> change("Your time zone", "timeZone", zone) { it.copy(timeZone = zone) } }
-        "clock" -> ChoiceSheet("Clock", timeFormats.map { (value, label) -> Choice(value, label) }, me.timeFormat, { picking = "" }) { format -> change("The clock", "timeFormat", format) { it.copy(timeFormat = format) } }
-        "week" -> ChoiceSheet("Week starts on", listOf(6, 0, 1).map { Choice(it, dayName(it)) }, me.weekStart, { picking = "" }) { day -> change("The week start", "weekStart", day) { it.copy(weekStart = day) } }
+        "clock" -> ChoiceSheet("Clock", timeFormats.map { (value, label) -> Choice(value, label) }, me.timeFormat, { picking = "" }) { format -> change("Time format", "timeFormat", format) { it.copy(timeFormat = format) } }
+        "week" -> ChoiceSheet("Week starts on", listOf(6, 0, 1).map { Choice(it, dayName(it)) }, me.weekStart, { picking = "" }) { day -> change("First day of the week", "weekStart", day) { it.copy(weekStart = day) } }
         "out" -> ConfirmSheet("Sign out?", listOfNotNull(if (unsent > 0) "$unsent change${if (unsent == 1) " has" else "s have"} not reached the server yet and will be lost." else "What this phone keeps for offline use is removed.", if (capture.connected) "Strata also stops reading bank messages on this phone${if (capture.waiting > 0) " and deletes the ${capture.waiting} not sent yet" else ""}." else null).joinToString(" "), "Sign out", { picking = "" }) { core.scope.launch { core.signOut() } }
     }
 }
@@ -196,7 +196,7 @@ fun TrashScreen() {
     var deleting by remember { mutableStateOf<Trashed?>(null) }
     Detail("Trash") {
         loaded(view) { page ->
-            if (page.results.isEmpty() && expenses.isEmpty()) item { Empty(Icons.trash, "The trash is empty", "Things you delete stay here for 30 days.") }
+            if (page.results.isEmpty() && expenses.isEmpty()) item { Empty(Icons.trash, "The trash is empty", "Items stay in the trash for 30 days.") }
             panelItems(page.results, Trashed::id) { entry ->
                 Line(entry.title.ifEmpty { "Untitled" }, subtitle = listOfNotNull(entry.kind.sentence(), entry.trashedAt?.let { "deleted ${Days.moment(it).lowercase()}" }).joinToString(" · "), trailing = { TextAction("Restore", { core.store.send("Restoring ${entry.title}", "POST", "/items/${entry.id}/restore") { drop(entry) } }) }, onLongClick = { deleting = entry }) { deleting = entry }
             }
@@ -210,7 +210,7 @@ fun TrashScreen() {
             }
         }
     }
-    deleting?.let { entry -> ConfirmSheet("Delete ${entry.title.ifEmpty { "this" }} for good?", "It cannot be brought back.", "Delete", { deleting = null }) { core.store.send("Deleting ${entry.title}", "DELETE", "/items/${entry.id}") { drop(entry) } } }
+    deleting?.let { entry -> ConfirmSheet("Delete ${entry.title.ifEmpty { "this" }} for good?", "This can’t be undone.", "Delete", { deleting = null }) { core.store.send("Deleting ${entry.title}", "DELETE", "/items/${entry.id}") { drop(entry) } } }
 }
 
 private fun Store.drop(entry: Trashed) = change(Resources.trash) { page -> page.copy(results = page.results.filter { it.id != entry.id }) }

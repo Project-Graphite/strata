@@ -132,7 +132,7 @@ export class RecipesService {
       throw new BadRequestException(error instanceof Error ? error.message : 'The page could not be fetched');
     }
     const draft = readRecipe(html);
-    if (!draft) throw new BadRequestException('That page does not describe its recipe in a way Strata can read. Add it by hand instead.');
+    if (!draft) throw new BadRequestException('Strata couldn’t read the recipe on this page. Enter it manually.');
     return { ...draft, sourceUrl: url };
   }
 
@@ -164,7 +164,7 @@ export class RecipesService {
 
   async removeMeal(userId: string, entryId: string) {
     const { count } = await this.prisma.mealPlanEntry.deleteMany({ where: { id: entryId, userId } });
-    if (count === 0) throw new NotFoundException('That meal is already gone');
+    if (count === 0) throw new NotFoundException('This meal is no longer on the plan');
   }
 
   async shoppingList(userId: string, input: ShoppingListDto) {

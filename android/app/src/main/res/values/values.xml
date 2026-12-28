@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Strata</string>
-    <string name="listener_label">Strata bank text capture</string>
+    <string name="listener_label">Strata bank messages</string>
     <color name="paper">#0C0C0E</color>
     <color name="surface">#131316</color>
     <color name="line">#26262C</color>

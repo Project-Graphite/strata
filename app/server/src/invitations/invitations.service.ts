@@ -229,7 +229,7 @@ export class InvitationsService {
       data: { revokedAt: new Date() },
     });
     if (withdrawn.count === 0) {
-      throw new NotFoundException('That invite is already gone');
+      throw new NotFoundException('This invitation is no longer available');
     }
   }
 

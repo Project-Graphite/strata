@@ -332,7 +332,7 @@ export function SecuritySettings() {
           title={`Unlink ${google.data.account.email}?`}
           tone="danger"
         >
-          You won’t be able to sign in with Google. Your Google calendars stop syncing and the events Strata brought in from them move to the trash. Events you made in Strata stay.
+          You won’t be able to sign in with Google. Calendar sync stops and imported Google events move to the trash. Events created in Strata stay.
         </ConfirmDialog>
       )}
 

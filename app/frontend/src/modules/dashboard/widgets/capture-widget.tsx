@@ -16,7 +16,7 @@ export function Capture() {
 
   if (!editable) {
     return (
-      <WidgetEmpty icon="lock" title="Nowhere to save, you can only view this space" />
+      <WidgetEmpty icon="lock" title="You only have view access to this space." />
     );
   }
 

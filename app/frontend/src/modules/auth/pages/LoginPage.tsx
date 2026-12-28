@@ -35,7 +35,7 @@ export function TwoStepForm({ challenge, onRestart }: { challenge: string; onRes
     <Page
       description={
         recovery
-          ? 'Type one of the recovery codes you saved. Each one works once.'
+          ? 'Enter a saved recovery code. Each code works once.'
           : 'Open your authenticator app and type the six-digit code it shows for Strata.'
       }
       title="Enter your code"

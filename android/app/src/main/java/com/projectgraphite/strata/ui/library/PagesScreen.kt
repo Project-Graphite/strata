@@ -94,7 +94,7 @@ fun PagesScreen(parentId: String?, title: String) {
             val found = if (filter.isBlank()) null else pages.filter { it.name.contains(filter.trim(), ignoreCase = true) }
             when {
                 pages.isEmpty() -> item("empty") { Empty(Icons.page, "No pages yet", "Write notes, plans and lists, and put pages inside pages.", action = "New page") { navigator.open(Route.Note(core.act.createPage())) } }
-                found != null && found.isEmpty() -> item("none") { Words("No page has that in its title", Type.small, Modifier.padding(horizontal = Gutter + 4.dp)) }
+                found != null && found.isEmpty() -> item("none") { Words("No matching page titles", Type.small, Modifier.padding(horizontal = Gutter + 4.dp)) }
                 found != null -> panelItems(found, Note::id) { note ->
                     Line(note.name, subtitle = pages.find { it.id == note.parentId }?.name ?: spaces.find { it.id == note.spaceId }?.name, leading = { PageMark(note) }, onLongClick = { chosen = note }) { navigator.open(Route.Note(note.id)) }
                 }
@@ -157,7 +157,7 @@ fun QuickNotesScreen() {
         when {
             view.data == null && view.error != null -> Empty(Icons.offline, "Nothing to show yet", view.error!!)
             view.data == null -> Skeleton(6)
-            notes.isEmpty() -> Empty(Icons.note, "No quick notes", "Catch a thought before it is gone. You can turn it into a page later.", action = "New note") { navigator.capture(kind = "note") }
+            notes.isEmpty() -> Empty(Icons.note, "No quick notes", "Save a quick note now and turn it into a page later.", action = "New note") { navigator.capture(kind = "note") }
             else -> LazyVerticalStaggeredGrid(
                 StaggeredGridCells.Fixed(2),
                 Modifier.fillMaxSize(),

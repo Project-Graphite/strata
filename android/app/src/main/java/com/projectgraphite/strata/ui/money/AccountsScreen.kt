@@ -96,7 +96,7 @@ fun AccountsScreen() {
             listOf(
                 MenuItem("Account", Icons.card) { forms.open("account") },
                 MenuItem("Savings goal", Icons.target) { forms.open("goal") },
-                MenuItem("Something you own", Icons.sparkle) { forms.open("asset") },
+                MenuItem("Asset", Icons.sparkle) { forms.open("asset") },
             ),
             { if (forms.form == "add") forms.form = "" },
             "Add",
@@ -132,7 +132,7 @@ fun AccountScreen(id: String) {
             }
             item("balance") {
                 Panel {
-                    Words(if (account.kind in owedKinds) "Balance, minus means you owe it" else "Balance", Type.small)
+                    Words(if (account.kind in owedKinds) "Balance (negative if you owe money)" else "Balance", Type.small)
                     MoneyText(account.balanceMinor, account.currency, Type.display, Modifier.padding(top = 2.dp))
                     account.creditLimitMinor?.takeIf { it > 0 }?.let { limit ->
                         val used = (-account.balanceMinor).coerceAtLeast(0)
@@ -156,12 +156,12 @@ fun AccountScreen(id: String) {
     when (showing) {
         "menu" -> MenuSheet(
             listOf(
-                MenuItem(if (account.archivedAt == null) "Archive" else "Bring back", Icons.folder) { core.act.archive(account, account.archivedAt == null) },
+                MenuItem(if (account.archivedAt == null) "Archive" else "Restore", Icons.folder) { core.act.archive(account, account.archivedAt == null) },
                 MenuItem("Delete", Icons.trash, danger = true) { showing = "delete" },
             ),
             { showing = "" },
         )
-        "delete" -> ConfirmSheet("Delete ${account.name}?", "Its transactions stay, without an account. This cannot be undone.", "Delete", { showing = "" }) {
+        "delete" -> ConfirmSheet("Delete ${account.name}?", "Transactions stay but lose their link to this account. You can’t undo this.", "Delete", { showing = "" }) {
             core.act.deleteAccount(account)
             navigator.back()
         }
@@ -190,7 +190,7 @@ private fun BalanceSheet(account: Account, onClose: () -> Unit) {
         core.act.reconcile(account, balance!!)
         onClose()
     }) {
-        Words("Enter what the bank shows now. Use a minus for money you owe.", Type.small)
+        Words("Enter your current balance. Use a minus sign for money you owe.", Type.small)
         SignedAmountField(account, account.balanceMinor) { balance = it }
     }
 }
@@ -217,15 +217,15 @@ fun AccountForm(existing: Account?, seen: Capture? = null, onSaved: (Account) ->
         onClose()
     }) {
         Field(account.name, { account = account.copy(name = it) }, "Name")
-        ChoiceField("Kind", accountKinds.map { (value, label) -> Choice(value, label) }, account.kind) { account = account.copy(kind = it) }
+        ChoiceField("Type", accountKinds.map { (value, label) -> Choice(value, label) }, account.kind) { account = account.copy(kind = it) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             CurrencyField(account.currency, Modifier.weight(1f)) { account = account.copy(currency = it) }
             Field(account.institution.orEmpty(), { account = account.copy(institution = it) }, "Bank", Modifier.weight(1f))
         }
         if (existing == null) SignedAmountField(account, 0) { account = account.copy(balanceMinor = it ?: 0) }
         if (account.kind == "credit_card") AmountField("Credit limit", account.creditLimitMinor, account.currency) { account = account.copy(creditLimitMinor = it) }
-        Field(digits, { digits = it }, "Last four digits of its cards", placeholder = "1234, 5678", keyboard = KeyboardOptions(keyboardType = KeyboardType.Text))
-        Field(senders, { senders = it }, "Names its messages come from", placeholder = "CIB, InstaPay")
+        Field(digits, { digits = it }, "Last 4 digits of each card", placeholder = "1234, 5678", keyboard = KeyboardOptions(keyboardType = KeyboardType.Text))
+        Field(senders, { senders = it }, "Message senders", placeholder = "CIB, InstaPay")
         ColourField(account.colour) { account = account.copy(colour = it) }
     }
 }

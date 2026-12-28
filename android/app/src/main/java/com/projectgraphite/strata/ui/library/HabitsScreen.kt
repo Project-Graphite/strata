@@ -68,7 +68,7 @@ fun HabitsScreen() {
         }
     }
     editing?.let { habit -> HabitForm(habit, { deleting = habit }) { editing = null } }
-    deleting?.let { habit -> ConfirmSheet("Delete ${habit.name}?", "Its whole history goes with it. This cannot be undone.", "Delete", { deleting = null }) { core.act.deleteHabit(habit) } }
+    deleting?.let { habit -> ConfirmSheet("Delete ${habit.name}?", "This deletes all check-ins for this habit. You can’t undo this.", "Delete", { deleting = null }) { core.act.deleteHabit(habit) } }
 }
 
 @Composable

@@ -217,7 +217,7 @@ fun BlockRow(editor: PageEditor, row: PageRow, note: Note, editable: Boolean, pl
             is Marker.Check -> Box(Modifier.offset(x = (-3).dp, y = (-5).dp).width(33.dp)) {
                 CheckCircle(marker.checked, "Mark ${row.node.content.plain().ifEmpty { "this line" }} as ${if (marker.checked) "not done" else "done"}", { if (editable) editor.check(marker.itemId, !marker.checked) })
             }
-            is Marker.Toggle -> IconAction(Icons.chevron, if (marker.open) "Fold" else "Unfold", { editor.turn(marker.detailsId) }, Modifier.offset(x = (-12).dp, y = (-5).dp).width(32.dp).rotate(if (marker.open) 90f else 0f), tint = Tone.muted)
+            is Marker.Toggle -> IconAction(Icons.chevron, if (marker.open) "Collapse" else "Expand", { editor.turn(marker.detailsId) }, Modifier.offset(x = (-12).dp, y = (-5).dp).width(32.dp).rotate(if (marker.open) 90f else 0f), tint = Tone.muted)
         }
         val space = Modifier.weight(1f).padding(vertical = 5.dp)
         when {

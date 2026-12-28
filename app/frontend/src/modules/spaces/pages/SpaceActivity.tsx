@@ -9,7 +9,7 @@ import { useSpace } from './SpaceLayout';
 import { UserAvatar } from '../../../shared/components/UserAvatar';
 import { AvatarSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
-const empty = { title: 'No activity yet', hint: 'What people add, change and finish in this space shows up here.' };
+const empty = { title: 'No activity yet', hint: 'See what members add, change and complete in this space.' };
 
 export function SpaceActivity() {
   const space = useSpace();

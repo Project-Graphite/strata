@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <Page description={sentTo && `If an account uses ${sentTo}, a reset link is on its way. It works for one hour.`} title="Reset your password" variant="panel">
+    <Page description={sentTo && `If ${sentTo} matches an account, check your email for a reset link. It expires in one hour.`} title="Reset your password" variant="panel">
       {!sentTo && (
         <form className="mt-8 grid gap-5" noValidate onSubmit={submit}>
           <TextField autoComplete="email" inputMode="email" label="Email" type="email" {...form.field('email')} />

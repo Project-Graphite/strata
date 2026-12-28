@@ -148,7 +148,7 @@ function Access({ current, save }: { current: SpaceDefaults['access']; save: (ch
   return (
     <SavedForm initial={current} label="Members and access" onSave={() => save({ defaults: { access: values } })} values={values}>
       <div className="settings-columns">
-        <Select label="New invites join as" onChange={(inviteRole) => setValues({ ...values, inviteRole: inviteRole === 'viewer' ? 'viewer' : 'editor' })} options={roleOptions.filter((role) => role.value !== 'owner')} value={values.inviteRole} />
+        <Select label="Default invite role" onChange={(inviteRole) => setValues({ ...values, inviteRole: inviteRole === 'viewer' ? 'viewer' : 'editor' })} options={roleOptions.filter((role) => role.value !== 'owner')} value={values.inviteRole} />
         <Select label="Who can invite people" onChange={(inviters) => setValues({ ...values, inviters })} options={[{ value: 'owners', label: 'Owners' }, { value: 'editors', label: 'Owners and editors' }]} value={values.inviters} />
         <Select label="Who can make share links" onChange={(sharers) => setValues({ ...values, sharers })} options={[{ value: 'editors', label: 'Owners and editors' }, { value: 'owners', label: 'Owners' }]} value={values.sharers} />
         <Select label="Share links last" onChange={(days) => setValues({ ...values, linkDays: days === 'never' ? null : Number(days) })} options={linkLengths} value={values.linkDays === null ? 'never' : String(values.linkDays)} />
@@ -178,7 +178,7 @@ function EpicSettings({ list, space }: { list: { id: string | null; title: strin
                 .run(async () => {
                   await auth.request(`/lists/${list.id}/view`, { method: 'PUT', body: JSON.stringify({ view: next }) });
                   return `${list.title} shows as a ${next} now.`;
-                }, 'Could not change how the epic shows')
+                }, 'Could not change the epic view')
                 .then((saved) => saved || setView(before));
             }}
             options={taskViews}
@@ -219,7 +219,7 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
   return (
     <ul className="panel-rows">
       <ListRow
-        meta="Make another member the owner. You stay on as an editor."
+        meta="Transfer ownership to another member. You’ll become an editor."
         title="Hand over the space"
         trail={
           <span className="flex items-center gap-2">
@@ -229,26 +229,26 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
         }
       />
       <ListRow
-        meta={space.archived ? 'It is hidden from the sidebar. Bring it back to show it again.' : 'Hide it from everyone’s sidebar. Everything in it stays, and you can bring it back.'}
+        meta={space.archived ? 'It is hidden from the sidebar. Bring it back to show it again.' : 'Hide the space from everyone’s sidebar. You can restore it later without losing content.'}
         title={space.archived ? 'Archived' : 'Archive the space'}
         trail={<IconButton icon={space.archived ? 'undo' : 'library'} label={space.archived ? 'Bring the space back' : 'Archive the space'} onClick={() => setConfirming('archive')} />}
       />
       <ListRow meta="You lose access until someone invites you back." title="Leave the space" trail={<IconButton icon="x" label="Leave the space" onClick={() => actions.open('leave', space)} />} />
-      <ListRow meta="Everything in it is deleted for every member, and this can’t be undone." title="Delete the space" trail={<IconButton icon="trash" label="Delete the space" onClick={() => actions.open('delete', space)} />} />
+      <ListRow meta="This deletes the space and its contents for all members. You can’t undo this." title="Delete the space" trail={<IconButton icon="trash" label="Delete the space" onClick={() => actions.open('delete', space)} />} />
       {actions.dialog}
       {confirming === 'transfer' && chosen && (
         <ConfirmDialog
-          busyLabel="Handing over…"
-          confirmLabel="Hand over"
-          errorFallback="Could not hand over the space"
+          busyLabel="Transferring…"
+          confirmLabel="Transfer"
+          errorFallback="Could not transfer the space"
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
             await auth.request(`/spaces/${space.id}/transfer`, { method: 'POST', body: JSON.stringify({ userId: chosen.userId }) });
             navigate(spaceHref(space));
             replace({ role: 'editor' });
-            report(`${chosen.displayName} owns ${space.name} now.`);
+            report(`${chosen.displayName} is now the owner of ${space.name}.`);
           }}
-          title={`Hand ${space.name} to ${chosen.displayName}?`}
+          title={`Transfer ${space.name} to ${chosen.displayName}?`}
           tone="danger"
         >
           They become the owner and you become an editor. Only an owner can change that back.
@@ -256,18 +256,18 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
       )}
       {confirming === 'archive' && (
         <ConfirmDialog
-          busyLabel={space.archived ? 'Bringing back…' : 'Archiving…'}
-          confirmLabel={space.archived ? 'Bring back' : 'Archive'}
-          errorFallback={space.archived ? 'Could not bring the space back' : 'Could not archive the space'}
+          busyLabel={space.archived ? 'Unarchiving…' : 'Archiving…'}
+          confirmLabel={space.archived ? 'Unarchive' : 'Archive'}
+          errorFallback={space.archived ? 'Could not unarchive the space' : 'Could not archive the space'}
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
             const next = await auth.request<Space>(`/spaces/${space.id}/archive`, { method: space.archived ? 'DELETE' : 'PUT' });
             replace({ archived: next.archived });
-            report(next.archived ? `Archived ${space.name}.` : `Brought back ${space.name}.`);
+            report(next.archived ? `Archived ${space.name}.` : `Unarchived ${space.name}.`);
           }}
-          title={space.archived ? `Bring back ${space.name}?` : `Archive ${space.name}?`}
+          title={space.archived ? `Unarchive ${space.name}?` : `Archive ${space.name}?`}
         >
-          {space.archived ? 'It shows in everyone’s sidebar again.' : 'It leaves everyone’s sidebar. Members can still open it from Spaces.'}
+          {space.archived ? 'It will appear in everyone’s sidebar again.' : 'It will be hidden from everyone’s sidebar. Members can still open it from Spaces.'}
         </ConfirmDialog>
       )}
     </ul>
@@ -348,7 +348,7 @@ export function SpaceSettings() {
             <Panel id="organising" title="Tags and Tidy">
               <ul className="panel-rows">
                 <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="tag" size={18} />} meta="Labels for pages, tasks and files in this space." title="Tags" />
-                {auth.user?.features.includes('tidy') && <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="sparkles" size={18} />} meta="Rules that file and tag uploads in this space." title="Tidy rules" />}
+                {auth.user?.features.includes('tidy') && <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="sparkles" size={18} />} meta="Automatically tag new uploads in this space." title="Tidy rules" />}
               </ul>
             </Panel>
             <Panel id="storage" title="Storage">

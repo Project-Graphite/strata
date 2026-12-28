@@ -23,7 +23,7 @@ function failure(error: unknown) {
   if (error instanceof GoogleApiError && error.status === 413) return 'Files can be at most 25 MB';
   if (error instanceof GoogleApiError && error.status === 403) return 'Google would not export this file. It may be too large to convert.';
   if (error instanceof HttpException) return error.message;
-  return googleHttpError(error, 'This file is gone from Google Drive');
+  return googleHttpError(error, 'This file is no longer in Google Drive');
 }
 
 @Injectable()
@@ -40,7 +40,7 @@ export class GoogleDriveService {
     for (const fileId of input.fileIds) {
       const file = await this.google
         .request<DriveFile>(userId, `${api}/${encodeURIComponent(fileId)}?fields=id,name,mimeType&supportsAllDrives=true`)
-        .catch((error: unknown) => googleHttpError(error, 'That Drive file is gone, or it was not picked for Strata'));
+        .catch((error: unknown) => googleHttpError(error, 'Select the file in Google Drive again. It may have been removed or not shared with Strata.'));
       const converted = conversions[file.mimeType];
       const name = cleanFileName(converted ? `${file.name}.${converted.extension}` : file.name).slice(-200) || 'Google Drive file';
       if (file.mimeType.startsWith('application/vnd.google-apps.') && !converted) {

@@ -617,7 +617,7 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
 
   return (
     <section className="grid gap-3">
-      <SectionHeading action={editable && !adding && <IconButton icon="plus" label="Relate a task" onClick={() => setAdding(true)} size="small" />} level={3} title="Related tasks" />
+      <SectionHeading action={editable && !adding && <IconButton icon="plus" label="Link a task" onClick={() => setAdding(true)} size="small" />} level={3} title="Related tasks" />
       {links.error ? (
         <LoadError compact error={links.error} onRetry={links.reload} />
       ) : !links.data ? (
@@ -678,7 +678,7 @@ export function Relations({ editable, onOpen, taskId }: { editable: boolean; onO
           <IconButton
             className="justify-self-end"
             icon="x"
-            label="Stop relating a task"
+            label="Cancel linking"
             onClick={() => {
               setAdding(false);
               setQuery('');

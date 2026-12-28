@@ -34,7 +34,7 @@ const actions: Record<string, string> = {
   google_unlinked: 'Google account unlinked',
   calendar_feed_reset: 'Calendar link created or reset',
   calendar_feed_disabled: 'Calendar link turned off',
-  refresh_token_reused: 'An old sign-in was reused, so every device was signed out',
+  refresh_token_reused: 'A previous session was reused. Strata signed out every device.',
   share_link_created: 'Share link created',
   share_link_access_changed: 'Share link access changed',
   share_link_revoked: 'Share link turned off',

@@ -40,8 +40,8 @@ function ChooseAccount({ choice }: { choice: GoogleChoice }) {
     <Page
       description={
         choice.choose === 'email'
-          ? `A Strata account already uses ${choice.email}. Sign in to it once and Google is linked, so next time Google signs you straight in.`
-          : `You've signed in to Strata on this browser before. If that's your account, sign in to it once and ${choice.email} is linked to it.`
+          ? `Sign in to the Strata account that uses ${choice.email} to link it to Google. Next time, you can sign in with Google.`
+          : `You’ve used Strata in this browser before. If that was your account, sign in to link it to ${choice.email}.`
       }
       title={choice.choose === 'email' ? 'Link Google to your account' : 'Is this your Strata account?'}
       variant="panel"
@@ -68,7 +68,7 @@ export function GoogleCallbackPage() {
   const show = useSnackbar();
   const [params] = useSearchParams();
   const refused = params.get('error');
-  const [error, setError] = useState(refused === 'access_denied' ? 'You cancelled on Google, so nothing changed.' : refused ? 'Google could not finish. Try again.' : '');
+  const [error, setError] = useState(refused === 'access_denied' ? 'You cancelled the request in Google. Nothing changed.' : refused ? 'Google could not finish. Try again.' : '');
   const [challenge, setChallenge] = useState('');
   const [choice, setChoice] = useState<GoogleChoice>();
   const started = useRef(false);
@@ -95,7 +95,7 @@ export function GoogleCallbackPage() {
           navigate('/', { replace: true });
         }
       },
-      (reason: unknown) => setError(errorMessage(reason, 'Google could not finish. Try again.')),
+      (reason: unknown) => setError(errorMessage(reason, 'Could not finish Google sign-in. Try again.')),
     );
   }, [auth, navigate, params, refused, show]);
 
@@ -104,12 +104,12 @@ export function GoogleCallbackPage() {
   if (choice) return <ChooseAccount choice={choice} />;
   if (error) {
     return (
-      <Page description={error} title="Google didn’t finish" variant="panel">
+      <Page description={error} title="Could not connect to Google" variant="panel">
         <p className="mt-6 text-small text-muted">
           <TextLink href={auth.user ? '/settings/security' : '/login'}>{auth.user ? 'Back to settings' : 'Back to sign in'}</TextLink>
         </p>
       </Page>
     );
   }
-  return <FormPanelSkeleton label="Finishing with Google" />;
+  return <FormPanelSkeleton label="Connecting to Google…" />;
 }

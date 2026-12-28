@@ -223,7 +223,7 @@ function JournalMoods({
         <MoodPicker busy={busy} label="Today’s mood" mood={todayMood} onPick={(mood) => onMood(today, todayMood, mood)} />
       </Section>
       {!days.some((entry) => entry.mood || entry.noteId) && (
-        <Empty title={`No journal entries in ${shown}`}>Pick a mood or open a day to write its page, and the day lights up in the year below.</Empty>
+        <Empty title={`No journal entries in ${shown}`}>Choose a mood or write a journal entry to mark a day on the calendar.</Empty>
       )}
       <div className="grid gap-3">
         <div

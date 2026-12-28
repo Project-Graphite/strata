@@ -297,7 +297,7 @@ export function EventSections({
           title="Close the poll?"
           tone="danger"
         >
-          The dates on offer and every vote are deleted, and the event keeps its current date.
+          Closing the poll deletes all proposed dates and votes. The event date stays the same.
         </ConfirmDialog>
       )}
       {removing && (
@@ -314,7 +314,7 @@ export function EventSections({
           title={`Remove ${removing.name}?`}
           tone="danger"
         >
-          Their invitation link stops working and their answer is lost.
+          Their invitation link stops working and their response is deleted.
         </ConfirmDialog>
       )}
     </>

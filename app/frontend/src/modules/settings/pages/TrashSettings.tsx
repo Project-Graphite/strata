@@ -13,7 +13,7 @@ import { Amount } from '../../spending/components/Amount';
 import { Section } from '../../../shared/components/Page';
 import { useRememberedShape } from '../../../shared/components/Skeletons';
 
-const empty = { title: 'The trash is empty', hint: 'Anything you move to the trash waits here until you restore it.' };
+const empty = { title: 'The trash is empty', hint: 'Restore items here before they’re permanently deleted.' };
 const dayMs = 24 * 60 * 60 * 1000;
 const keptDays = 30;
 const periods = ['Today', 'Yesterday', 'Earlier this week', 'Earlier'] as const;
@@ -27,7 +27,7 @@ function periodOf(trashedAt: string) {
 
 function timeLeft(trashedAt: string) {
   const left = Math.ceil((new Date(trashedAt).getTime() + keptDays * dayMs - Date.now()) / dayMs);
-  return left <= 1 ? 'deleted for good within a day' : `deleted for good in ${left} days`;
+  return left <= 1 ? 'deleted permanently within a day' : `deleted permanently in ${left} days`;
 }
 
 function byPeriod<T extends { trashedAt: string | null }>(rows: T[]) {
@@ -63,7 +63,7 @@ export function TrashSettings() {
 
   return (
     <>
-      <Section description={`Newest first. Everything here is deleted for good ${keptDays} days after it was trashed.`} title="Trash">
+      <Section description={`Newest first. Items are permanently deleted after ${keptDays} days in the trash.`} title="Trash">
         {trash.error ? (
           <LoadError error={trash.error} onRetry={trash.reload} />
         ) : !trash.data ? (
@@ -98,7 +98,7 @@ export function TrashSettings() {
                           }, 'Could not restore that')
                         }
                       />
-                      <ActionsMenu items={[{ label: 'Delete for good', onSelect: () => setDeleting(item) }]} name={item.title || 'Untitled'} />
+                      <ActionsMenu items={[{ label: 'Delete permanently', onSelect: () => setDeleting(item) }]} name={item.title || 'Untitled'} />
                     </div>
                   )}
                   detail={(item) => `${spaceName(item) ?? 'Yours'} · ${timeLeft(item.trashedAt!)}`}
@@ -113,7 +113,7 @@ export function TrashSettings() {
         {deleting && (
           <ConfirmDialog
             busyLabel="Deleting…"
-            confirmLabel="Delete for good"
+            confirmLabel="Delete permanently"
             errorFallback="Could not delete that"
             onClose={() => setDeleting(undefined)}
             onConfirm={async () => {
@@ -121,7 +121,7 @@ export function TrashSettings() {
               trash.reload();
               action.report(`Deleted ${deleting.title || 'Untitled'}.`);
             }}
-            title={`Delete ${deleting.title || 'Untitled'} for good?`}
+            title={`Delete ${deleting.title || 'Untitled'} permanently?`}
             tone="danger"
           >
             It’s removed{spaceName(deleting) ? ` for everyone in ${spaceName(deleting)}` : ''}, and this can’t be undone.
@@ -130,7 +130,7 @@ export function TrashSettings() {
       </Section>
 
       {(expenses.error || (expenses.data && expenses.data.length > 0)) && (
-        <Section description={`Newest first. Trashed transactions are deleted for good ${keptDays} days after they were trashed.`} title="Transactions">
+        <Section description={`Newest first. Transactions are permanently deleted after ${keptDays} days in the trash.`} title="Transactions">
           {expenses.error ? (
             <LoadError compact error={expenses.error} onRetry={expenses.reload} />
           ) : (
@@ -157,7 +157,7 @@ export function TrashSettings() {
                               }, 'Could not restore that')
                             }
                           />
-                          <ActionsMenu items={[{ label: 'Delete for good', onSelect: () => setDeletingExpense(expense) }]} name={expense.title} />
+                          <ActionsMenu items={[{ label: 'Delete permanently', onSelect: () => setDeletingExpense(expense) }]} name={expense.title} />
                         </div>
                       }
                     />
@@ -169,7 +169,7 @@ export function TrashSettings() {
           {deletingExpense && (
             <ConfirmDialog
               busyLabel="Deleting…"
-              confirmLabel="Delete for good"
+              confirmLabel="Delete permanently"
               errorFallback="Could not delete that"
               onClose={() => setDeletingExpense(undefined)}
               onConfirm={async () => {
@@ -177,7 +177,7 @@ export function TrashSettings() {
                 expenses.reload();
                 action.report(`Deleted ${deletingExpense.title}.`);
               }}
-              title={`Delete ${deletingExpense.title} for good?`}
+              title={`Delete ${deletingExpense.title} permanently?`}
               tone="danger"
             >
               This can’t be undone.

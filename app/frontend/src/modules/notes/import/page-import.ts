@@ -104,7 +104,7 @@ function pageHtml(plan: PageImportPlan, page: ImportPage, images: Map<string, st
     else if (!/^(https?:|mailto:)/i.test(href)) issues.add(`Page link not found in the selection: ${href}`);
     return undefined;
   });
-  if (imageSources(page.body).length > imageBlocks) issues.add('Image references outside supported standalone blocks remain text or links');
+  if (imageSources(page.body).length > imageBlocks) issues.add('Images outside supported standalone blocks stay as text or links');
   page.issues = [...issues];
   return html;
 }

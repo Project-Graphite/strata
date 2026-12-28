@@ -125,7 +125,7 @@ private fun CaptureSheet(capture: Capture, categories: List<Category>, guessedTi
     val transfer = direction == "transfer"
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Words(capture.text, Type.small, Modifier.padding(horizontal = 20.dp))
-        Field(title, { title = it }, "What it was", Modifier.padding(horizontal = 20.dp))
+        Field(title, { title = it }, "Description", Modifier.padding(horizontal = 20.dp))
         Field(amount, { amount = it }, "Amount in $currency", Modifier.padding(horizontal = 20.dp), keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         Pills { (listOf("spent" to "Spent", "received" to "Received", "refund" to "Refund") + listOfNotNull(("transfer" to "Transfer").takeIf { accounts.size > 1 })).forEach { (value, label) -> Pill(label, direction == value) { direction = value } } }
         if (!transfer) CategoryPills(categories, direction, category) { category = it }
@@ -153,7 +153,7 @@ fun CapturesScreen() {
     val view by watch(Resources.captures)
     Detail("To confirm") {
         loaded(view) { captures ->
-            if (captures.isEmpty()) item { Empty(Icons.check, "All caught up", "Bank messages that need a look show up here.") }
+            if (captures.isEmpty()) item { Empty(Icons.check, "All caught up", "Bank messages that need your review appear here.") }
             val complete = captures.filter { it.suggestion.complete() }
             if (complete.size > 1) item("all") { PrimaryButton("Save all ${complete.size}", { core.act.recordAll(complete) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.check) }
             captures.sortedBy { !it.suggestion.complete() }.forEach { capture ->

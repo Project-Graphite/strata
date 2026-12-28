@@ -49,7 +49,7 @@ export class CreateExpenseDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(1_000, { message: 'Keep the note under 1,000 characters.' })
+  @MaxLength(1_000, { message: 'Use at most 1,000 characters for the note.' })
   note?: string;
 
   @IsOptional()
@@ -111,7 +111,7 @@ export class UpdateExpenseDto {
   @IsOptionalNotNull()
   @Trimmed()
   @IsString()
-  @MaxLength(1_000, { message: 'Keep the note under 1,000 characters.' })
+  @MaxLength(1_000, { message: 'Use at most 1,000 characters for the note.' })
   note?: string;
 
   @IsOptionalNotNull()

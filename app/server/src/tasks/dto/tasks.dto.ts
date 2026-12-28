@@ -189,6 +189,6 @@ export class ShareTaskDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(500, { message: 'Keep the note under 500 characters.' })
+  @MaxLength(500, { message: 'Use at most 500 characters for the note.' })
   message?: string;
 }

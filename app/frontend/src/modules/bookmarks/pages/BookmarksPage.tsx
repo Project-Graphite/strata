@@ -13,7 +13,7 @@ import { required, useFormErrors, webAddress } from '../../../shared/lib/validat
 const filters = [
   { value: 'unread', label: 'Read later', empty: 'Nothing to read later', hint: 'Links you save stay here until you’ve read them.' },
   { value: 'read', label: 'Read', empty: 'No read bookmarks yet', hint: 'Bookmarks you’ve opened or marked read show up here.' },
-  { value: 'all', label: 'All', empty: 'No bookmarks yet', hint: 'Save links to read later, from here or by sharing them to Strata from another app.' },
+  { value: 'all', label: 'All', empty: 'No bookmarks yet', hint: 'Save a link here or share it with Strata from another app.' },
 ] as const;
 
 export function BookmarksPage() {

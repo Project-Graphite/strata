@@ -51,7 +51,7 @@ fun InsightsScreen() {
         loaded(view) { insights ->
             val periods = insights.periods.sortedBy { it.month }
             if (periods.none { it.spentMinor > 0 }) {
-                item { Empty(Icons.chart, "Not enough to compare yet", "Six months of spending show up here as you record them.") }
+                item { Empty(Icons.chart, "Not enough to compare yet", "Track up to six months of spending here.") }
                 return@loaded
             }
             val index = chosen?.takeIf { it in periods.indices } ?: periods.lastIndex
@@ -62,12 +62,12 @@ fun InsightsScreen() {
                     Words("Spent in ${Days.month(YearMonth.parse(period.month))}", Type.small)
                     MoneyText(period.spentMinor, insights.currency, Type.title, Modifier.padding(top = 2.dp))
                     if (before != null && before.spentMinor > 0) ((period.spentMinor - before.spentMinor) * 100.0 / before.spentMinor).roundToInt().let { change ->
-                        Words(if (change == 0) "The same as the month before" else "${abs(change)}% ${if (change > 0) "more" else "less"} than the month before", Type.small, Modifier.padding(top = 4.dp), color = if (change > 0) Tone.warn else Tone.live)
+                        Words(if (change == 0) "Same as previous month" else "${abs(change)}% ${if (change > 0) "more" else "less"} than previous month", Type.small, Modifier.padding(top = 4.dp), color = if (change > 0) Tone.warn else Tone.live)
                     }
                     Bars(periods.map { YearMonth.parse(it.month).month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) to it.spentMinor.toFloat() }, Tone.of("blue"), Modifier.padding(top = 18.dp), index) { chosen = it }
                     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         Fact("Received", period.receivedMinor, insights.currency, Tone.live)
-                        Fact(if (period.receivedMinor >= period.spentMinor) "Kept" else "Short by", abs(period.receivedMinor - period.spentMinor), insights.currency)
+                        Fact(if (period.receivedMinor >= period.spentMinor) "Saved" else "Overspent", abs(period.receivedMinor - period.spentMinor), insights.currency)
                         Fact("Average month", periods.map { it.spentMinor }.filter { it > 0 }.average().toLong(), insights.currency)
                     }
                     MissingRates(insights.missing)
@@ -79,13 +79,13 @@ fun InsightsScreen() {
                 panelItems(spent, CategorySpend::category) { category ->
                     val known = categories.find { it.name == category.category }
                     val usual = before?.categories?.find { it.category == category.category }?.spentMinor ?: 0
-                    BudgetLine(category.category.sentence(), categoryIcon(known), Tone.of(known?.colour), Money.plain(category.spentMinor, insights.currency), if (before == null) null else if (usual == 0L) "New this month" else "${Money.short(usual, insights.currency)} the month before", category.spentMinor.toFloat() / spent.first().spentMinor, false) {
+                    BudgetLine(category.category.sentence(), categoryIcon(known), Tone.of(known?.colour), Money.plain(category.spentMinor, insights.currency), if (before == null) null else if (usual == 0L) "New this month" else "${Money.short(usual, insights.currency)} previous month", category.spentMinor.toFloat() / spent.first().spentMinor, false) {
                         navigator.open(Route.Transactions("category=${Uri.encode(category.category)}", category.category.sentence()))
                     }
                 }
             }
             if (insights.merchants.isNotEmpty()) {
-                item("merchants") { Heading("Where you go most") }
+                item("merchants") { Heading("Where you spend most") }
                 panelItems(insights.merchants.take(10), MerchantTotal::merchant) { merchant ->
                     Line(merchant.merchant, subtitle = "${merchant.count} times · ${Money.plain(merchant.averageMinor, insights.currency)} each", trailing = { Words(Money.plain(merchant.totalMinor, insights.currency), Type.number, lines = 1) }) { navigator.open(Route.Transactions("q=${Uri.encode(merchant.merchant)}", merchant.merchant)) }
                 }

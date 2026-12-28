@@ -20,7 +20,7 @@ const statusLabels: Record<SentInvitation['status'], string> = {
 };
 
 const emptyReceived = { title: 'No invitations for you', hint: 'When someone invites you to a space, you can accept it here.' };
-const emptySent = { title: 'No invitations sent yet', hint: 'Invite someone to Strata by email or with a link you send yourself.' };
+const emptySent = { title: 'No invitations sent yet', hint: 'Invite someone by email or share an invitation link.' };
 
 export function InvitationsPage() {
   const auth = useAuth();

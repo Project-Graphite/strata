@@ -91,7 +91,7 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
   return (
     <Dialog onClose={onClose} title="Import a statement">
       <div className="mt-5 grid gap-4">
-        <Hint>Choose a CSV export or a PDF statement from your bank, card or wallet. It is read on this device, and only the transactions you keep are saved.</Hint>
+        <Hint>Choose a CSV or PDF statement from your bank, card or wallet. Strata reads it on this device and saves only the transactions you keep.</Hint>
         {statement.picker}
         {statement.loaded && (
           <>
@@ -113,7 +113,7 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
             <Hint>
               {rows.length} transaction{rows.length === 1 ? '' : 's'} read{rows.length > shownAtMost ? `, the first ${shownAtMost} shown` : ''}. Already recorded and ignored ones start unticked.
             </Hint>
-            {checked?.failed && <Banner tone="warning">Could not check which of these are already recorded. Look through them before adding.</Banner>}
+            {checked?.failed && <Banner tone="warning">Could not check for duplicates. Review the transactions before adding them.</Banner>}
             {rows.length > 0 && (
               <ul className="panel-rows max-h-96 overflow-y-auto">
                 {rows.slice(0, shownAtMost).map((row) => (

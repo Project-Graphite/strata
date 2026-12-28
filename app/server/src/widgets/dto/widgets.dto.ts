@@ -16,7 +16,7 @@ export class WeatherQueryDto {
   longitude!: number;
 
   @IsOptional()
-  @IsIn(['celsius', 'fahrenheit'], { message: 'Choose celsius or fahrenheit.' })
+  @IsIn(['celsius', 'fahrenheit'], { message: 'Choose Celsius or Fahrenheit.' })
   unit?: 'celsius' | 'fahrenheit';
 }
 

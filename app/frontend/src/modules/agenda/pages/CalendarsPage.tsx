@@ -8,7 +8,7 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { AddButtonSkeleton, ButtonSkeleton, IconButtonSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
-const emptyCalendars = { title: 'No calendars followed yet', hint: 'Calendars you follow show up here, with when they were last checked.' };
+const emptyCalendars = { title: 'No calendars followed yet', hint: 'See when Strata last checked each calendar you follow.' };
 
 interface FollowedCalendar {
   id: string;
@@ -196,7 +196,7 @@ function GoogleCalendarsSection() {
           <IconButton disabled={action.busy} icon="link" label="Connect Google Calendar" onClick={connect} />
         )
       }
-      description="Events from the Google calendars you sync appear in your Agenda, and events you add or change in Strata go to your default Google calendar. Changes on either side arrive within a few minutes."
+      description="Your Agenda shows events from the Google calendars you sync. Events you add or edit in Strata sync to your default Google calendar."
       title="Google Calendar"
     >
       {!status.data ? (
@@ -261,7 +261,7 @@ function GoogleCalendarsSection() {
           title={`Stop syncing ${stopping.name}?`}
           tone="danger"
         >
-          Events Strata brought in from it move to the trash. Events you made in Strata stay, and stay in Google.
+          Imported events move to the trash. Events created in Strata stay in both calendars.
         </ConfirmDialog>
       )}
     </Section>
@@ -308,7 +308,7 @@ export function CalendarsPage() {
           </div>
         ) : feed.data.enabled ? (
           <div className="flex flex-wrap gap-2">
-            <IconButton disabled={action.busy} icon="refresh" label="Make a new link" onClick={() => setResetting(true)} />
+            <IconButton disabled={action.busy} icon="refresh" label="Replace link" onClick={() => setResetting(true)} />
             <Button disabled={action.busy} label="Turn the link off" onClick={() => setTurningOff(true)} />
           </div>
         ) : (
@@ -329,23 +329,23 @@ export function CalendarsPage() {
       </Section>
       <GoogleCalendarsSection />
       <Section
-        description="Follow a public calendar, such as holidays, fixtures or a shared Google calendar’s secret address. Its events appear in your Agenda, read-only. They are checked again whenever you open the Agenda, and every 15 minutes otherwise."
-        title="Calendars from elsewhere"
+        description="Paste a calendar link, such as a holiday calendar or a secret Google Calendar address. Events are read-only. Strata checks for updates every 15 minutes and when you open Agenda."
+        title="Other calendars"
       >
         <FollowedCalendars following={following} onClose={() => setFollowing(false)} />
       </Section>
       {resetting && (
         <ConfirmDialog
           busyLabel="Making…"
-          confirmLabel="Make a new link"
-          errorFallback="Could not make a new link"
+          confirmLabel="Replace link"
+          errorFallback="Could not replace the calendar link"
           onClose={() => setResetting(false)}
           onConfirm={async () => {
             const created = await auth.request<{ enabled: boolean; url: string }>('/me/calendar-feed', { method: 'POST' });
             setUrl(created.url);
-            action.report('Made a new calendar link.');
+            action.report('Replaced the calendar link.');
           }}
-          title="Make a new calendar link?"
+          title="Replace the calendar link?"
           tone="danger"
         >
           The old link stops working, so calendars subscribed to it stop updating.
@@ -365,7 +365,7 @@ export function CalendarsPage() {
           title="Turn off this link?"
           tone="danger"
         >
-          Calendars subscribed to it stop showing your events.
+          Calendars using this link will stop receiving updates.
         </ConfirmDialog>
       )}
     </Page>

@@ -41,10 +41,10 @@ function reportOutage() {
 const gatewayStatuses = [500, 502, 503, 504];
 
 const statusMessages: Record<number, string> = {
-  400: 'Something in that request was not accepted. Check it and try again.',
+  400: 'Check the details you entered and try again.',
   401: 'Your session has ended. Sign in again.',
   403: 'You don’t have permission to do that.',
-  404: 'That no longer exists, or you can’t see it.',
+  404: 'This item is unavailable or you don’t have access.',
   409: 'Someone changed this at the same time. Reload and try again.',
   413: 'That is too large.',
   429: 'Too many attempts. Wait a minute, then try again.',

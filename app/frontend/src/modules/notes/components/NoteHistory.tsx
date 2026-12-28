@@ -75,7 +75,7 @@ export function NoteHistory({ editable, noteId, noun = 'page', onClose }: { edit
                 void restoring
                   .run(async () => {
                     await auth.request(`/notes/${noteId}/versions/${chosen}/restore`, { method: 'POST' });
-                    return `Restored. The ${noun} as it was just before is kept in the history.`;
+                    return `Restored. The previous version of this ${noun} is still in the history.`;
                   }, 'Could not restore that version')
                   .then((done) => done && onClose())
               }

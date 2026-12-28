@@ -30,7 +30,7 @@ export function LivePresence({ people, actions, onRemove }: { people: Person[]; 
         title={`Remove ${removing.name}?`}
         tone="danger"
       >
-        They are disconnected now and cannot reopen it for an hour. To keep them out for good, turn off the link they used or change their access.
+        They’ll be disconnected for an hour. To block future access, turn off their link or change their permissions.
       </ConfirmDialog>
     );
   }

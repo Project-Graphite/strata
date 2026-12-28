@@ -5,7 +5,7 @@ import { Page } from '../../../shared/components/Page';
 import { useSectionTabs } from '../../../shared/navigation/navigation';
 import { RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
-const empty = { title: 'No recipes yet', hint: 'Write down the recipes you cook, or paste a link to read one from a recipe site.' };
+const empty = { title: 'No recipes yet', hint: 'Write a recipe or import one from a link.' };
 import { ImportRecipe, RecipeEditor } from '../components/RecipeEditor';
 import { recipeFacts, type Recipe, type RecipeDraft } from '../recipes';
 import { useResource } from '../../../shared/api/useResource';
@@ -27,7 +27,7 @@ export function RecipesArea({
       actions={
         (
           <>
-            <ActionsMenu items={[{ label: 'Add from a link', onSelect: () => setDialog('import') }, ...menu]} name="Recipes" />
+            <ActionsMenu items={[{ label: 'Import from link', onSelect: () => setDialog('import') }, ...menu]} name="Recipes" />
             <AddButton label="New recipe" large onClick={() => setDialog({})} primary />
           </>
         )

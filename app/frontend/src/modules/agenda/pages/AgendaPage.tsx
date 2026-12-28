@@ -261,7 +261,7 @@ function Period({
         const event = await auth.request<EventDetails>(`/events/${entry.itemId}`);
         const changes = rescheduled(event, change);
         if (!event.repeatRule) return await save(event, changes);
-        if (changes.startsOn && changes.startsOn !== event.startsOn) throw new Error(`${event.title} repeats. Move it to another day from its editor.`);
+        if (changes.startsOn && changes.startsOn !== event.startsOn) throw new Error(`To reschedule ${event.title}, edit the repeating event.`);
         setConfirming({ event, changes });
         return '';
       } catch (reason) {

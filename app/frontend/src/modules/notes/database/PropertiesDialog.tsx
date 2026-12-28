@@ -70,7 +70,7 @@ export function PropertiesDialog({
       submitLabel="Save changes"
       title="Edit properties"
     >
-      {conflicted && <Banner tone="warning">The database changed while this draft was open. Your draft is kept. Close and reopen this dialog to edit the current properties.</Banner>}
+      {conflicted && <Banner tone="warning">The database changed. Your draft is still here. Reopen this dialog to edit the latest properties.</Banner>}
       {draft.length === 0 && <Hint>Pages in this database have no properties yet.</Hint>}
       <ul className="m-0 grid list-none gap-4 p-0">
         {draft.map((property) => (

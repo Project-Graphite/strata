@@ -414,7 +414,7 @@ export class AuthService implements OnModuleInit {
       record.purpose !== TokenPurpose.RESET_PASSWORD ||
       record.expiresAt <= new Date()
     ) {
-      throw new UnauthorizedException('This reset link has expired or was already used.');
+      throw new UnauthorizedException('This password reset link expired or was already used. Request a new link.');
     }
     await this.passwords.assertNotBreached(password);
     const now = new Date();

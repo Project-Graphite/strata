@@ -69,9 +69,8 @@ export function RegisterPage() {
       <Page
         description={
           <>
-            We sent an email to {createdEmail}. Open the verification link in it within 24 hours to
-            finish setting up your account. If that address already has an account, the email explains
-            how to sign in instead.
+            Check {createdEmail} for a verification link. Open it within 24 hours. If you already have an
+            account, the email explains how to sign in.
           </>
         }
         title="Check your inbox"
@@ -115,7 +114,7 @@ export function RegisterPage() {
       <Page
         description={
           <>
-            {invite.error || 'Strata is taking new accounts by invitation only at the moment.'} Ask someone who
+            {invite.error || 'You need an invitation to create an account.'} Ask someone who
             uses Strata to invite you, then open the link in their invite.
           </>
         }

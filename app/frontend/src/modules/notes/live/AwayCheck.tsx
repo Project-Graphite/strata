@@ -40,7 +40,7 @@ export function AwayCheck({ connection }: { connection: Connection }) {
   if (!asking) return null;
   return (
     <Dialog onClose={() => setAsking(false)} title="Are you still here?">
-      <p className="mt-3">This shared page closes in 2 minutes for people who are away.</p>
+      <p className="mt-3">This page will close in 2 minutes if you stay inactive.</p>
       <DialogActions>
         <Button label="I’m here" onClick={() => setAsking(false)} primary />
       </DialogActions>

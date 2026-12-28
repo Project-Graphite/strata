@@ -102,7 +102,7 @@ fun FilesScreen(query: String, title: String) {
         loaded(view) { listing ->
             if (listing.entries.isEmpty()) item("empty") {
                 if (editable) Empty(Icons.folder, if (query.isEmpty()) "No files yet" else "This folder is empty", "Files up to 25 MB each.", action = "Upload a file") { picker.launch(arrayOf("*/*")) }
-                else Empty(Icons.folder, "No files yet", "Files that members add show here.")
+                else Empty(Icons.folder, "No files yet", "Files shared in this space appear here.")
             }
             panelItems(listing.entries.sortedWith(compareBy({ it.kind != "folder" }, { it.name.lowercase() })), DriveEntry::id) { entry ->
                 Line(

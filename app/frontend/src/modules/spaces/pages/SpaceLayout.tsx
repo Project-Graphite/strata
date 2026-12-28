@@ -109,7 +109,7 @@ export function useSpaceActions(onInvited?: () => void) {
           title={`Delete ${opened.space.name}?`}
           tone="danger"
         >
-          Everything in it is deleted for every member straight away, and this can’t be undone.
+          This immediately deletes the space and its contents for all members. You can’t undo this.
         </ConfirmDialog>
       )}
     </>

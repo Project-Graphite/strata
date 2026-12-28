@@ -116,7 +116,7 @@ export function SpaceTags() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          It comes off every item it was on, and the items themselves stay.
+          This removes the tag from all items. The items stay.
         </ConfirmDialog>
       )}
     </>

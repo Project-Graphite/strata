@@ -83,6 +83,6 @@ export class CreateMealDto {
   @IsOptional()
   @Trimmed()
   @IsString()
-  @MaxLength(200, { message: 'Keep the note under 200 characters.' })
+  @MaxLength(200, { message: 'Use at most 200 characters for the note.' })
   note?: string;
 }

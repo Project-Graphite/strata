@@ -28,7 +28,7 @@ export function Drafts({ kind }: { kind: 'note' | 'board' }) {
   if (drafts.data.length === 0) {
     return (
       <Empty icon={kind === 'board' ? 'board' : 'file'} title="No drafts" variant="page">
-        Untitled {noun} with nothing in them yet wait here until you add a title or some content.
+        Empty, untitled {noun} stay here until you add a title or content.
       </Empty>
     );
   }

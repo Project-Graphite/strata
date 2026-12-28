@@ -27,7 +27,7 @@ export function GoalsPage() {
     ? { title: 'Nothing finished yet', hint: 'Goals you mark as done or drop are kept here.', variant: 'filtered' as const }
     : {
         title: 'No goals yet',
-        hint: 'Set a goal for the year, quarter or month, and track it with a number or with linked tasks.',
+        hint: 'Track a monthly, quarterly or yearly goal with a number or linked tasks.',
         variant: 'page' as const,
         icon: 'target' as const,
         action: <Button icon="plus" label="New goal" onClick={() => setAdding(true)} primary />,

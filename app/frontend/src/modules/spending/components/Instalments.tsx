@@ -59,7 +59,7 @@ export function Instalments({ currency }: { currency: string }) {
                                 void action.run(async () => {
                                   const updated = await auth.request<InstallmentPlan>(`/installments/${plan.id}/paid`, { method: 'POST' });
                                   plans.mutate((current) => current.map((shown) => (shown.id === plan.id ? updated : shown)));
-                                  return `Marked a ${plan.name} payment paid.`;
+                                  return `Marked a payment for ${plan.name} as paid.`;
                                 }, 'Could not mark the payment'),
                             },
                           ],
@@ -93,7 +93,7 @@ export function Instalments({ currency }: { currency: string }) {
           title={`Delete ${dialog.remove.name}?`}
           tone="danger"
         >
-          Its reminders stop and the payments marked so far are forgotten.
+          Reminders stop and the record of paid instalments is deleted.
         </ConfirmDialog>
       )}
     </Section>

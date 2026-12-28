@@ -69,7 +69,7 @@ fun CommentsSheet(noteId: String, blockId: String?, editor: PageEditor?, onClose
                 TextAction("Cancel", { answering = null }, color = Tone.muted)
             }
         }
-        Field(text, { text = it.take(2_000) }, if (answering == null) "Comment" else "Reply", placeholder = "Use @name to tell someone", single = false, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+        Field(text, { text = it.take(2_000) }, if (answering == null) "Comment" else "Reply", placeholder = "Type @name to mention someone", single = false, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         PrimaryButton("Post", {
             core.act.comment(noteId, text.trim(), me, blockId.takeIf { answering == null }, answering?.id)
             text = ""

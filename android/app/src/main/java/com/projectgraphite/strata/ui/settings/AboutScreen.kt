@@ -66,8 +66,8 @@ private fun megabytes(bytes: Long) = "%.1f MB".format(bytes / 1_048_576.0)
 
 fun headline(state: UpdateState): String = when (state) {
     UpdateState.Idle, UpdateState.UpToDate -> "Strata is up to date"
-    UpdateState.Checking -> "Looking for updates…"
-    is UpdateState.Available -> "Strata ${state.release.version} is out"
+    UpdateState.Checking -> "Checking for updates…"
+    is UpdateState.Available -> "Strata ${state.release.version} is available"
     is UpdateState.Downloading -> "Downloading ${state.release.version}"
     is UpdateState.Ready, is UpdateState.NeedsPermission -> "Strata ${state.release?.version} is ready to install"
     is UpdateState.Installing -> "Installing ${state.release.version}…"
@@ -104,7 +104,7 @@ fun AboutScreen() {
                 core.settings.updatesItself = updatesItself
             }
             Panel(Modifier.padding(top = 12.dp), PaddingValues(0.dp)) {
-                Line("Update by itself", subtitle = "On Wi-Fi, while you are not using Strata", trailing = { Switch(updatesItself, { toggle() }, "Update by itself") }) { toggle() }
+                Line("Automatic updates", subtitle = "Installs on Wi-Fi while you are not using Strata", trailing = { Switch(updatesItself, { toggle() }, "Automatic updates") }) { toggle() }
             }
         }
         item { Heading("More") }
@@ -112,7 +112,7 @@ fun AboutScreen() {
             Panel(padding = PaddingValues(0.dp)) {
                 Divided(
                     listOf(
-                        { Line("Every release", leading = { Badge(Icons.list) }) { context.browse("$REPOSITORY/releases") } },
+                        { Line("All releases", leading = { Badge(Icons.list) }) { context.browse("$REPOSITORY/releases") } },
                         { Line("Report a problem", leading = { Badge(Icons.flag) }) { context.browse("$REPOSITORY/issues/new") } },
                         { Line("Privacy", leading = { Badge(Icons.lock) }) { context.browse("/privacy") } },
                         { Line("Terms", leading = { Badge(Icons.page) }) { context.browse("/terms") } },
@@ -146,8 +146,8 @@ fun UpdatePanel(modifier: Modifier = Modifier) = Panel(modifier) {
         when (val now = state) {
             is UpdateState.Downloading -> "${megabytes((now.release.size * now.progress).toLong())} of ${megabytes(now.release.size)}"
             is UpdateState.Failed -> now.reason
-            is UpdateState.NeedsPermission -> "Android asks once whether Strata may install its own updates. Turn on “Allow from this source”, then come back."
-            is UpdateState.Installing -> "Strata closes for a moment while Android installs it."
+            is UpdateState.NeedsPermission -> "To let Strata install updates, turn on “Allow from this source” in Android settings, then return here."
+            is UpdateState.Installing -> "Strata closes briefly while Android installs the update."
             else -> "You have ${BuildConfig.VERSION_NAME}${now.release?.let { " · ${megabytes(it.size)}" }.orEmpty()}"
         },
         Type.small,
@@ -172,7 +172,7 @@ fun UpdatePanel(modifier: Modifier = Modifier) = Panel(modifier) {
         is UpdateState.Ready -> PrimaryButton("Install now", { core.scope.launch { core.updates.install() } }, button)
         is UpdateState.NeedsPermission -> PrimaryButton("Allow updates", { context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", context.packageName, null))) }, button)
         is UpdateState.Failed -> QuietButton("Try again", { core.scope.launch { if (state.release == null) core.updates.check() else core.updates.install() } }, button)
-        UpdateState.Idle, UpdateState.UpToDate -> QuietButton("Check again", { core.scope.launch { core.updates.check() } }, button)
+        UpdateState.Idle, UpdateState.UpToDate -> QuietButton("Check for updates", { core.scope.launch { core.updates.check() } }, button)
         UpdateState.Checking, is UpdateState.Downloading, is UpdateState.Installing -> Unit
     }
 }

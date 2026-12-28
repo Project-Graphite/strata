@@ -130,7 +130,7 @@ export function ExpenseEditor({
           const target = event.currentTarget;
           if (
             !form.check(target, {
-              title: [required('Say what it was for.'), atMost(200, 'Use at most 200 characters.')],
+              title: [required('Enter a transaction description.'), atMost(200, 'Use at most 200 characters.')],
               amount: [required('Enter the amount.'), moneyAmount],
               ...(paidWith === 'new-card' ? { cardDigits: [(value) => (/^\d{4}$/.test(value.trim()) ? undefined : 'Enter the last 4 digits of the card.')] } : {}),
               ...(transfer ? { to: [() => (accountId && toAccountId && accountId !== toAccountId ? undefined : 'Choose two different accounts.')] } : {}),
@@ -211,7 +211,7 @@ export function ExpenseEditor({
         )}
         {!transfer && categories.length > 0 && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
         {capture && <Checkbox defaultChecked label={`Remember these choices for ${suggested?.merchant ?? capture.sender}`} name="remember" />}
-        {reportParsing && <Checkbox defaultChecked label="Send a copy of this message with names and numbers removed, so its reading can be fixed" name="report" />}
+        {reportParsing && <Checkbox defaultChecked label="Share a copy with administrators to improve message recognition. Names and sensitive numbers are replaced with examples." name="report" />}
         {more ? (
           <>
             {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}

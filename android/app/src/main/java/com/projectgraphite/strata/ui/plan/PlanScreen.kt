@@ -145,8 +145,8 @@ private fun Agenda() {
     AnimatedVisibility(wide) {
         Column(Modifier.padding(horizontal = 12.dp)) {
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                IconAction(Icons.before, "Month before", { month = month.minusMonths(1); anchor = month })
-                IconAction(Icons.chevron, "Month after", { month = month.plusMonths(1); anchor = month })
+                IconAction(Icons.before, "Previous month", { month = month.minusMonths(1); anchor = month })
+                IconAction(Icons.chevron, "Next month", { month = month.plusMonths(1); anchor = month })
             }
             MonthGrid(month, chosen, mark = { marks[it].orEmpty() }) {
                 choose(it)
@@ -256,7 +256,7 @@ private fun Tasks() {
             first.error?.let { item { Empty(Icons.offline, "No tasks yet", it) } } ?: item { Skeleton() }
             return@Scrolling
         }
-        if (shown.isEmpty()) item { Empty(Icons.check, "Nothing to do here", "Tasks you add show up in the order they are due.", action = "Add a task") { navigator.capture(kind = "Task", spaceId = spaces.find { it.id == place }?.id) } }
+        if (shown.isEmpty()) item { Empty(Icons.check, "Nothing to do here", "Tasks are sorted by due date.", action = "Add a task") { navigator.capture(kind = "Task", spaceId = spaces.find { it.id == place }?.id) } }
         groups.forEach { (name, tasks) ->
             item("group:$name") { Heading(name, action = "Move to today".takeIf { name == "Overdue" }) { tasks.forEach { core.act.updateTask(it, fields("dueDate" to today.toString())) { task -> task.copy(dueDate = today.toString()) } } } }
             panelItems(tasks, Task::id) { task -> TaskRow(task, places[task.listId ?: task.spaceId].takeIf { place != task.listId && place != task.spaceId }, showDate = name != "Today" && name != "Tomorrow") }

@@ -97,7 +97,7 @@ fun EventScreen(id: String) {
                 loaded(view) { stored ->
                     val shown = edited ?: stored
                     item("title") { BareField(shown.title, { edited = shown.copy(title = it) }, "Title", Modifier.padding(horizontal = Gutter + 4.dp, vertical = 10.dp), Type.title, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)) }
-                    shown.meetingUrl?.takeIf(String::isNotBlank)?.let { url -> item("join") { PrimaryButton("Join the call", { context.browse(url) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.video) } }
+                    shown.meetingUrl?.takeIf(String::isNotBlank)?.let { url -> item("join") { PrimaryButton("Join meeting", { context.browse(url) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.video) } }
                     item("when") {
                         Panel(padding = PaddingValues(0.dp)) {
                             Divided(

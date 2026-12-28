@@ -139,7 +139,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
       onChanged(added);
       onCreated?.(added);
       onClose();
-      return labelled ? `Added ${added.title}.` : `Added ${added.title}, but couldn’t add its labels.`;
+      return labelled ? `Added ${added.title}.` : `Added ${added.title}, but couldn’t add its tags.`;
     }, 'Could not add the task');
   }
 

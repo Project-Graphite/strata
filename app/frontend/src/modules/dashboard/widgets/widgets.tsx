@@ -306,7 +306,7 @@ function Recurring() {
     <div className="grid gap-3">
       {summary.data.totals.map((total) => (
         <p className="m-0 text-h2 text-ink tabular-nums" key={total.currency}>
-          {money(total.monthlyMinor, total.currency)} <span className="text-small text-muted">a month</span>
+          {money(total.monthlyMinor, total.currency)} <span className="text-small text-muted">per month</span>
         </p>
       ))}
       <ul className="widget-list">
@@ -657,13 +657,13 @@ export const widgetKinds: Record<
   savings: { title: 'Savings goals', group: 'Money', description: 'Progress towards your savings goals.', icon: 'shield', size: 'small', app: 'spending', href: '/spending/accounts', settings: {}, View: SavingsWidget },
   shortcuts: { title: 'Shortcuts', group: 'Notes and links', description: 'Links to the sites you use most.', icon: 'link', size: 'wide', settings: { links: [] }, View: Shortcuts, Settings: ShortcutsSettings },
   inbox: { title: 'Inbox', group: 'Notes and links', description: 'Your latest notifications.', icon: 'bell', size: 'medium', href: '/inbox', settings: {}, View: Inbox },
-  capture: { title: 'Quick note', group: 'Notes and links', description: 'Jot a note straight from Home and see your latest ones.', icon: 'plus', size: 'medium', app: 'pages', href: '/pages/quick-notes', settings: {}, View: Capture },
-  pages: { title: 'Pinned and recent pages', group: 'Notes and links', description: 'Pages you pinned and the ones you opened last.', icon: 'file', size: 'medium', app: 'pages', href: '/pages', settings: {}, View: Pages },
+  capture: { title: 'Quick note', group: 'Notes and links', description: 'Write a quick note and see recent notes.', icon: 'plus', size: 'medium', app: 'pages', href: '/pages/quick-notes', settings: {}, View: Capture },
+  pages: { title: 'Pinned and recent pages', group: 'Notes and links', description: 'See pinned and recently edited pages.', icon: 'file', size: 'medium', app: 'pages', href: '/pages', settings: {}, View: Pages },
   board: { title: 'Board', group: 'Notes and links', description: 'One of your boards.', icon: 'board', size: 'wide', app: 'boards', settings: {}, View: Board, Settings: BoardSettings },
   bookmarks: { title: 'Read later', group: 'Notes and links', description: 'Articles saved to read later.', icon: 'bookmark', size: 'medium', app: 'bookmarks', href: '/bookmarks', settings: {}, View: ReadLater },
-  files: { title: 'Recent files', group: 'Notes and links', description: 'Your latest uploads and the storage they use.', icon: 'library', size: 'small', app: 'files', href: '/files', settings: {}, View: RecentFiles },
+  files: { title: 'Recent files', group: 'Notes and links', description: 'Recent uploads and total storage used.', icon: 'library', size: 'small', app: 'files', href: '/files', settings: {}, View: RecentFiles },
   tidy: { title: 'Tidy status', group: 'Notes and links', description: 'What Tidy suggests clearing up.', icon: 'sparkles', size: 'small', app: 'tidy', href: '/tidy', settings: {}, View: Tidy },
-  weather: { title: 'Weather', group: 'Around you', description: 'The forecast where you are.', icon: 'compass', size: 'small', settings: { unit: 'celsius' }, View: Weather, Settings: WeatherSettings },
+  weather: { title: 'Weather', group: 'Around you', description: 'Weather for your chosen location.', icon: 'compass', size: 'small', settings: { unit: 'celsius' }, View: Weather, Settings: WeatherSettings },
   news: { title: 'News', group: 'Around you', description: 'Headlines from feeds you choose.', icon: 'mail', size: 'medium', settings: { feeds: [], count: 5 }, View: News, Settings: NewsSettings },
-  birthdays: { title: 'Birthdays', group: 'Around you', description: 'Whose birthday is coming up.', icon: 'users', size: 'small', app: 'people', href: '/people', settings: {}, View: Birthdays },
+  birthdays: { title: 'Birthdays', group: 'Around you', description: 'Upcoming birthdays.', icon: 'users', size: 'small', app: 'people', href: '/people', settings: {}, View: Birthdays },
 };

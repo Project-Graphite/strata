@@ -206,7 +206,7 @@ suspend fun uploadFile(context: Context, uri: Uri, spaceId: String?, folderId: S
         null to null
     }
     if (name == null || content == null) {
-        core.store.say(if (name == null) "That file can no longer be read, so it was not uploaded" else "$name is larger than 25 MB, the most Strata keeps in one file")
+        core.store.say(if (name == null) "Upload failed. Select the file again so Strata can read it." else "$name exceeds the 25 MB file limit. Choose a smaller file.")
         return null
     }
     var id: String? = null

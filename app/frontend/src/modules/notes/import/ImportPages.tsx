@@ -60,12 +60,12 @@ export function ImportPages({ onClose, onDone, spaceId }: { onClose: () => void;
     <Dialog dismissible={!importing.busy} onClose={onClose} title="Import pages">
       <div className="mt-5 grid gap-4">
         <Hint>
-          Markdown files become pages. For a Notion export, unzip it and choose the folder: pages keep their nesting and their images come along.
+          Import Markdown files as pages. For Notion, unzip the export and select its folder to keep nested pages and images.
         </Hint>
         <Hint>Strata draft files recover body formatting or board content into a new page. Attachments require access to their original files; database properties are separate.</Hint>
         {progress && (
           <Banner action={<Button label="Clear progress" onClick={() => setProgress(undefined)} />}>
-            Loaded progress for {progress.pages.length} pages. Choose the original source folder or files to resume. Changed source files are refused.
+            Loaded progress for {progress.pages.length} pages. To resume, select the original folder or files. The files must be unchanged.
           </Banner>
         )}
         <div className="flex flex-wrap gap-3">

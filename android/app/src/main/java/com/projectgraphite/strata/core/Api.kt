@@ -49,7 +49,7 @@ class Reply(val status: Int, val body: String, val etag: String?) {
     fun <T> read(serializer: KSerializer<T>): T = try {
         json.decodeFromString(serializer, body)
     } catch (_: SerializationException) {
-        throw ApiException(status, "This version of Strata cannot read the server's answer. Update the app and try again.", retryLater = true)
+        throw ApiException(status, "Strata could not read the server response. Update the app and try again.", retryLater = true)
     }
 }
 
@@ -208,7 +208,7 @@ fun Response.reply(): Reply {
             else -> message?.jsonPrimitive?.contentOrNull
         }
     }.getOrNull()
-    throw ApiException(code, message ?: if (code >= 500) "Strata is having trouble. Try again in a moment." else "Strata answered with an error ($code).", code >= 500 || code == 408 || header("Retry-After") != null)
+    throw ApiException(code, message ?: if (code >= 500) "Strata is having trouble. Try again in a moment." else "Request failed (error $code). Try again.", code >= 500 || code == 408 || header("Retry-After") != null)
 }
 
 suspend fun Call.reply(): Reply = withContext(Dispatchers.IO) { await().use { it.reply() } }

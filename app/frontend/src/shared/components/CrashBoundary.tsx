@@ -55,7 +55,7 @@ export class CrashBoundary extends Component<CrashBoundaryProps, CrashBoundarySt
         onRetry={this.retry}
         title={label ? `${label} hit a problem` : 'This feature hit a problem'}
       >
-        <p className="m-0">Only this feature failed. The rest of Strata still works, so you can carry on from the sidebar. If it keeps happening, report it and it will be looked at.</p>
+        <p className="m-0">Try again or use the sidebar to open another feature. If the problem continues, report it.</p>
         <p className="mono-sm mt-2 mb-0 break-words text-faint">{error.message}</p>
       </ErrorState>
     );

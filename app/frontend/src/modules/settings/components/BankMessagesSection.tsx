@@ -26,7 +26,7 @@ export function BankMessagesSection() {
         {available.map((region) => (
           <Toggle
             checked={regions.includes(region)}
-            description="Reads messages from banks and wallets in this country with their own formats."
+            description="Recognise message formats used by banks and wallets in this country."
             disabled={saving.busy}
             key={region}
             label={`Banks in ${countries.of(region)}`}

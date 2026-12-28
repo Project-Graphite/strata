@@ -461,7 +461,7 @@ export function NotePage() {
           title="Turn back into a page?"
           tone="danger"
         >
-          The pages inside stay, but the values of their properties are deleted.
+          Nested pages stay, but their property values are deleted.
         </ConfirmDialog>
       )}
       {open === 'share' && <ShareLinks editLinks itemId={details.id} noun={pageNoun(details)} onClose={() => setOpen(undefined)} page={noteHref(details)} spaceId={details.spaceId} />}

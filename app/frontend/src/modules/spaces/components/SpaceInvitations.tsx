@@ -21,11 +21,11 @@ export function SpaceInvitations({ space }: { space: Space }) {
   if (pending.data?.length === 0 || (!pending.data && !pending.error && !rows)) return null;
 
   return (
-    <Section title="Waiting for an answer">
+    <Section title="Pending invitations">
       {pending.error ? (
         <LoadError compact error={pending.error} onRetry={pending.reload} />
       ) : !pending.data ? (
-        <Placeholder label="Loading the invites waiting for an answer">
+        <Placeholder label="Loading pending invitations">
           <RowsSkeleton rows={rows} trail={<IconButtonSkeleton />} />
         </Placeholder>
       ) : (
@@ -73,7 +73,7 @@ export function InviteToSpaceDialog({ onClose, onInvited, space }: { onClose: ()
       busyLabel="Sending…"
       onClose={onClose}
       onSubmit={(target) => {
-        if (!form.check(target, { who: [required('Enter an email address or a @handle.')], note: noteChecks })) return;
+        if (!form.check(target, { who: [required('Enter an email address or @handle.')], note: noteChecks })) return;
         const values = new FormData(target);
         const who = String(values.get('who')).trim();
         const note = String(values.get('note')).trim();

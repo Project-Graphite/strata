@@ -56,7 +56,7 @@ export function AppsSettings() {
   return (
     <>
       <Section
-        description="Turn apps on or off, and drag them into the order you want. The order sets your sidebar and search, and the first two apps become tabs on a phone. Turning an app off hides it and keeps everything in it."
+        description="Drag apps to reorder the sidebar and search results. The first two appear as tabs on phones. Turning off an app hides it and keeps its data."
         title="Apps"
       >
         {asked &&
@@ -90,7 +90,7 @@ export function AppsSettings() {
         <ul className="panel-rows">
           <ListRow
             lead={<Icon name="download" size={18} />}
-            meta="An Android app that records bank texts and payment notifications in Spending."
+            meta="Use Strata on your phone, with automatic bank message capture for Spending."
             title="Strata for Android"
             trail={
               <TextLink external href={androidReleasesPageUrl}>

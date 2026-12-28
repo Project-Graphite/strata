@@ -20,7 +20,7 @@ const Senders = () =>
     IsString({ each: true }),
     Length(1, 40, { each: true, message: 'Senders are 1 to 40 characters.' }),
   );
-const DueDay = () => applyDecorators(IsInt(), Min(1), Max(31, { message: 'Payments are due on day 1 to 31.' }));
+const DueDay = () => applyDecorators(IsInt(), Min(1), Max(31, { message: 'Choose a payment due day from 1 to 31.' }));
 const Balance = () => applyDecorators(IsInt(), Min(-moneyCapMinor), Max(moneyCapMinor, { message: 'That balance is too large.' }));
 const Institution = () => applyDecorators(Trimmed(), IsString(), MaxLength(60, { message: 'Use at most 60 characters for the bank or provider.' }));
 const Handle = () => applyDecorators(Trimmed(), IsString(), MaxLength(120, { message: 'Use at most 120 characters for the payment address.' }));

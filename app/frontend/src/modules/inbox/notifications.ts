@@ -42,7 +42,7 @@ export const notificationGroups: NotificationGroup[] = [
   ]),
   group('collaboration', 'Collaboration', 'users', [
     { kind: 'comment', label: 'Comments and mentions' },
-    { kind: 'watching', label: 'Changes to things you watch' },
+    { kind: 'watching', label: 'Changes to watched items' },
   ]),
   group('agenda', 'Agenda', appIcon('agenda'), [
     { kind: 'event_soon', label: 'Events starting soon' },
@@ -53,7 +53,7 @@ export const notificationGroups: NotificationGroup[] = [
     { kind: 'subscription_due', label: 'Subscriptions due' },
     { kind: 'payment_due', label: 'Payments due' },
     { kind: 'budget_alert', label: 'Budget alerts' },
-    { kind: 'capture_review', label: 'Captured payments waiting for review' },
+    { kind: 'capture_review', label: 'Payments to review' },
   ]),
   group('spaces', 'Spaces', 'folder', [
     { kind: 'member_joined', label: 'Someone joined' },

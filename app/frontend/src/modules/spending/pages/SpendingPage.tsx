@@ -150,7 +150,7 @@ export function SpendingPage() {
               <Stat
                 detail={`of ${money(shown.budgetMinor!, currency)}${shown.carriedMinor ? `, ${money(shown.carriedMinor, currency)} carried over` : ''}`}
                 label="Left to spend"
-                meter={<Meter label="Spent of the whole budget" value={shown.budgetMinor ? shown.spentMinor / shown.budgetMinor : 1} />}
+                meter={<Meter label="Total budget used" value={shown.budgetMinor ? shown.spentMinor / shown.budgetMinor : 1} />}
                 value={
                   shown.spentMinor > shown.budgetMinor! ? (
                     <Amount currency={currency} danger minor={shown.spentMinor - shown.budgetMinor!} tween>
@@ -165,7 +165,7 @@ export function SpendingPage() {
             {budgeted && shown.safeDailyMinor !== null && (
               <Stat
                 detail={shown.pace && <PaceText budgetMinor={shown.budgetMinor!} pace={shown.pace} spentMinor={shown.spentMinor} />}
-                label="Safe to spend a day"
+                label="Safe to spend today"
                 value={<Amount currency={currency} minor={shown.safeDailyMinor} tween />}
               />
             )}
@@ -187,7 +187,7 @@ export function SpendingPage() {
                   <Button
                     disabled={action.busy}
                     icon="check"
-                    label={ready === waiting.length ? 'Save all' : `Save ${ready} ready`}
+                    label={ready === waiting.length ? 'Save all' : `Save ${ready}`}
                     onClick={() =>
                       void action.run(async () => {
                         const { recorded } = await auth.request<{ recorded: number }>(`/me/captures/record`, { method: 'POST' });
@@ -235,7 +235,7 @@ export function SpendingPage() {
                 </span>
               )
             }
-            title="Where it went"
+            title="By category"
           >
             {shownCategories(shown).length === 0 ? (
               <Empty level={3} title={emptyCategories.title}>
@@ -333,12 +333,12 @@ export function SpendingPage() {
           onConfirm={async () => {
             await auth.request(`/captures/${dialog.ignoreAlways.id}/ignore`, { method: 'POST', body: JSON.stringify({ always: dialog.by }) });
             reload();
-            action.report(`Ignored ${ignoredName(dialog)} from now on.`);
+            action.report(`Future messages matching ${ignoredName(dialog)} will be ignored.`);
           }}
           title={`Always ignore ${ignoredName(dialog)}?`}
           tone="danger"
         >
-          This message and every later one {dialog.by === 'merchant' ? 'naming' : 'from'} {ignoredName(dialog)} are skipped. You can delete the rule under Message rules.
+          Strata will ignore this and future messages {dialog.by === 'merchant' ? 'naming' : 'from'} {ignoredName(dialog)}. Delete the rule in Message rules to stop ignoring them.
         </ConfirmDialog>
       )}
       {typeof dialog === 'object' && 'deleteBudget' in dialog && (
@@ -458,7 +458,7 @@ function ReviewCard({
             items={[
               [
                 { label: 'Edit before saving', onSelect: () => onEdit(false) },
-                { label: 'Report a wrong reading', onSelect: () => onEdit(true) },
+                { label: 'Report an error', onSelect: () => onEdit(true) },
               ],
               [
                 ...(suggested.merchant ? [{ label: `Always ignore ${suggested.merchant}`, onSelect: () => onIgnore('merchant') }] : []),
@@ -507,7 +507,7 @@ function SpendingSkeleton({ shape: [stats = 0, reviewCards = 0, categoryRows = 0
             <AddButtonSkeleton />
           </span>
         }
-        title="Where it went"
+        title="By category"
       >
         {categoryRows ? (
           <div className="grid gap-4">
@@ -625,7 +625,7 @@ function CategoryList({
                 </>
               }
             >
-              {limited && <Meter label={`${name} spent of budget`} value={row.budgetMinor ? row.spentMinor / row.budgetMinor : 1} />}
+              {limited && <Meter label={`${name} budget used`} value={row.budgetMinor ? row.spentMinor / row.budgetMinor : 1} />}
             </ListRow>
           );
         })}
@@ -703,7 +703,7 @@ function BudgetDialog({
           defaultValue={existing ? fromMinor(existing.amountMinor, existing.currency) : ''}
           inputMode="decimal"
           key={chosen}
-          label={category ? `${categoryName(category)} each month` : 'Each month'}
+          label={category ? `${categoryName(category)} monthly budget` : 'Monthly budget'}
           {...form.field('amount')}
         />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
@@ -758,7 +758,7 @@ function PlanDialog({ currency, onClose, onSaved, plan }: { currency: string; on
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
       </div>
       <MonthStartField defaultValue={plan.startDay} name="startDay" />
-      <Toggle checked={rollover} label="Carry what’s left into next month" onChange={setRollover} />
+      <Toggle checked={rollover} label="Roll over unused budget to next month" onChange={setRollover} />
     </FormDialog>
   );
 }

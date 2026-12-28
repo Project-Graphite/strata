@@ -45,7 +45,7 @@ export class PageGrantsService {
       await transaction.$queryRaw`SELECT 1 FROM "items" WHERE "id" = ${itemId}::uuid FOR UPDATE`;
       await this.pages.assertPage(userId, itemId, 'share', transaction);
       if (userId === recipientId) throw new BadRequestException('Ask another page manager to change your access');
-      if (!(await transaction.pageGrant.deleteMany({ where: { itemId, userId: recipientId } })).count) throw new NotFoundException('That page grant is already removed');
+      if (!(await transaction.pageGrant.deleteMany({ where: { itemId, userId: recipientId } })).count) throw new NotFoundException('This access has already been removed');
       await transaction.auditEvent.create({ data: auditEvent(userId, 'page_grant_removed', { itemId, recipientId }) });
     });
     this.realtime.closePageMember(itemId, recipientId);

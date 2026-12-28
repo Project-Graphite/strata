@@ -280,7 +280,7 @@ export function SharePage() {
           }, 'Could not save your answer');
         }}
       >
-        {shared.data.datePoll && <Hint>The date isn’t fixed yet. Answer here, then say which of the suggested dates work.</Hint>}
+        {shared.data.datePoll && <Hint>Reply to the invitation, then choose the dates that work for you.</Hint>}
         <TextField label="Your name" maxLength={80} {...form.field('name')} />
         <ResponseFields missing={unanswered} onChoose={() => setUnanswered(false)} />
         <TextAreaField label="Note for the host (optional)" maxLength={280} rows={2} {...form.field('note')} />

@@ -239,7 +239,7 @@ export class ItemsService {
     await this.pages.assertReference(userId, itemId, 'edit');
     const deleted = await this.prisma.itemLink.deleteMany({ where: { id: linkId, OR: [{ sourceItemId: itemId }, { targetItemId: itemId, kind: { in: relationKinds } }] } });
     if (deleted.count === 0) {
-      throw new NotFoundException('That link is already gone');
+      throw new NotFoundException('This link no longer exists');
     }
   }
 

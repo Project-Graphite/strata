@@ -48,7 +48,7 @@ class Core(val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = Settings(context)
     val vault = Vault(context)
-    val api = Api(vault, settings) { scope.launch { leave("Your session ended. Sign in again; anything not yet saved on the server is gone from this phone.") } }
+    val api = Api(vault, settings) { scope.launch { leave("Your session ended. Changes that had not synced were removed from this phone. Sign in again.") } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val store = Store(Database(context), api, scope, Dispatchers.IO.limitedParallelism(1), { Days.zone })

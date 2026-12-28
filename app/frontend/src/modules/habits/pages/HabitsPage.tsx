@@ -20,7 +20,7 @@ function GoalSelect({ defaultValue = 7 }: { defaultValue?: number }) {
 }
 
 const nameRules = [required('Name the habit.'), atMost(80, 'Use at most 80 characters.')];
-const empty = { title: 'No habits yet', hint: 'Habits you keep show up here, with a check for each day.' };
+const empty = { title: 'No habits yet', hint: 'Check off each habit on the days you do it.' };
 
 export function HabitsPage() {
   const auth = useAuth();

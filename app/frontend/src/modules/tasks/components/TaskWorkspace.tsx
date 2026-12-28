@@ -118,7 +118,7 @@ export function TaskWorkspace({
       .run(async () => {
         await auth.request(`/lists/${shownList.id}/view`, { method: 'PUT', body: JSON.stringify({ view: next }) });
         return `${shownList.title} shows as a ${next} now.`;
-      }, 'Could not change how the epic shows')
+      }, 'Could not change the epic view')
       .then((saved) => saved || lists.mutate((current) => current.map((list) => (list.id === shownList.id ? { ...list, view: before } : list))));
   }
 

@@ -51,7 +51,7 @@ export function BoardGrid() {
   if (listed.data.length === 0) {
     return (
       <Empty action={creating.create && <Button disabled={creating.busy} icon="plus" label="New board" onClick={creating.create} primary />} icon="board" title="No boards yet" variant="page">
-        A board is a blank canvas to draw, sketch and plan on together.
+        Sketch and plan together on a shared canvas.
       </Empty>
     );
   }

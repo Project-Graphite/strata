@@ -129,8 +129,8 @@ export function AccountEditor({
       </div>
       {kind !== 'cash' && (
         <div className="grid gap-4 sm:grid-cols-2">
-          {!account && <TextField defaultValue={seen?.cardDigits ?? ''} inputMode="numeric" label="Card endings (optional)" placeholder="1234, 5678" {...form.field('cardDigits')} />}
-          <TextField defaultValue={account?.senders.join(', ') ?? seen?.sender} label="Names its messages come from (optional)" placeholder="CIB, InstaPay" {...form.field('senders')} />
+          {!account && <TextField defaultValue={seen?.cardDigits ?? ''} inputMode="numeric" label="Last 4 digits (optional)" placeholder="1234, 5678" {...form.field('cardDigits')} />}
+          <TextField defaultValue={account?.senders.join(', ') ?? seen?.sender} label="Message senders (optional)" placeholder="CIB, InstaPay" {...form.field('senders')} />
         </div>
       )}
       {more ? (

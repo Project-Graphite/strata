@@ -413,7 +413,7 @@ function TableOfContentsView({ editor }: NodeViewProps) {
             ))}
           </ol>
         ) : (
-          <p className="m-0 text-small text-muted">Add headings to this page to fill the contents.</p>
+          <p className="m-0 text-small text-muted">Add headings to build a table of contents.</p>
         )}
       </nav>
     </NodeViewWrapper>

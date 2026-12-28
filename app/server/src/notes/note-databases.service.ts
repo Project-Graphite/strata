@@ -130,7 +130,7 @@ export class NoteDatabasesService {
         const current = valueMap(await transaction.noteProperty.findMany({ where: { itemId: noteId } }));
         for (const [id] of entries) {
           if (!Object.hasOwn(input.expectedValues, id)) throw new BadRequestException('Include the previous value for each property being changed');
-          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Someone changed this property. Your draft is kept; choose which value to use.');
+          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Someone changed this property. Your draft is still here. Choose which value to use.');
         }
       }
       const changes = entries.map(([id, value]) => {

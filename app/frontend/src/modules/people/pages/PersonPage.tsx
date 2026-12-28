@@ -15,7 +15,7 @@ import { formatDate } from '../../../shared/lib/time';
 
 type EventLink = PersonDetail['events'][number];
 
-const emptyIdeas = { title: 'No gift ideas yet', hint: 'Write down gift ideas as they come to you, and tick them off once given.' };
+const emptyIdeas = { title: 'No gift ideas yet', hint: 'Save gift ideas and tick them off when you give the gifts.' };
 const emptyEvents = { title: 'No events yet', hint: 'Link events you share with this person to see them together here.' };
 
 export function PersonPage() {

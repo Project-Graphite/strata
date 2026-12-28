@@ -151,7 +151,7 @@ export function DrivePage() {
   const download = (files: DriveEntry[]) =>
     void action.run(async () => {
       for (const file of files.filter((entry) => entry.kind === 'file')) saveBlob(await auth.request<Blob>(`/files/${file.id}`, {}, readBlob), file.name);
-      return files.some((entry) => entry.kind === 'folder') ? 'Folders are not downloaded, only the files you chose.' : '';
+      return files.some((entry) => entry.kind === 'folder') ? 'Only selected files will download. Folders are excluded.' : '';
     }, 'Could not download the files');
 
   const upload = (files: File[]) =>

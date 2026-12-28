@@ -81,7 +81,7 @@ fun RecurringScreen() {
             val active = subscriptions.filter { it.cancelledOn == null }.sortedBy { it.nextRenewal ?: "9999" }
             if (total != null && active.isNotEmpty()) item("total") {
                 Panel {
-                    Words("Subscriptions a month", Type.small)
+                    Words("Monthly cost", Type.small)
                     MoneyText(total.monthlyMinor, total.currency, Type.title, Modifier.padding(top = 2.dp))
                     Words("${Money.rounded(total.yearlyMinor, total.currency)} a year", Type.small, Modifier.padding(top = 4.dp))
                 }
@@ -122,7 +122,7 @@ fun RecurringScreen() {
         "plan-menu" -> plan?.let { entry ->
             MenuSheet(
                 listOf(
-                    MenuItem("Mark the next payment as paid", Icons.check) { core.act.pay(entry) },
+                    MenuItem("Mark next payment paid", Icons.check) { core.act.pay(entry) },
                     MenuItem("Edit", Icons.journal) { show("plan", entry) },
                     MenuItem("Delete", Icons.trash, danger = true) { core.act.delete(entry) },
                 ),
@@ -186,12 +186,12 @@ fun SubscriptionScreen(id: String) {
     when (showing) {
         "menu" -> MenuSheet(
             listOf(
-                if (subscription.cancelledOn == null) MenuItem("Mark as cancelled", Icons.close) { core.act.cancel(subscription, true) } else MenuItem("Start again", Icons.undo) { core.act.cancel(subscription, false) },
+                if (subscription.cancelledOn == null) MenuItem("Mark as cancelled", Icons.close) { core.act.cancel(subscription, true) } else MenuItem("Resume", Icons.undo) { core.act.cancel(subscription, false) },
                 MenuItem("Delete", Icons.trash, danger = true) { showing = "delete" },
             ),
             { showing = "" },
         )
-        "delete" -> ConfirmSheet("Delete ${subscription.name}?", "Its price history and reminders go with it. This cannot be undone.", "Delete", { showing = "" }) {
+        "delete" -> ConfirmSheet("Delete ${subscription.name}?", "This deletes the price history and reminders. You can’t undo this.", "Delete", { showing = "" }) {
             core.act.delete(subscription)
             navigator.back()
         }
@@ -212,7 +212,7 @@ private fun SubscriptionForm(existing: Subscription?, onClose: () -> Unit) {
             AmountField("Price", entry.amountMinor.takeIf { it > 0 }, entry.currency, Modifier.weight(1f)) { entry = entry.copy(amountMinor = it ?: 0) }
             CurrencyField(entry.currency, Modifier.weight(1f)) { entry = entry.copy(currency = it) }
         }
-        ChoiceField("How often", periods.map { (rule, label) -> Choice(rule, label) }.let { if (periods.any { period -> period.first == entry.repeatRule }) it else it + Choice(entry.repeatRule, "Custom") }, entry.repeatRule) { entry = entry.copy(repeatRule = it) }
+        ChoiceField("Billed", periods.map { (rule, label) -> Choice(rule, label) }.let { if (periods.any { period -> period.first == entry.repeatRule }) it else it + Choice(entry.repeatRule, "Custom") }, entry.repeatRule) { entry = entry.copy(repeatRule = it) }
         DateField("First payment", Days.day(entry.startDate)) { entry = entry.copy(startDate = it.toString()) }
         ChoiceField("Category", subscriptionCategories.map { Choice(it, it.sentence()) }, entry.category) { entry = entry.copy(category = it) }
         ChoiceField("Remind me", reminders.map { (days, label) -> Choice(days, label) }, entry.reminderDays) { entry = entry.copy(reminderDays = it) }
@@ -232,7 +232,7 @@ private fun InstallmentForm(existing: Installment?, onClose: () -> Unit) {
     }) {
         Field(plan.name, { plan = plan.copy(name = it) }, "Name", placeholder = "Phone")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-            AmountField("Each month", plan.monthlyMinor.takeIf { it > 0 }, plan.currency, Modifier.weight(1f)) { plan = plan.copy(monthlyMinor = it ?: 0) }
+            AmountField("Monthly payment", plan.monthlyMinor.takeIf { it > 0 }, plan.currency, Modifier.weight(1f)) { plan = plan.copy(monthlyMinor = it ?: 0) }
             Field(count, {
                 count = it.filter(Char::isDigit).take(3)
                 plan = plan.copy(count = count.toIntOrNull() ?: 0)

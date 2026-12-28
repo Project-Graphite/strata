@@ -68,7 +68,7 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
     void changing.run(async () => {
       const updated = await auth.request<Rule>(`/tidy-rules/${rule.id}`, { method: 'PATCH', body: JSON.stringify({ enabled: !rule.enabled }) });
       rules.mutate((current) => current.map((shown) => (shown.id === updated.id ? updated : shown)));
-      return updated.enabled ? 'The rule is on again. It tags items created from now on.' : 'The rule is paused.';
+      return updated.enabled ? 'Rule resumed. It applies only to new items.' : 'The rule is paused.';
     }, 'Could not change the rule');
   }
 
@@ -194,7 +194,7 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
         <TidyPreview
           onApplied={(batch) => {
             setRequest(undefined);
-            report(batch ? `${batchSummary(batch)}. You can undo it from Tidy.` : 'Nothing needed tagging after all.');
+            report(batch ? `${batchSummary(batch)}. You can undo it from Tidy.` : 'No items needed tagging.');
           }}
           onClose={() => setRequest(undefined)}
           request={request}

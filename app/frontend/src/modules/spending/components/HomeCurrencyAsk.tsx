@@ -24,7 +24,7 @@ export function HomeCurrencyAsk({ onSaved }: { onSaved: () => void }) {
     <Card className="gap-4" padding="md">
       <div className="grid gap-1">
         <h2 className="m-0 text-h2">Choose your home currency</h2>
-        <p className="m-0 text-small text-muted">Totals are shown in it. You can change it later in Settings, under Preferences.</p>
+        <p className="m-0 text-small text-muted">Strata uses this currency for totals. Change it in Settings under Preferences.</p>
       </div>
       <CurrencyField codes={currencies.data?.currencies} label="Home currency" noneLabel="Choose a currency" onChange={setCurrency} value={currency} />
       <div>

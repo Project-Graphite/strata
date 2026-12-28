@@ -311,7 +311,7 @@ export class NotesService {
     const found = await this.note(userId, noteId, 'edit');
     const home = homeOf(found);
     const organizing = input.parentId !== undefined || input.position !== undefined || input.relativeTo !== undefined || input.template !== undefined || input.quick !== undefined || input.pinned !== undefined;
-    if (!found.permissions.organize && (organizing || input.cover !== undefined)) throw new ForbiddenException('Space editing access is required to organize pages');
+    if (!found.permissions.organize && (organizing || input.cover !== undefined)) throw new ForbiddenException('Space editing access is required to organise pages');
     if (organizing && !found.spaceId && !(await this.prisma.item.count({ where: { id: noteId, ...outsideJournal } }))) throw new ForbiddenException('Journal pages stay out of the page tree');
     if (found.trashedAt) throw new BadRequestException('Restore this page from the trash before changing it');
     if (input.expectedTitle !== undefined && input.title === undefined) throw new BadRequestException('Include a title when checking its previous value');
@@ -373,7 +373,7 @@ export class NotesService {
       if (input.expectedTitle !== undefined && (await transaction.item.updateMany({
         where: { id: noteId, title: input.expectedTitle },
         data: { title: input.title },
-      })).count !== 1) throw new ConflictException('Someone renamed this page. Your draft is kept; choose which title to use.');
+      })).count !== 1) throw new ConflictException('Someone renamed this page. Your draft is still here. Choose which title to use.');
       await transaction.note.upsert({
         where: { itemId: noteId },
         create: {

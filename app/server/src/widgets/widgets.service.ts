@@ -87,7 +87,7 @@ export class WidgetsService {
 
   private async openMeteo<T>(url: string) {
     const response = await fetch(url, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
-    if (!response?.ok) throw new BadGatewayException('The weather service is not answering right now');
+    if (!response?.ok) throw new BadGatewayException('The weather service is unavailable. Try again later.');
     return (await response.json()) as T;
   }
 

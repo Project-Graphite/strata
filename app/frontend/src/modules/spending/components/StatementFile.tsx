@@ -79,7 +79,7 @@ export function useStatementFile(onCurrency: (code: string) => void) {
         {columnSelect('Amount or debit column', 'amount')}
         {optionalSelect('Credit column', 'credit')}
         {optionalSelect('Reference column', 'reference')}
-        <Select label="Dates are written" onChange={setOrder} options={orders} value={order} />
+        <Select label="Date format" onChange={setOrder} options={orders} value={order} />
       </div>
     ),
   };

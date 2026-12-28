@@ -122,7 +122,7 @@ function QuickTaskDialog({
       onCreated({ ...saved, labels: labelled ? labels : [] });
       if (another) setDraft((current) => ({ ...current, title: '', description: null, labels: [] }));
       else onClose();
-      return labelled ? `Added ${saved.title}.` : `Added ${saved.title}, but couldn’t add its labels.`;
+      return labelled ? `Added ${saved.title}.` : `Added ${saved.title}, but couldn’t add its tags.`;
     }, 'Could not add the task');
   }
 

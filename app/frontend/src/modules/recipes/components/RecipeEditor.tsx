@@ -101,7 +101,7 @@ export function ImportRecipe({ onClose, onRead }: { onClose: () => void; onRead:
           return '';
         }, 'Could not read that recipe');
       }}
-      submitLabel="Read recipe"
+      submitLabel="Import"
       title="Add a recipe from a link"
     >
       <TextField

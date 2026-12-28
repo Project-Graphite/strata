@@ -36,7 +36,7 @@ const webhookEvents = [
 function deliveryText(webhook: Webhook) {
   const last = webhook.lastDelivery;
   if (!last) return 'nothing sent yet';
-  return `${last.error ? `failed (${last.error})` : `answered ${last.status}`} ${formatMoment(last.createdAt)}`;
+  return `${last.error ? `failed (${last.error})` : `returned ${last.status}`} ${formatMoment(last.createdAt)}`;
 }
 
 export const emptyWebhooks = { title: 'No webhooks yet', hint: 'A webhook tells your own server when something changes in your spaces.' };

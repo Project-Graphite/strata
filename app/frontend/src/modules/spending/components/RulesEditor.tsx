@@ -56,7 +56,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
         submitLabel="Save changes"
         title={`Messages naming ${rule.match}`}
       >
-        <TextField autoFocus defaultValue={rule.rename ?? ''} label="Call it" maxLength={200} name="rename" />
+        <TextField autoFocus defaultValue={rule.rename ?? ''} label="Name" maxLength={200} name="rename" />
         <Select
           label="Category"
           onChange={(category: string) => setChosen((current) => ({ ...current, category }))}
@@ -113,7 +113,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
         title={`Delete the rule for ${rule.match}?`}
         tone="danger"
       >
-        Transactions it has already changed stay as they are.
+        Existing transactions stay unchanged.
       </ConfirmDialog>
     );
   }
@@ -135,7 +135,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
         title={`Delete the rule for ${rule.sender}?`}
         tone="danger"
       >
-        Transactions it has already placed stay as they are.
+        Existing transactions stay unchanged.
       </ConfirmDialog>
     );
   }
@@ -143,7 +143,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
   return (
     <Dialog onClose={onClose} title="Message rules">
       <div className="mt-5 grid gap-6">
-        <Hint>Strata learns these when you confirm bank messages. Change or delete any of them here.</Hint>
+        <Hint>Confirming bank messages can create rules. Edit or delete them here.</Hint>
         <Section level={3} title="Merchants">
           {merchants.error ? (
             <LoadError compact error={merchants.error} onRetry={merchants.reload} />

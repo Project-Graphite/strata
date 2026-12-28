@@ -326,7 +326,7 @@ export class EventsService implements OnModuleInit {
         dueDates(plan)
           .slice(plan.paidCount)
           .filter((day) => day >= from && day < to)
-          .map((day) => ({ kind: 'payment' as const, itemId: plan.id, spaceId: null, title: `${plan.name} installment`, allDay: true, start: day, end: null, location: null })),
+          .map((day) => ({ kind: 'payment' as const, itemId: plan.id, spaceId: null, title: `${plan.name} instalment`, allDay: true, start: day, end: null, location: null })),
       ),
       ...cards.flatMap((account) => {
         const days: string[] = [];
@@ -352,7 +352,7 @@ export class EventsService implements OnModuleInit {
   async removeGuest(userId: string, itemId: string, guestId: string) {
     await this.editable(userId, itemId);
     const removed = await this.prisma.eventGuest.deleteMany({ where: { id: guestId, itemId } });
-    if (removed.count === 0) throw new NotFoundException('That guest is already gone');
+    if (removed.count === 0) throw new NotFoundException('This guest is no longer on the list');
   }
 
   async rsvpView(code: string) {
@@ -407,7 +407,7 @@ export class EventsService implements OnModuleInit {
   }
 
   private checkedDetails(input: { startsOn: string; startTime: string | null; endsOn: string; endTime: string | null; timeZone: string; repeatRule: string | null }) {
-    if (!input.startTime && input.endTime) throw new BadRequestException('Give the event a start time before an end time');
+    if (!input.startTime && input.endTime) throw new BadRequestException('Set a start time before adding an end time');
     const startsOn = dateValue(input.startsOn);
     const endsOn = dateValue(input.endsOn);
     const first = firstSlot({ startsOn, startTime: input.startTime, endsOn, endTime: input.endTime, timeZone: input.timeZone });

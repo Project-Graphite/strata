@@ -120,9 +120,9 @@ private val kinds = listOf(
     Choice("bulletList", "Bulleted list", icon = Icons.list),
     Choice("orderedList", "Numbered list", icon = Icons.numbers),
     Choice("taskList", "Checklist", icon = Icons.checklist),
-    Choice("details", "Toggle", "A line that folds what is under it", Icons.chevron),
+    Choice("details", "Toggle", "Show or hide the content below", Icons.chevron),
     Choice("blockquote", "Quote", icon = Icons.quote),
-    Choice("callout", "Callout", "A box that stands out", Icons.flag),
+    Choice("callout", "Callout", "Emphasise a point", Icons.flag),
     Choice("codeBlock", "Code", icon = Icons.code),
     Choice("table", "Table", icon = Icons.table),
     Choice("horizontalRule", "Divider", icon = Icons.more),
@@ -277,7 +277,7 @@ private fun OpenPage(note: Note, id: String) {
                     )
                 }
             }
-            if (note.database) item("database") { Line("This page has a table of properties", subtitle = "Open it on the web to sort and filter", leading = { Glyph(Icons.table, tint = Tone.muted) }) { context.browse("/pages/${core.store.resolve(id)}") } }
+            if (note.database) item("database") { Line("This page is a database", subtitle = "Open on the web to sort and filter", leading = { Glyph(Icons.table, tint = Tone.muted) }) { context.browse("/pages/${core.store.resolve(id)}") } }
             if (inside.isNotEmpty()) {
                 item("inside") { Heading("Pages inside") }
                 panelItems(inside.sortedBy(Note::position), Note::id) { child -> Line(child.name, leading = { PageMark(child) }) { navigator.open(Route.Note(child.id)) } }
@@ -355,7 +355,7 @@ private fun EditorBar(editor: PageEditor, editable: Boolean, onKind: () -> Unit,
     if (editable) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             val kind = kinds.find { it.value == editor.kind() } ?: kinds.first()
-            Row(Modifier.height(44.dp).clip(Corner.small).clickable(role = Role.Button, onClickLabel = "Change the kind of block", onClick = onKind).padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(44.dp).clip(Corner.small).clickable(role = Role.Button, onClickLabel = "Change block type", onClick = onKind).padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Glyph(kind.icon!!, size = 20.dp, tint = Tone.ink)
                 Words(kind.label, Type.label, color = Tone.ink, lines = 1)
                 Glyph(Icons.down, size = 14.dp, tint = Tone.muted)
@@ -367,8 +367,8 @@ private fun EditorBar(editor: PageEditor, editable: Boolean, onKind: () -> Unit,
             Tool(Icons.strike, "Strikethrough", editor.has("strike")) { editor.format("strike") }
             Tool(Icons.code, "Code", editor.has("code")) { editor.format("code") }
             Tool(Icons.link, "Link", address != null, onClick = onLink)
-            if (editor.blocks.canOutdent(active)) Tool(Icons.outdent, "Move out", onClick = editor::outdent)
-            if (editor.blocks.canIndent(active)) Tool(Icons.indent, "Move in", onClick = editor::indent)
+            if (editor.blocks.canOutdent(active)) Tool(Icons.outdent, "Outdent", onClick = editor::outdent)
+            if (editor.blocks.canIndent(active)) Tool(Icons.indent, "Indent", onClick = editor::indent)
             Tool(Icons.image, "Add a picture", onClick = onPicture)
             Tool(Icons.more, "Block options", onClick = onMore)
         }

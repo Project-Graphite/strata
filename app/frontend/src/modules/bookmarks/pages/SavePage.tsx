@@ -120,7 +120,7 @@ function SaveShared() {
     return (
       <Page title="Save what you shared" titleHidden>
         <Empty title="Nothing to save" variant="page">
-          Share a link, some text or files to Strata from another app on this device, and they appear here.
+          Share a link, text or files with Strata from another app on this device.
         </Empty>
       </Page>
     );

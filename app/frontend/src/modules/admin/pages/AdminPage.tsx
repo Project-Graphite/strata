@@ -61,7 +61,7 @@ export function AdminPage() {
           <div className="panel-rows">
             <Toggle
               checked={site.data.inviteOnly}
-              description="New accounts need an invite while this is on. People who already have an account aren’t affected."
+              description="Only people with an invitation can sign up. Existing accounts are unaffected."
               disabled={saving.busy}
               label="Invite-only sign-up"
               onChange={(inviteOnly) =>

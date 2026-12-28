@@ -181,7 +181,7 @@ export class GoogleClient {
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
       if (response.status === 401) this.forget(userId);
-      throw new GoogleApiError(body?.error?.message ?? `Google answered with HTTP ${response.status}`, response.status);
+      throw new GoogleApiError(body?.error?.message ?? `Google returned HTTP ${response.status}`, response.status);
     }
     return response;
   }

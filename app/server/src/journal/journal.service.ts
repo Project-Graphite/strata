@@ -124,7 +124,7 @@ export class JournalService {
   }
 
   private async assertDay(userId: string, day: string) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || dateText(dateValue(day)) !== day) throw new BadRequestException('Choose a real day');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || dateText(dateValue(day)) !== day) throw new BadRequestException('Choose a valid date');
     if (day > (await this.today(userId))) throw new BadRequestException('Journal pages are for today or earlier');
   }
 

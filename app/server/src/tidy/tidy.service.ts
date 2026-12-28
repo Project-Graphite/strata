@@ -168,7 +168,7 @@ export class TidyService implements OnModuleInit {
       copies ? `${counted(copies, 'extra copy', 'extra copies')} (${size(saving)})` : '',
       files.old.length ? counted(files.old.length, 'old upload', 'old uploads') : '',
       account.bookmarks.length ? counted(account.bookmarks.length, 'unread bookmark', 'unread bookmarks') : '',
-      account.goals.length ? counted(account.goals.length, 'goal past its end', 'goals past their end') : '',
+      account.goals.length ? counted(account.goals.length, 'overdue goal', 'overdue goals') : '',
     ].filter(Boolean);
     if (findings.length === 0) return;
     const listed = findings.length === 1 ? findings[0] : `${findings.slice(0, -1).join(', ')} and ${findings.at(-1)}`;

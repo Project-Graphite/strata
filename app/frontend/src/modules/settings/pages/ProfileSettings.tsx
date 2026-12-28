@@ -159,7 +159,7 @@ export function ProfileSettings() {
           submitLabel="Send link"
           title="Change email"
         >
-          <Hint>The new address takes over once you open the link we send to it.</Hint>
+          <Hint>Open the link sent to your new address to confirm the change.</Hint>
           <TextField autoComplete="email" autoFocus inputMode="email" label="New email" type="email" {...emailForm.field('email')} />
           <ProofFields form={emailForm} twoStep={twoStep.data.enabled} />
         </FormDialog>

@@ -572,9 +572,9 @@ export class TasksService implements OnModuleInit {
         select: { parentId: true },
       });
       if (!parent || input.parentId === itemId) throw new BadRequestException('Choose a task from this space');
-      if (parent.parentId) throw new BadRequestException('Sub-tasks cannot have sub-tasks of their own');
+      if (parent.parentId) throw new BadRequestException('Subtasks can’t have their own subtasks');
       if (itemId && (await this.prisma.task.count({ where: { parentId: itemId } }))) {
-        throw new BadRequestException('A task with sub-tasks cannot become a sub-task');
+        throw new BadRequestException('A task with subtasks can’t become a subtask');
       }
     }
     if (input.columnId && !(await this.prisma.taskColumn.count({ where: { id: input.columnId, ...inHome(home), listId } }))) {

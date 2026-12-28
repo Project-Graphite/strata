@@ -56,7 +56,7 @@ export class GoogleAuthService {
   }
 
   begin(purpose: GooglePurpose, options: { userId?: string; invite?: string; returnTo?: string; loginHint?: string } = {}) {
-    if (!this.google.enabled) throw new NotFoundException('Google is not set up on this Strata');
+    if (!this.google.enabled) throw new NotFoundException('Google is not set up on this Strata server');
     const { loginHint, ...kept } = options;
     const flow: Flow = {
       state: randomBytes(16).toString('base64url'),
@@ -124,7 +124,7 @@ export class GoogleAuthService {
 
   async pickerToken(userId: string) {
     const picker = this.google.picker;
-    if (!picker) throw new NotFoundException('Importing from Google Drive is not set up on this Strata');
+    if (!picker) throw new NotFoundException('Google Drive imports are not set up on this Strata server');
     if (!(await this.status(userId)).account?.drive) throw new ForbiddenException('Connect Google Drive first');
     return { token: await this.google.accessToken(userId), ...picker };
   }

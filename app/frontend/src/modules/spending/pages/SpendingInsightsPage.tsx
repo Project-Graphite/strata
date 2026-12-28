@@ -83,7 +83,7 @@ export function SpendingInsightsPage() {
                 <Section title="Spent each month">
                   <TableSkeleton columns={4} rows={periodRows} />
                 </Section>
-                <Section title="Compared with the month before">
+                <Section title="Compared with previous month">
                   {categoryRows ? (
                     <TableSkeleton columns={4} rows={categoryRows} />
                   ) : (
@@ -92,7 +92,7 @@ export function SpendingInsightsPage() {
                     </Empty>
                   )}
                 </Section>
-                <Section title="Where you go most">
+                <Section title="Where you spend most">
                   {merchantRows ? (
                     <RowsSkeleton rows={merchantRows} trail={<SkeletonLine className="shrink-0" width="w-16" />} />
                   ) : (
@@ -208,7 +208,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
           </div>
         </Section>
 
-        <Section title="Compared with the month before">
+        <Section title="Compared with previous month">
           {categories.length === 0 ? (
             <Empty level={3} title={emptyCompared.title}>
               {emptyCompared.hint}
@@ -220,7 +220,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
                   <tr>
                     <th scope="col">Category</th>
                     <th scope="col">This month</th>
-                    <th scope="col">Month before</th>
+                    <th scope="col">Previous month</th>
                     <th scope="col">Change</th>
                   </tr>
                 </thead>
@@ -243,7 +243,7 @@ function Insights({ insights, weekStart }: { insights: SpendingInsights; weekSta
           )}
         </Section>
 
-        <Section title="Where you go most">
+        <Section title="Where you spend most">
           {merchants.length === 0 ? (
             <Empty level={3} title={emptyMerchants.title}>
               {emptyMerchants.hint}

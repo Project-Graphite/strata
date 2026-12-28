@@ -12,8 +12,8 @@ import { atMost, moneyAmount, required, useFormErrors } from '../../../shared/li
 import { CurrencyField } from '../../../shared/components/CurrencyField';
 import { Amount } from './Amount';
 
-const emptyGoals = { title: 'No savings goals yet', hint: 'Set an amount to save towards and follow how close you are.' };
-const emptyOwned = { title: 'Nothing added yet', hint: 'Add gold, certificates, property or a car to count them in your net worth.' };
+const emptyGoals = { title: 'No savings goals yet', hint: 'Set a savings target and track your progress.' };
+const emptyOwned = { title: 'Nothing added yet', hint: 'Include gold, certificates, property or a car in your net worth.' };
 
 export function SavingsGoals({ accounts, currency }: { accounts: MoneyAccount[]; currency: string }) {
   const auth = useAuth();
@@ -94,7 +94,7 @@ export function OwnedThings({ assets, currency, onChanged }: { assets: Asset[]; 
   const [dialog, setDialog] = useState<{ edit: Asset | null } | { remove: Asset }>();
 
   return (
-    <Section action={<AddButton label="Add something you own" onClick={() => setDialog({ edit: null })} />} title="Things you own">
+    <Section action={<AddButton label="Add asset" onClick={() => setDialog({ edit: null })} />} title="Assets">
       {assets.length === 0 ? (
         <Empty level={3} title={emptyOwned.title}>
           {emptyOwned.hint}
@@ -106,7 +106,7 @@ export function OwnedThings({ assets, currency, onChanged }: { assets: Asset[]; 
               key={asset.id}
               meta={[
                 assetKindOptions.find((option) => option.value === asset.kind)?.label,
-                asset.ratePercent !== null && `${asset.ratePercent}% a year`,
+                asset.ratePercent !== null && `${asset.ratePercent}% per year`,
                 asset.maturesOn && `matures ${formatDate(asset.maturesOn)}`,
                 `updated ${formatMoment(asset.updatedAt)}`,
               ]
@@ -183,14 +183,14 @@ function AssetEditor({ asset, currency, onClose, onSaved }: { asset?: Asset; cur
           .then((saved) => saved && onClose());
       }}
       submitLabel={asset ? 'Save changes' : 'Add'}
-      title={asset ? `Edit ${asset.name}` : 'Add something you own'}
+      title={asset ? `Edit ${asset.name}` : 'Add asset'}
     >
       <TextField autoComplete="off" autoFocus defaultValue={asset?.name} label="Name" maxLength={120} {...form.field('name')} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Select label="Kind" onChange={setKind} options={assetKindOptions} value={kind} />
+        <Select label="Type" onChange={setKind} options={assetKindOptions} value={kind} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
-        <TextField defaultValue={asset ? fromMinor(asset.valueMinor, asset.currency) : ''} inputMode="decimal" label="Worth today" {...form.field('value')} />
-        {kind === 'certificate' && <TextField defaultValue={asset?.ratePercent ?? ''} inputMode="decimal" label="Yearly rate % (optional)" {...form.field('rate')} />}
+        <TextField defaultValue={asset ? fromMinor(asset.valueMinor, asset.currency) : ''} inputMode="decimal" label="Current value" {...form.field('value')} />
+        {kind === 'certificate' && <TextField defaultValue={asset?.ratePercent ?? ''} inputMode="decimal" label="Annual interest % (optional)" {...form.field('rate')} />}
         {kind === 'certificate' && <DatePicker label="Matures on (optional)" onChange={setMaturesOn} value={maturesOn} />}
       </div>
     </FormDialog>
@@ -245,7 +245,7 @@ function SavingsGoalEditor({
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
         <DatePicker label="By (optional)" onChange={setDueOn} value={dueOn} />
         {followable.length > 0 && (
-          <Select label="Follow an account" onChange={setAccountId} options={[{ value: '', label: 'No, I add to it' }, ...followable.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
+          <Select label="Track balance" onChange={setAccountId} options={[{ value: '', label: 'Update manually' }, ...followable.map((account) => ({ value: account.id, label: account.name }))]} value={accountId} />
         )}
       </div>
     </FormDialog>

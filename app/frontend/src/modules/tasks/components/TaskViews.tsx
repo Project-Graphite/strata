@@ -130,7 +130,7 @@ function GroupRows({
   function reorder(task: Task, to: number) {
     const target = reorderTask(tasks, task.id, to);
     if (!target) {
-      onAnnounce(`${task.title} stays here. Tasks are ordered by due date, and only tasks due the same day can swap places.`);
+      onAnnounce(`You can move ${task.title} only among tasks due on the same day.`);
       return false;
     }
     changes.move(task, target);

@@ -53,7 +53,7 @@ export class PasswordService {
     });
     if (breached) {
       throw new BadRequestException(
-        'This password has appeared in a data breach, so it is easy to guess. Choose a different one.',
+        'This password appeared in a data breach. Choose a different password.',
       );
     }
   }

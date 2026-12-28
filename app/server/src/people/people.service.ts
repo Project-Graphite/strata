@@ -51,7 +51,7 @@ function present(row: PersonRow, today: string) {
 }
 
 function checkedBirthday(month: number | null | undefined, day: number | null | undefined) {
-  if (!month !== !day) throw new BadRequestException('Give both the day and the month of the birthday, or neither');
+  if (!month !== !day) throw new BadRequestException('Enter both the day and month of the birthday or leave both blank');
   if (month && day && !validBirthday(month, day)) throw new BadRequestException('That day does not exist in that month');
 }
 

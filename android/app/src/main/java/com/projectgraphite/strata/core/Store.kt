@@ -239,7 +239,7 @@ class Store(
                 }
             } catch (_: IOException) {
                 stale = true
-                view.update { it.copy(loading = false, error = "You are offline, and this has not been opened on this phone yet.".takeIf { _ -> it.data == null }) }
+                view.update { it.copy(loading = false, error = "You are offline. Reconnect to load this on this phone for the first time.".takeIf { _ -> it.data == null }) }
             } catch (error: ApiException) {
                 stale = true
                 if (error.status == 404 || error.status == 403) {

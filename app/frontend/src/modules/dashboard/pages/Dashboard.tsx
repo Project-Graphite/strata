@@ -169,7 +169,7 @@ function WallDisplay({ dashboard }: { dashboard: Dashboard }) {
         </div>
         <ButtonLink label="Exit" to={`/?d=${dashboard.id}`} />
       </header>
-      {mayDim && <p className="mt-4 mb-0 text-small text-muted">This browser may still let the screen turn itself off.</p>}
+      {mayDim && <p className="mt-4 mb-0 text-small text-muted">The screen may turn off during wall display.</p>}
       <div className="mt-8">
         <DashboardGrid
           card={(widget) => {
@@ -339,7 +339,7 @@ export function DashboardHome() {
           title="Make this dashboard yours"
           variant="page"
         >
-          Pick widgets for your day, your money, your notes and the world around you.
+          Choose which widgets to show on this dashboard.
         </EmptyState>
       ) : (
         <DashboardGrid
@@ -545,7 +545,7 @@ export function DashboardHome() {
           title={`Delete ${current.name}?`}
           tone="danger"
         >
-          Its layout is removed. Nothing in your spaces is touched.
+          This deletes the layout. Your spaces stay unchanged.
         </ConfirmDialog>
       )}
       {discarding && (

@@ -9,7 +9,7 @@ export const goalStatuses = ['active', 'done', 'dropped'] as const;
 
 const Title = () => applyDecorators(Trimmed(), IsString(), Length(1, 200, { message: 'Goal titles are 1 to 200 characters long.' }));
 const Period = () => IsIn(goalPeriods, { message: 'Choose a year, a quarter or a month.' });
-const Why = () => applyDecorators(Trimmed(), IsString(), MaxLength(2_000, { message: 'Keep the reason under 2,000 characters.' }));
+const Why = () => applyDecorators(Trimmed(), IsString(), MaxLength(2_000, { message: 'Use at most 2,000 characters for the reason.' }));
 const Amount = () => IsNumber({ allowNaN: false, allowInfinity: false }, { message: 'Enter a number.' });
 const Unit = () => applyDecorators(Trimmed(), IsString(), MaxLength(20, { message: 'Units are at most 20 characters long.' }));
 

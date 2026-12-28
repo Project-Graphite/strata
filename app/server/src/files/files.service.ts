@@ -60,7 +60,7 @@ export class FilesService {
     const file = inspectFile(data, name);
     if (!file) {
       throw new UnsupportedMediaTypeException(
-        'Strata cannot keep this kind of file. Upload images, PDFs, plain text, Office documents or zip files.',
+        'Unsupported file type. Upload an image, PDF, plain text file, Office document or ZIP archive.',
       );
     }
     const { fileQuotaMb } = await this.site.get();

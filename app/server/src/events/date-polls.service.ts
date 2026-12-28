@@ -60,8 +60,8 @@ export class DatePollsService {
 
   async set(userId: string, itemId: string, input: SetPollDto) {
     const event = await this.editableEvent(userId, itemId);
-    if (event.repeatRule) throw new BadRequestException('A repeating event already has its dates');
-    if (input.options.some((option) => dateText(dateValue(option.startsOn)) !== option.startsOn)) throw new BadRequestException('Choose real dates');
+    if (event.repeatRule) throw new BadRequestException('Date polls aren’t available for repeating events');
+    if (input.options.some((option) => dateText(dateValue(option.startsOn)) !== option.startsOn)) throw new BadRequestException('Choose valid dates');
     const wanted = input.options.map((option) => optionKey(option.startsOn, option.startTime));
     if (new Set(wanted).size !== wanted.length) throw new BadRequestException('Offer each date once');
     await this.prisma.$transaction(async (transaction) => {

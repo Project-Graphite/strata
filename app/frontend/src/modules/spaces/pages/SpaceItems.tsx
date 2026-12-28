@@ -34,7 +34,7 @@ export function SpaceItems() {
   const empty = tag
     ? { title: `Nothing ${archived ? 'archived' : 'here'} is tagged ${tagName}`, hint: 'Remove the tag to see everything else.', variant: 'filtered' as const }
     : archived
-      ? { title: 'Nothing archived yet', hint: 'Things you archive in this space wait here.' }
+      ? { title: 'Nothing archived yet', hint: 'Archived items appear here.' }
       : { title: 'Nothing here yet', hint: 'Pages, tasks, files and everything else you add to this space show up here.' };
   const link = (next: { archived?: boolean; tag?: null; page?: number }) => {
     const query = new URLSearchParams();

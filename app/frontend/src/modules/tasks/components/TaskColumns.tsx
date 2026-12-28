@@ -43,7 +43,7 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
           submitLabel={editing.column ? 'Save' : 'Add column'}
           title={editing.column ? 'Rename column' : 'New column'}
         >
-          <TextField autoFocus defaultValue={editing.column?.name ?? ''} hint="Columns sit between In progress and Done, like QA or Review. Each epic has its own." label="Name" maxLength={30} {...form.field('name')} />
+          <TextField autoFocus defaultValue={editing.column?.name ?? ''} hint="Add columns such as QA or Review between In progress and Done. Each epic has its own columns." label="Name" maxLength={30} {...form.field('name')} />
         </FormDialog>
       )}
       {removing && (

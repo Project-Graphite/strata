@@ -69,7 +69,7 @@ export function InstallmentEditor({
     >
       <TextField autoComplete="off" autoFocus defaultValue={plan?.name} label="Name" maxLength={120} {...form.field('name')} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField defaultValue={plan ? fromMinor(plan.monthlyMinor, plan.currency) : ''} inputMode="decimal" label="Each month" {...form.field('monthly')} />
+        <TextField defaultValue={plan ? fromMinor(plan.monthlyMinor, plan.currency) : ''} inputMode="decimal" label="Monthly payment" {...form.field('monthly')} />
         <CurrencyField onChange={setChosenCurrency} value={chosenCurrency} />
         <TextField defaultValue={plan ? String(plan.count) : '12'} inputMode="numeric" label="Months" {...form.field('count')} />
         <DatePicker label="First payment" onChange={setFirstDueOn} optional={false} value={firstDueOn} />

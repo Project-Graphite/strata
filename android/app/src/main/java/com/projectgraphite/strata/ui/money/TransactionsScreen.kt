@@ -188,7 +188,7 @@ fun TransactionScreen(id: String) {
                         Panel(padding = PaddingValues(0.dp)) {
                             Divided(
                                 listOfNotNull(
-                                    { BareField(shown.title, { edited = shown.copy(title = it) }, "What it was", Modifier.padding(16.dp), Type.strong, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), single = true) },
+                                    { BareField(shown.title, { edited = shown.copy(title = it) }, "Description", Modifier.padding(16.dp), Type.strong, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), single = true) },
                                     if (shown.direction == "transfer") null else ({ Setting("Category", shown.category.sentence(), Icons.list) { picking = "category" } }),
                                     { Setting("Date", Days.label(shown.spentOn), Icons.calendar) { picking = "day" } },
                                     { Setting(if (shown.direction == "transfer") "From" else "Account", accounts.find { it.id == shown.accountId }?.name, Icons.card, onClear = shown.accountId?.let { { edited = shown.copy(accountId = null) } }) { picking = "account" } },
@@ -212,7 +212,7 @@ fun TransactionScreen(id: String) {
                     )
                     if (origin.isNotEmpty()) item("origin") { Words(origin.joinToString(", ").sentence(), Type.small, Modifier.padding(horizontal = Gutter + 4.dp, vertical = 14.dp)) }
                     if (stored.merchant != null && shown.category != stored.category) item("rule") {
-                        TextAction("Always file ${stored.merchant} under ${shown.category.sentence()}", {
+                        TextAction("Always categorise ${stored.merchant} as ${shown.category.sentence()}", {
                             core.act.fileMerchant(stored.merchant, shown.category)
                             core.store.say("Saved as a rule")
                         }, Modifier.padding(horizontal = Gutter - 4.dp))

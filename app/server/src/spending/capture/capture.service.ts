@@ -198,7 +198,7 @@ export class CaptureService implements OnModuleInit {
 
     const expenseId = await this.settle(userId, message, suggestion, book);
     if (expenseId) return { status: 'recorded', expenseId };
-    await this.inbox.notify(this.prisma, [{ userId, kind: 'capture_review', title: `Check ${suggestion.title ?? 'a captured payment'}`, body: 'Strata could not record it on its own. Review it in Spending.', link: '/spending' }]);
+    await this.inbox.notify(this.prisma, [{ userId, kind: 'capture_review', title: `Check ${suggestion.title ?? 'a captured payment'}`, body: 'Review this payment in Spending before saving it.', link: '/spending' }]);
     return { status: 'review', expenseId: null };
   }
 
@@ -341,8 +341,8 @@ export class CaptureService implements OnModuleInit {
   async ignore(userId: string, id: string, input: IgnoreCaptureDto) {
     const message = await this.waiting(userId, id);
     const { merchant, cardDigits } = openSuggestion(this.box, message.suggestion);
-    if (input.always === 'merchant' && !merchant) throw new BadRequestException('This message names no merchant to ignore');
-    if (input.always === 'card' && !cardDigits) throw new BadRequestException('This message names no card to ignore');
+    if (input.always === 'merchant' && !merchant) throw new BadRequestException('Choose another rule. This message doesn’t identify a merchant.');
+    if (input.always === 'card' && !cardDigits) throw new BadRequestException('Choose another rule. This message doesn’t identify a card.');
     if (input.always === 'sender') await this.senderRules.ignore(userId, message.sender);
     if (input.always === 'card') await this.senderRules.ignore(userId, message.sender, cardDigits);
     if (input.always === 'merchant') await this.categories.saveRule(userId, { match: merchant!.toLowerCase(), ignore: true });

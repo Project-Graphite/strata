@@ -29,8 +29,8 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { amountText, atMost, moneyAmount, required, useFormErrors } from '../../../shared/lib/validation';
 
-const emptyAccounts = { title: 'No accounts yet', hint: 'Add your bank accounts, cards, wallets and cash to follow their balances and move money between them.' };
-const looseCards = { title: 'Cards without an account', hint: 'Found in your transactions. Save a card to its account and its messages land there by themselves.' };
+const emptyAccounts = { title: 'No accounts yet', hint: 'Track balances and record transfers between your accounts, cards and wallets.' };
+const looseCards = { title: 'Cards without an account', hint: 'Link a card from your transactions to an account to match future bank messages automatically.' };
 const kindOf = (account: MoneyAccount) => accountKindOptions.find((option) => option.value === account.kind)!;
 const cardName = (card: AccountCard) => {
   const kind = cardKindOptions.find((option) => option.value === card.kind)!.label;
@@ -136,7 +136,7 @@ export function SpendingAccountsPage() {
             <StatGrid>
               <Stat label="Net worth" value={<Amount currency={worth.data.currency} minor={worth.data.totalMinor} />} />
               <Stat label="In accounts" value={<Amount currency={worth.data.currency} minor={worth.data.accountsMinor} />} />
-              {worth.data.assetsMinor > 0 && <Stat label="Things you own" value={<Amount currency={worth.data.currency} minor={worth.data.assetsMinor} />} />}
+              {worth.data.assetsMinor > 0 && <Stat label="Assets" value={<Amount currency={worth.data.currency} minor={worth.data.assetsMinor} />} />}
               {worth.data.installmentsMinor > 0 && (
                 <Stat
                   detail={<TextLink href={spendingHref('recurring')}>See the plans</TextLink>}
@@ -223,7 +223,7 @@ export function SpendingAccountsPage() {
           title={`Delete ${dialog.deleteAccount.name}?`}
           tone="danger"
         >
-          Its transactions stay, but no longer belong to an account. Transfers show “Removed account” instead. Archive it instead to keep its history.
+          Transactions stay but lose their link to this account. Transfers show “Removed account”. Archive the account to keep its history.
         </ConfirmDialog>
       )}
       {typeof dialog === 'object' && 'deleteCard' in dialog && (
@@ -240,7 +240,7 @@ export function SpendingAccountsPage() {
           title={`Remove the card ending in ${dialog.deleteCard.last4}?`}
           tone="danger"
         >
-          Its transactions stay on {dialog.owner.name} and keep the card ending.
+          Transactions stay in {dialog.owner.name} and keep the last four card digits.
         </ConfirmDialog>
       )}
       {typeof dialog === 'object' && 'forgetCard' in dialog && (
@@ -415,7 +415,7 @@ function CardDialog({
         <TextField autoComplete="off" autoFocus defaultValue={card?.last4 ?? last4} inputMode="numeric" label="Card ending" maxLength={4} {...form.field('last4')} />
         <TextField autoComplete="off" defaultValue={card?.label ?? ''} label="Name (optional)" maxLength={40} {...form.field('label')} />
         <Select label="Network" onChange={setNetwork} options={cardNetworkOptions} value={network} />
-        <Select label="Kind" onChange={setKind} options={cardKindOptions} value={kind} />
+        <Select label="Type" onChange={setKind} options={cardKindOptions} value={kind} />
       </div>
     </FormDialog>
   );
@@ -448,7 +448,7 @@ function BalanceDialog({ account, onClose, onSaved }: { account: MoneyAccount; o
       title={`Set the balance of ${account.name}`}
     >
       <Hint>
-        Strata has <AccountBalance account={account} />. Enter what your bank or app shows today; the difference is recorded so the balance matches from now on.
+        Your balance in Strata is <AccountBalance account={account} />. Enter your current balance from your bank or app. Strata records the difference.
       </Hint>
       <TextField autoFocus inputMode="decimal" label={owed ? 'Owed today' : 'Balance today'} {...form.field('balance')} onChange={(event) => setEntered(event.target.value)} value={entered} />
       {enteredMinor !== null && (
