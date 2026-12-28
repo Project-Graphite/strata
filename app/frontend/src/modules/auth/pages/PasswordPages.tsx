@@ -81,7 +81,7 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <Page
-        description="Every device that was signed in has been signed out. Your access tokens and private calendar link were revoked, and your webhooks were turned off."
+        description="You have been signed out on all devices. Your access tokens and private calendar link were revoked, and your webhooks were turned off."
         title="Sign in with your new password"
         variant="panel"
       >

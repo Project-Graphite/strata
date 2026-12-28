@@ -37,7 +37,7 @@ export function RegisterPage() {
           (value) =>
             /^[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?$/.test(value.trim().toLowerCase())
               ? undefined
-              : 'Use letters, numbers, - and _, starting and ending with a letter or number.',
+              : 'Use letters, numbers, hyphens and underscores. Start and end with a letter or number.',
         ],
         email: [required('Enter your email address.'), emailAddress],
         password,
@@ -101,7 +101,7 @@ export function RegisterPage() {
 
   if (signUp.data?.mode === 'closed') {
     return (
-      <Page description="This site is not taking new accounts." title="Sign-up is closed" variant="panel">
+      <Page description="New accounts are currently disabled." title="Sign-up is closed" variant="panel">
         <p className="mt-6 text-small text-muted">
           Already registered? <TextLink href="/login">Sign in</TextLink>
         </p>
