@@ -67,7 +67,7 @@ describe('page share links', () => {
   it('refuses a link name that is already in use', async () => {
     const shared = service(ItemKind.NOTE);
     shared.create.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError('Unique constraint failed', { code: 'P2002', clientVersion: 'test' }));
-    await expect(shared.links.create('member', 'page', { access: 'view', slug: 'taken' })).rejects.toThrow('That link name is taken');
+    await expect(shared.links.create('member', 'page', { access: 'view', slug: 'taken' })).rejects.toThrow('Link name taken');
   });
 
   it('shares and serves any file you own, but only for viewing', async () => {
@@ -80,7 +80,7 @@ describe('page share links', () => {
 
   it('continues to reject edit links for events and trashed pages', async () => {
     await expect(service(ItemKind.EVENT).links.create('member', 'event', { access: 'edit' })).rejects.toThrow('Only pages and boards');
-    await expect(service(ItemKind.NOTE, new Date()).links.create('member', 'page', { access: 'edit' })).rejects.toThrow('Restore this item');
+    await expect(service(ItemKind.NOTE, new Date()).links.create('member', 'page', { access: 'edit' })).rejects.toThrow('Restore item from trash');
   });
 
   it('includes the document ID for live pages and retains the existing snapshot contract', async () => {
@@ -106,11 +106,11 @@ describe('page share links', () => {
       document.getXmlFragment('default').push([image]);
       shared.documents.set('page', document);
       expect(await shared.links.file('code', 'attached')).toEqual(Buffer.from('image'));
-      await expect(shared.links.file('code', 'private')).rejects.toThrow('That file is not part of this link');
+      await expect(shared.links.file('code', 'private')).rejects.toThrow('File not part of the link');
       image.setAttribute('fileId', 'cross-space');
-      await expect(shared.links.file('code', 'cross-space')).rejects.toThrow('That file is not part of this link');
+      await expect(shared.links.file('code', 'cross-space')).rejects.toThrow('File not part of the link');
       document.getXmlFragment('default').delete(0, 1);
-      await expect(shared.links.file('code', 'attached')).rejects.toThrow('That file is not part of this link');
+      await expect(shared.links.file('code', 'attached')).rejects.toThrow('File not part of the link');
       expect(shared.read).toHaveBeenCalledTimes(1);
     } finally {
       document.destroy();
@@ -170,6 +170,6 @@ describe('changing a share link', () => {
     const file = changing(ItemKind.FILE);
     await expect(file.links.update('member', 'file', 'link', { access: 'edit' })).rejects.toThrow('Only pages and boards can be shared for editing');
     expect(file.updateMany).not.toHaveBeenCalled();
-    await expect(changing(ItemKind.NOTE, null).links.update('member', 'page', 'link', { access: 'view' })).rejects.toThrow('That link is already turned off');
+    await expect(changing(ItemKind.NOTE, null).links.update('member', 'page', 'link', { access: 'view' })).rejects.toThrow('Link already turned off');
   });
 });

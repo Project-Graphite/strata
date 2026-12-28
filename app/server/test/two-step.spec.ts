@@ -187,7 +187,7 @@ describe('AuthService with two-step sign-in', () => {
     });
 
     await expect(service.completeTwoStep('c'.repeat(64), '000000', device)).rejects.toThrow(
-      new UnauthorizedException('That code is not right'),
+      new UnauthorizedException('Incorrect code'),
     );
     expect(prisma.signInChallenge.updateMany).toHaveBeenCalledWith({
       where: { id: 'challenge-id', attempts: { lt: 5 } },
@@ -207,7 +207,7 @@ describe('AuthService with two-step sign-in', () => {
     );
     await expect(
       service.reauthenticate(user.id, { password: 'correct horse battery', code: '000000' }),
-    ).rejects.toThrow('That code is not right');
+    ).rejects.toThrow('Incorrect code');
     twoStep.verify.mockResolvedValueOnce(true);
     await expect(
       service.reauthenticate(user.id, { password: 'correct horse battery', code: '123456' }),
@@ -261,7 +261,7 @@ describe('AuthService with two-step sign-in', () => {
       await expect(service.login(wrong, device)).rejects.toThrow('Email or password is incorrect');
     }
     await expect(service.login({ email: user.email, password: 'correct horse battery' }, device)).rejects.toThrow(
-      'Too many failed sign-ins for this account',
+      'Too many failed sign-ins for the account',
     );
 
     prisma.user.findUnique.mockResolvedValue(null);
@@ -269,7 +269,7 @@ describe('AuthService with two-step sign-in', () => {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       await expect(service.login(unknown, device)).rejects.toThrow('Email or password is incorrect');
     }
-    await expect(service.login(unknown, device)).rejects.toThrow('Too many failed sign-ins for this account');
+    await expect(service.login(unknown, device)).rejects.toThrow('Too many failed sign-ins for the account');
   });
 
   it('signs in with a handle, and counts failures by handle and by email against the same account', async () => {
@@ -283,7 +283,7 @@ describe('AuthService with two-step sign-in', () => {
       await expect(service.login({ login: user.handle, password: 'not the password' }, device)).rejects.toThrow('Email or password is incorrect');
       await expect(service.login({ email: user.email, password: 'not the password' }, device)).rejects.toThrow('Email or password is incorrect');
     }
-    await expect(service.login({ login: user.handle, password: 'correct horse battery' }, device)).rejects.toThrow('Too many failed sign-ins for this account');
+    await expect(service.login({ login: user.handle, password: 'correct horse battery' }, device)).rejects.toThrow('Too many failed sign-ins for the account');
   });
 
   it('counts wrong two-step codes against the account', async () => {
@@ -295,11 +295,11 @@ describe('AuthService with two-step sign-in', () => {
       user: { ...user, isActive: true },
     });
     for (let attempt = 0; attempt < 10; attempt += 1) {
-      await expect(service.completeTwoStep('c'.repeat(64), '000000', device)).rejects.toThrow('That code is not right');
+      await expect(service.completeTwoStep('c'.repeat(64), '000000', device)).rejects.toThrow('Incorrect code');
     }
-    await expect(service.completeTwoStep('c'.repeat(64), '000000', device)).rejects.toThrow('Too many failed sign-ins for this account');
+    await expect(service.completeTwoStep('c'.repeat(64), '000000', device)).rejects.toThrow('Too many failed sign-ins for the account');
     await expect(service.login({ email: user.email, password: 'correct horse battery' }, device)).rejects.toThrow(
-      'Too many failed sign-ins for this account',
+      'Too many failed sign-ins for the account',
     );
   });
 });

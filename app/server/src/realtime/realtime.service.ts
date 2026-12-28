@@ -550,7 +550,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
       where: { ...liveShareLink(code), itemId: documentName, item: { kind: { in: pageKinds }, trashedAt: null } },
       select: { id: true, access: true },
     });
-    if (!link) throw new Error('This link has expired or was turned off');
+    if (!link) throw new Error('Link expired or turned off');
     const viewer = token ? await this.session(token) : null;
     const presenceId = viewer ? `member/${viewer.user.id}` : `guest/${viewerKey && viewerKeyPattern.test(viewerKey) ? viewerKey : socketId}`;
     return { context: { userId: null, shareLinkId: link.id, presenceId, name: viewer?.name ?? 'Guest' }, readOnly: link.access !== ShareAccess.EDIT };

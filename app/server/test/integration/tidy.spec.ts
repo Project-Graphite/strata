@@ -64,7 +64,7 @@ describe('Tidy against Postgres', () => {
     expect(ids(preview.changes)).toEqual([keep.id, binned.id]);
     expect(preview.skipped).toEqual([
       { id: already.id, title: 'Already gone', reason: 'Already in the trash' },
-      { id: viewOnly.id, title: 'Not mine', reason: 'You can only view this space' },
+      { id: viewOnly.id, title: 'Not mine', reason: 'View-only space' },
       { id: hidden.id, title: null, reason: 'Not found' },
     ]);
     expect(await strata.prisma.item.count({ where: { id: { in: [keep.id, binned.id] }, trashedAt: { not: null } } })).toBe(0);

@@ -49,7 +49,7 @@ class Reply(val status: Int, val body: String, val etag: String?) {
     fun <T> read(serializer: KSerializer<T>): T = try {
         json.decodeFromString(serializer, body)
     } catch (_: SerializationException) {
-        throw ApiException(status, "This version of Strata cannot read the server's answer. Update the app and try again.", retryLater = true)
+        throw ApiException(status, "Couldn't read server response. Update the app and try again.", retryLater = true)
     }
 }
 

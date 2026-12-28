@@ -51,7 +51,7 @@ describe('bounded raw uploads', () => {
       const request = Object.assign(Readable.from([Buffer.from('abcd'), Buffer.from('efgh')]), { headers });
       await expect(readBody(request as never, 6, 'Upload limit')).rejects.toThrow('Upload limit');
     }
-    await expect(readBody(Object.assign(Readable.from([]), { headers: {} }) as never, 6, 'Upload limit')).rejects.toThrow('file is empty');
+    await expect(readBody(Object.assign(Readable.from([]), { headers: {} }) as never, 6, 'Upload limit')).rejects.toThrow('File is empty');
     await expect(readBody(Object.assign(Readable.from([Buffer.from('draft')]), { headers: {} }) as never, 6, 'Upload limit')).resolves.toEqual(Buffer.from('draft'));
   });
 });

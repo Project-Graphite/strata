@@ -97,7 +97,7 @@ export class TaskDefaultsDto {
   status?: 'open' | 'in_progress';
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose an epic from this space.' })
+  @IsUUID('all', { message: 'Choose an epic from the space.' })
   listId?: string | null;
 
   @IsOptionalNotNull()

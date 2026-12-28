@@ -85,7 +85,7 @@ function date(value: string) {
 export function parseFeed(xml: string, limit = 20): Feed {
   const atom = /<feed[\s>]/i.test(xml) && !/<rss[\s>]/i.test(xml);
   const head = xml.slice(0, xml.search(atom ? /<entry\b/i : /<item\b/i) >>> 0);
-  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('That address is not an RSS or Atom feed');
+  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('Not an RSS or Atom feed');
   return {
     title: element(head, 'title'),
     items: blocks(xml, atom ? 'entry' : 'item')

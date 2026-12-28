@@ -22,7 +22,7 @@ export class SignInAttemptsService {
       Math.max(Number(stored ?? 0), remembered[field] ?? 0) >= maxFailures ||
       Math.max(Number(storedForAccount ?? 0), remembered[accountField] ?? 0) >= maxAccountFailures
     ) {
-      throw new HttpException('Too many failed sign-ins for this account. Try again in 15 minutes.', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException('Too many failed sign-ins for the account. Try again in 15 minutes.', HttpStatus.TOO_MANY_REQUESTS);
     }
   }
 

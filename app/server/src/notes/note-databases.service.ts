@@ -76,7 +76,7 @@ export class NoteDatabasesService {
         } else if ((await transaction.databaseSchema.updateMany({
           where: { itemId: noteId, updatedAt: new Date(input.expectedRevision) },
           data: settings,
-        })).count !== 1) throw new ConflictException('The database changed while you were editing. Your property draft is kept; reopen it to use the current schema.');
+        })).count !== 1) throw new ConflictException('Database changed during editing. Your property draft is kept. Reopen it to use the current schema.');
       } else await transaction.databaseSchema.upsert({ where: { itemId: noteId }, create: { itemId: noteId, ...settings }, update: settings });
       const current = new Map(properties.map((property) => [property.id, property]));
       const values = await transaction.noteProperty.findMany({ where: { item: { note: { parentId: noteId } } } });
@@ -130,7 +130,7 @@ export class NoteDatabasesService {
         const current = valueMap(await transaction.noteProperty.findMany({ where: { itemId: noteId } }));
         for (const [id] of entries) {
           if (!Object.hasOwn(input.expectedValues, id)) throw new BadRequestException('Include the previous value for each property being changed');
-          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Someone changed this property. Your draft is still here. Choose which value to use.');
+          if (JSON.stringify(current[id] ?? null) !== JSON.stringify(input.expectedValues[id] ?? null)) throw new ConflictException('Property changed by someone else. Your draft is kept. Choose which value to use.');
         }
       }
       const changes = entries.map(([id, value]) => {

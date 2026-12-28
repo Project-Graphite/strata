@@ -103,7 +103,7 @@ describe('page tree moves', () => {
     await expect(current.notes.update('member', 'a', { relativeTo: 'b', placement: 'after', parentId: null })).rejects.toThrow('sibling placement');
     await expect(current.notes.update('member', 'a', { relativeTo: 'a', placement: 'after' })).rejects.toThrow('different page');
     current.pages.get('b')!.spaceId = 'other-space';
-    await expect(current.notes.update('member', 'a', { relativeTo: 'b', placement: 'after' })).rejects.toThrow('from this space');
+    await expect(current.notes.update('member', 'a', { relativeTo: 'b', placement: 'after' })).rejects.toThrow('from the space');
     expect(current.transaction.note.upsert).not.toHaveBeenCalled();
   });
 
@@ -161,7 +161,7 @@ describe('paginated page children', () => {
   it('does not list children of a private or invalid parent', async () => {
     const findMany = vi.fn();
     const notes = new NotesService({ item: { findMany, findFirst: async () => null } } as never, { assertHome: async () => ({ spaceId: 'space', ownerId: null }) } as never, {} as never, {} as never, {} as never, {} as never);
-    await expect(notes.children('member', 'space', { parentId: 'private' })).rejects.toThrow('from this space');
+    await expect(notes.children('member', 'space', { parentId: 'private' })).rejects.toThrow('from the space');
     expect(findMany).not.toHaveBeenCalled();
   });
 });

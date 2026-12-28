@@ -169,7 +169,7 @@ export class TasksService implements OnModuleInit {
   async createColumn(userId: string, spaceId: string | null, input: TaskColumnDto) {
     const home = await this.access.assertHome(userId, spaceId, 'edit');
     const listId = input.listId ?? null;
-    if (listId && !(await this.prisma.item.count({ where: { id: listId, ...inHome(home), kind: ItemKind.LIST, trashedAt: null } }))) throw new BadRequestException('Choose an epic from this space');
+    if (listId && !(await this.prisma.item.count({ where: { id: listId, ...inHome(home), kind: ItemKind.LIST, trashedAt: null } }))) throw new BadRequestException('Choose an epic from the space');
     if ((await this.prisma.taskColumn.count({ where: { ...inHome(home), listId } })) >= maxColumns) throw new BadRequestException(`An epic can have at most ${maxColumns} extra columns`);
     const column = await this.prisma.taskColumn.create({ data: { ...inHome(home), listId, name: input.name, position: Date.now() }, select: columnFields }).catch(columnTaken);
     this.changes.notify('tasks', audienceOf(home));
@@ -366,7 +366,7 @@ export class TasksService implements OnModuleInit {
     if (!spaceId) throw new BadRequestException('Only tasks in a space can be shared');
     const recipients = [...new Set(userIds)].filter((recipient) => recipient !== userId);
     const members = await this.prisma.spaceMember.count({ where: { spaceId, userId: { in: recipients }, user: { isActive: true } } });
-    if (recipients.length === 0 || members !== recipients.length) throw new BadRequestException('Choose people from this space.');
+    if (recipients.length === 0 || members !== recipients.length) throw new BadRequestException('Choose people from the space.');
     await this.prisma.$transaction(async (transaction) => {
       const { title } = await transaction.item.findUniqueOrThrow({ where: { id: itemId }, select: { title: true } });
       const sharer = await this.watchers.actorName(transaction, userId);
@@ -390,7 +390,7 @@ export class TasksService implements OnModuleInit {
     await this.prisma.$transaction(async (transaction) => {
       const between = async () => {
         const neighbours = await transaction.task.findMany({ where: { itemId: { in: neighbourIds }, item: { ...inHome(home), trashedAt: null } }, select: { itemId: true, position: true } });
-        if (neighbours.length !== neighbourIds.length) throw new BadRequestException('Choose tasks from this space');
+        if (neighbours.length !== neighbourIds.length) throw new BadRequestException('Choose tasks from the space');
         const positionOf = (id?: string | null) => neighbours.find((neighbour) => neighbour.itemId === id)?.position ?? null;
         return positionBetween(positionOf(input.previousId), positionOf(input.nextId));
       };
@@ -564,14 +564,14 @@ export class TasksService implements OnModuleInit {
   private async checkedFields(home: Home, itemId: string | null, input: TaskFieldsDto, listId: string | null) {
     if (input.listId) {
       const list = await this.prisma.item.count({ where: { id: input.listId, ...inHome(home), kind: ItemKind.LIST, trashedAt: null } });
-      if (!list) throw new BadRequestException('Choose an epic from this space');
+      if (!list) throw new BadRequestException('Choose an epic from the space');
     }
     if (input.parentId) {
       const parent = await this.prisma.task.findFirst({
         where: { itemId: input.parentId, item: { ...inHome(home), trashedAt: null } },
         select: { parentId: true },
       });
-      if (!parent || input.parentId === itemId) throw new BadRequestException('Choose a task from this space');
+      if (!parent || input.parentId === itemId) throw new BadRequestException('Choose a task from the space');
       if (parent.parentId) throw new BadRequestException('Subtasks can’t have subtasks');
       if (itemId && (await this.prisma.task.count({ where: { parentId: itemId } }))) {
         throw new BadRequestException('A task with subtasks can’t become a subtask');
@@ -582,7 +582,7 @@ export class TasksService implements OnModuleInit {
     }
     if (input.assigneeId) {
       const member = home.spaceId ? await this.prisma.spaceMember.count({ where: { spaceId: home.spaceId, userId: input.assigneeId } }) : Number(input.assigneeId === home.ownerId);
-      if (!member) throw new BadRequestException('Choose someone from this space');
+      if (!member) throw new BadRequestException('Choose someone from the space');
     }
     const repeatRule = checkedRule(input.repeatRule);
     if (repeatRule && !input.dueDate) {
@@ -627,7 +627,7 @@ export class TasksService implements OnModuleInit {
     }
     if (task.assigneeId && task.assigneeId !== previousAssignee && task.assigneeId !== actorId) {
       await this.inbox.notify(client, [
-        { userId: task.assigneeId, kind: 'task_assigned', title: `You were given “${item.title}”`, link: `/tasks?task=${itemId}` },
+        { userId: task.assigneeId, kind: 'task_assigned', title: `You were assigned “${item.title}”`, link: `/tasks?task=${itemId}` },
       ]);
     }
   }

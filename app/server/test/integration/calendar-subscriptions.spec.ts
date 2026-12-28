@@ -21,9 +21,9 @@ describe('Followed calendars against Postgres', () => {
 
     expect((await owner.call('POST', '/me/calendars', { url: 'http://fixtures.example/cal.ics' })).status).toBe(400);
     expect((await owner.call('POST', '/me/calendars', { url: 'https://10.0.0.1/cal.ics' })).status).toBe(400);
-    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('That address took too long to answer', 'timeout'));
+    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('Address timed out', 'timeout'));
     expect((await owner.call('POST', '/me/calendars', { url: 'https://fixtures.example/slow.ics' })).body.message).toBe(
-      'The calendar’s server took too long to answer. Try again later.',
+      'Calendar server timed out. Try again later.',
     );
     const added = await owner.call('POST', '/me/calendars', { url: 'webcal://fixtures.example/private/token123/cal.ics' });
     expect(added.status).toBe(201);
@@ -54,18 +54,18 @@ describe('Followed calendars against Postgres', () => {
     expect((await outsider.call('GET', '/me/calendars')).body).toEqual([]);
 
     const refreshFailing = async () => (await owner.call('POST', `/calendars/${added.body.id}/refresh`)).body;
-    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The address answered with status 500', 'status', 500));
-    expect(await refreshFailing()).toMatchObject({ lastError: 'The calendar’s server could not send the calendar. Try again later.', events: 2 });
-    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The address answered with status 403', 'status', 403));
-    expect((await refreshFailing()).lastError).toBe('This calendar needs a private link that allows access. Copy the secret iCal address from your calendar app.');
-    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The address answered with status 404', 'status', 404));
-    expect((await refreshFailing()).lastError).toBe('This calendar link no longer exists. Copy a fresh link from your calendar app.');
+    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The server returned status 500', 'status', 500));
+    expect(await refreshFailing()).toMatchObject({ lastError: 'Calendar server didn’t send the calendar. Try again later.', events: 2 });
+    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The server returned status 403', 'status', 403));
+    expect((await refreshFailing()).lastError).toBe('Calendar needs a private access link. Copy the secret iCal address from your calendar app.');
+    vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('The server returned status 404', 'status', 404));
+    expect((await refreshFailing()).lastError).toBe('Calendar link no longer exists. Copy a fresh link from your calendar app.');
     vi.mocked(fetchPublic).mockRejectedValueOnce(new FetchError('That address could not be found', 'unreachable'));
-    expect((await refreshFailing()).lastError).toBe('The calendar’s server could not be reached. Check the link, or try again later.');
+    expect((await refreshFailing()).lastError).toBe('Calendar server unavailable. Check the link or try again later.');
     vi.mocked(fetchPublic).mockResolvedValueOnce('<html>Sign in</html>');
-    expect((await refreshFailing()).lastError).toBe('This link is not a calendar file. Copy the iCal (.ics) link from your calendar app.');
+    expect((await refreshFailing()).lastError).toBe('Not a calendar file. Copy the iCal (.ics) link from your calendar app.');
     vi.mocked(fetchPublic).mockRejectedValueOnce(new Error('getaddrinfo EAI_FAIL fixtures.example'));
-    expect(await refreshFailing()).toMatchObject({ lastError: 'This calendar could not be read. Try again later.', events: 2 });
+    expect(await refreshFailing()).toMatchObject({ lastError: "Couldn't read calendar. Try again later.", events: 2 });
 
     vi.mocked(fetchPublic).mockResolvedValue(ics('UID:m3\nSUMMARY:Cup final\nDTSTART;VALUE=DATE:20261108'));
     await strata.prisma.calendarSubscription.update({ where: { id: added.body.id }, data: { lastFetchedAt: new Date(Date.now() - 20 * 60 * 1000) } });

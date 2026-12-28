@@ -83,7 +83,7 @@ export function importedDocument(state: string) {
   try {
     Y.applyUpdate(document, Buffer.from(state, 'base64'));
   } catch {
-    throw new BadRequestException('That page could not be read');
+    throw new BadRequestException("Couldn't read page");
   }
   return document;
 }

@@ -98,7 +98,7 @@ function canEdit(item: ItemState) {
 
 function refusal(item: ItemState | undefined, action: TidyActionName, tag: TagHome | null) {
   if (!item) return 'Not found';
-  if (!canEdit(item)) return 'You can only view this space';
+  if (!canEdit(item)) return 'View-only space';
   if (item.trashedAt) return action === 'trash' ? 'Already in the trash' : 'In the trash';
   if (action === 'archive' && item.archivedAt) return 'Already archived';
   if (action === 'tag' && (tag!.spaceId !== item.spaceId || tag!.ownerId !== item.ownerId)) return item.spaceId ? 'The tag belongs to another space' : 'Only your own tags go on your own items';

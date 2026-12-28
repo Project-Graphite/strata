@@ -76,7 +76,7 @@ describe('collaborative page metadata', () => {
     await current.notes.update('member', 'page', { title: 'Remote title', expectedTitle: 'Original' });
     current.changed.mockClear();
     current.titleChanged.mockClear();
-    await expect(current.notes.update('member', 'page', { title: 'Stale title', expectedTitle: 'Original' })).rejects.toThrow('Someone renamed this page');
+    await expect(current.notes.update('member', 'page', { title: 'Stale title', expectedTitle: 'Original' })).rejects.toThrow('Page renamed by someone else');
     expect(current.row.title).toBe('Remote title');
     expect(current.changed).not.toHaveBeenCalled();
     expect(current.titleChanged).not.toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe('collaborative page metadata', () => {
 
   it('refuses a stale schema before clearing any property values', async () => {
     const current = database();
-    await expect(current.databases.save('member', 'database', { properties: [], view: 'table', expectedRevision: '2026-10-22T10:00:00Z' })).rejects.toThrow('The database changed');
+    await expect(current.databases.save('member', 'database', { properties: [], view: 'table', expectedRevision: '2026-10-22T10:00:00Z' })).rejects.toThrow('Database changed');
     expect(Object.fromEntries(current.values)).toEqual({ text: 'Original', cost: 1 });
     expect(current.changed).not.toHaveBeenCalled();
   });
@@ -113,7 +113,7 @@ describe('collaborative page metadata', () => {
     const saved = await current.databases.save('member', 'database', { properties: previous.properties as never, view: 'list', expectedRevision: previous.updatedAt.toISOString() });
     expect(saved.view).toBe('list');
     expect(saved.revision).not.toBe(previous.updatedAt.toISOString());
-    await expect(current.databases.save('member', 'database', { properties: [], view: 'table', expectedRevision: previous.updatedAt.toISOString() })).rejects.toThrow('The database changed');
+    await expect(current.databases.save('member', 'database', { properties: [], view: 'table', expectedRevision: previous.updatedAt.toISOString() })).rejects.toThrow('Database changed');
     expect(current.schema().view).toBe('list');
     expect(current.changed.mock.calls).toEqual([
       ['page-databases', { spaceId: 'space', itemId: 'database' }],
@@ -141,7 +141,7 @@ describe('collaborative page metadata', () => {
     const current = database();
     await current.databases.setValues('member', 'row', { values: { text: 'Remote draft' }, expectedValues: { text: 'Original' } });
     current.changed.mockClear();
-    await expect(current.databases.setValues('member', 'row', { values: { text: 'Stale draft' }, expectedValues: { text: 'Original' } })).rejects.toThrow('Someone changed this property');
+    await expect(current.databases.setValues('member', 'row', { values: { text: 'Stale draft' }, expectedValues: { text: 'Original' } })).rejects.toThrow('Property changed by someone else');
     expect(current.values.get('text')).toBe('Remote draft');
     expect(current.changed).not.toHaveBeenCalled();
     await expect(current.databases.setValues('member', 'row', { values: { cost: 3 }, expectedValues: {} })).rejects.toThrow('Include the previous value');

@@ -270,7 +270,7 @@ export function PagesIndex({ section }: { section: PagesSection }) {
       const created = await auth.request<Note>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify(body) });
       navigate(noteHref(created));
       return '';
-    }, `Could not create the ${noun}`);
+    }, `Couldn't create ${noun}`);
   }
 
   function primary(large: boolean) {

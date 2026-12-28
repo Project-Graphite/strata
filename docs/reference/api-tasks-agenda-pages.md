@@ -143,7 +143,7 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 | `{"op": "move", "id", "parent", "after"}` | Moves a block. |
 | `{"op": "delete", "id"}` | Removes a block. Any list or list item left empty is also removed. |
 
-An unknown block or duplicate inserted `id` returns `409` (`This page changed. Reload it and try again.`) and applies nothing. A block in an invalid position, such as a paragraph directly inside a list, returns `400`.
+An unknown block or duplicate inserted `id` returns `409` (`Page changed. Reload and try again.`) and applies nothing. A block in an invalid position, such as a paragraph directly inside a list, returns `400`.
 
 ## Habits, goals and journal
 

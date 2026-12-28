@@ -40,7 +40,7 @@ const inlineOnly = new Set(['paragraph', 'heading', 'codeBlock', 'table', 'table
 const prunedWhenEmpty = new Set([...listItems.keys(), ...listItems.values()]);
 const keptWithParagraph = new Set(['blockquote', 'callout', 'column', 'detailsContent', 'tableCell', 'tableHeader']);
 
-const changedPage = () => new ConflictException('This page changed. Reload it and try again.');
+const changedPage = () => new ConflictException('Page changed. Reload and try again.');
 const unreadableBlock = () => new BadRequestException('That block could not be read');
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isName = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z][\w-]{0,63}$/.test(value);

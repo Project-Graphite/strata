@@ -116,7 +116,7 @@ export class SpacesService {
     await this.assertOwner(userId, spaceId);
     const current = await this.prisma.space.findUniqueOrThrow({ where: { id: spaceId }, select: { name: true, color: true, defaults: true } });
     const epic = input.defaults?.task?.listId;
-    if (epic && (await this.prisma.item.count({ where: { id: epic, spaceId, kind: ItemKind.LIST, trashedAt: null } })) === 0) throw new BadRequestException('Choose an epic from this space.');
+    if (epic && (await this.prisma.item.count({ where: { id: epic, spaceId, kind: ItemKind.LIST, trashedAt: null } })) === 0) throw new BadRequestException('Choose an epic from the space.');
     const changed = {
       ...(input.name && input.name !== current.name ? { name: input.name } : {}),
       ...(input.color && input.color !== current.color ? { color: input.color } : {}),

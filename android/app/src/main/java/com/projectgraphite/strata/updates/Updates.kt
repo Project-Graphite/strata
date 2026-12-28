@@ -228,7 +228,7 @@ class Updates(private val context: Context, private val api: Api, private val se
         PackageInstaller.STATUS_FAILURE_BLOCKED -> "Installation blocked by the phone"
         PackageInstaller.STATUS_FAILURE_CONFLICT -> "Another copy of Strata with a different signature is installed."
         PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "Version incompatible with this phone"
-        PackageInstaller.STATUS_FAILURE_INVALID -> "The update file is invalid. Download it again."
+        PackageInstaller.STATUS_FAILURE_INVALID -> "Invalid update file. Download it again."
         PackageInstaller.STATUS_FAILURE_STORAGE -> "Free up space, then try installing the update again."
         else -> "Android refused the update."
     }

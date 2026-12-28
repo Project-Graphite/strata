@@ -214,7 +214,7 @@ export function ExpenseEditor({
         {reportParsing && <Checkbox defaultChecked label="Share a copy with administrators to improve message recognition. Names and sensitive numbers are replaced with examples." name="report" />}
         {more ? (
           <>
-            {direction === 'spent' && <Checkbox checked={refund} label="This is a refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
+            {direction === 'spent' && <Checkbox checked={refund} label="Refund" onChange={(event) => setRefund(event.currentTarget.checked)} />}
             {!transfer && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Select label={direction === 'received' ? 'Received on (optional)' : 'Paid with (optional)'} onChange={choosePaidWith} options={paidWithOptions} value={paidWith} />

@@ -52,11 +52,11 @@ describe('Strata emails', () => {
       [
         'Hi Sam,',
         '',
-        'Someone asked to reset the password of your Strata account. Choose a new one with this link within the next hour:',
+        'We received a request to reset your Strata password. Use this link within one hour to choose a new password:',
         '',
         'https://strata.example/reset-password?token=abc',
         '',
-        'If that was not you, ignore this email and your password stays the same.',
+        'If you didn’t request a reset, ignore this email. Your password won’t change.',
       ].join('\n'),
     );
     expect(sessionReusedEmail(link, { name: 'Sam', device: 'Firefox', at }).text).toContain('https://strata.example/forgot-password\nhttps://strata.example/settings/security');

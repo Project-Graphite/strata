@@ -24,19 +24,19 @@ const subscriptionFields = {
 } satisfies Prisma.CalendarSubscriptionSelect;
 
 const fetchProblems: Record<FetchError['reason'], string> = {
-  unreachable: 'The calendar’s server could not be reached. Check the link, or try again later.',
-  timeout: 'The calendar’s server took too long to answer. Try again later.',
-  status: 'The calendar’s server could not send the calendar. Try again later.',
+  unreachable: 'Calendar server unavailable. Check the link or try again later.',
+  timeout: 'Calendar server timed out. Try again later.',
+  status: 'Calendar server didn’t send the calendar. Try again later.',
   'too-large': 'Calendar too large. Strata reads calendars up to 1 MB.',
   certificate: 'Calendar server has an invalid security certificate.',
 };
 
 function readProblem(error: unknown) {
   if (error instanceof UnsafeUrlError) return error.message;
-  if (error instanceof NotCalendarError) return 'This link is not a calendar file. Copy the iCal (.ics) link from your calendar app.';
-  if (!(error instanceof FetchError)) return 'This calendar could not be read. Try again later.';
-  if (error.status === 401 || error.status === 403) return 'This calendar needs a private link that allows access. Copy the secret iCal address from your calendar app.';
-  if (error.status === 404 || error.status === 410) return 'This calendar link no longer exists. Copy a fresh link from your calendar app.';
+  if (error instanceof NotCalendarError) return 'Not a calendar file. Copy the iCal (.ics) link from your calendar app.';
+  if (!(error instanceof FetchError)) return "Couldn't read calendar. Try again later.";
+  if (error.status === 401 || error.status === 403) return 'Calendar needs a private access link. Copy the secret iCal address from your calendar app.';
+  if (error.status === 404 || error.status === 410) return 'Calendar link no longer exists. Copy a fresh link from your calendar app.';
   return fetchProblems[error.reason];
 }
 

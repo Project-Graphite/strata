@@ -68,7 +68,7 @@ describe('readCalendar', () => {
   });
 
   it('refuses something that is not a calendar', () => {
-    expect(() => readCalendar('<html>Not found</html>', since)).toThrow('not an iCalendar file');
+    expect(() => readCalendar('<html>Not found</html>', since)).toThrow('Not an iCalendar file');
   });
 
   it('reads hostile notes without stalling', () => {

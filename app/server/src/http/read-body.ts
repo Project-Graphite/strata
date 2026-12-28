@@ -10,6 +10,6 @@ export async function readBody(request: Request, maxBytes: number, tooLargeMessa
     if (size > maxBytes) throw new PayloadTooLargeException(tooLargeMessage);
     chunks.push(chunk as Buffer);
   }
-  if (size === 0) throw new BadRequestException('The file is empty');
+  if (size === 0) throw new BadRequestException('File is empty');
   return Buffer.concat(chunks);
 }

@@ -57,13 +57,13 @@ describe('portable import progress', () => {
   it('rejects invalid state, duplicate IDs and absent file hashes and drops unrecognized fields', async () => {
     const { progress } = await saved();
     expect(() => parseImportProgress({ ...progress, pages: progress.pages.map((page) => ({ ...page, id: progress.pages[0]!.id })) })).toThrow('duplicate paths or IDs');
-    expect(() => parseImportProgress({ ...progress, pages: [{ ...progress.pages[1], nested: true }] })).toThrow('invalid');
-    expect(() => parseImportProgress({ ...progress, files: progress.files.map((file) => ({ ...file, sha256: null })) })).toThrow('invalid');
+    expect(() => parseImportProgress({ ...progress, pages: [{ ...progress.pages[1], nested: true }] })).toThrow('Invalid import progress file');
+    expect(() => parseImportProgress({ ...progress, files: progress.files.map((file) => ({ ...file, sha256: null })) })).toThrow('Invalid import progress file');
     expect(parseImportProgress({ ...progress, pages: progress.pages.map((page) => ({ ...page, body: 'Untrusted body', images: 'Untrusted images' })) })).toEqual(progress);
   });
 
   it('rejects malformed and oversized progress files before interpreting their records', async () => {
-    await expect(readImportProgress(new File(['{broken'], 'bad.strata-import'))).rejects.toThrow('could not be read');
+    await expect(readImportProgress(new File(['{broken'], 'bad.strata-import'))).rejects.toThrow("Couldn't read import progress file");
     await expect(readImportProgress({ size: 2 * 1024 * 1024 + 1, text: async () => { throw new Error('Must not read'); } } as File)).rejects.toThrow('at most 2 MB');
   });
 

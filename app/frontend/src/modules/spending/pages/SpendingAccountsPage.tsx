@@ -84,7 +84,7 @@ export function SpendingAccountsPage() {
       await auth.request(`/accounts/${account.id}`, { method: 'PATCH', body: JSON.stringify({ archived }) });
       reload();
       return `${archived ? 'Archived' : 'Restored'} ${account.name}.`;
-    }, `Could not ${archived ? 'archive' : 'restore'} the account`);
+    }, `Couldn't ${archived ? 'archive' : 'restore'} account`);
   const accountRowsOf = (shown: MoneyAccount[]) => (
     <ul className="panel-rows">
       {shown.map((account) => (

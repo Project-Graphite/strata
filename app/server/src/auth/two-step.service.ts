@@ -70,7 +70,7 @@ export class TwoStepService {
     }
     const step = matchingStep(this.box.open(credential.secretEncrypted), code.trim());
     if (step === null) {
-      throw new BadRequestException('That code is not right. Check the time on your phone and try again.');
+      throw new BadRequestException('Incorrect code. Check the time on your phone and try again.');
     }
     const codes = Array.from({ length: recoveryCodeCount }, newRecoveryCode);
     const user = await this.prisma.$transaction(async (transaction) => {

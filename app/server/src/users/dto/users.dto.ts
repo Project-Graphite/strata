@@ -55,7 +55,7 @@ export class UpdateProfileDto {
   @IsOptionalNotNull()
   @IsInt()
   @Min(1)
-  @Max(28, { message: 'Months start on day 1 to 28.' })
+  @Max(28, { message: 'Choose a start day from 1 to 28.' })
   monthStartDay?: number;
 
   @IsOptionalNotNull()

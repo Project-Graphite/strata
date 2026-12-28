@@ -321,7 +321,7 @@ export class NotesService {
     if (found.quick && input.icon) throw new BadRequestException('A note cannot have an icon');
     if (found.quick && input.cover) throw new BadRequestException('A note cannot have a cover');
     if (input.cover && !(await this.prisma.item.findFirst({ where: { id: input.cover, ...(found.spaceId ? { spaceId: found.spaceId } : { ownerId: userId }), kind: ItemKind.FILE, trashedAt: null, file: { mimeType: { in: [...inlineTypes] } } }, select: { id: true } }))) {
-      throw new BadRequestException(found.spaceId ? 'Choose an image from this space' : 'Choose one of your own images');
+      throw new BadRequestException(found.spaceId ? 'Choose an image from the space' : 'Choose one of your own images');
     }
     if (Boolean(input.relativeTo) !== Boolean(input.placement) || (input.relativeTo && (input.parentId !== undefined || input.position !== undefined))) {
       throw new BadRequestException('Choose either a destination page or a sibling placement');
@@ -340,7 +340,7 @@ export class NotesService {
           where: { itemId: input.relativeTo, quick: false, template: false, item: { ...inHome(home), kind: { in: pageKinds }, trashedAt: null, archivedAt: null, ...outsideJournal } },
           select: { parentId: true },
         });
-        if (!anchor) throw new BadRequestException('Choose a page from this space');
+        if (!anchor) throw new BadRequestException('Choose a page from the space');
         parentId = anchor.parentId;
         if (parentId && !(await transaction.item.findFirst({ where: { id: parentId, ...inHome(home), ...visibleParent }, select: { id: true } }))) parentId = null;
         const siblings = await transaction.note.findMany({
@@ -373,7 +373,7 @@ export class NotesService {
       if (input.expectedTitle !== undefined && (await transaction.item.updateMany({
         where: { id: noteId, title: input.expectedTitle },
         data: { title: input.title },
-      })).count !== 1) throw new ConflictException('Someone renamed this page. Your draft is still here. Choose which title to use.');
+      })).count !== 1) throw new ConflictException('Page renamed by someone else. Your draft is kept. Choose which title to use.');
       await transaction.note.upsert({
         where: { itemId: noteId },
         create: {
@@ -463,7 +463,7 @@ export class NotesService {
       where: { itemId: input.fromNoteId, template: true, item: { ...inHome(home), trashedAt: null } },
       select: { item: { select: { noteDocument: { select: { state: true } } } } },
     });
-    if (!source) throw new BadRequestException('Choose a template from this space');
+    if (!source) throw new BadRequestException('Choose a template from the space');
     const document = new Y.Doc();
     if (source.item.noteDocument) Y.applyUpdate(document, new Uint8Array(source.item.noteDocument.state));
     return document;
@@ -474,7 +474,7 @@ export class NotesService {
       where: { id: parentId, ...inHome(home), ...outsideJournal, kind: ItemKind.NOTE, trashedAt: null, note: { quick: false } },
       select: { id: true },
     });
-    if (!parent) throw new BadRequestException('Choose a page from this space');
+    if (!parent) throw new BadRequestException('Choose a page from the space');
   }
 
   private async ancestors(parentId: string | null, transaction: Prisma.TransactionClient = this.prisma) {

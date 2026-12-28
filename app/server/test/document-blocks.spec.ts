@@ -92,9 +92,9 @@ describe('page blocks', () => {
   it('refuses unknown blocks, repeated ids, misplaced blocks and unreadable changes', () => {
     const document = page(paragraph('a', text('A')), container('bulletList', 'list', container('listItem', 'item', paragraph('p'))));
 
-    expect(() => change(document, { op: 'delete', id: 'gone' })).toThrow('This page changed');
-    expect(() => change(document, { op: 'insert', after: 'gone', node: paragraph('b') })).toThrow('This page changed');
-    expect(() => change(document, { op: 'insert', after: null, node: paragraph('a') })).toThrow('This page changed');
+    expect(() => change(document, { op: 'delete', id: 'gone' })).toThrow('Page changed');
+    expect(() => change(document, { op: 'insert', after: 'gone', node: paragraph('b') })).toThrow('Page changed');
+    expect(() => change(document, { op: 'insert', after: null, node: paragraph('a') })).toThrow('Page changed');
     expect(() => change(document, { op: 'insert', parent: 'list', after: null, node: paragraph('b') })).toThrow('A block cannot go there');
     expect(() => change(document, { op: 'move', id: 'item', after: null })).toThrow('A block cannot go there');
     expect(() => readOps([{ op: 'rename', id: 'a' }])).toThrow('set, insert, move or delete');
