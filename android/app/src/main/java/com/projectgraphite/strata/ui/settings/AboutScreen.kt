@@ -157,7 +157,7 @@ fun UpdatePanel(modifier: Modifier = Modifier) = Panel(modifier) {
     (state as? UpdateState.Downloading)?.let { Meter(it.progress, modifier = Modifier.padding(top = 14.dp)) }
     (state.release?.notes ?: changed)?.takeIf { it.isNotEmpty() }?.let { notes ->
         Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Words(if (state.release == null) "What changed" else "What is new", Type.label)
+            Words(if (state.release == null) "What changed" else "What’s new", Type.label)
             notes.forEach { note ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(Modifier.padding(top = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) { Dot(Tone.faint, 5.dp) }
