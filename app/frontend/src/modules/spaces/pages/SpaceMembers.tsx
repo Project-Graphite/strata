@@ -46,7 +46,7 @@ export function SpaceMembers() {
         spaces.mutate((current) => current.map((shown) => (shown.id === space.id ? { ...shown, role } : shown)));
       }
       return `${updated.displayName} is now ${role === 'viewer' ? 'a viewer' : `an ${role}`}.`;
-    }, 'Could not change that role');
+    }, "Couldn't change role");
   }
 
   return (
@@ -54,7 +54,7 @@ export function SpaceMembers() {
       {members.error ? (
         <LoadError error={members.error} onRetry={members.reload} />
       ) : !members.data ? (
-        <Placeholder label="Loading the members of this space">
+        <Placeholder label="Loading space members">
           <RowsSkeleton lead={<AvatarSkeleton />} rows={rows} trail={manages && <Skeleton className="h-10 w-32 shrink-0 rounded-field" />} />
         </Placeholder>
       ) : (
@@ -98,7 +98,7 @@ export function SpaceMembers() {
         <ConfirmDialog
           busyLabel="Removing…"
           confirmLabel="Remove member"
-          errorFallback={`Could not remove ${removing.displayName}`}
+          errorFallback={`Couldn't remove ${removing.displayName}`}
           onClose={() => setRemoving(undefined)}
           onConfirm={async () => {
             await auth.request(`/spaces/${space.id}/members/${removing.userId}`, { method: 'DELETE' });

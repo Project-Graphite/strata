@@ -80,17 +80,17 @@ export function JournalPage() {
         days: [...shown.days.filter((entry) => entry.day !== day), { day, mood: next, noteId: shown.days.find((entry) => entry.day === day)?.noteId ?? null }],
       }));
       return '';
-    }, 'Could not save the mood');
+    }, "Couldn't save mood");
   }
 
-  const writeDay = (day: string) => open(`/me/journal/${day}/page`, 'Could not open the journal page');
+  const writeDay = (day: string) => open(`/me/journal/${day}/page`, "Couldn't open journal page");
 
   return (
     <Page
       actions={
         data ? (
           <>
-            <ActionsMenu items={[{ label: 'Write a weekly review', onSelect: () => open('/me/weekly-review', 'Could not write the weekly review') }]} name="Journal" />
+            <ActionsMenu items={[{ label: 'Write a weekly review', onSelect: () => open('/me/weekly-review', "Couldn't write weekly review") }]} name="Journal" />
             {todayPage ? (
               <ButtonLink icon="pencil" label="Open today’s page" large primary to={journalPageHref(todayPage)} />
             ) : (
@@ -325,7 +325,7 @@ function DayPanel({
           </>
         ) : (
           <div>
-            <Button disabled={busy} icon="pencil" label={day === today ? 'Write today’s page' : 'Write this day’s page'} onClick={() => onWrite(day)} primary />
+            <Button disabled={busy} icon="pencil" label={day === today ? 'Write today’s page' : 'Write day’s page'} onClick={() => onWrite(day)} primary />
           </div>
         )}
       </Section>
@@ -375,7 +375,7 @@ function DayPanel({
           </ul>
         </Section>
       )}
-      {quiet && <p className="m-0 text-small text-muted">Nothing else was recorded on this day.</p>}
+      {quiet && <p className="m-0 text-small text-muted">Nothing else recorded on this day</p>}
     </div>
   );
 }

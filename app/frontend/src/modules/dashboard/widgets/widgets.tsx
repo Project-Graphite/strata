@@ -147,7 +147,7 @@ function TaskWidget({ add, empty, path }: { add?: { spaceId: string | null; list
               disabled={action.busy || spaces.data?.find((space) => space.id === task.spaceId)?.role === 'viewer'}
               key={task.id}
               onEdit={() => setOpened(task)}
-              onToggle={() => void action.run(() => completeTask(auth.request, task, tasks.reload), 'Could not update the task')}
+              onToggle={() => void action.run(() => completeTask(auth.request, task, tasks.reload), "Couldn't update task")}
               task={task}
             />
           ))}
@@ -354,7 +354,7 @@ function Inbox() {
                   await auth.request(`/me/inbox/${notification.id}`, { method: 'PATCH', body: JSON.stringify({ read: true }) });
                   inbox.reload();
                   return '';
-                }, 'Could not update that notification')
+                }, "Couldn't update notification")
               }
               to={notification.link ?? '/inbox'}
             >
@@ -649,7 +649,7 @@ export const widgetKinds: Record<
   calendar: { title: 'Calendar', group: 'Your day', description: 'The month at a glance, with busy days marked.', icon: 'calendar', size: 'small', app: 'agenda', href: '/agenda/month', settings: {}, View: CalendarWidget },
   habits: { title: 'Habits', group: 'Your day', description: "Today's habits to check off.", icon: 'checklist', size: 'medium', href: '/habits', settings: {}, View: Habits },
   journal: { title: 'Journal', group: 'Your day', description: "Today's mood, your last two weeks and today's page.", icon: 'pencil', size: 'small', app: 'journal', href: '/journal', settings: {}, View: Journal },
-  goals: { title: 'Goals', group: 'Your day', description: 'Your active goals and how far along they are.', icon: 'target', size: 'medium', app: 'goals', href: '/goals', settings: {}, View: Goals },
+  goals: { title: 'Goals', group: 'Your day', description: 'Active goals and progress', icon: 'target', size: 'medium', app: 'goals', href: '/goals', settings: {}, View: Goals },
   countdown: { title: 'Countdown', group: 'Your day', description: 'Days left until a date.', icon: 'gift', size: 'small', settings: {}, View: Countdown, Settings: CountdownSettings },
   recurring: { title: 'Renewals and spend', group: 'Money', description: 'Monthly subscriptions and the next renewals.', icon: 'repeat', size: 'small', app: 'spending', href: '/spending/recurring', settings: {}, View: Recurring },
   spending: { title: 'Spending this month', group: 'Money', description: 'Spent against your budget this month.', icon: 'wallet', size: 'medium', app: 'spending', href: '/spending', settings: {}, View: SpendingWidget },

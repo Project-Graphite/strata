@@ -40,7 +40,7 @@ export class CalendarFeedService {
     const user = token
       ? await this.prisma.user.findUnique({ where: { calendarFeedHash: linkTokenHash(token) }, select: { id: true, displayName: true, isActive: true } })
       : null;
-    if (!user?.isActive) throw new NotFoundException('This calendar link was turned off or reset');
+    if (!user?.isActive) throw new NotFoundException('Calendar link turned off or reset');
     const items = await this.prisma.item.findMany({
       where: {
         ...this.access.itemsOf(user.id),

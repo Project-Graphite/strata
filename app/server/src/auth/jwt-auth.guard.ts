@@ -48,10 +48,10 @@ export class JwtAuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (!scope) {
-      throw new ForbiddenException('Access tokens cannot be used for this. Sign in instead.');
+      throw new ForbiddenException('Access tokens not allowed here. Sign in instead.');
     }
     if (!user.scopes?.includes(scope)) {
-      throw new ForbiddenException(`This token needs the ${scope} scope`);
+      throw new ForbiddenException(`Token needs the ${scope} scope`);
     }
     request.user = user;
     return true;

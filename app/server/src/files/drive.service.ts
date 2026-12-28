@@ -138,7 +138,7 @@ export class DriveService {
 
   async ownedFolder(userId: string, folderId: string) {
     const folder = await this.prisma.item.findFirst({ where: { id: folderId, ownerId: userId, kind: ItemKind.FOLDER, trashedAt: null }, select: { id: true } });
-    if (!folder) throw new NotFoundException('That folder is not in your files');
+    if (!folder) throw new NotFoundException('Folder not in your files');
     return folder;
   }
 
@@ -147,7 +147,7 @@ export class DriveService {
       where: { id: { in: itemIds }, ownerId: userId, avatarOf: { is: null }, kind: { in: driveKinds }, ...(state === 'live' ? { trashedAt: null } : {}) },
       select: { id: true, kind: true },
     });
-    if (entries.length !== new Set(itemIds).size) throw new NotFoundException('Some of those are not in your files');
+    if (entries.length !== new Set(itemIds).size) throw new NotFoundException('Some items are not in your files');
     return entries;
   }
 }

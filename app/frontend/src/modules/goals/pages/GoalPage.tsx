@@ -16,8 +16,8 @@ import { useAction } from '../../../shared/api/useAction';
 import { useResource } from '../../../shared/api/useResource';
 import { decimalNumber, required, useFormErrors } from '../../../shared/lib/validation';
 
-const emptyTasks = { title: 'No tasks yet', hint: 'Link the tasks that move this goal forward, or add new ones.' };
-const emptyHabits = { title: 'No habits yet', hint: 'Choose the habits that build towards this goal.' };
+const emptyTasks = { title: 'No tasks yet', hint: 'Link tasks that move the goal forward, or add new ones.' };
+const emptyHabits = { title: 'No habits yet', hint: 'Choose habits that build towards the goal.' };
 
 export function GoalPage() {
   const { id = '' } = useParams();
@@ -107,7 +107,7 @@ export function GoalPage() {
       const saved = await auth.request<GoalDetail>(`/goals/${shown.id}`, { method: 'PATCH', body: JSON.stringify(body) });
       goal.mutate(() => saved);
       return done;
-    }, 'Could not change the goal');
+    }, "Couldn't change goal");
   }
 
   async function link(taskId: string) {
@@ -122,7 +122,7 @@ export function GoalPage() {
         items: (['active', 'done', 'dropped'] as GoalStatus[])
           .filter((status) => status !== shown.status)
           .map((status) => ({
-            label: status === 'active' ? 'Make active again' : status === 'done' ? 'Mark as done' : 'Drop this goal',
+            label: status === 'active' ? 'Make active again' : status === 'done' ? 'Mark as done' : 'Drop goal',
             onSelect: () => void patch({ status }, status === 'done' ? `Marked ${shown.title} as done.` : status === 'dropped' ? `Dropped ${shown.title}.` : `Made ${shown.title} active again.`),
           })),
       },
@@ -142,7 +142,7 @@ export function GoalPage() {
                 return '';
               },
             };
-          }, 'Could not move the goal to the trash'),
+          }, "Couldn't move goal to the trash"),
       },
     ],
   ];
@@ -202,19 +202,19 @@ export function GoalPage() {
                     <ActionsMenu
                       items={[
                         {
-                          label: 'Remove from this goal',
+                          label: 'Remove from goal',
                           onSelect: () =>
                             void action.run(async () => {
                               await auth.request(`/items/${shown.id}/links/${task.linkId}`, { method: 'DELETE' });
                               goal.reload();
                               return {
-                                message: `Removed ${task.title} from this goal.`,
+                                message: `Removed ${task.title} from the goal.`,
                                 undo: async () => {
                                   await link(task.id);
                                   return '';
                                 },
                               };
-                            }, 'Could not remove the task from this goal'),
+                            }, "Couldn't remove task from goal"),
                         },
                       ]}
                       name={task.title}
@@ -229,7 +229,7 @@ export function GoalPage() {
                     await auth.request<Task>(`/tasks/${task.id}/${task.completedAt ? 'reopen' : 'complete'}`, { method: 'POST' });
                     goal.reload();
                     return '';
-                  }, 'Could not update the task')
+                  }, "Couldn't update task")
                 }
                 task={task}
               />
@@ -289,7 +289,7 @@ export function GoalPage() {
               .run(async () => {
                 await link(taskId);
                 return `Linked ${openTasks.data?.results.find((task) => task.id === taskId)?.title ?? 'the task'}.`;
-              }, 'Could not link the task')
+              }, "Couldn't link task")
               .then((done) => done && setDialog(undefined))
           }
           title="Link a task"
@@ -315,7 +315,7 @@ export function GoalPage() {
             void action.run(async () => {
               await link(saved.id);
               return '';
-            }, 'Could not link the task')
+            }, "Couldn't link task")
           }
           spaceId={spaceId ?? null}
           task={taskEditing === 'new' ? undefined : taskEditing}
@@ -340,11 +340,11 @@ function HabitsDialog({ goal, onClose, onSaved }: { goal: GoalDetail; onClose: (
         void saving.run(async () => {
           onSaved(await auth.request<GoalDetail>(`/goals/${goal.id}/habits`, { method: 'PUT', body: JSON.stringify({ habitIds }) }));
           return `Saved the habits for ${goal.title}.`;
-        }, 'Could not save the habits');
+        }, "Couldn't save habits");
       }}
       submitDisabled={!habits.data}
       submitLabel="Save habits"
-      title="Habits for this goal"
+      title="Goal habits"
     >
       {habits.error ? (
         <LoadError compact error={habits.error} onRetry={habits.reload} />
@@ -355,9 +355,9 @@ function HabitsDialog({ goal, onClose, onSaved }: { goal: GoalDetail; onClose: (
           ))}
         </div>
       ) : habits.data.length === 0 ? (
-        <Hint>You have no habits yet.</Hint>
+        <Hint>No habits yet</Hint>
       ) : (
-        <Fieldset className="gap-3" legend="Follow these habits">
+        <Fieldset className="gap-3" legend="Follow habits">
           {habits.data.map((habit) => (
             <Checkbox defaultChecked={goal.habits.some((followed) => followed.id === habit.id)} key={habit.id} label={habit.name} name="habitId" value={habit.id} />
           ))}

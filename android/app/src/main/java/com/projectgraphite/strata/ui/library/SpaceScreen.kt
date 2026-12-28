@@ -87,7 +87,7 @@ fun SpaceScreen(id: String) {
     val view by watch(Resources.spaces)
     val space = view.data?.find { it.id == id || it.slug == id }
     if (space != null) OpenSpace(space)
-    else Detail("Space") { if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.spaces, "You cannot open this space", "You may no longer be a member.") } }
+    else Detail("Space") { if (view.data == null) loaded(view) {} else item("gone") { Empty(Icons.spaces, "Cannot open space", "You may no longer be a member.") } }
 }
 
 @Composable

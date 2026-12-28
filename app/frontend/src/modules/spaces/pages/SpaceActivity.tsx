@@ -9,7 +9,7 @@ import { useSpace } from './SpaceLayout';
 import { UserAvatar } from '../../../shared/components/UserAvatar';
 import { AvatarSkeleton, RowsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 
-const empty = { title: 'No activity yet', hint: 'See what members add, change and complete in this space.' };
+const empty = { title: 'No activity yet', hint: 'See what members add, change and complete in the space.' };
 
 export function SpaceActivity() {
   const space = useSpace();
@@ -21,7 +21,7 @@ export function SpaceActivity() {
   if (activity.error) return <LoadError error={activity.error} onRetry={activity.reload} />;
   if (!activity.data) {
     return (
-      <Placeholder label="Loading what happened in this space">
+      <Placeholder label="Loading space activity">
         {rows ? (
           <RowsSkeleton lead={<AvatarSkeleton />} rows={rows} />
         ) : (

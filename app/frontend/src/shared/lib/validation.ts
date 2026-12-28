@@ -23,7 +23,7 @@ export const emailAddress: Check = (value) =>
     : 'Enter an email address like name@example.com.';
 
 export const webAddress: Check = (value) =>
-  !value.trim() || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(value.trim()) ? undefined : 'Enter a web address that starts with https://.';
+  !value.trim() || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(value.trim()) ? undefined : 'Enter an https:// web address.';
 
 export const httpsLink: Check = (value) => (!value.trim() || /^https:\/\/\S+$/.test(value.trim()) ? undefined : 'Use an https:// link.');
 

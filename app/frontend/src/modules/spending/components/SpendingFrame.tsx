@@ -123,7 +123,7 @@ function ExportDialog({ onClose }: { onClose: () => void }) {
           .run(async () => {
             saveBlob(await auth.request<Blob>(`/me/expenses/export${range ? `?${range}` : ''}`, {}, readBlob), `transactions${from ? `-${from}` : ''}${until ? `-to-${until}` : ''}.csv`);
             return '';
-          }, 'Could not export the transactions')
+          }, "Couldn't export transactions")
           .then((done) => done && onClose())
       }
       submitDisabled={Boolean(from && until && from > until)}

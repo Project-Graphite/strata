@@ -26,7 +26,7 @@ export class HabitsService {
 
   async create(userId: string, input: CreateHabitDto) {
     const count = await this.prisma.habit.count({ where: { userId } });
-    if (count >= maxHabits) throw new ConflictException(`You can track ${maxHabits} habits. Delete one you no longer keep.`);
+    if (count >= maxHabits) throw new ConflictException(`Limit of ${maxHabits} habits. Delete one you no longer keep.`);
     const habit = await this.prisma.habit.create({ data: { userId, name: input.name, perWeek: input.perWeek ?? 7, position: count }, select: habitFields });
     this.changes.notify('habits', { userId });
     return (await this.withStats(userId, [habit]))[0]!;

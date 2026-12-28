@@ -156,7 +156,7 @@ function StoredImage({ editor, node, selected, updateAttributes }: NodeViewProps
     <NodeViewWrapper as="figure" className={`note-image ${selected ? 'is-selected' : ''}`} data-align={align} data-wrap={wrap || undefined} style={wrap ? { width: `${width}%` } : undefined}>
       <div className="note-image-frame" ref={frame} style={width && !wrap ? { width: `${width}%` } : undefined}>
         {failed || !fileId ? (
-          <span className="text-small text-muted">This image is no longer available.</span>
+          <span className="text-small text-muted">Image no longer available</span>
         ) : source ? (
           <img alt={alt} data-drag-handle src={source} />
         ) : (
@@ -279,14 +279,14 @@ function FileAttachment({ editor, node, selected, updateAttributes }: NodeViewPr
         </span>
         <span className="grid min-w-0 flex-1">
           <span className="truncate text-ink">{name}</span>
-          <span className="text-small text-muted">{fileId ? details : 'This file is no longer available.'}</span>
+          <span className="text-small text-muted">{fileId ? details : 'File no longer available'}</span>
         </span>
         {fileId && pdf && editing && <Button label={preview ? 'Hide preview' : 'Show preview'} onClick={() => updateAttributes({ preview: !preview })} />}
         {fileId && (
           <IconButton
             icon="download"
             label={`Download ${name}`}
-            onClick={() => load(fileId).then((blob) => saveBlob(blob, name), () => show({ message: `Could not download ${name}.`, tone: 'error' }))}
+            onClick={() => load(fileId).then((blob) => saveBlob(blob, name), () => show({ message: `Couldn't download ${name}`, tone: 'error' }))}
           />
         )}
       </div>

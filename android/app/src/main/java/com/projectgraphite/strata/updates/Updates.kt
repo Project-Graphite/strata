@@ -105,9 +105,9 @@ class Updates(private val context: Context, private val api: Api, private val se
                 else -> UpdateState.Available(found)
             }
         } catch (_: IOException) {
-            if (before.release == null) UpdateState.Failed("Could not reach GitHub. Check your connection and try again.", null) else before
+            if (before.release == null) UpdateState.Failed("GitHub unavailable. Check your connection and try again.", null) else before
         } catch (error: ApiException) {
-            UpdateState.Failed(if (error.status == 403 || error.status == 429) "GitHub is limiting update checks from this network. Try again in an hour." else "Could not check for updates (GitHub error ${error.status}). Try again later.", before.release)
+            UpdateState.Failed(if (error.status == 403 || error.status == 429) "GitHub is limiting update checks from this network. Try again in an hour." else "Update check failed (GitHub error ${error.status}). Try again later.", before.release)
         }
     }
 
@@ -225,11 +225,11 @@ class Updates(private val context: Context, private val api: Api, private val se
     private fun call(address: String) = client.newCall(Request.Builder().url(address).build())
 
     private fun refusal(status: Int) = when (status) {
-        PackageInstaller.STATUS_FAILURE_BLOCKED -> "This phone blocked the installation."
+        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Installation blocked by the phone"
         PackageInstaller.STATUS_FAILURE_CONFLICT -> "Another copy of Strata with a different signature is installed."
-        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "This version does not run on this phone."
+        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "Version incompatible with this phone"
         PackageInstaller.STATUS_FAILURE_INVALID -> "The update file is invalid. Download it again."
-        PackageInstaller.STATUS_FAILURE_STORAGE -> "Free up space on this phone, then try installing the update again."
+        PackageInstaller.STATUS_FAILURE_STORAGE -> "Free up space, then try installing the update again."
         else -> "Android refused the update."
     }
 }

@@ -26,7 +26,7 @@ export function ForgotPasswordPage() {
       });
       setSentTo(email);
     } catch (reason) {
-      setError(errorMessage(reason, 'Could not send the reset link'));
+      setError(errorMessage(reason, "Couldn't send reset link"));
     } finally {
       setBusy(false);
     }
@@ -72,7 +72,7 @@ export function ResetPasswordPage() {
       });
       setDone(true);
     } catch (reason) {
-      setError(errorMessage(reason, 'Could not reset the password'));
+      setError(errorMessage(reason, "Couldn't reset password"));
     } finally {
       setBusy(false);
     }
@@ -81,7 +81,7 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <Page
-        description="You have been signed out on all devices. Your access tokens and private calendar link were revoked, and your webhooks were turned off."
+        description="Signed out on all devices. Access tokens and private calendar link revoked; webhooks turned off."
         title="Sign in with your new password"
         variant="panel"
       >
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <Page description="Open the whole link from the email, or request a new one." title="This link is incomplete" variant="panel">
+      <Page description="Open the whole link from the email, or request a new one." title="Incomplete link" variant="panel">
         <div className="mt-8">
           <ButtonLink label="Request a new link" large primary to="/forgot-password" />
         </div>

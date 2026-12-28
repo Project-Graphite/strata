@@ -407,7 +407,7 @@ function BoardEmbed({ extension, node }: NodeViewProps) {
           </Link>
         </>
       ) : (
-        <Hint>This board is missing.</Hint>
+        <Hint>Board missing</Hint>
       )}
     </NodeViewWrapper>
   );

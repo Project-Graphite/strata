@@ -38,7 +38,7 @@ export function BankMessagesSection() {
                 });
                 banks.mutate(() => saved);
                 return 'Saved your banks.';
-              }, 'Could not save your banks')
+              }, "Couldn't save your banks")
             }
           />
         ))}

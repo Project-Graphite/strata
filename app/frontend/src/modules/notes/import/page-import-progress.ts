@@ -57,18 +57,18 @@ export async function saveImportProgress(plan: PageImportPlan, userId: string, s
     files.push({ path, size: file.size, sha256: file.size > 25 * 1024 * 1024 ? null : await fingerprint(file) });
   }
   const body = new Blob([JSON.stringify(parseImportProgress({ type: 'strata-import', version: 1, format: editorFormat, userId, spaceId, files, pages: plan.pages.map(({ path, id, created, nested, indexed }) => ({ path, id, created, nested, indexed })), uploaded: [...plan.uploaded].map(([path, id]) => ({ path, id })), omitted: [...plan.omitted].map(([path, reason]) => ({ path, reason })) }))], { type: 'application/json' });
-  if (body.size > 2 * 1024 * 1024) throw new Error('This import has too many source paths to save in a progress file');
+  if (body.size > 2 * 1024 * 1024) throw new Error('Too many source paths to save in a progress file');
   return body;
 }
 
 export async function verifyImportSources(files: File[], progress: ImportProgress, userId: string, spaceId: string) {
-  if (progress.userId !== userId || progress.spaceId !== spaceId) throw new Error('Resume this import with the original account and space');
+  if (progress.userId !== userId || progress.spaceId !== spaceId) throw new Error('Resume import with the original account and space');
   const selected = new Map(files.map((file) => [importPath(file), file]));
   if (selected.size !== files.length) throw new Error('The selection contains duplicate paths');
   const pages = files.filter((file) => /\.(md|markdown)$/i.test(file.name));
   if (pages.length !== progress.pages.length || pages.some((file) => !progress.pages.some((page) => page.path === importPath(file)))) throw new Error('Choose the same Markdown files and folder paths as the saved import');
   for (const source of progress.files) {
     const file = selected.get(source.path);
-    if (!file || file.size !== source.size || source.sha256 !== null && await fingerprint(file) !== source.sha256) throw new Error(`The source file is missing or changed: ${source.path}`);
+    if (!file || file.size !== source.size || source.sha256 !== null && await fingerprint(file) !== source.sha256) throw new Error(`Source file missing or changed: ${source.path}`);
   }
 }

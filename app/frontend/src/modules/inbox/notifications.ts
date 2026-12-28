@@ -58,7 +58,7 @@ export const notificationGroups: NotificationGroup[] = [
   group('spaces', 'Spaces', 'folder', [
     { kind: 'member_joined', label: 'Someone joined' },
     { kind: 'role_changed', label: 'Your role changed' },
-    { kind: 'removed_from_space', label: 'You were removed from a space' },
+    { kind: 'removed_from_space', label: 'Removed from a space' },
     { kind: 'invitation', label: 'Invitations', emailed: false },
   ]),
   group('journal', 'Journal', appIcon('journal'), [

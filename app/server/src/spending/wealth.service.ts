@@ -50,7 +50,7 @@ export class WealthService {
 
   async addToGoal(userId: string, id: string, input: AddToGoalDto) {
     const goal = await this.goal(userId, id);
-    if (goal.accountId) throw new BadRequestException('This goal updates automatically with the account balance');
+    if (goal.accountId) throw new BadRequestException('Goal updates automatically with account balance');
     if (Number(goal.savedMinor) + input.amountMinor < 0) throw new BadRequestException('A goal cannot go below zero');
     const updated = await this.prisma.savingsGoal.update({ where: { id }, data: { savedMinor: { increment: input.amountMinor } } });
     this.changes.notify('spending', { userId });

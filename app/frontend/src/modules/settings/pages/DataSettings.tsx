@@ -49,8 +49,8 @@ export function DataSettings() {
                   void exporting.run(async () => {
                     const data = await auth.request<object>('/me/export');
                     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'strata-export.json');
-                    return 'Your export is downloading.';
-                  }, 'Could not export your account details')
+                    return 'Downloading export';
+                  }, "Couldn't export your account details")
                 }
               />
             }
@@ -85,7 +85,7 @@ export function DataSettings() {
               .run(async () => {
                 await auth.deleteAccount(proofFrom(target));
                 return '';
-              }, 'Could not delete your account')
+              }, "Couldn't delete your account")
               .then((deleted) => deleted && navigate('/'));
           }}
           danger
@@ -93,7 +93,7 @@ export function DataSettings() {
           title="Delete your account?"
         >
           <Hint>
-            You can’t undo this. Your contributions to spaces with other members stay there. Backups expire on their usual schedule.
+            You can’t undo this. Contributions to shared spaces stay there. Backups expire on their usual schedule.
           </Hint>
           <ProofFields form={removalForm} twoStep={enabled} />
         </FormDialog>

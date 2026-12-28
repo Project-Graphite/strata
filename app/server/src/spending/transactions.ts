@@ -21,7 +21,7 @@ export function readCursor(cursor: string): TransactionKey {
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
   }
-  throw new BadRequestException('That page of transactions no longer exists. Reload the list.');
+  throw new BadRequestException('Transaction page no longer exists. Reload the list.');
 }
 
 export const transactionOrder: Prisma.ExpenseOrderByWithRelationInput[] = [{ spentOn: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];

@@ -50,7 +50,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
               const saved = await auth.request<MerchantRule>(`/merchant-rules/${rule.id}`, { method: 'PATCH', body: JSON.stringify(body) });
               merchants.mutate((current) => current.map((shown) => (shown.id === rule.id ? saved : shown)));
               return `Saved the rule for ${rule.match}.`;
-            }, 'Could not save the rule')
+            }, "Couldn't save rule")
             .then((done) => done && setEditing(undefined));
         }}
         submitLabel="Save changes"
@@ -63,7 +63,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
           options={[{ value: '', label: 'Not set' }, ...categories.map((category) => ({ value: category.name, label: categoryName(category.name) }))]}
           value={chosen.category}
         />
-        <Checkbox defaultChecked={rule.ignore} label="Ignore these messages" name="ignore" />
+        <Checkbox defaultChecked={rule.ignore} label="Ignore messages" name="ignore" />
       </FormDialog>
     );
   }
@@ -83,7 +83,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
               const saved = await auth.request<SenderRule>(`/sender-rules/${rule.id}`, { method: 'PATCH', body: JSON.stringify(body) });
               senders.mutate((current) => current.map((shown) => (shown.id === rule.id ? saved : shown)));
               return `Saved the rule for ${rule.sender}.`;
-            }, 'Could not save the rule')
+            }, "Couldn't save rule")
             .then((done) => done && setEditing(undefined));
         }}
         submitDisabled={!chosen.accountId || (!!rule.toAccountId && (!chosen.toAccountId || chosen.toAccountId === chosen.accountId))}
@@ -102,7 +102,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
       <ConfirmDialog
         busyLabel="Deleting…"
         confirmLabel="Delete rule"
-        errorFallback="Could not delete the rule"
+        errorFallback="Couldn't delete rule"
         onClose={() => setEditing(undefined)}
         onConfirm={async () => {
           await auth.request(`/merchant-rules/${rule.id}`, { method: 'DELETE' });
@@ -124,7 +124,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
       <ConfirmDialog
         busyLabel="Deleting…"
         confirmLabel="Delete rule"
-        errorFallback="Could not delete the rule"
+        errorFallback="Couldn't delete rule"
         onClose={() => setEditing(undefined)}
         onConfirm={async () => {
           await auth.request(`/sender-rules/${rule.id}`, { method: 'DELETE' });
@@ -158,7 +158,7 @@ export function RulesEditor({ accounts, onClose }: { accounts: MoneyAccount[]; o
               {merchants.data.map((rule) => (
                 <ListRow
                   key={rule.id}
-                  meta={rule.ignore ? 'Ignore these messages' : [rule.rename, rule.category && categoryName(rule.category)].filter(Boolean).join(' · ') || 'Nothing changed'}
+                  meta={rule.ignore ? 'Ignore messages' : [rule.rename, rule.category && categoryName(rule.category)].filter(Boolean).join(' · ') || 'Nothing changed'}
                   title={rule.match}
                   trail={
                     <ActionsMenu

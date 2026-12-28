@@ -35,7 +35,7 @@ export function SpaceItems() {
     ? { title: `Nothing ${archived ? 'archived' : 'here'} is tagged ${tagName}`, hint: 'Remove the tag to see everything else.', variant: 'filtered' as const }
     : archived
       ? { title: 'Nothing archived yet', hint: 'Archived items appear here.' }
-      : { title: 'Nothing here yet', hint: 'Pages, tasks, files and everything else you add to this space show up here.' };
+      : { title: 'Nothing here yet', hint: 'Pages, tasks, files and everything else added to the space show up here.' };
   const link = (next: { archived?: boolean; tag?: null; page?: number }) => {
     const query = new URLSearchParams();
     if (next.archived ?? archived) query.set('archived', 'true');
@@ -49,7 +49,7 @@ export function SpaceItems() {
       const message = await uploadFiles(auth.request, space.id, files);
       items.reload();
       return message;
-    }, 'Could not upload those files');
+    }, "Couldn't upload files");
   }
 
   function actionsFor(item: Item): MenuItem[][] {
@@ -62,7 +62,7 @@ export function SpaceItems() {
                 void action.run(async () => {
                   saveBlob(await auth.request<Blob>(`/files/${item.id}`, {}, readBlob), item.title);
                   return '';
-                }, 'Could not download that file'),
+                }, "Couldn't download file"),
             },
           ]
         : [],
@@ -82,7 +82,7 @@ export function SpaceItems() {
                       return '';
                     },
                   };
-                }, 'Could not move that to the trash'),
+                }, "Couldn't move to the trash"),
             },
           ]
         : [],
@@ -110,7 +110,7 @@ export function SpaceItems() {
       {items.error ? (
         <LoadError error={items.error} onRetry={items.reload} />
       ) : !items.data ? (
-        <Placeholder label="Loading the items in this space">
+        <Placeholder label="Loading space items">
           {shape[0] ? (
             <ItemRowsSkeleton shape={shape} />
           ) : (

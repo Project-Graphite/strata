@@ -78,7 +78,7 @@ export function SubscriptionEditor({
             );
             onSaved(saved);
             return `${subscription ? 'Saved' : 'Added'} ${saved.name}.`;
-          }, 'Could not save the subscription')
+          }, "Couldn't save subscription")
           .then((saved) => saved && onClose());
       }}
       submitLabel={subscription ? 'Save changes' : 'Add subscription'}

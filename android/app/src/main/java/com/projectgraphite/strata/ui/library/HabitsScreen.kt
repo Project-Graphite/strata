@@ -68,7 +68,7 @@ fun HabitsScreen() {
         }
     }
     editing?.let { habit -> HabitForm(habit, { deleting = habit }) { editing = null } }
-    deleting?.let { habit -> ConfirmSheet("Delete ${habit.name}?", "This deletes all check-ins for this habit. You can’t undo this.", "Delete", { deleting = null }) { core.act.deleteHabit(habit) } }
+    deleting?.let { habit -> ConfirmSheet("Delete ${habit.name}?", "Deletes all check-ins for the habit. You can’t undo this.", "Delete", { deleting = null }) { core.act.deleteHabit(habit) } }
 }
 
 @Composable
@@ -121,7 +121,7 @@ private fun HabitForm(habit: Habit, onDelete: () -> Unit, onClose: () -> Unit) {
             Words(if (perWeek == 7) "Every day" else "$perWeek time${if (perWeek == 1) "" else "s"} a week", Type.label)
             Segments((1..7).map { it to it.toString() }, perWeek, { perWeek = it })
         }
-        if (!isNew) TextAction("Delete this habit", {
+        if (!isNew) TextAction("Delete habit", {
             onClose()
             onDelete()
         }, color = Tone.danger)

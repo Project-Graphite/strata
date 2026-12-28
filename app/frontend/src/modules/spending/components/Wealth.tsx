@@ -71,7 +71,7 @@ export function SavingsGoals({ accounts, currency }: { accounts: MoneyAccount[];
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete goal"
-          errorFallback="Could not delete the goal"
+          errorFallback="Couldn't delete goal"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/savings-goals/${dialog.remove.id}`, { method: 'DELETE' });
@@ -130,7 +130,7 @@ export function OwnedThings({ assets, currency, onChanged }: { assets: Asset[]; 
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete"
-          errorFallback={`Could not delete ${dialog.remove.name}`}
+          errorFallback={`Couldn't delete ${dialog.remove.name}`}
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/assets/${dialog.remove.id}`, { method: 'DELETE' });
@@ -179,7 +179,7 @@ function AssetEditor({ asset, currency, onClose, onSaved }: { asset?: Asset; cur
             await auth.request(asset ? `/assets/${asset.id}` : `/me/assets`, { method: asset ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved();
             return `${asset ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save it')
+          }, "Couldn't save")
           .then((saved) => saved && onClose());
       }}
       submitLabel={asset ? 'Save changes' : 'Add'}
@@ -233,7 +233,7 @@ function SavingsGoalEditor({
             await auth.request(goal ? `/savings-goals/${goal.id}` : `/me/savings-goals`, { method: goal ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved();
             return `${goal ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save the goal')
+          }, "Couldn't save goal")
           .then((saved) => saved && onClose());
       }}
       submitLabel={goal ? 'Save changes' : 'Add goal'}
@@ -271,7 +271,7 @@ function AddToGoal({ goal, onClose, onSaved }: { goal: SavingsGoal; onClose: () 
             await auth.request(`/savings-goals/${goal.id}/add`, { method: 'POST', body: JSON.stringify({ amountMinor }) });
             onSaved();
             return direction === 'take' ? `Took ${money(-amountMinor, goal.currency)} out of ${goal.name}.` : `Added ${money(amountMinor, goal.currency)} to ${goal.name}.`;
-          }, 'Could not update the goal')
+          }, "Couldn't update goal")
           .then((saved) => saved && onClose());
       }}
       submitLabel={direction === 'take' ? 'Take out' : 'Add to goal'}

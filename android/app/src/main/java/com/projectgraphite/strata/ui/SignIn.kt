@@ -92,7 +92,7 @@ fun SignIn(arrived: MutableState<Intent?>) {
             } catch (failure: ApiException) {
                 error = failure.message
             } catch (_: IOException) {
-                error = "Strata could not be reached. Check your connection."
+                error = "Strata unavailable. Check your connection."
             }
             busy = false
         }
@@ -197,8 +197,8 @@ private fun ServerSheet(current: String, onClose: () -> Unit, onChange: (String)
     val address = Api.serverAddress(typed)
     val allowed = address == null || address.startsWith("https") || NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Words("Only change this if you run Strata yourself.", Type.small)
-        Field(typed, { typed = it }, "Address", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), error = if (!allowed) "Use an HTTPS address" else "That is not a web address".takeIf { address == null && typed.isNotBlank() })
+        Words("Change only if you run Strata yourself.", Type.small)
+        Field(typed, { typed = it }, "Address", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), error = if (!allowed) "Use an HTTPS address" else "Invalid web address".takeIf { address == null && typed.isNotBlank() })
         PrimaryButton("Use this server", {
             core.settings.server = address!!
             onChange(address)

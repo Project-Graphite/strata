@@ -34,7 +34,7 @@ export class CreateTidyRuleDto {
   fileType?: string;
 
   @IsOptional()
-  @IsIn(itemKinds, { message: 'That is not a kind of item.' })
+  @IsIn(itemKinds, { message: 'Invalid item type' })
   kind?: string;
 
   @IsUUID('all', { message: 'Choose a tag from the list.' })

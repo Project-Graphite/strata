@@ -22,7 +22,7 @@ export function PageActionsMenu({ note, onTrash }: { note: Note; onTrash?: () =>
             onSelect: () =>
               void navigator.clipboard.writeText(new URL(href, window.location.origin).href).then(
                 () => show({ message: 'Copied the link.' }),
-                () => show({ message: 'Could not copy the link', tone: 'error' }),
+                () => show({ message: "Couldn't copy link", tone: 'error' }),
               ),
           },
         ],

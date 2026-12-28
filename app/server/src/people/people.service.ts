@@ -52,7 +52,7 @@ function present(row: PersonRow, today: string) {
 
 function checkedBirthday(month: number | null | undefined, day: number | null | undefined) {
   if (!month !== !day) throw new BadRequestException('Enter both the day and month of the birthday or leave both blank');
-  if (month && day && !validBirthday(month, day)) throw new BadRequestException('That day does not exist in that month');
+  if (month && day && !validBirthday(month, day)) throw new BadRequestException('Invalid day for the month');
 }
 
 @Injectable()
@@ -134,7 +134,7 @@ export class PeopleService implements OnModuleInit {
 
   async update(userId: string, itemId: string, input: UpdatePersonDto) {
     const row = await this.row(userId, itemId, 'edit');
-    if (row.trashedAt) throw new BadRequestException('Restore this person from the trash before changing them');
+    if (row.trashedAt) throw new BadRequestException('Restore person from trash before changing them');
     const person = row.person!;
     const month = input.birthdayMonth === undefined ? person.birthdayMonth : input.birthdayMonth;
     const day = input.birthdayDay === undefined ? person.birthdayDay : input.birthdayDay;
@@ -193,7 +193,7 @@ export class PeopleService implements OnModuleInit {
   private async row(userId: string, itemId: string, access: 'read' | 'edit') {
     await this.access.assertItem(userId, itemId, access);
     const row = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: personFields });
-    if (!row.person) throw new NotFoundException('That item is not a person');
+    if (!row.person) throw new NotFoundException('Not a person');
     return row;
   }
 

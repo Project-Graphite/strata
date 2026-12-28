@@ -35,7 +35,7 @@ export function SharedFile({ code, file }: { code: string; file: SharedFileDetai
 
   return (
     <Page description={`Shared file · ${fileSize(file.sizeBytes)}`} title={file.name} variant="panel">
-      {unseen && <Hint>The preview couldn’t load. You can still download the file.</Hint>}
+      {unseen && <Hint>Preview unavailable. Download the file instead.</Hint>}
       {url && <img alt={file.name} className="mt-6 max-h-[70vh] w-full rounded-field border border-line object-contain" src={url} />}
       <div className="mt-6">
         <AddButton
@@ -47,7 +47,7 @@ export function SharedFile({ code, file }: { code: string; file: SharedFileDetai
             void download.run(async () => {
               saveBlob(await load(file.id), file.name);
               return '';
-            }, 'Could not download the file')
+            }, "Couldn't download file")
           }
           primary
         />

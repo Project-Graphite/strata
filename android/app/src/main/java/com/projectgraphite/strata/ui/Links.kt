@@ -107,12 +107,12 @@ fun Context.browse(address: String, browser: Intent? = null) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { selector = browser })
     } catch (_: ActivityNotFoundException) {
-        core.store.say("No app on this phone opens that link")
+        core.store.say("No app to open the link")
     }
 }
 
 fun Context.map(location: String) {
-    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(location)}"))) }.onFailure { core.store.say("No map app on this phone") }
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(location)}"))) }.onFailure { core.store.say("No map app") }
 }
 
 private val address = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)

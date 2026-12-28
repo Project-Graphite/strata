@@ -9,7 +9,7 @@ export class EmailDto {
 
 export class ResetPasswordDto {
   @IsString()
-  @Length(64, 64, { message: 'This link is incomplete. Open the whole link from the email.' })
+  @Length(64, 64, { message: 'Incomplete link. Open the full link from the email.' })
   token!: string;
 
   @IsString()
@@ -57,6 +57,6 @@ export class TwoStepCodeDto {
 
 export class CompleteSignInDto extends TwoStepCodeDto {
   @IsString()
-  @Length(64, 64, { message: 'This sign-in has expired. Sign in again.' })
+  @Length(64, 64, { message: 'Sign-in expired. Sign in again.' })
   challenge!: string;
 }

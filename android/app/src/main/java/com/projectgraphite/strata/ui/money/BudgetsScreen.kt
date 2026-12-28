@@ -114,7 +114,7 @@ private fun CategoryForm(existing: Category, all: List<Category>, budget: Budget
         if (new) Segments(listOf("expense" to "Spending", "income" to "Income"), category.kind, { category = category.copy(kind = it) })
         if (category.kind == "expense") AmountField("Monthly budget", amount, currency) { amount = it }
         ColourField(category.colour) { category = category.copy(colour = it) }
-        if (!new && existing.name != "other") TextAction("Delete this category", {
+        if (!new && existing.name != "other") TextAction("Delete category", {
             core.act.saveCategories(all.filter { it.name != existing.name })
             onClose()
         }, color = Tone.danger)

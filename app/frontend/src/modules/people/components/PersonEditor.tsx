@@ -47,7 +47,7 @@ export function PersonEditor({ onClose, onSaved, person }: { onClose: () => void
               }),
             );
             return `${person ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save this person')
+          }, "Couldn't save person")
           .then((saved) => saved && onClose());
       }}
       submitLabel={person ? 'Save changes' : 'Add person'}

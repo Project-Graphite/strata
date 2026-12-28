@@ -9,7 +9,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   children,
   confirmLabel,
-  errorFallback = 'Could not finish this',
+  errorFallback = "Couldn't finish",
   eyebrow,
   onClose,
   onConfirm,

@@ -36,7 +36,7 @@ export class CreateNoteDto {
 
   @IsOptional()
   @IsBase64(undefined, { message: 'That page could not be read.' })
-  @MaxLength(100_000, { message: 'That page is too long to import.' })
+  @MaxLength(100_000, { message: 'Page too long to import' })
   state?: string;
 
   @IsOptionalNotNull()
@@ -197,11 +197,11 @@ export class CreateCommentDto {
   body!: string;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Reply to a comment on this page.' })
+  @IsUUID('all', { message: 'Reply to a comment on the page.' })
   parentId?: string;
 
   @IsOptional()
-  @Matches(/^[\w-]{1,64}$/, { message: 'Choose a block on this page.' })
+  @Matches(/^[\w-]{1,64}$/, { message: 'Choose a block on the page.' })
   blockId?: string;
 }
 

@@ -58,18 +58,18 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
   function findMatches(rule: Rule) {
     void changing.run(async () => {
       const matches = await auth.request<{ total: number; results: { id: string }[] }>(`/tidy-rules/${rule.id}/matches`);
-      if (matches.total === 0) return 'No existing items match this rule.';
+      if (matches.total === 0) return 'No existing items match.';
       setRequest({ action: 'tag', tagId: rule.tag.id, itemIds: matches.results.map((item) => item.id) });
       return matches.total > matches.results.length ? `${matches.total} items match. Showing the newest ${matches.results.length}.` : '';
-    }, 'Could not find matching items');
+    }, 'Matching items unavailable');
   }
 
   function toggle(rule: Rule) {
     void changing.run(async () => {
       const updated = await auth.request<Rule>(`/tidy-rules/${rule.id}`, { method: 'PATCH', body: JSON.stringify({ enabled: !rule.enabled }) });
       rules.mutate((current) => current.map((shown) => (shown.id === updated.id ? updated : shown)));
-      return updated.enabled ? 'Rule resumed. It applies only to new items.' : 'The rule is paused.';
-    }, 'Could not change the rule');
+      return updated.enabled ? 'Rule resumed. It applies only to new items.' : 'Rule paused';
+    }, "Couldn't change rule");
   }
 
   return (
@@ -147,7 +147,7 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
                 return created.fileType
                   ? `${fileTypeNames[created.fileType]} uploaded from now on${words ? ` with ${words}` : ''} will be tagged ${created.tag.name}.`
                   : `New items with ${words} will be tagged ${created.tag.name}.`;
-              }, 'Could not add the rule')
+              }, "Couldn't add rule")
               .then((added) => added && setAdding(false));
           }}
           submitLabel="Add rule"
@@ -176,14 +176,14 @@ export function TidyRules({ editable, spaceId, tags }: { editable: boolean; spac
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete rule"
-          errorFallback="Could not delete the rule"
+          errorFallback="Couldn't delete rule"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/tidy-rules/${deleting.id}`, { method: 'DELETE' });
             rules.mutate((current) => current.filter((rule) => rule.id !== deleting.id));
             report('Deleted the rule.');
           }}
-          title="Delete this rule?"
+          title="Delete rule?"
           tone="danger"
         >
           {ruleText(deleting)}. Items it already tagged keep the tag.

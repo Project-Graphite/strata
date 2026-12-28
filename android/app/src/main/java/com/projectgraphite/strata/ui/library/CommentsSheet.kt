@@ -36,7 +36,7 @@ import com.projectgraphite.strata.ui.design.Words
 import com.projectgraphite.strata.ui.profile
 
 @Composable
-fun CommentsSheet(noteId: String, blockId: String?, editor: PageEditor?, onClose: () -> Unit) = Sheet(onClose, if (blockId == null) "Comments" else "Comments on this block") {
+fun CommentsSheet(noteId: String, blockId: String?, editor: PageEditor?, onClose: () -> Unit) = Sheet(onClose, if (blockId == null) "Comments" else "Block comments") {
     val comments = data(Resources.noteComments(noteId)).orEmpty()
     val me = profile()
     var text by rememberSaveable { mutableStateOf("") }

@@ -13,14 +13,14 @@ import { useSectionTabs } from '../../../shared/navigation/navigation';
 import { ButtonSkeleton, RowsSkeleton, SkeletonLine, StatsSkeleton, useRememberedShape } from '../../../shared/components/Skeletons';
 import { capitalised, clockTime, formatDate, formatMoment } from '../../../shared/lib/time';
 
-const emptySuggestions = { title: 'Nothing to tidy', hint: 'There are no duplicate, large or old uploads in your spaces or your own files.' };
+const emptySuggestions = { title: 'Nothing to tidy', hint: 'No duplicate, large or old uploads in your spaces or own files.' };
 const emptyYours = { title: 'Nothing to tidy', hint: 'No bookmarks left unread for a year, goals past their end date or recipes you never planned.' };
-const emptyHistory = { title: 'Nothing tidied yet', hint: 'You can undo changes for up to 90 days. Items in the trash are permanently deleted after 30 days.' };
+const emptyHistory = { title: 'Nothing tidied yet', hint: 'Undo changes within 90 days. Trash items are permanently deleted after 30 days.' };
 const duplicateUploads = { title: 'Duplicate uploads', description: 'Keep the first copy and move duplicates to the trash.' };
 const largeUploads = { title: 'Large uploads', description: 'Uploads of 5 MB or more, biggest first.' };
 const oldUploads = { title: 'Old uploads', description: 'Files unchanged for a year. Archive them to hide them from the active list.' };
 const unreadBookmarks = { title: 'Unread bookmarks', description: 'Saved a year ago or more and never read.' };
-const endedGoals = { title: 'Overdue goals', description: 'These goals are still active after their end date.' };
+const endedGoals = { title: 'Overdue goals', description: 'Goals still active past their end date.' };
 const unplannedRecipes = { title: 'Recipes never planned', description: 'Added three months ago or more and never put on a meal plan.' };
 const choiceLead = (
   <span className="grid size-9.5 shrink-0 place-items-center">
@@ -311,7 +311,7 @@ function TidyHistory() {
                     const result = await auth.request<UndoResult>(`/tidy/history/${batch.id}/undo`, { method: 'POST' });
                     history.reload();
                     return undoSummary(result);
-                  }, 'Could not undo')
+                  }, 'Undo failed')
                 }
               />
             )

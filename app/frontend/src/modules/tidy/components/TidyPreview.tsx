@@ -83,7 +83,7 @@ export function TidyPreview({
     send<Preview>('/tidy/preview', { method: 'POST', body: JSON.stringify(request), signal: controller.signal })
       .then(setPreview)
       .catch((reason: unknown) => {
-        if (!isAbortError(reason)) setError(errorMessage(reason, 'Could not check these items'));
+        if (!isAbortError(reason)) setError(errorMessage(reason, 'Items not checked'));
       });
     return () => controller.abort();
   }, [send, request]);
@@ -156,7 +156,7 @@ export function TidyPreview({
                   });
                   onApplied(applied.batch);
                   return '';
-                }, 'Could not tidy these items')
+                }, "Couldn't tidy items")
               }
               primary
             />

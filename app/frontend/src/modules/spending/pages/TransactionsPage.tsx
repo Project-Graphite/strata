@@ -99,7 +99,7 @@ export function TransactionsPage() {
     setSelected(new Set());
     request().then(
       (page) => current && setListing(listingOf(filters, page)),
-      (reason: unknown) => current && setFailure({ key: filters, message: errorMessage(reason, 'Could not load the transactions') }),
+      (reason: unknown) => current && setFailure({ key: filters, message: errorMessage(reason, 'Transactions unavailable') }),
     );
     return () => {
       current = false;
@@ -135,7 +135,7 @@ export function TransactionsPage() {
       },
       (reason: unknown) => {
         loadingMore.current = false;
-        setMoreFailure({ key, message: errorMessage(reason, 'Could not load more transactions') });
+        setMoreFailure({ key, message: errorMessage(reason, 'More transactions unavailable') });
       },
     );
   };
@@ -198,7 +198,7 @@ export function TransactionsPage() {
           return '';
         },
       };
-    }, 'Could not move the transactions to the trash');
+    }, "Couldn't move transactions to the trash");
   const from = params.get('from');
   const until = params.get('until');
   const chipLabels: Record<Exclude<(typeof filterNames)[number], 'q' | 'from' | 'until'>, (value: string) => string> = {
@@ -626,7 +626,7 @@ function BulkCategory({
       busy={saving.busy}
       busyLabel="Saving…"
       onClose={onClose}
-      onSubmit={() => void saving.run(() => onSave(category), 'Could not change the category').then((done) => done && onClose())}
+      onSubmit={() => void saving.run(() => onSave(category), "Couldn't change category").then((done) => done && onClose())}
       submitLabel="Change category"
       title={count === 1 ? 'Change the category' : `Change the category of ${count} transactions`}
     >
@@ -644,7 +644,7 @@ function BulkAccount({ accounts, count, onClose, onSave }: { accounts: MoneyAcco
       busy={saving.busy}
       busyLabel="Saving…"
       onClose={onClose}
-      onSubmit={() => void saving.run(() => onSave(accountId || null), 'Could not change the account').then((done) => done && onClose())}
+      onSubmit={() => void saving.run(() => onSave(accountId || null), "Couldn't change account").then((done) => done && onClose())}
       submitLabel="Change account"
       title={count === 1 ? 'Change the account' : `Change the account of ${count} transactions`}
     >

@@ -40,7 +40,7 @@ export function AwayCheck({ connection }: { connection: Connection }) {
   if (!asking) return null;
   return (
     <Dialog onClose={() => setAsking(false)} title="Are you still here?">
-      <p className="mt-3">This page will close in 2 minutes if you stay inactive.</p>
+      <p className="mt-3">Page closes in 2 minutes if inactive.</p>
       <DialogActions>
         <Button label="I’m here" onClick={() => setAsking(false)} primary />
       </DialogActions>
@@ -50,10 +50,10 @@ export function AwayCheck({ connection }: { connection: Connection }) {
 
 export function LeftSharedPage({ connection }: { connection: Connection }) {
   return connection.refused === 'removed' ? (
-    <Empty title="You were removed from this page">The person who shared it removed you. You can try the link again in an hour.</Empty>
+    <Empty title="Removed from page">Removed by the person who shared it. Try the link again in an hour.</Empty>
   ) : (
-    <Empty action={<Button label="Rejoin" onClick={connection.rejoin} primary />} title="You left this page">
-      You were away for a while, so the shared page closed.
+    <Empty action={<Button label="Rejoin" onClick={connection.rejoin} primary />} title="You left the page">
+      Shared page closed due to inactivity.
     </Empty>
   );
 }

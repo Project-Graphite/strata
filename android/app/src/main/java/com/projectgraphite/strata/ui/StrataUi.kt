@@ -159,7 +159,7 @@ private fun Root(tab: Tab) = when (tab) {
 @Composable
 private fun Failed(reason: String, opened: Boolean, onRetry: () -> Unit) = Column(Modifier.fillMaxSize()) {
     if (opened) Bar("") else Spacer(Modifier.statusBarsPadding())
-    Empty(Icons.refresh, "This screen ran into a problem", "Try again or open another screen.", action = "Try again", onAction = onRetry)
+    Empty(Icons.refresh, "Screen error", "Try again or open another screen.", action = "Try again", onAction = onRetry)
     Words(reason, Type.tiny, Modifier.fillMaxWidth().padding(horizontal = 36.dp), lines = 4, align = TextAlign.Center)
 }
 

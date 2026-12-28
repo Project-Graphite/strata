@@ -40,7 +40,7 @@ export class CrashBoundary extends Component<CrashBoundaryProps, CrashBoundarySt
     if (compact) {
       return (
         <Banner action={<TextButton label="Try again" onClick={this.retry} />} tone="danger">
-          {label ? `${label} stopped working.` : 'This part stopped working.'} Everything else still works.
+          {label ? `${label} stopped working.` : 'Section stopped working.'} Everything else still works.
         </Banner>
       );
     }
@@ -53,7 +53,7 @@ export class CrashBoundary extends Component<CrashBoundaryProps, CrashBoundarySt
           </>
         }
         onRetry={this.retry}
-        title={label ? `${label} hit a problem` : 'This feature hit a problem'}
+        title={label ? `${label} hit a problem` : 'Feature error'}
       >
         <p className="m-0">Try again or use the sidebar to open another feature. If the problem continues, report it.</p>
         <p className="mono-sm mt-2 mb-0 break-words text-faint">{error.message}</p>

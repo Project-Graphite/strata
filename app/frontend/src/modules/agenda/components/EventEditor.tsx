@@ -79,7 +79,7 @@ export function EventEditor({
               });
               onSaved(saved);
               return `${event ? 'Saved' : 'Added'} ${saved.title}.`;
-            }, 'Could not save the event')
+            }, "Couldn't save event")
             .then((saved) => saved && onClose());
         }}
       >

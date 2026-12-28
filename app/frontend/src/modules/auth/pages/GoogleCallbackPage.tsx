@@ -20,7 +20,7 @@ function ChooseAccount({ choice }: { choice: GoogleChoice }) {
     try {
       await work();
     } catch (reason) {
-      setError(errorMessage(reason, 'Could not sign in'));
+      setError(errorMessage(reason, "Couldn't sign in"));
     } finally {
       setBusy(false);
     }
@@ -68,7 +68,7 @@ export function GoogleCallbackPage() {
   const show = useSnackbar();
   const [params] = useSearchParams();
   const refused = params.get('error');
-  const [error, setError] = useState(refused === 'access_denied' ? 'You cancelled the request in Google. Nothing changed.' : refused ? 'Google could not finish. Try again.' : '');
+  const [error, setError] = useState(refused === 'access_denied' ? 'You cancelled the request in Google. Nothing changed.' : refused ? 'Google did not finish. Try again.' : '');
   const [challenge, setChallenge] = useState('');
   const [choice, setChoice] = useState<GoogleChoice>();
   const started = useRef(false);
@@ -79,7 +79,7 @@ export function GoogleCallbackPage() {
     const code = params.get('code');
     const state = params.get('state');
     if (!code || !state) {
-      setError('This Google link is incomplete. Start again.');
+      setError('Incomplete Google link. Start again.');
       return;
     }
     auth.finishGoogle(code, state).then(
@@ -95,7 +95,7 @@ export function GoogleCallbackPage() {
           navigate('/', { replace: true });
         }
       },
-      (reason: unknown) => setError(errorMessage(reason, 'Could not finish Google sign-in. Try again.')),
+      (reason: unknown) => setError(errorMessage(reason, "Couldn't finish Google sign-in. Try again.")),
     );
   }, [auth, navigate, params, refused, show]);
 
@@ -104,7 +104,7 @@ export function GoogleCallbackPage() {
   if (choice) return <ChooseAccount choice={choice} />;
   if (error) {
     return (
-      <Page description={error} title="Could not connect to Google" variant="panel">
+      <Page description={error} title="No connection to Google" variant="panel">
         <p className="mt-6 text-small text-muted">
           <TextLink href={auth.user ? '/settings/security' : '/login'}>{auth.user ? 'Back to settings' : 'Back to sign in'}</TextLink>
         </p>

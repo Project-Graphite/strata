@@ -113,7 +113,7 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
             <Hint>
               {rows.length} transaction{rows.length === 1 ? '' : 's'} read{rows.length > shownAtMost ? `, the first ${shownAtMost} shown` : ''}. Already recorded and ignored ones start unticked.
             </Hint>
-            {checked?.failed && <Banner tone="warning">Could not check for duplicates. Review the transactions before adding them.</Banner>}
+            {checked?.failed && <Banner tone="warning">Duplicate check failed. Review transactions before adding.</Banner>}
             {rows.length > 0 && (
               <ul className="panel-rows max-h-96 overflow-y-auto">
                 {rows.slice(0, shownAtMost).map((row) => (
@@ -169,7 +169,7 @@ export function ExpenseImport({ accounts, currency, onAdded, onClose }: { accoun
                   }
                   onAdded();
                   return `Added ${added} transaction${added === 1 ? '' : 's'}${incoming ? `, ${incoming} of them income` : ''}.`;
-                }, 'Could not add the transactions')
+                }, "Couldn't add transactions")
                 .then((done) => done && onClose())
             }
             primary

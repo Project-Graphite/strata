@@ -34,7 +34,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     }
     if (stored === running) {
       response.setHeader('Retry-After', '1');
-      throw new ConflictException('That request is still being handled');
+      throw new ConflictException('Request still in progress');
     }
     const { status, type, body } = JSON.parse(String(stored)) as Kept;
     response.status(status).setHeader('Idempotent-Replayed', 'true');

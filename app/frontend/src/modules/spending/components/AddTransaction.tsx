@@ -99,7 +99,7 @@ export function AddTransaction({ accounts, currency, onClose, onSaved }: { accou
               const saved = await auth.request<Expense>(`/me/expenses`, { method: 'POST', body: JSON.stringify(body) });
               onSaved(saved);
               return `Added ${body.title}.`;
-            }, 'Could not add the transaction')
+            }, "Couldn't add transaction")
             .then((done) => done && onClose());
         }}
       >

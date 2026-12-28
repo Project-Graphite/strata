@@ -105,7 +105,7 @@ export class JournalService {
     if (claimed.count === 1) return { noteId: note.id };
     await this.prisma.item.delete({ where: { id: note.id } });
     const winner = await this.livePage(entry);
-    if (!winner) throw new ConflictException('The journal page changed while it was opening. Try again.');
+    if (!winner) throw new ConflictException('Journal page changed while opening. Try again.');
     return { noteId: winner };
   }
 

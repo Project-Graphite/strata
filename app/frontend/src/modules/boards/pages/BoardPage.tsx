@@ -107,13 +107,13 @@ export function BoardPage() {
               title: (
                 <>
                   {(details.editable || details.icon) &&
-                    (details.editable ? <IconPicker icon={details.icon} onPick={(icon) => save({ icon }, 'Could not change the icon')} /> : <span className="page-icon">{details.icon}</span>)}
+                    (details.editable ? <IconPicker icon={details.icon} onPick={(icon) => save({ icon }, "Couldn't change icon")} /> : <span className="page-icon">{details.icon}</span>)}
                   <CommitInput
                     autoFocus={details.editable && !details.title}
                     className="board-title"
                     label="Board title"
                     maxLength={200}
-                    onCommit={(title, expectedTitle) => save({ title, expectedTitle }, 'Could not rename the board')}
+                    onCommit={(title, expectedTitle) => save({ title, expectedTitle }, "Couldn't rename board")}
                     placeholder="Untitled"
                     readOnly={!details.editable}
                     value={details.title}

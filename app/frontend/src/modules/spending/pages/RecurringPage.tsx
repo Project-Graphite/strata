@@ -35,7 +35,7 @@ interface Summary {
 const empty = { title: 'No subscriptions yet', hint: 'Track monthly costs and renewal dates for subscriptions and bills.' };
 const emptyRenewals = { title: 'No renewals coming up', hint: 'Subscriptions show here before they renew.' };
 const sourceList = new Intl.ListFormat('en', { type: 'conjunction' });
-const unusedDescription = 'No one has marked these subscriptions as used in two months.';
+const unusedDescription = 'Subscriptions not marked as used in two months.';
 
 export function RecurringPage() {
   const auth = useAuth();
@@ -220,7 +220,7 @@ export function RecurringPage() {
                         <Amount currency={subscription.currency} minor={subscription.amountMinor} />
                         <Button
                           disabled={action.busy}
-                          label="I used this"
+                          label="Mark as used"
                           onClick={() =>
                             void action.run(async () => {
                               await auth.request(`/subscriptions/${subscription.id}/used`, { method: 'POST' });
@@ -228,8 +228,8 @@ export function RecurringPage() {
                                 ...current,
                                 stillWorthIt: current.stillWorthIt.filter((shown) => shown.id !== subscription.id),
                               }));
-                              return `Noted that you used ${subscription.name}.`;
-                            }, 'Could not update the subscription')
+                              return `Marked ${subscription.name} as used.`;
+                            }, "Couldn't update subscription")
                           }
                         />
                       </>
@@ -246,7 +246,7 @@ export function RecurringPage() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete subscription"
-          errorFallback="Could not delete the subscription"
+          errorFallback="Couldn't delete subscription"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/subscriptions/${deleting.id}`, { method: 'DELETE' });
@@ -256,7 +256,7 @@ export function RecurringPage() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          This deletes the price history and reminders. You can’t undo this.
+          Deletes price history and reminders. You can’t undo this.
         </ConfirmDialog>
       )}
       {importing && <StatementImport defaultCurrency={currency} onAdded={summary.reload} onClose={() => setImporting(false)} />}

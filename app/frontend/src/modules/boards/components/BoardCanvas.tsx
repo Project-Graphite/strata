@@ -60,7 +60,7 @@ const shapeNames: Partial<Record<ExcalidrawElement['type'], string>> = {
 
 function shapeLabel(scene: readonly ExcalidrawElement[], id: string) {
   const element = scene.find((candidate) => candidate.id === id && !candidate.isDeleted);
-  if (!element) return 'A shape that was removed';
+  if (!element) return 'Removed shape';
   const text =
     element.type === 'text'
       ? element.text
@@ -78,9 +78,9 @@ const samePins = (current: Pin[], next: Pin[]) =>
   current.length === next.length && current.every((pin, index) => pin.id === next[index]!.id && pin.left === next[index]!.left && pin.top === next[index]!.top);
 
 function usageWarning(shapes: number, imageBytes: number) {
-  if (shapes >= maxBoardElements) return `This board is full at ${maxBoardElements.toLocaleString('en')} shapes. Remove some to add more.`;
-  if (imageBytes >= maxBoardImageBytes * 0.9) return `Images on this board use ${fileSize(imageBytes)} of ${fileSize(maxBoardImageBytes)}.`;
-  if (shapes >= maxBoardElements * 0.9) return `This board has ${shapes.toLocaleString('en')} of ${maxBoardElements.toLocaleString('en')} shapes.`;
+  if (shapes >= maxBoardElements) return `Board full at ${maxBoardElements.toLocaleString('en')} shapes. Remove some to add more.`;
+  if (imageBytes >= maxBoardImageBytes * 0.9) return `Board images use ${fileSize(imageBytes)} of ${fileSize(maxBoardImageBytes)}.`;
+  if (shapes >= maxBoardElements * 0.9) return `${shapes.toLocaleString('en')} of ${maxBoardElements.toLocaleString('en')} shapes`;
   return undefined;
 }
 
@@ -505,7 +505,7 @@ export function LiveBoard({ bar, boardId, connection, editable, member, startTem
         }
         show({ message: picked.length === 1 ? 'Added a task.' : `Added ${picked.length} tasks.` });
       } catch {
-        show({ message: 'Could not add the tasks.', tone: 'error' });
+        show({ message: "Couldn't add tasks", tone: 'error' });
       } finally {
         setMaking(false);
       }

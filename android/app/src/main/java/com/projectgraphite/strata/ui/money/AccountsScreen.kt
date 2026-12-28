@@ -161,7 +161,7 @@ fun AccountScreen(id: String) {
             ),
             { showing = "" },
         )
-        "delete" -> ConfirmSheet("Delete ${account.name}?", "Transactions stay but lose their link to this account. You can’t undo this.", "Delete", { showing = "" }) {
+        "delete" -> ConfirmSheet("Delete ${account.name}?", "Transactions stay but lose their link to the account. You can’t undo this.", "Delete", { showing = "" }) {
             core.act.deleteAccount(account)
             navigator.back()
         }

@@ -71,7 +71,7 @@ export default function PdfViewer({ fileId, name }: { fileId: string; name: stri
     };
   }, [fileId, load]);
 
-  if (failed) return <p className="m-0 text-small text-muted">This PDF cannot be shown here. Download it to read it.</p>;
+  if (failed) return <p className="m-0 text-small text-muted">PDF preview unavailable. Download to read.</p>;
   if (!opened) return <span aria-hidden="true" className="skeleton block h-64 w-full" />;
   const shown = Math.min(opened.document.numPages, maxPages);
   return (

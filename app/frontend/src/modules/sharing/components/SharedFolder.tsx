@@ -43,7 +43,7 @@ export function SharedFolder({ code, name }: { code: string; name: string }) {
             <RowsSkeleton lead={<IconSkeleton />} rows={3} />
           </Placeholder>
         ) : listing.data.entries.length === 0 ? (
-          <Empty icon="folder" title="This folder is empty" />
+          <Empty icon="folder" title="Folder is empty" />
         ) : (
           <ul className="panel-rows">
             {listing.data.entries.map((entry) => (
@@ -57,7 +57,7 @@ export function SharedFolder({ code, name }: { code: string; name: string }) {
                       : void download.run(async () => {
                           saveBlob(await load(entry.id), entry.name);
                           return '';
-                        }, 'Could not download the file')
+                        }, "Couldn't download file")
                   }
                   type="button"
                 >

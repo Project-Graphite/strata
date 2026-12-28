@@ -33,7 +33,7 @@ export function NewSpace() {
               spaces.mutate((current) => [...current, created]);
               navigate(spaceHref(created));
               return `Added ${created.name}.`;
-            }, 'Could not add the space');
+            }, "Couldn't add space");
           }}
           submitLabel="Add space"
           title="New space"

@@ -114,7 +114,7 @@ export function PersonPage() {
           return '';
         },
       };
-    }, 'Could not remove the event');
+    }, "Couldn't remove event");
   }
 
   function removeIdea(idea: GiftIdea) {
@@ -128,7 +128,7 @@ export function PersonPage() {
           return '';
         },
       };
-    }, 'Could not remove the gift idea');
+    }, "Couldn't remove gift idea");
   }
 
   const eventList = (events: EventLink[]) => (
@@ -175,7 +175,7 @@ export function PersonPage() {
                           return '';
                         },
                       };
-                    }, 'Could not move this person to the trash'),
+                    }, "Couldn't move person to the trash"),
                 },
               ]}
               name={shown.name}
@@ -218,7 +218,7 @@ export function PersonPage() {
                       void action.run(async () => {
                         await saveIdeas(shown.giftIdeas.map((kept) => (kept.id === idea.id ? { ...kept, done: !kept.done } : kept)));
                         return '';
-                      }, 'Could not save the gift idea')
+                      }, "Couldn't save gift idea")
                     }
                   />
                 }
@@ -259,7 +259,7 @@ export function PersonPage() {
               .run(async () => {
                 await saveIdeas([...shown.giftIdeas, { id: crypto.randomUUID(), text, done: false }]);
                 return `Added ${text}.`;
-              }, 'Could not add the gift idea')
+              }, "Couldn't add gift idea")
               .then((saved) => saved && setDialog(undefined));
           }}
           submitLabel="Add gift idea"
@@ -273,7 +273,7 @@ export function PersonPage() {
         <LinkItemDialog
           busy={action.busy}
           choices={agenda.data && events.filter((event) => !shown.events.some((linked) => linked.id === event.itemId)).map((event) => ({ value: event.itemId, label: event.title || 'Untitled', hint: formatDate(event.start.slice(0, 10)) }))}
-          empty="There are no other events in the next 100 days to link."
+          empty="No other events in the next 100 days to link."
           failure={agenda.error && <LoadError compact error={agenda.error} onRetry={agenda.reload} />}
           noun="event"
           onClose={() => setDialog(undefined)}
@@ -282,7 +282,7 @@ export function PersonPage() {
               .run(async () => {
                 await link(eventId);
                 return `Linked ${events.find((event) => event.itemId === eventId)?.title || 'the event'}.`;
-              }, 'Could not link the event')
+              }, "Couldn't link event")
               .then((done) => done && setDialog(undefined))
           }
           title={`Link an event with ${shown.name}`}

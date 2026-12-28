@@ -20,7 +20,7 @@ export default function MarkdownImportDialog({ plan, spaceId, onClose, onDone }:
     <Dialog dismissible={!action.busy} onClose={onClose} title="Review page import">
       <div className="mt-5 grid gap-4">
         <Hint>{ready.length} pages ready; {plan.pages.length - ready.length} skipped. Nothing is uploaded until you start. Original images are kept unchanged; missing or unsupported images keep their descriptions.</Hint>
-        <Hint>Imported pages are kept if the import stops. Save progress before closing or reloading. To resume, load that file and the original folder in Import. CSV databases aren’t supported.</Hint>
+        <Hint>Imported pages are kept if the import stops. Save progress before closing or reloading. To resume, load the progress file and original folder in Import. CSV databases aren’t supported.</Hint>
         <p className="m-0 text-small text-muted" role="status">{completed} of {ready.length} completed · {plan.uploaded.size} images uploaded</p>
         {plan.pages.length === 0 && <Hint>No Markdown files were found. Choose unzipped Markdown files or a Notion export folder.</Hint>}
         <ul className="panel-rows max-h-96 overflow-y-auto">
@@ -36,7 +36,7 @@ export default function MarkdownImportDialog({ plan, spaceId, onClose, onDone }:
           <TextButton disabled={action.busy} label="Save import progress" onClick={() => void action.run(async () => {
             saveBlob(await saveImportProgress(plan, auth.user!.id, spaceId ?? 'account'), 'strata-import.strata-import');
             return 'Saved import progress. Keep the original source files to resume.';
-          }, 'Could not save import progress')} />
+          }, "Couldn't save import progress")} />
           <TextButton disabled={action.busy} label="Download import report" onClick={() => saveBlob(new Blob([JSON.stringify({ pages: plan.pages.map(({ id, path, title, blocked, created, nested, indexed, issues, error }) => ({ id, path, title, blocked, created, nested, indexed, issues, error })), uploadedImages: [...plan.uploaded].map(([path, id]) => ({ path, id })), omittedImages: [...plan.omitted].map(([path, reason]) => ({ path, reason })) }, null, 2)], { type: 'application/json' }), 'strata-import-report.json')} />
         </div>}>
           <Button disabled={action.busy} label={completed === ready.length ? 'Done' : 'Close'} large onClick={onClose} primary={completed === ready.length} />
@@ -46,7 +46,7 @@ export default function MarkdownImportDialog({ plan, spaceId, onClose, onDone }:
             if (controller.current.signal.aborted) return '';
             onDone();
             return plan.pages.some((page) => page.error) ? 'Imported pages are kept. Review the failures and resume.' : 'Finished importing the supported pages.';
-          }, 'Could not finish importing the pages')} primary />}
+          }, "Couldn't finish importing the pages")} primary />}
         </DialogActions>
       </div>
     </Dialog>

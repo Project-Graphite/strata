@@ -61,7 +61,7 @@ export function InstallmentEditor({
             await auth.request(plan ? `/installments/${plan.id}` : `/me/installments`, { method: plan ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved();
             return `${plan ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save the plan')
+          }, "Couldn't save plan")
           .then((saved) => saved && onClose());
       }}
       submitLabel={plan ? 'Save changes' : 'Add plan'}

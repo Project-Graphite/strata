@@ -191,7 +191,7 @@ fun SubscriptionScreen(id: String) {
             ),
             { showing = "" },
         )
-        "delete" -> ConfirmSheet("Delete ${subscription.name}?", "This deletes the price history and reminders. You can’t undo this.", "Delete", { showing = "" }) {
+        "delete" -> ConfirmSheet("Delete ${subscription.name}?", "Deletes price history and reminders. You can’t undo this.", "Delete", { showing = "" }) {
             core.act.delete(subscription)
             navigator.back()
         }

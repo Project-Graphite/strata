@@ -21,7 +21,7 @@ export function useMovePageToTrash(onMoved: (note: Note) => void, onRestored: (n
           return '';
         },
       };
-    }, `Could not move the ${pageNoun(note)} to the trash`);
+    }, `Couldn't move ${pageNoun(note)} to the trash`);
 }
 
 export function useCanTrash() {

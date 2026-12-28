@@ -26,7 +26,7 @@ export class PageGrantsService {
     const grant = await this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw`SELECT 1 FROM "items" WHERE "id" = ${itemId}::uuid FOR UPDATE`;
       const page = await this.pages.assertPage(userId, itemId, 'share', transaction);
-      if (page.trashedAt || page.archivedAt) throw new BadRequestException('Restore this page before sharing it');
+      if (page.trashedAt || page.archivedAt) throw new BadRequestException('Restore page before sharing');
       const recipient = await transaction.user.findUnique({ where: { email: input.email.toLowerCase() }, select: { id: true } });
       if (!recipient) throw new NotFoundException('Use the email address of an existing Strata account');
       if (recipient.id === userId) throw new BadRequestException('Ask another page manager to change your access');
@@ -45,7 +45,7 @@ export class PageGrantsService {
       await transaction.$queryRaw`SELECT 1 FROM "items" WHERE "id" = ${itemId}::uuid FOR UPDATE`;
       await this.pages.assertPage(userId, itemId, 'share', transaction);
       if (userId === recipientId) throw new BadRequestException('Ask another page manager to change your access');
-      if (!(await transaction.pageGrant.deleteMany({ where: { itemId, userId: recipientId } })).count) throw new NotFoundException('This access has already been removed');
+      if (!(await transaction.pageGrant.deleteMany({ where: { itemId, userId: recipientId } })).count) throw new NotFoundException('Access already removed');
       await transaction.auditEvent.create({ data: auditEvent(userId, 'page_grant_removed', { itemId, recipientId }) });
     });
     this.realtime.closePageMember(itemId, recipientId);

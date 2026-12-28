@@ -25,7 +25,7 @@ export function VerifyPage() {
 
   if (verified) {
     return (
-      <Page title="Your email address is confirmed" variant="panel">
+      <Page title="Email address confirmed" variant="panel">
         <div className="mt-8">{next}</div>
       </Page>
     );
@@ -35,7 +35,7 @@ export function VerifyPage() {
     return (
       <Page
         description={`${error ? '' : 'Open the whole link from the email. '}${auth.user ? 'Change your email in settings to get a new link.' : 'Sign in to get a new link.'}`}
-        title={token ? 'Your email wasn’t verified' : 'This link is incomplete'}
+        title={token ? 'Your email wasn’t verified' : 'Incomplete link'}
         variant="panel"
       >
         {error && (

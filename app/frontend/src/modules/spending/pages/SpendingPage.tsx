@@ -97,7 +97,7 @@ export function SpendingPage() {
       await auth.request(`/captures/${message.id}/record`, { method: 'POST', body: JSON.stringify({ ...detailsOf(message), ...(accountId ? { accountId, remember: true } : {}) }) });
       reload();
       return `Saved ${nameOf(message)}.`;
-    }, 'Could not save the transaction');
+    }, "Couldn't save transaction");
 
   return (
     <SpendingFrame
@@ -193,7 +193,7 @@ export function SpendingPage() {
                         const { recorded } = await auth.request<{ recorded: number }>(`/me/captures/record`, { method: 'POST' });
                         reload();
                         return `Saved ${recorded} ${recorded === 1 ? 'transaction' : 'transactions'}.`;
-                      }, 'Could not save them')
+                      }, "Couldn't save")
                     }
                   />
                 )
@@ -216,7 +216,7 @@ export function SpendingPage() {
                             await auth.request(`/captures/${message.id}/ignore`, { method: 'POST' });
                             captures.mutate((current) => current.filter((listed) => listed.id !== message.id));
                             return `Ignored the message from ${nameOf(message)}.`;
-                          }, 'Could not ignore the message')
+                          }, "Couldn't ignore message")
                     }
                     onNewAccount={() => setDialog({ accountFor: message })}
                     onSave={(accountId) => save(message, accountId)}
@@ -328,7 +328,7 @@ export function SpendingPage() {
         <ConfirmDialog
           busyLabel="Ignoring…"
           confirmLabel="Always ignore"
-          errorFallback={`Could not ignore the ${dialog.by}`}
+          errorFallback={`Couldn't ignore ${dialog.by}`}
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/captures/${dialog.ignoreAlways.id}/ignore`, { method: 'POST', body: JSON.stringify({ always: dialog.by }) });
@@ -345,7 +345,7 @@ export function SpendingPage() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete budget"
-          errorFallback="Could not delete the budget"
+          errorFallback="Couldn't delete budget"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/budgets/${encodeURIComponent(dialog.deleteBudget)}`, { method: 'DELETE' });
@@ -355,7 +355,7 @@ export function SpendingPage() {
           title={`Delete the ${categoryName(dialog.deleteBudget).toLowerCase()} budget?`}
           tone="danger"
         >
-          Spending in this category is still tracked, without a limit.
+          Category spending is still tracked, without a limit.
         </ConfirmDialog>
       )}
     </SpendingFrame>
@@ -640,7 +640,7 @@ function CategoryList({
 }
 
 const paceText = (pace: Pace, overspent: boolean) =>
-  pace.overOn === null ? 'On track' : overspent ? 'Over budget' : `Over by ${formatDay(pace.overOn, { day: 'numeric', month: 'short' })} at this pace`;
+  pace.overOn === null ? 'On track' : overspent ? 'Over budget' : `Over by ${formatDay(pace.overOn, { day: 'numeric', month: 'short' })} at current pace`;
 
 function PaceText({ budgetMinor, pace, spentMinor }: { budgetMinor: number; pace: Pace; spentMinor: number }) {
   return <span className={pace.overOn ? 'text-danger' : undefined}>{paceText(pace, spentMinor > budgetMinor)}</span>;
@@ -681,7 +681,7 @@ function BudgetDialog({
             await auth.request(`/me/budgets/${encodeURIComponent(chosen)}`, { method: 'PUT', body: JSON.stringify({ amountMinor, currency: chosenCurrency }) });
             onSaved();
             return `${existing ? 'Saved' : 'Added'} the ${categoryName(chosen).toLowerCase()} budget.`;
-          }, 'Could not save the budget')
+          }, "Couldn't save budget")
           .then((done) => done && onClose());
       }}
       submitLabel={existing ? 'Save changes' : 'Add budget'}
@@ -741,7 +741,7 @@ function PlanDialog({ currency, onClose, onSaved, plan }: { currency: string; on
             await auth.request(`/me/spending-plan`, { method: 'PUT', body: JSON.stringify(body) });
             onSaved();
             return 'Saved the budget settings.';
-          }, 'Could not save the budget settings')
+          }, "Couldn't save budget settings")
           .then((done) => done && onClose());
       }}
       submitLabel="Save changes"

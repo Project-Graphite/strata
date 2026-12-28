@@ -58,8 +58,8 @@ export class PushService implements OnModuleInit {
   }
 
   async save(userId: string, input: SavePushSubscriptionDto) {
-    if (!this.vapid) throw new ServiceUnavailableException('Notifications are not set up on this server');
-    if (!isPushEndpoint(input.endpoint)) throw new BadRequestException('That is not a browser notification address');
+    if (!this.vapid) throw new ServiceUnavailableException('Notifications not set up on this server');
+    if (!isPushEndpoint(input.endpoint)) throw new BadRequestException('Not a browser notification address');
     const fields = { userId, p256dh: input.keys.p256dh, auth: input.keys.auth, kinds: input.kinds };
     return this.prisma.pushSubscription.upsert({
       where: { endpoint: input.endpoint },
@@ -71,7 +71,7 @@ export class PushService implements OnModuleInit {
 
   async find(userId: string, endpoint: string) {
     const found = await this.prisma.pushSubscription.findFirst({ where: { userId, endpoint }, select: { kinds: true } });
-    if (!found) throw new NotFoundException('Notifications are off on this device');
+    if (!found) throw new NotFoundException('Notifications off on this device');
     return found;
   }
 
@@ -86,7 +86,7 @@ export class PushService implements OnModuleInit {
 
   async removeDevice(userId: string, id: string) {
     const { count } = await this.prisma.pushSubscription.deleteMany({ where: { id, userId } });
-    if (count === 0) throw new NotFoundException('That device no longer gets notifications');
+    if (count === 0) throw new NotFoundException('Device no longer gets notifications');
   }
 
   async queue(client: Prisma.TransactionClient, entries: InboxEntry[]) {

@@ -101,7 +101,7 @@ export function AccountEditor({
             const saved = await auth.request<MoneyAccount>(account ? `/accounts/${account.id}` : `/me/accounts`, { method: account ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved(saved);
             return `${account ? 'Saved' : 'Added'} ${body.name}.`;
-          }, 'Could not save the account')
+          }, "Couldn't save account")
           .then((saved) => saved && onClose());
       }}
       submitLabel={account ? 'Save changes' : 'Add account'}

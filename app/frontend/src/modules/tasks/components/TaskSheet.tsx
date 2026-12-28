@@ -77,7 +77,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
 
   useEffect(() => {
     if (!missing) return;
-    show({ message: detail.status === 404 ? 'That task is no longer here. It may have been deleted.' : missing, tone: 'error' });
+    show({ message: detail.status === 404 ? 'Task not found. It may have been deleted.' : missing, tone: 'error' });
     onClose();
   }, [detail.status, missing, onClose, show]);
 
@@ -107,7 +107,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
         detail.mutate(() => before);
         throw reason;
       }
-    }, 'Could not save the task');
+    }, "Couldn't save task");
   }
 
   function saveLabels(next: Tag[]) {
@@ -126,7 +126,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
         detail.mutate(() => before);
         throw reason;
       }
-    }, 'Could not change the tags');
+    }, "Couldn't change tags");
   }
 
   function create() {
@@ -139,8 +139,8 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
       onChanged(added);
       onCreated?.(added);
       onClose();
-      return labelled ? `Added ${added.title}.` : `Added ${added.title}, but couldn’t add its tags.`;
-    }, 'Could not add the task');
+      return labelled ? `Added ${added.title}.` : `Added ${added.title}, but tags were not added.`;
+    }, "Couldn't add task");
   }
 
   return (
@@ -168,7 +168,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
                           return '';
                         },
                       };
-                    }, 'Could not move the task to the trash')
+                    }, "Couldn't move task to the trash")
                     .then((trashed) => trashed && onClose()),
               },
             ]}
@@ -306,7 +306,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
               />
               <Select
                 disabled={!editable || !values.dueDate}
-                hint={editable && !values.dueDate ? 'Set a due date to repeat this task.' : undefined}
+                hint={editable && !values.dueDate ? 'Set a due date to repeat the task.' : undefined}
                 label="Repeats"
                 onChange={(rule) => save({ repeatRule: rule || null })}
                 options={repeatOptions(values.repeatRule)}
@@ -324,11 +324,11 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
                   hint={
                     editable && tags.data?.length === 0 ? (
                       <>
-                        No tags yet. <Link to={space ? spaceHref(space, 'tags') : '/settings/tags'}>{space ? 'Create tags for this space' : 'Create your tags'}</Link>
+                        No tags yet. <Link to={space ? spaceHref(space, 'tags') : '/settings/tags'}>{space ? 'Create space tags' : 'Create your tags'}</Link>
                       </>
                     ) : undefined
                   }
-                  placeholder={tags.data?.length ? 'Add a tag' : 'No tags in this space'}
+                  placeholder={tags.data?.length ? 'Add a tag' : 'No space tags'}
                   value=""
                 />
                 {labels.length > 0 && (
@@ -344,7 +344,7 @@ export default function TaskSheet({ composer, draft: controlledDraft, onChanged,
         </div>
       )}
       {leaving && (
-        <ConfirmDialog confirmLabel="Discard" errorFallback="Could not close the task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard this task?" tone="danger">
+        <ConfirmDialog confirmLabel="Discard" errorFallback="Couldn't close task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard task?" tone="danger">
           What you typed isn’t saved.
         </ConfirmDialog>
       )}

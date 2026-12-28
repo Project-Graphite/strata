@@ -143,7 +143,7 @@ export class ItemsService {
     const item = await this.access.assertItem(userId, itemId, 'edit');
     assertNotTrashed(item);
     if ((await this.prisma.tag.count({ where: { id: { in: tagIds }, ...(item.spaceId ? { spaceId: item.spaceId } : { ownerId: userId }) } })) !== tagIds.length) {
-      throw new BadRequestException(item.spaceId ? "Choose tags from this item's space" : 'Choose tags from your list');
+      throw new BadRequestException(item.spaceId ? "Choose tags from the item's space" : 'Choose tags from your list');
     }
     const [, , updated] = await this.prisma.$transaction([
       this.prisma.itemTag.deleteMany({ where: { itemId, tagId: { notIn: tagIds } } }),
@@ -176,7 +176,7 @@ export class ItemsService {
       transaction.item.deleteMany({ where: { id: itemId, trashedAt: { not: null } } }),
     );
     if (deleted === 0) {
-      throw new BadRequestException('Move this item to the trash first');
+      throw new BadRequestException('Move item to trash first');
     }
   }
 
@@ -213,7 +213,7 @@ export class ItemsService {
         throw new BadRequestException('Only tasks can be related to each other');
       }
       if (await this.prisma.itemLink.count({ where: { sourceItemId: input.targetId, targetItemId: itemId, kind: { in: relationKinds } } })) {
-        throw new ConflictException('These tasks are already related');
+        throw new ConflictException('Tasks already related');
       }
     }
     const link = await this.prisma.itemLink
@@ -228,7 +228,7 @@ export class ItemsService {
       })
       .catch((error: unknown) => {
         if (uniqueViolation(error)) {
-          throw new ConflictException('These items are already linked that way');
+          throw new ConflictException('Items already linked the same way');
         }
         throw error;
       });
@@ -239,7 +239,7 @@ export class ItemsService {
     await this.pages.assertReference(userId, itemId, 'edit');
     const deleted = await this.prisma.itemLink.deleteMany({ where: { id: linkId, OR: [{ sourceItemId: itemId }, { targetItemId: itemId, kind: { in: relationKinds } }] } });
     if (deleted.count === 0) {
-      throw new NotFoundException('This link no longer exists');
+      throw new NotFoundException('Link no longer exists');
     }
   }
 

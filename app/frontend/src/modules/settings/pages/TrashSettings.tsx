@@ -13,7 +13,7 @@ import { Amount } from '../../spending/components/Amount';
 import { Section } from '../../../shared/components/Page';
 import { useRememberedShape } from '../../../shared/components/Skeletons';
 
-const empty = { title: 'The trash is empty', hint: 'Restore items here before they’re permanently deleted.' };
+const empty = { title: 'Trash is empty', hint: 'Restore items here before they’re permanently deleted.' };
 const dayMs = 24 * 60 * 60 * 1000;
 const keptDays = 30;
 const periods = ['Today', 'Yesterday', 'Earlier this week', 'Earlier'] as const;
@@ -95,7 +95,7 @@ export function TrashSettings() {
                             trash.reload();
                             if (item.kind === 'note' || item.kind === 'board') announcePagesChanged();
                             return `${item.title || 'Untitled'} is back${spaceName(item) ? ` in ${spaceName(item)}` : ''}.`;
-                          }, 'Could not restore that')
+                          }, "Couldn't restore")
                         }
                       />
                       <ActionsMenu items={[{ label: 'Delete permanently', onSelect: () => setDeleting(item) }]} name={item.title || 'Untitled'} />
@@ -114,7 +114,7 @@ export function TrashSettings() {
           <ConfirmDialog
             busyLabel="Deleting…"
             confirmLabel="Delete permanently"
-            errorFallback="Could not delete that"
+            errorFallback="Couldn't delete"
             onClose={() => setDeleting(undefined)}
             onConfirm={async () => {
               await auth.request(`/items/${deleting.id}`, { method: 'DELETE' });
@@ -154,7 +154,7 @@ export function TrashSettings() {
                                 await auth.request('/me/expenses/restore', { method: 'POST', body: JSON.stringify({ ids: [expense.id] }) });
                                 expenses.reload();
                                 return `${expense.title} is back in Spending.`;
-                              }, 'Could not restore that')
+                              }, "Couldn't restore")
                             }
                           />
                           <ActionsMenu items={[{ label: 'Delete permanently', onSelect: () => setDeletingExpense(expense) }]} name={expense.title} />
@@ -170,7 +170,7 @@ export function TrashSettings() {
             <ConfirmDialog
               busyLabel="Deleting…"
               confirmLabel="Delete permanently"
-              errorFallback="Could not delete that"
+              errorFallback="Couldn't delete"
               onClose={() => setDeletingExpense(undefined)}
               onConfirm={async () => {
                 await auth.request('/me/expenses/delete', { method: 'POST', body: JSON.stringify({ ids: [deletingExpense.id] }) });
@@ -180,7 +180,7 @@ export function TrashSettings() {
               title={`Delete ${deletingExpense.title} permanently?`}
               tone="danger"
             >
-              This can’t be undone.
+              This can’t be undone
             </ConfirmDialog>
           )}
         </Section>

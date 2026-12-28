@@ -172,7 +172,7 @@ fun Picture(path: String, description: String, modifier: Modifier = Modifier, sc
     }
     val shown = picture
     if (shown != null) Image(shown, description, modifier.clip(Corner.small), contentScale = scale)
-    else Box(modifier.fillMaxWidth().height(140.dp).clip(Corner.small).background(Tone.raised), contentAlignment = Alignment.Center) { if (failed) Words("This picture could not be loaded", Type.small) }
+    else Box(modifier.fillMaxWidth().height(140.dp).clip(Corner.small).background(Tone.raised), contentAlignment = Alignment.Center) { if (failed) Words("Picture unavailable", Type.small) }
 }
 
 suspend fun openFile(context: Context, path: String, name: String, mimeType: String?) = online("Opening a file") {
@@ -183,7 +183,7 @@ suspend fun openFile(context: Context, path: String, name: String, mimeType: Str
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file), mimeType ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
-        core.store.say("No app on this phone opens $name")
+        core.store.say("No app to open $name")
     }
 }
 

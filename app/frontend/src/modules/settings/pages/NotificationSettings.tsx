@@ -51,7 +51,7 @@ function Matrix({ mine, push }: { mine: Resource<Me>; push: ReturnType<typeof us
         const saved = await auth.request<Me>('/me', { method: 'PATCH', body: JSON.stringify({ inboxMuted: next.inboxMuted, emailKinds: next.emailKinds, ...next.reminders }) });
         mine.mutate(() => saved);
         return message;
-      }, 'Could not change the notifications')
+      }, "Couldn't change notifications")
       .then((done) => done || mine.mutate(() => before));
   }
 
@@ -211,7 +211,7 @@ function Devices({ current }: { current?: string[] | null }) {
                   await auth.request(`/me/push-subscriptions/${device.id}`, { method: 'DELETE' });
                   devices.mutate((shown) => shown.filter((other) => other.id !== device.id));
                   return `${device.browser} no longer gets notifications.`;
-                }, 'Could not stop the notifications')
+                }, "Couldn't stop notifications")
               }
             />
           }

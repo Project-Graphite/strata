@@ -78,7 +78,7 @@ export function TagsSettings() {
                 const updated = await auth.request<Tag>(`/tags/${editing.id}`, { method: 'PATCH', body: JSON.stringify(nameAndColorFrom(target)) });
                 tags.mutate((current) => current.map((tag) => (tag.id === updated.id ? updated : tag)).sort(byName));
                 return `Saved ${updated.name}.`;
-              }, editing === 'new' ? 'Could not add the tag' : 'Could not save the tag')
+              }, editing === 'new' ? "Couldn't add tag" : "Couldn't save tag")
               .then((saved) => saved && setEditing(undefined));
           }}
           submitLabel={editing === 'new' ? 'Add tag' : 'Save changes'}
@@ -97,7 +97,7 @@ export function TagsSettings() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete tag"
-          errorFallback="Could not delete the tag"
+          errorFallback="Couldn't delete tag"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/tags/${deleting.id}`, { method: 'DELETE' });
@@ -107,7 +107,7 @@ export function TagsSettings() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          This removes the tag from all items. The items stay.
+          Removes the tag from all items. Items stay.
         </ConfirmDialog>
       )}
     </Section>

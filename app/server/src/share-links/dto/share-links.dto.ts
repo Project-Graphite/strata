@@ -36,6 +36,6 @@ export class UpdateShareLinkDto {
 }
 
 export class SharedFileParamsDto extends ShareCodeDto {
-  @IsUUID('all', { message: 'Choose a file from this link.' })
+  @IsUUID('all', { message: 'Choose a file from the link.' })
   fileId!: string;
 }

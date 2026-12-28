@@ -86,7 +86,7 @@ export function RecipePage() {
                             return '';
                           },
                         };
-                      }, 'Could not move the recipe to the trash'),
+                      }, "Couldn't move recipe to the trash"),
                   },
                 ],
               ]}

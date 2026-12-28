@@ -4,8 +4,8 @@ import { Trimmed } from '../../validation/trimmed.decorator';
 
 export class CreateBookmarkDto {
   @Trimmed()
-  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter a web address that starts with https://.' })
-  @MaxLength(2_000, { message: 'That address is too long.' })
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Enter an https:// web address.' })
+  @MaxLength(2_000, { message: 'Address too long' })
   url!: string;
 
   @IsOptional()
@@ -56,6 +56,6 @@ export class SaveArticleDto {
   byline?: string;
 
   @IsArray()
-  @ArrayMaxSize(2_000, { message: 'That article is too long to keep.' })
+  @ArrayMaxSize(2_000, { message: 'Article too long to keep' })
   blocks!: unknown[];
 }

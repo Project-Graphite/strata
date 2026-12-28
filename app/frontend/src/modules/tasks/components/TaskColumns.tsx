@@ -36,7 +36,7 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
                   columns.mutate((current) => (column ? current.map((shown) => (shown.id === saved.id ? saved : shown)) : [...current, saved]));
                   return column ? `Renamed the column to ${saved.name}.` : `Added the ${saved.name} column.`;
                 },
-                column ? 'Could not rename the column' : 'Could not add the column',
+                column ? "Couldn't rename column" : "Couldn't add column",
               )
               .then((saved) => saved && setEditing(undefined));
           }}
@@ -50,7 +50,7 @@ export function useTaskColumns(home: string | null, listId: string | null | unde
         <ConfirmDialog
           busyLabel="Removing…"
           confirmLabel="Remove column"
-          errorFallback="Could not remove the column"
+          errorFallback="Couldn't remove column"
           onClose={() => setRemoving(undefined)}
           onConfirm={async () => {
             await auth.request(`/task-columns/${removing.id}`, { method: 'DELETE' });

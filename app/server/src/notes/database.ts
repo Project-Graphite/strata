@@ -23,7 +23,7 @@ export const propertyRules: Record<PropertyType, string> = {
   multiSelect: 'needs some of its options',
   date: 'needs a date',
   checkbox: 'is either ticked or not',
-  person: 'needs a member of this space',
+  person: 'needs a space member',
   link: 'needs an http:// or https:// link',
 };
 

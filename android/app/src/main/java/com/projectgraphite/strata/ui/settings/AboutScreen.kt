@@ -71,7 +71,7 @@ fun headline(state: UpdateState): String = when (state) {
     is UpdateState.Downloading -> "Downloading ${state.release.version}"
     is UpdateState.Ready, is UpdateState.NeedsPermission -> "Strata ${state.release?.version} is ready to install"
     is UpdateState.Installing -> "Installing ${state.release.version}…"
-    is UpdateState.Failed -> if (state.release == null) "Could not check for updates" else "The update did not install"
+    is UpdateState.Failed -> if (state.release == null) "Update check failed" else "The update did not install"
 }
 
 @Composable

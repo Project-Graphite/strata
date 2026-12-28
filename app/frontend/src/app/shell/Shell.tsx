@@ -134,7 +134,7 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
                       await auth.logout();
                       navigate('/');
                       return '';
-                    }, 'Could not sign out')
+                    }, "Couldn't sign out")
                   }
                 />
               </div>
@@ -169,7 +169,7 @@ function ShellFrame({ inbox, spaces }: { inbox: Resource<{ unread: number }>; sp
       >
         <OutageGate healthUrl="/api/v1/health" key={pageRoute ? 'page' : 'app'} subscribe={subscribeToOutage}>
           {auth.restoreError ? (
-            <ErrorState onRetry={() => window.location.reload()} title="Your session could not be restored">
+            <ErrorState onRetry={() => window.location.reload()} title="Couldn't restore session">
               {auth.restoreError}
             </ErrorState>
           ) : (

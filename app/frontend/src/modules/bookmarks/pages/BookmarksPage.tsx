@@ -41,7 +41,7 @@ export function BookmarksPage() {
           return '';
         },
       };
-    }, 'Could not change the bookmark');
+    }, "Couldn't change bookmark");
   }
 
   return (
@@ -67,8 +67,8 @@ export function BookmarksPage() {
               .run(async () => {
                 const { bookmark, fetchError } = await saveBookmark(auth.request, String(values.get('url')).trim());
                 listed.reload();
-                return fetchError ? `Added ${bookmark.title}, but the page couldn’t be read: ${fetchError}` : `Added ${bookmark.title}.`;
-              }, 'Could not add the bookmark')
+                return fetchError ? `Added ${bookmark.title}, but couldn't read page: ${fetchError}` : `Added ${bookmark.title}.`;
+              }, "Couldn't add bookmark")
               .then((saved) => saved && setAdding(false));
           }}
           submitLabel="Add bookmark"

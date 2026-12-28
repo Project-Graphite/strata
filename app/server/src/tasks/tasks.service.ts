@@ -45,7 +45,7 @@ const maxColumns = 10;
 const columnFields = { id: true, spaceId: true, listId: true, name: true, position: true } satisfies Prisma.TaskColumnSelect;
 
 function columnTaken(error: unknown): never {
-  if (uniqueViolation(error)) throw new ConflictException('This epic already has a column with that name');
+  if (uniqueViolation(error)) throw new ConflictException('Column name already exists in the epic');
   throw error;
 }
 
@@ -191,7 +191,7 @@ export class TasksService implements OnModuleInit {
 
   private async editableColumn(userId: string, columnId: string) {
     const column = await this.prisma.taskColumn.findUnique({ where: { id: columnId }, select: { spaceId: true, ownerId: true } });
-    if (!column || (!column.spaceId && column.ownerId !== userId)) throw new NotFoundException('That column is already gone');
+    if (!column || (!column.spaceId && column.ownerId !== userId)) throw new NotFoundException('Column not found');
     return this.access.assertHome(userId, column.spaceId, 'edit');
   }
 
@@ -345,7 +345,7 @@ export class TasksService implements OnModuleInit {
   async get(userId: string, itemId: string) {
     await this.access.assertItem(userId, itemId, 'read');
     const row = await this.prisma.item.findUniqueOrThrow({ where: { id: itemId }, select: detailFields });
-    if (!row.task) throw new NotFoundException('That item is not a task');
+    if (!row.task) throw new NotFoundException('Not a task');
     const subtasks = await this.prisma.item.findMany({
       where: { kind: ItemKind.TASK, trashedAt: null, task: { parentId: itemId } },
       orderBy: [{ task: { position: 'asc' } }, { createdAt: 'asc' }, { id: 'asc' }],
@@ -356,8 +356,8 @@ export class TasksService implements OnModuleInit {
 
   async assertTask(userId: string, itemId: string, access: Access) {
     const found = await this.access.assertItem(userId, itemId, access);
-    if (!(await this.prisma.task.count({ where: { itemId } }))) throw new NotFoundException('That item is not a task');
-    if (access !== 'read' && found.trashedAt) throw new BadRequestException('Restore this task from the trash before changing it');
+    if (!(await this.prisma.task.count({ where: { itemId } }))) throw new NotFoundException('Not a task');
+    if (access !== 'read' && found.trashedAt) throw new BadRequestException('Restore task from trash before changing it');
     return { ...found, home: homeOf(found) };
   }
 
@@ -406,7 +406,7 @@ export class TasksService implements OnModuleInit {
           WHERE "tasks"."item_id" = "ranked"."item_id"`;
         position = await between();
       }
-      if (position === null) throw new BadRequestException('Those tasks are not next to each other');
+      if (position === null) throw new BadRequestException('Tasks are not next to each other');
       await transaction.task.update({ where: { itemId }, data: { position } });
       await transaction.item.update({ where: { id: itemId }, data: { updatedById: userId } });
     });
@@ -551,7 +551,7 @@ export class TasksService implements OnModuleInit {
         task: { select: { listId: true, dueDate: true, dueTime: true, timeZone: true, repeatRule: true, assigneeId: true, completedAt: true, column: { select: { listId: true } } } },
       },
     });
-    if (!item.task) throw new NotFoundException('That item is not a task');
+    if (!item.task) throw new NotFoundException('Not a task');
     return { ...item, home, task: item.task };
   }
 
@@ -572,13 +572,13 @@ export class TasksService implements OnModuleInit {
         select: { parentId: true },
       });
       if (!parent || input.parentId === itemId) throw new BadRequestException('Choose a task from this space');
-      if (parent.parentId) throw new BadRequestException('Subtasks can’t have their own subtasks');
+      if (parent.parentId) throw new BadRequestException('Subtasks can’t have subtasks');
       if (itemId && (await this.prisma.task.count({ where: { parentId: itemId } }))) {
         throw new BadRequestException('A task with subtasks can’t become a subtask');
       }
     }
     if (input.columnId && !(await this.prisma.taskColumn.count({ where: { id: input.columnId, ...inHome(home), listId } }))) {
-      throw new BadRequestException('Choose a column from this epic');
+      throw new BadRequestException('Choose a column from the epic');
     }
     if (input.assigneeId) {
       const member = home.spaceId ? await this.prisma.spaceMember.count({ where: { spaceId: home.spaceId, userId: input.assigneeId } }) : Number(input.assigneeId === home.ownerId);

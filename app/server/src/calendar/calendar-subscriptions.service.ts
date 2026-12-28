@@ -27,8 +27,8 @@ const fetchProblems: Record<FetchError['reason'], string> = {
   unreachable: 'The calendar’s server could not be reached. Check the link, or try again later.',
   timeout: 'The calendar’s server took too long to answer. Try again later.',
   status: 'The calendar’s server could not send the calendar. Try again later.',
-  'too-large': 'This calendar is too large to follow. Strata reads calendars up to 1 MB.',
-  certificate: 'The calendar’s server has an invalid security certificate, so Strata cannot read it safely.',
+  'too-large': 'Calendar too large. Strata reads calendars up to 1 MB.',
+  certificate: 'Calendar server has an invalid security certificate.',
 };
 
 function readProblem(error: unknown) {
@@ -66,7 +66,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
 
   async add(userId: string, input: { name?: string; url: string }) {
     if ((await this.prisma.calendarSubscription.count({ where: { userId } })) >= maxPerUser) {
-      throw new ConflictException(`You can follow ${maxPerUser} calendars. Remove one first.`);
+      throw new ConflictException(`Limit of ${maxPerUser} followed calendars. Remove one first.`);
     }
     const url = input.url.trim().replace(/^webcal:\/\//i, 'https://');
     const host = this.checked(url).host;
@@ -109,7 +109,7 @@ export class CalendarSubscriptionsService implements OnModuleInit {
         subscription: { select: { id: true, name: true, host: true } },
       },
     });
-    if (!event) throw new NotFoundException('That event is no longer in the calendar');
+    if (!event) throw new NotFoundException('Event no longer in the calendar');
     const { subscription, startsOn, endsOn, ...details } = event;
     return { ...details, startsOn: dateText(startsOn), endsOn: dateText(endsOn), calendar: subscription };
   }
@@ -187,6 +187,6 @@ export class CalendarSubscriptionsService implements OnModuleInit {
   }
 
   private async own(userId: string, id: string) {
-    if (!(await this.prisma.calendarSubscription.count({ where: { id, userId } }))) throw new NotFoundException('That calendar is not followed here');
+    if (!(await this.prisma.calendarSubscription.count({ where: { id, userId } }))) throw new NotFoundException('Calendar not followed');
   }
 }

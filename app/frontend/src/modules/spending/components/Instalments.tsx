@@ -60,7 +60,7 @@ export function Instalments({ currency }: { currency: string }) {
                                   const updated = await auth.request<InstallmentPlan>(`/installments/${plan.id}/paid`, { method: 'POST' });
                                   plans.mutate((current) => current.map((shown) => (shown.id === plan.id ? updated : shown)));
                                   return `Marked a payment for ${plan.name} as paid.`;
-                                }, 'Could not mark the payment'),
+                                }, "Couldn't mark payment"),
                             },
                           ],
                       [{ label: 'Delete', onSelect: () => setDialog({ remove: plan }) }],
@@ -83,7 +83,7 @@ export function Instalments({ currency }: { currency: string }) {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete plan"
-          errorFallback="Could not delete the plan"
+          errorFallback="Couldn't delete plan"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/installments/${dialog.remove.id}`, { method: 'DELETE' });

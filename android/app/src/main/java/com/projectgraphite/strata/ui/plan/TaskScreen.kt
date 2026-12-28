@@ -80,7 +80,7 @@ fun TaskScreen(id: String) {
         loaded(view) { shown ->
             item("title") {
                 Row(Modifier.padding(start = Gutter, end = Gutter + 4.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
-                    CheckCircle(shown.done, if (shown.done) "Reopen this task" else "Complete this task", { core.act.toggle(shown) }, priorityColor(shown.priority))
+                    CheckCircle(shown.done, if (shown.done) "Reopen task" else "Complete task", { core.act.toggle(shown) }, priorityColor(shown.priority))
                     Edited(shown.title, "Title", Type.title.copy(textDecoration = if (shown.done) TextDecoration.LineThrough else null), Modifier.weight(1f).padding(top = 6.dp)) { title ->
                         if (title.isNotBlank()) core.act.updateTask(shown, fields("title" to title.trim())) { it.copy(title = title.trim()) }
                     }

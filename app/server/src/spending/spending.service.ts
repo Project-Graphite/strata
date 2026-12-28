@@ -487,7 +487,7 @@ export class SpendingService {
 
   async deleteMany(userId: string, ids: string[]) {
     const { count } = await this.prisma.expense.deleteMany({ where: { id: { in: ids }, userId, trashedAt: { not: null } } });
-    if (count === 0) throw new BadRequestException('Move these transactions to the trash first');
+    if (count === 0) throw new BadRequestException('Move transactions to trash first');
     this.changes.notify('spending', { userId });
     return { deleted: count };
   }
@@ -539,7 +539,7 @@ export class SpendingService {
 
   async update(userId: string, id: string, input: UpdateExpenseDto) {
     const row = await this.row(userId, id);
-    if (row.trashedAt) throw new BadRequestException('Restore this expense from the trash before changing it');
+    if (row.trashedAt) throw new BadRequestException('Restore expense from trash before changing it');
     const movement = movementOf({
       direction: input.direction ?? (row.direction as CreateExpenseDto['direction']),
       accountId: input.accountId === undefined ? row.accountId : input.accountId,
@@ -585,7 +585,7 @@ export class SpendingService {
 
   async removeBudget(userId: string, category: string) {
     const removed = await this.prisma.budget.deleteMany({ where: { userId, category } });
-    if (removed.count === 0) throw new NotFoundException('There is no budget for that category');
+    if (removed.count === 0) throw new NotFoundException('No budget for the category');
     this.changes.notify('spending', { userId });
   }
 

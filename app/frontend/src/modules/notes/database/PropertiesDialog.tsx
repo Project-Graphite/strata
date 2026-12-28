@@ -42,7 +42,7 @@ export function PropertiesDialog({
         title="Clear values on every page?"
         tone="danger"
       >
-        <p className="m-0">Saving clears these from every page in this database:</p>
+        <p className="m-0">Saving clears these from every page in the database:</p>
         <ul className="m-0 list-disc pl-5">
           {clearing.cleared.map((line) => (
             <li key={line}>{line}</li>
@@ -71,7 +71,7 @@ export function PropertiesDialog({
       title="Edit properties"
     >
       {conflicted && <Banner tone="warning">The database changed. Your draft is still here. Reopen this dialog to edit the latest properties.</Banner>}
-      {draft.length === 0 && <Hint>Pages in this database have no properties yet.</Hint>}
+      {draft.length === 0 && <Hint>No properties yet</Hint>}
       <ul className="m-0 grid list-none gap-4 p-0">
         {draft.map((property) => (
           <li className="grid gap-2" key={property.id}>

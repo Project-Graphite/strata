@@ -10,13 +10,13 @@ export const outageCopy: Record<OutageCondition, { eyebrow: string; title: strin
   updating: {
     eyebrow: 'connection',
     title: 'Connecting to Strata',
-    body: 'This page will reload automatically when Strata is available.',
+    body: 'Reloads automatically when Strata is available.',
     page: 'maintenance.html',
   },
   failing: {
     eyebrow: 'server error',
     title: 'Strata is having trouble',
-    body: 'The server returned an error. This page will reload automatically when the server recovers.',
+    body: 'Server error. Reloads automatically when the server recovers.',
     page: 'server-error.html',
   },
 };

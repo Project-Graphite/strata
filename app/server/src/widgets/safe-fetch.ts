@@ -30,7 +30,7 @@ function plainError(error: NodeJS.ErrnoException) {
   if (networkErrors[error.code]) return new FetchError(networkErrors[error.code]!, error.code === 'ETIMEDOUT' ? 'timeout' : 'unreachable');
   return /CERT|TLS|SSL/.test(error.code)
     ? new FetchError('That address has an invalid security certificate', 'certificate')
-    : new FetchError('Could not connect to that address', 'unreachable');
+    : new FetchError('Connection failed', 'unreachable');
 }
 
 const blocked = new BlockList();
@@ -79,13 +79,13 @@ export function checkedUrl(text: string) {
   try {
     url = new URL(text);
   } catch {
-    throw new UnsafeUrlError('That is not a web address');
+    throw new UnsafeUrlError('Invalid web address');
   }
   if (url.protocol !== 'https:') throw new UnsafeUrlError('Only https:// addresses are allowed');
   if (url.username || url.password) throw new UnsafeUrlError('Addresses with a user name or password are not allowed');
   if (url.port && url.port !== '443') throw new UnsafeUrlError('Only the standard https port is allowed');
   const literal = url.hostname.replace(/^\[|\]$/g, '');
-  if (isIP(literal) && !isPublicAddress(literal)) throw new UnsafeUrlError('That address points to a private network');
+  if (isIP(literal) && !isPublicAddress(literal)) throw new UnsafeUrlError('Address points to a private network');
   return url;
 }
 
@@ -93,7 +93,7 @@ const guardedLookup: LookupFunction = (hostname, options, callback) => {
   lookup(hostname, { all: true }).then(
     (addresses) => {
       if (addresses.length === 0 || !addresses.every(({ address }) => isPublicAddress(address))) {
-        callback(new UnsafeUrlError('That address points to a private network'), '', 0);
+        callback(new UnsafeUrlError('Address points to a private network'), '', 0);
         return;
       }
       if (options.all) callback(null, addresses);
@@ -134,7 +134,7 @@ export async function fetchPublic(text: string, options: SafeFetchOptions): Prom
           response.resume();
           const redirects = options.redirects ?? 3;
           if (redirects === 0) {
-            reject(new UnsafeUrlError('That address redirects too many times'));
+            reject(new UnsafeUrlError('Too many redirects'));
             return;
           }
           fetchPublic(new URL(response.headers.location, url).toString(), { ...options, redirects: redirects - 1 }).then(resolve, reject);
@@ -147,7 +147,7 @@ export async function fetchPublic(text: string, options: SafeFetchOptions): Prom
         }
         if (Number(response.headers['content-length'] ?? 0) > options.maxBytes) {
           response.destroy();
-          reject(new FetchError('That address returned too much data', 'too-large'));
+          reject(new FetchError('Response too large', 'too-large'));
           return;
         }
         const chunks: Buffer[] = [];
@@ -156,7 +156,7 @@ export async function fetchPublic(text: string, options: SafeFetchOptions): Prom
           size += chunk.length;
           if (size > options.maxBytes) {
             response.destroy();
-            reject(new FetchError('That address returned too much data', 'too-large'));
+            reject(new FetchError('Response too large', 'too-large'));
             return;
           }
           chunks.push(chunk);

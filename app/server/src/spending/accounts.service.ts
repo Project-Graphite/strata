@@ -228,7 +228,7 @@ export class AccountsService {
   }
 
   private async assertNewCard(accountId: string, last4: string) {
-    if (await this.prisma.card.count({ where: { accountId, last4 } })) throw new ConflictException(`This account already has a card ending in ${last4}`);
+    if (await this.prisma.card.count({ where: { accountId, last4 } })) throw new ConflictException(`Account already has a card ending in ${last4}`);
   }
 
   private async find(userId: string, id: string) {

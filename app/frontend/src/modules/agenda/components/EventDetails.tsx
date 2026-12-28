@@ -143,7 +143,7 @@ export function EventSections({
       const saved = await auth.request<{ options: PollOption[] }>(`/events/${details.id}/poll/votes`, { method: 'PUT', body: JSON.stringify({ votes: { [optionId]: answer } }) });
       poll.mutate(() => saved);
       return '';
-    }, 'Could not save your answer');
+    }, "Couldn't save your answer");
   }
 
   return (
@@ -220,7 +220,7 @@ export function EventSections({
                   setPersonalLink(invited.link);
                   event.reload();
                   return invited.emailed ? `Invited ${name} by email.` : `Invited ${name}. Send them their personal link.`;
-                }, 'Could not invite the guest')
+                }, "Couldn't invite guest")
                 .then((done) => done && target.reset());
             }}
           >
@@ -235,7 +235,7 @@ export function EventSections({
       )}
 
       {editable && guestsShown && (
-        <Section description="Anyone with this link can answer with their name for 60 days. They see only this event." title="Open invitation link">
+        <Section description="Anyone with the link can answer with their name for 60 days. They see only this event." title="Open invitation link">
           {openLink ? (
             <Copyable value={openLink} />
           ) : (
@@ -251,7 +251,7 @@ export function EventSections({
                   });
                   setOpenLink(created.link);
                   return 'Created an invitation link.';
-                }, 'Could not create the link')
+                }, "Couldn't create link")
               }
             />
           )}
@@ -269,8 +269,8 @@ export function EventSections({
       {picking && (
         <ConfirmDialog
           busyLabel="Moving…"
-          confirmLabel="Use this date"
-          errorFallback="Could not move the event"
+          confirmLabel="Use date"
+          errorFallback="Couldn't move event"
           onClose={() => setPicking(undefined)}
           onConfirm={async () => {
             const saved = await auth.request<EventDetails>(`/events/${details.id}/poll/pick`, { method: 'POST', body: JSON.stringify({ optionId: picking.id }) });
@@ -287,7 +287,7 @@ export function EventSections({
         <ConfirmDialog
           busyLabel="Closing…"
           confirmLabel="Close the poll"
-          errorFallback="Could not close the poll"
+          errorFallback="Couldn't close poll"
           onClose={() => setClosingPoll(false)}
           onConfirm={async () => {
             await auth.request(`/events/${details.id}/poll`, { method: 'DELETE' });
@@ -304,7 +304,7 @@ export function EventSections({
         <ConfirmDialog
           busyLabel="Removing…"
           confirmLabel="Remove guest"
-          errorFallback="Could not remove the guest"
+          errorFallback="Couldn't remove guest"
           onClose={() => setRemoving(undefined)}
           onConfirm={async () => {
             await auth.request(`/events/${details.id}/guests/${removing.id}`, { method: 'DELETE' });
@@ -336,7 +336,7 @@ export function useTrashEvent(onTrashed: () => void, onRestored: (id: string) =>
           return '';
         },
       };
-    }, 'Could not move the event to the trash');
+    }, "Couldn't move event to the trash");
 }
 
 export function EventSheet({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpen: (id: string) => void }) {

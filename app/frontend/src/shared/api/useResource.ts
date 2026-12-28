@@ -131,7 +131,7 @@ export function useResource<T>(path: string | null, authenticated = false, live?
           setState((current) => ({
             key,
             data: current.key === key && (!(reason instanceof ApiError) || reason.status >= 500) ? current.data : undefined,
-            error: errorMessage(reason, 'Could not load this page'),
+            error: errorMessage(reason, 'Page unavailable'),
             status: reason instanceof ApiError ? reason.status : undefined,
           }));
         }

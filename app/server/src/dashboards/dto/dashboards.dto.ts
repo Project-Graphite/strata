@@ -15,7 +15,7 @@ export class WidgetDto {
   @Length(1, 40)
   id!: string;
 
-  @IsIn(widgetTypes, { message: 'That is not a kind of widget.' })
+  @IsIn(widgetTypes, { message: 'Invalid widget type' })
   type!: (typeof widgetTypes)[number];
 
   @IsOptional()

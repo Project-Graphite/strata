@@ -244,7 +244,7 @@ private fun OpenPage(note: Note, id: String) {
                 }
             }
             if (editor == null) {
-                item("waiting") { if (document.error == null) Skeleton(5) else Empty(Icons.offline, "This page is not on this phone yet", document.error!!) }
+                item("waiting") { if (document.error == null) Skeleton(5) else Empty(Icons.offline, "Page not on this phone yet", document.error!!) }
             } else {
                 val rows = editor.rows
                 items(rows, { it.id }, { it.node.type }) { row ->
@@ -277,7 +277,7 @@ private fun OpenPage(note: Note, id: String) {
                     )
                 }
             }
-            if (note.database) item("database") { Line("This page is a database", subtitle = "Open on the web to sort and filter", leading = { Glyph(Icons.table, tint = Tone.muted) }) { context.browse("/pages/${core.store.resolve(id)}") } }
+            if (note.database) item("database") { Line("Database page", subtitle = "Open on the web to sort and filter", leading = { Glyph(Icons.table, tint = Tone.muted) }) { context.browse("/pages/${core.store.resolve(id)}") } }
             if (inside.isNotEmpty()) {
                 item("inside") { Heading("Pages inside") }
                 panelItems(inside.sortedBy(Note::position), Note::id) { child -> Line(child.name, leading = { PageMark(child) }) { navigator.open(Route.Note(child.id)) } }

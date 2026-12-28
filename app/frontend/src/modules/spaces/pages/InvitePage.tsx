@@ -25,7 +25,7 @@ export function InvitePage() {
         title={<SkeletonLine width="w-4/5" />}
         variant="panel"
       >
-        <Placeholder label="Loading this invite">
+        <Placeholder label="Loading invite">
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonSkeleton large width="w-36" />
             <ButtonSkeleton large width="w-24" />
@@ -37,7 +37,7 @@ export function InvitePage() {
   if (invite.status === 404) {
     return (
       <Page title="Invitation" titleHidden>
-        <Empty title="This invite can’t be used" variant="page">
+        <Empty title="Invite can’t be used" variant="page">
           {invite.error} Ask the person who invited you for a new link.
         </Empty>
       </Page>
@@ -60,7 +60,7 @@ export function InvitePage() {
           ? invite.data.kind === 'space'
             ? 'Create an account to join, or sign in if you already have one.'
             : 'Create your account to start your own workspace.'
-          : invite.data.kind === 'app' && 'You already have a Strata account, so there’s nothing more to do.'
+          : invite.data.kind === 'app' && 'You already have a Strata account. Nothing more to do.'
       }
       title={invitedLine(invite.data)}
       variant="panel"
@@ -87,7 +87,7 @@ export function InvitePage() {
                 });
                 navigate(spaceHref(await addJoinedSpace(auth.request, spaces, spaceId)));
                 return '';
-              }, 'Could not join the space')
+              }, "Couldn't join space")
             }
             large
             primary

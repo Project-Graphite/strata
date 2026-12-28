@@ -56,7 +56,7 @@ export function MealPlanPage() {
           return '';
         },
       };
-    }, 'Could not remove the meal');
+    }, "Couldn't remove meal");
   }
 
   return (
@@ -111,7 +111,7 @@ export function MealPlanPage() {
                             {entry.recipe.title}
                           </Link>
                         ) : (
-                          <span className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate">{entry.note || 'A recipe that was removed'}</span>
+                          <span className="min-w-0 flex-1 wrap-anywhere text-ink sm:truncate">{entry.note || 'Removed recipe'}</span>
                         )}
                         <IconButton
                           disabled={action.busy}
@@ -155,7 +155,7 @@ export function MealPlanPage() {
                 action: { label: 'Open', href: `/tasks?list=${made.listId}` },
               });
               return '';
-            }, 'Could not make the shopping list');
+            }, "Couldn't make shopping list");
           }}
           submitLabel="Make list"
           title="Make a shopping list"
@@ -215,7 +215,7 @@ export function PlanMealDialog({
               }),
             );
             return `Planned ${recipe?.title ?? choices.find((candidate) => candidate.id === recipeId)?.title ?? note} for ${mealLabel.toLowerCase()} on ${formatDay(when.day)}.`;
-          }, 'Could not plan the meal')
+          }, "Couldn't plan meal")
           .then((saved) => saved && onClose());
       }}
       submitLabel="Add to plan"

@@ -8,7 +8,7 @@ export function useAction() {
   const [busy, setBusy] = useState(false);
 
   function report(done: Done) {
-    if (typeof done !== 'string') show({ message: done.message, action: { label: 'Undo', onSelect: () => void run(done.undo, 'Could not undo that') } });
+    if (typeof done !== 'string') show({ message: done.message, action: { label: 'Undo', onSelect: () => void run(done.undo, "Couldn't undo") } });
     else if (done) show({ message: done });
   }
 

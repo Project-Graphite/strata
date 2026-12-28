@@ -13,8 +13,8 @@ const rolesFor: Record<Access, SpaceRole[]> = {
 };
 
 const refusals: Record<Exclude<Access, 'read'>, string> = {
-  edit: 'Viewers cannot change this space',
-  manage: 'Only owners can manage this space',
+  edit: 'Viewers cannot change the space',
+  manage: 'Only owners can manage the space',
 };
 
 const pinnedSpace = () => (requestContext.getStore()?.request as AuthenticatedRequest | undefined)?.user?.tokenSpaceId ?? null;

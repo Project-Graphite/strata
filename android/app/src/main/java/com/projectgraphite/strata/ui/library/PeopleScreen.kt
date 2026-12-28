@@ -81,7 +81,7 @@ private fun Contact.birthdayText(): String? = birthdayIn()?.let { away ->
 private fun Context.reach(address: String) = try {
     startActivity(Intent(if (address.startsWith("tel:")) Intent.ACTION_DIAL else Intent.ACTION_SENDTO, Uri.parse(address)))
 } catch (_: ActivityNotFoundException) {
-    core.store.say("No app on this phone can do that")
+    core.store.say("No compatible app found")
 }
 
 @Composable

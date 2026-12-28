@@ -164,7 +164,7 @@ export class DashboardsService {
   async create(userId: string, input: CreateDashboardDto) {
     const count = await this.prisma.dashboard.count({ where: { userId } });
     if (count >= maxDashboards) {
-      throw new ConflictException(`You can have ${maxDashboards} dashboards. Delete one you no longer use.`);
+      throw new ConflictException(`Limit of ${maxDashboards} dashboards. Delete an unused one.`);
     }
     const dashboard = await this.prisma.dashboard.create({
       data: {
@@ -184,7 +184,7 @@ export class DashboardsService {
       throw new BadRequestException('Set both the start and the end of the time range');
     }
     if (input.showFrom != null && input.showFrom === input.showUntil) {
-      throw new BadRequestException('The time range needs a start and an end that differ');
+      throw new BadRequestException('Start and end times must differ');
     }
     if (input.template && input.layout) throw new BadRequestException('Send a layout or a template, not both');
     const kept = input.template ? await this.prisma.dashboard.findFirst({ where: { id: dashboardId, userId }, select: { layout: true } }) : null;

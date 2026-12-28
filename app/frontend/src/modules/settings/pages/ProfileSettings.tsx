@@ -21,7 +21,7 @@ async function squared(file: File) {
   canvas.width = pictureSide;
   canvas.height = pictureSide;
   canvas.getContext('2d')!.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, pictureSide, pictureSide);
-  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not read that image.'))), 'image/png'));
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't read image"))), 'image/png'));
 }
 
 export function ProfileSettings() {
@@ -84,7 +84,7 @@ export function ProfileSettings() {
                     });
                     changePicture(avatarId);
                     return 'Updated your profile picture.';
-                  }, 'Could not update your profile picture')
+                  }, "Couldn't update your profile picture")
                 }
               />
               {current.avatarId && (
@@ -97,7 +97,7 @@ export function ProfileSettings() {
                       await auth.request('/me/avatar', { method: 'DELETE' });
                       changePicture(null);
                       return 'Removed your profile picture.';
-                    }, 'Could not remove your profile picture')
+                    }, "Couldn't remove your profile picture")
                   }
                   size="small"
                 />
@@ -153,7 +153,7 @@ export function ProfileSettings() {
                   body: JSON.stringify({ email: String(values.get('email')).trim(), ...proofFrom(target) }),
                 });
                 return 'Check the new inbox for a confirmation link.';
-              }, 'Could not start the email change')
+              }, "Couldn't start email change")
               .then((sent) => sent && setChangingEmail(false));
           }}
           submitLabel="Send link"

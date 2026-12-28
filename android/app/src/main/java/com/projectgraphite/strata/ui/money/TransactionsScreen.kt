@@ -118,7 +118,7 @@ fun TransactionsScreen(query: String, title: String) {
             val pages = listOf(first) + older
             val totals = pages.flatMap { it.days }.associateBy { it.day }
             val expenses = pages.flatMap { it.expenses }.distinctBy(Expense::id)
-            if (expenses.isEmpty()) item("none") { Empty(Icons.wallet, "No transactions", if (filter.isEmpty()) "Add one with the plus button." else "Nothing matches these filters.") }
+            if (expenses.isEmpty()) item("none") { Empty(Icons.wallet, "No transactions", if (filter.isEmpty()) "Add one with the plus button." else "No matching transactions") }
             expenses.groupBy(Expense::spentOn).forEach { (day, entries) ->
                 stickyHeader("day:$day") {
                     Row(Modifier.fillMaxWidth().background(Tone.paper).padding(start = Gutter + 4.dp, end = Gutter + 16.dp, top = 14.dp, bottom = 8.dp)) {

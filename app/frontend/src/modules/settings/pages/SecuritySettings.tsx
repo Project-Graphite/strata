@@ -38,7 +38,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
           onClick={() =>
             void navigator.clipboard.writeText(codes.join('\n')).then(
               () => show({ message: 'Copied your recovery codes.' }),
-              () => show({ message: 'Could not copy. Select the codes and copy them yourself.', tone: 'error' }),
+              () => show({ message: 'Copy failed. Select and copy the codes yourself.', tone: 'error' }),
             )
           }
         />
@@ -81,7 +81,7 @@ function EnableTwoStep({ onClose, onDone }: { onClose: () => void; onDone: () =>
               }),
             );
             return '';
-          }, 'Could not start setting up two-step sign-in');
+          }, "Couldn't start setting up two-step sign-in");
         }}
         submitLabel="Continue"
         title="Turn on two-step sign-in"
@@ -106,7 +106,7 @@ function EnableTwoStep({ onClose, onDone }: { onClose: () => void; onDone: () =>
           });
           setCodes(recoveryCodes);
           return '';
-        }, 'Could not turn on two-step sign-in');
+        }, "Couldn't turn on two-step sign-in");
       }}
       submitLabel="Turn on"
       title="Scan with your authenticator app"
@@ -117,7 +117,7 @@ function EnableTwoStep({ onClose, onDone }: { onClose: () => void; onDone: () =>
           <TextLink className="w-fit" href={pending.uri}>
             Open in authenticator app
           </TextLink>
-          <Hint>Or enter this key:</Hint>
+          <Hint>Or enter the key:</Hint>
           <code className="mono-sm break-all text-ink">{pending.secret.match(/.{1,4}/g)?.join(' ')}</code>
         </div>
       </div>
@@ -153,7 +153,7 @@ function RecoveryCodesDialog({ enabled, onClose }: { enabled: boolean; onClose: 
           });
           setCodes(recoveryCodes);
           return '';
-        }, 'Could not create new recovery codes');
+        }, "Couldn't create new recovery codes");
       }}
       submitLabel="Create codes"
       title="New recovery codes"
@@ -227,7 +227,7 @@ export function SecuritySettings() {
                     void linking.run(async () => {
                       await auth.request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: auth.user!.email }) });
                       return `We emailed ${auth.user!.email} a link to set a password.`;
-                    }, 'Could not send the link')
+                    }, "Couldn't send link")
                   }
                 />
               }
@@ -252,7 +252,7 @@ export function SecuritySettings() {
                       void linking.run(async () => {
                         await connectGoogle(auth.request, 'link', '/settings/security');
                         return '';
-                      }, 'Could not open Google')
+                      }, "Couldn't open Google")
                     }
                   />
                 )
@@ -302,7 +302,7 @@ export function SecuritySettings() {
                 await auth.changePassword(proofFrom(target), next);
                 setPasswordChanges((current) => current + 1);
                 return 'Password changed. Your other devices were signed out, your access tokens and private calendar link were revoked, and your webhooks were turned off.';
-              }, 'Could not change your password')
+              }, "Couldn't change your password")
               .then((changed) => changed && close());
           }}
           submitLabel="Change password"
@@ -322,7 +322,7 @@ export function SecuritySettings() {
         <ConfirmDialog
           busyLabel="Unlinking…"
           confirmLabel="Unlink"
-          errorFallback="Could not unlink Google"
+          errorFallback="Couldn't unlink Google"
           onClose={close}
           onConfirm={async () => {
             await auth.request('/me/google', { method: 'DELETE' });
@@ -368,7 +368,7 @@ export function SecuritySettings() {
                 await auth.request('/me/two-step', { method: 'DELETE', body: JSON.stringify(proofFrom(target)) });
                 twoStep.reload();
                 return 'Two-step sign-in is off.';
-              }, 'Could not turn off two-step sign-in')
+              }, "Couldn't turn off two-step sign-in")
               .then((done) => done && close());
           }}
           danger

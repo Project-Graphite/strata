@@ -211,7 +211,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
         if (state.byteLength > maxDocumentBytes) {
           this.logger.warn(`Note ${documentName} is over the size limit and was not saved`);
           document.broadcastStateless(JSON.stringify({ type: 'too-large' }));
-          for (const connection of document.getConnections()) connection.close({ code: 4413, reason: 'This page is too large' });
+          for (const connection of document.getConnections()) connection.close({ code: 4413, reason: 'Page too large' });
           return;
         }
         const [, , item] = await this.prisma.$transaction([
@@ -450,7 +450,7 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     const after = rehearse(before);
     if (context.restrictedReferences) {
       const refused = await this.refusedReference(context.userId, documentLinks(before), documentLinks(after));
-      if (refused) throw new ForbiddenException(`You cannot add ${refused} you do not have access to`);
+      if (refused) throw new ForbiddenException(`Cannot add inaccessible ${refused}`);
     }
     const direct = await this.hocuspocus.openDirectConnection(itemId, { ...context, incremental: true });
     try {

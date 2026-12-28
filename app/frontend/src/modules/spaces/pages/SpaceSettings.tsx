@@ -178,7 +178,7 @@ function EpicSettings({ list, space }: { list: { id: string | null; title: strin
                 .run(async () => {
                   await auth.request(`/lists/${list.id}/view`, { method: 'PUT', body: JSON.stringify({ view: next }) });
                   return `${list.title} shows as a ${next} now.`;
-                }, 'Could not change the epic view')
+                }, "Couldn't change epic view")
                 .then((saved) => saved || setView(before));
             }}
             options={taskViews}
@@ -229,18 +229,18 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
         }
       />
       <ListRow
-        meta={space.archived ? 'It is hidden from the sidebar. Bring it back to show it again.' : 'Hide the space from everyone’s sidebar. You can restore it later without losing content.'}
+        meta={space.archived ? 'Hidden from the sidebar. Bring it back to show it again.' : 'Hide the space from everyone’s sidebar. You can restore it later without losing content.'}
         title={space.archived ? 'Archived' : 'Archive the space'}
         trail={<IconButton icon={space.archived ? 'undo' : 'library'} label={space.archived ? 'Bring the space back' : 'Archive the space'} onClick={() => setConfirming('archive')} />}
       />
       <ListRow meta="You lose access until someone invites you back." title="Leave the space" trail={<IconButton icon="x" label="Leave the space" onClick={() => actions.open('leave', space)} />} />
-      <ListRow meta="This deletes the space and its contents for all members. You can’t undo this." title="Delete the space" trail={<IconButton icon="trash" label="Delete the space" onClick={() => actions.open('delete', space)} />} />
+      <ListRow meta="Deletes the space and its contents for all members. You can’t undo this." title="Delete the space" trail={<IconButton icon="trash" label="Delete the space" onClick={() => actions.open('delete', space)} />} />
       {actions.dialog}
       {confirming === 'transfer' && chosen && (
         <ConfirmDialog
           busyLabel="Transferring…"
           confirmLabel="Transfer"
-          errorFallback="Could not transfer the space"
+          errorFallback="Couldn't transfer space"
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
             await auth.request(`/spaces/${space.id}/transfer`, { method: 'POST', body: JSON.stringify({ userId: chosen.userId }) });
@@ -251,14 +251,14 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
           title={`Transfer ${space.name} to ${chosen.displayName}?`}
           tone="danger"
         >
-          They become the owner and you become an editor. Only an owner can change that back.
+          They become owner and you become editor. Only an owner can change it back.
         </ConfirmDialog>
       )}
       {confirming === 'archive' && (
         <ConfirmDialog
           busyLabel={space.archived ? 'Unarchiving…' : 'Archiving…'}
           confirmLabel={space.archived ? 'Unarchive' : 'Archive'}
-          errorFallback={space.archived ? 'Could not unarchive the space' : 'Could not archive the space'}
+          errorFallback={space.archived ? "Couldn't unarchive space" : "Couldn't archive space"}
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
             const next = await auth.request<Space>(`/spaces/${space.id}/archive`, { method: space.archived ? 'DELETE' : 'PUT' });
@@ -267,7 +267,7 @@ function Danger({ members, space }: { members: Member[]; space: Space }) {
           }}
           title={space.archived ? `Unarchive ${space.name}?` : `Archive ${space.name}?`}
         >
-          {space.archived ? 'It will appear in everyone’s sidebar again.' : 'It will be hidden from everyone’s sidebar. Members can still open it from Spaces.'}
+          {space.archived ? 'It will appear in everyone’s sidebar again.' : 'Hidden from everyone’s sidebar. Members can still open it from Spaces.'}
         </ConfirmDialog>
       )}
     </ul>
@@ -320,7 +320,7 @@ export function SpaceSettings() {
             <Panel id="general" title="General">
               <General current={settings.data} key={JSON.stringify([settings.data.name, settings.data.color, settings.data.description])} save={save} />
             </Panel>
-            <Panel description="What new pages, boards, tasks and epics start with in this space." id="defaults" title="Defaults">
+            <Panel description="Defaults for new pages, boards, tasks and epics." id="defaults" title="Defaults">
               <Defaults current={settings.data.defaults} key={JSON.stringify(settings.data.defaults)} lists={lists.data} save={save} space={space} templates={(notes.data ?? []).filter((note) => note.template)} />
             </Panel>
             <Panel id="access" title="Members and access">
@@ -347,8 +347,8 @@ export function SpaceSettings() {
             </Panel>
             <Panel id="organising" title="Tags and Tidy">
               <ul className="panel-rows">
-                <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="tag" size={18} />} meta="Labels for pages, tasks and files in this space." title="Tags" />
-                {auth.user?.features.includes('tidy') && <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="sparkles" size={18} />} meta="Automatically tag new uploads in this space." title="Tidy rules" />}
+                <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="tag" size={18} />} meta="Labels for pages, tasks and files." title="Tags" />
+                {auth.user?.features.includes('tidy') && <ListRow href={spaceHref(space, 'tags')} lead={<Icon name="sparkles" size={18} />} meta="Automatically tag new uploads." title="Tidy rules" />}
               </ul>
             </Panel>
             <Panel id="storage" title="Storage">
@@ -362,7 +362,7 @@ export function SpaceSettings() {
                     href={`/files?space=${space.id}`}
                     lead={<Icon name="library" size={18} />}
                     meta={`${storage.data.files} file${storage.data.files === 1 ? '' : 's'} · ${fileSize(storage.data.sizeBytes)}`}
-                    title="Files in this space"
+                    title="Space files"
                   />
                 </ul>
               )}

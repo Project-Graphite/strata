@@ -116,7 +116,7 @@ export function LoginPage() {
         <TextField autoComplete="current-password" label="Password" type="password" {...form.field('password')} />
         {error && <Banner tone="danger">{error}</Banner>}
         <Button disabled={busy} label={busy ? 'Signing in…' : 'Sign in'} large primary submit />
-        {google && <GoogleSignInButton onError={(reason) => setError(errorMessage(reason, 'Could not start signing in with Google'))} />}
+        {google && <GoogleSignInButton onError={(reason) => setError(errorMessage(reason, "Couldn't start signing in with Google"))} />}
       </form>
       {error === unverified && email && <ResendVerification email={email} key={email} />}
       <p className="mt-6 text-small text-muted">

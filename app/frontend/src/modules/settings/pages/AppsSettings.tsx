@@ -45,12 +45,12 @@ export function AppsSettings() {
   const reorder = useReorder({
     keys: apps.map((app) => app.key),
     label: (key) => appCatalogue.find((app) => app.key === key)!.label,
-    onCommit: (appOrder) => save({ appOrder }, 'Saved the order of your apps.', 'Could not save the order of your apps'),
+    onCommit: (appOrder) => save({ appOrder }, 'Saved the order of your apps.', "Couldn't save order of your apps"),
   });
   const shown = reorder.order.map((key) => apps.find((app) => app.key === key)!);
 
   function toggle(app: AppEntry, on: boolean) {
-    save({ features: on ? [...features, app.key] : features.filter((key) => key !== app.key) }, `Turned ${on ? 'on' : 'off'} ${app.label}.`, 'Could not change your apps');
+    save({ features: on ? [...features, app.key] : features.filter((key) => key !== app.key) }, `Turned ${on ? 'on' : 'off'} ${app.label}.`, "Couldn't change your apps");
   }
 
   return (

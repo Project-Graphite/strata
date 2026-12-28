@@ -90,7 +90,7 @@ export function StatementImport({ defaultCurrency, onClose, onAdded }: { default
                   }
                   onAdded();
                   return `Added ${chosen.length} subscription${chosen.length === 1 ? '' : 's'}.`;
-                }, 'Could not add the subscriptions')
+                }, "Couldn't add subscriptions")
                 .then((done) => done && onClose())
             }
             primary

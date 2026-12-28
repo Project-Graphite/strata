@@ -23,7 +23,7 @@ export function useCreateBoard() {
       const created = await auth.request<Note>(homePath(spaceId, 'notes'), { method: 'POST', body: JSON.stringify({ board: true }) });
       navigate(noteHref(created));
       return '';
-    }, 'Could not create the board');
+    }, "Couldn't create board");
   return { busy: creating.busy, create: editable ? create : undefined };
 }
 

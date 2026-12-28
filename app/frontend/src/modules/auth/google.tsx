@@ -117,7 +117,7 @@ function loadPicker() {
     script.onerror = () => {
       picker = undefined;
       script.remove();
-      reject(new Error('Google Drive could not be opened. Check your connection and try again.'));
+      reject(new Error("Couldn't open Google Drive. Check your connection and try again."));
     };
     document.head.append(script);
   });

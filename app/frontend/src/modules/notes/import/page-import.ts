@@ -119,7 +119,7 @@ export async function preparePageImport(files: File[], progress?: ImportProgress
     try {
       if (atob(documentState(pageHtml(plan, page, plan.imageIds))).length > maxPageStateBytes) page.blocked = 'The converted page exceeds 5 MB';
     } catch (error) {
-      page.blocked = error instanceof Error ? error.message : 'This page could not be converted';
+      page.blocked = error instanceof Error ? error.message : 'Page not converted';
     }
   }
   return plan;
@@ -150,7 +150,7 @@ export async function runPageImport(request: Request, spaceId: string | null, pl
         const state = documentState(pageHtml(plan, page, plan.uploaded));
         if (atob(state).length > maxPageStateBytes) throw new Error('The converted page exceeds 5 MB. Uploaded images are kept in the space.');
         const saved = await recoverDraftPart(send, spaceId, { id: page.id, title: page.title, body: pageDraftBody(state, 'note', page.title) });
-        if (saved.id !== page.id) throw new Error('The server returned a different recovery ID; keep this dialog open');
+        if (saved.id !== page.id) throw new Error('Different recovery ID from server. Keep the dialog open');
         page.created = true;
         progress();
       }
@@ -159,7 +159,7 @@ export async function runPageImport(request: Request, spaceId: string | null, pl
         page.nested = true;
       }
     } catch (error) {
-      page.error = error instanceof Error ? error.message : 'This page could not be imported';
+      page.error = error instanceof Error ? error.message : "Couldn't import page";
     }
     progress();
   }
@@ -180,7 +180,7 @@ export async function runPageImport(request: Request, spaceId: string | null, pl
       }
       page.indexed = true;
     } catch (error) {
-      page.error = error instanceof Error ? error.message : 'Page links could not be indexed';
+      page.error = error instanceof Error ? error.message : 'Page links not indexed';
     }
     progress();
   }

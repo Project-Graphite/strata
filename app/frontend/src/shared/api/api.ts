@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 class OutageError extends ApiError {
   constructor() {
-    super('Strata cannot be reached right now', 503);
+    super('Strata unavailable', 503);
   }
 }
 
@@ -42,11 +42,11 @@ const gatewayStatuses = [500, 502, 503, 504];
 
 const statusMessages: Record<number, string> = {
   400: 'Check the details you entered and try again.',
-  401: 'Your session has ended. Sign in again.',
-  403: 'You don’t have permission to do that.',
-  404: 'This item is unavailable or you don’t have access.',
-  409: 'Someone changed this at the same time. Reload and try again.',
-  413: 'That is too large.',
+  401: 'Session ended. Sign in again.',
+  403: 'Permission denied',
+  404: 'Item unavailable or no access.',
+  409: 'Changed elsewhere. Reload and try again.',
+  413: 'Too large',
   429: 'Too many attempts. Wait a minute, then try again.',
   500: 'Something went wrong on our side. Try again in a moment.',
 };

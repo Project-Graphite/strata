@@ -148,7 +148,7 @@ export function TokensSettings({ tokens, twoStep }: { tokens: Resource<AccessTok
               tokens.mutate((current) => [listed, ...current]);
               setCreated(secret);
               return '';
-            }, 'Could not create the token');
+            }, "Couldn't create token");
           }}
           submitLabel="Create token"
           title="New access token"
@@ -194,7 +194,7 @@ export function TokensSettings({ tokens, twoStep }: { tokens: Resource<AccessTok
                 });
                 tokens.mutate((current) => current.map((token) => (token.id === saved.id ? saved : token)));
                 return `Saved ${saved.name}.`;
-              }, 'Could not change the token')
+              }, "Couldn't change token")
               .then((saved) => saved && close());
           }}
           submitLabel="Save permissions"
@@ -210,7 +210,7 @@ export function TokensSettings({ tokens, twoStep }: { tokens: Resource<AccessTok
         <ConfirmDialog
           busyLabel="Revoking…"
           confirmLabel="Revoke token"
-          errorFallback="Could not revoke the token"
+          errorFallback="Couldn't revoke token"
           onClose={() => setRevoking(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/tokens/${revoking.id}`, { method: 'DELETE' });

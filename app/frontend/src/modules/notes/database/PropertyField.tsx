@@ -116,7 +116,7 @@ export function PropertyField({
                   />
                 ))
               ) : (
-                <Hint>Add options to this property first.</Hint>
+                <Hint>Add property options first.</Hint>
               )}
             </div>
           )}

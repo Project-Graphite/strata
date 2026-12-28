@@ -17,7 +17,7 @@ const leadOf = (days: SpendingInsights['days'], weekStart: number) => (new Date(
 const spans = ['3', '6', '12', '24'] as const;
 const emptyInsights = { title: 'Nothing to look back on yet', hint: 'Add or import transactions, or connect your phone, to see how your spending moves from month to month.' };
 const emptyCompared = { title: 'Nothing spent in either month', hint: 'Categories show here once there is spending to compare.' };
-const emptyMerchants = { title: 'No spending in these months', hint: 'The places you spend the most show here.' };
+const emptyMerchants = { title: 'No spending in the period', hint: 'The places you spend the most show here.' };
 const labelOf = (period: SpendingInsights['periods'][number]) => formatMonth(period.until);
 
 export function SpendingInsightsPage() {

@@ -153,7 +153,7 @@ fun CapturesScreen() {
     val view by watch(Resources.captures)
     Detail("To confirm") {
         loaded(view) { captures ->
-            if (captures.isEmpty()) item { Empty(Icons.check, "All caught up", "Bank messages that need your review appear here.") }
+            if (captures.isEmpty()) item { Empty(Icons.check, "All caught up", "Bank messages for review appear here.") }
             val complete = captures.filter { it.suggestion.complete() }
             if (complete.size > 1) item("all") { PrimaryButton("Save all ${complete.size}", { core.act.recordAll(complete) }, Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp), icon = Icons.check) }
             captures.sortedBy { !it.suggestion.complete() }.forEach { capture ->

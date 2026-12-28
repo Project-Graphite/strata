@@ -42,7 +42,7 @@ export class BookmarksService {
       where: { ownerId: userId, kind: ItemKind.BOOKMARK, trashedAt: null, bookmark: { url: input.url } },
       select: { id: true },
     });
-    if (saved) throw new ConflictException('This link is already saved');
+    if (saved) throw new ConflictException('Link already saved');
     const title = input.title || new URL(input.url).hostname.replace(/^www\./, '');
     const item = await this.prisma.item.create({
       data: { ownerId: userId, kind: ItemKind.BOOKMARK, title, createdById: userId, updatedById: userId, bookmark: { create: { url: input.url } } },
@@ -74,7 +74,7 @@ export class BookmarksService {
       where: { id: itemId },
       select: { ...bookmarkFields, bookmark: { select: { ...bookmarkFields.bookmark.select, article: true } } },
     });
-    if (!row.bookmark) throw new NotFoundException('That item is not a bookmark');
+    if (!row.bookmark) throw new NotFoundException('Not a bookmark');
     return { ...present(row), article: row.bookmark.article };
   }
 
@@ -116,15 +116,15 @@ export class BookmarksService {
     try {
       return { html: await fetchPublic(url, { accept: 'text/html, application/xhtml+xml;q=0.9', maxBytes: 2_000_000, timeoutMs: 10_000 }), fetchError: null };
     } catch (error) {
-      return { html: null, fetchError: error instanceof Error ? error.message : 'The page could not be fetched' };
+      return { html: null, fetchError: error instanceof Error ? error.message : 'Page unavailable' };
     }
   }
 
   private async editable(userId: string, itemId: string) {
     const found = await this.access.assertItem(userId, itemId, 'edit');
-    if (found.trashedAt) throw new BadRequestException('Restore this bookmark from the trash before changing it');
+    if (found.trashedAt) throw new BadRequestException('Restore bookmark from trash before changing it');
     const details = await this.prisma.bookmark.findUnique({ where: { itemId }, select: { url: true } });
-    if (!details) throw new NotFoundException('That item is not a bookmark');
+    if (!details) throw new NotFoundException('Not a bookmark');
     return details;
   }
 }

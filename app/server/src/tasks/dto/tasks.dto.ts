@@ -160,7 +160,7 @@ export class MoveTaskDto {
   previousId?: string | null;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Choose the task to place this one before.' })
+  @IsUUID('all', { message: 'Choose the task to place it before.' })
   nextId?: string | null;
 }
 
@@ -175,7 +175,7 @@ export class TaskCommentDto {
   document?: Record<string, unknown>;
 
   @IsOptional()
-  @IsUUID('all', { message: 'Reply to a comment on this task.' })
+  @IsUUID('all', { message: 'Reply to a comment on the task.' })
   parentId?: string;
 }
 

@@ -70,7 +70,7 @@ export class TidyRulesService implements OnModuleInit {
     const home = await this.access.assertHome(userId, spaceId, 'edit');
     if (!input.titleContains && !input.fileType) throw new BadRequestException('Look for words in the title, a file type, or both');
     if (!(await this.prisma.tag.count({ where: { id: input.tagId, ...inHome(home) } }))) {
-      throw new BadRequestException(spaceId ? "Choose a tag from this rule's space" : 'Choose one of your own tags');
+      throw new BadRequestException(spaceId ? "Choose a tag from the rule's space" : 'Choose one of your own tags');
     }
     const rule = await this.prisma.tidyRule.create({
       data: {

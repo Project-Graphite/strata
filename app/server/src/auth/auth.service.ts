@@ -69,7 +69,7 @@ function handleTaken() {
 }
 
 function emailUnavailable() {
-  return new ServiceUnavailableException('The email could not be sent. Try again later.');
+  return new ServiceUnavailableException("Couldn't send email. Try again later.");
 }
 
 @Injectable()
@@ -126,7 +126,7 @@ export class AuthService implements OnModuleInit {
       throw new ForbiddenException('Sign-up is closed');
     }
     if (signUp === 'invite' && !this.invitedEmails.has(email.toLowerCase())) {
-      throw new ForbiddenException('Sign-up is by invitation. Use the email address that was invited.');
+      throw new ForbiddenException('Sign-up is by invitation. Use the invited email address.');
     }
     if (!invite && (await this.site.get()).inviteOnly) {
       throw new ForbiddenException('Strata is invite-only right now. Ask someone who uses it for an invite.');
@@ -198,7 +198,7 @@ export class AuthService implements OnModuleInit {
       record.purpose === TokenPurpose.RESET_PASSWORD ||
       record.expiresAt <= new Date()
     ) {
-      throw new UnauthorizedException('This link has expired or was already used.');
+      throw new UnauthorizedException('Link expired or already used.');
     }
     try {
       await this.prisma.$transaction([
@@ -215,7 +215,7 @@ export class AuthService implements OnModuleInit {
       ]);
     } catch (error) {
       if (uniqueViolation(error)) {
-        throw new ConflictException('Another account already uses that email address');
+        throw new ConflictException('Email address already in use');
       }
       throw error;
     }
@@ -272,7 +272,7 @@ export class AuthService implements OnModuleInit {
         return user;
       });
     } catch (error) {
-      if (uniqueViolation(error)) throw new ConflictException('This account was just created. Sign in with Google again.');
+      if (uniqueViolation(error)) throw new ConflictException('Account just created. Sign in with Google again.');
       throw error;
     }
   }
@@ -304,7 +304,7 @@ export class AuthService implements OnModuleInit {
     const candidates = [base, ...Array.from({ length: 5 }, () => `${base}${randomBytes(2).readUInt16BE() % 10_000}`)];
     const taken = new Set((await this.prisma.user.findMany({ where: { handle: { in: candidates } }, select: { handle: true } })).map((user) => user.handle));
     const free = candidates.find((candidate) => !taken.has(candidate));
-    if (!free) throw new ConflictException('Could not choose a handle for you. Try again.');
+    if (!free) throw new ConflictException("Couldn't choose a handle for you. Try again.");
     return free;
   }
 
@@ -319,7 +319,7 @@ export class AuthService implements OnModuleInit {
       include: { user: true },
     });
     if (!record || record.expiresAt <= new Date()) {
-      throw new UnauthorizedException('This sign-in has expired. Sign in again.');
+      throw new UnauthorizedException('Sign-in expired. Sign in again.');
     }
     await this.attempts.assertAllowed(record.user.email, device.address);
     const counted = await this.prisma.signInChallenge.updateMany({
@@ -337,7 +337,7 @@ export class AuthService implements OnModuleInit {
     }
     const consumed = await this.prisma.signInChallenge.deleteMany({ where: { id: record.id } });
     if (consumed.count === 0 || !record.user.isActive) {
-      throw new UnauthorizedException('This sign-in has expired. Sign in again.');
+      throw new UnauthorizedException('Sign-in expired. Sign in again.');
     }
     await this.attempts.clear(record.user.email);
     return this.issueSession(record.user, device, { alertNewDevice: true });
@@ -462,7 +462,7 @@ export class AuthService implements OnModuleInit {
   async requestEmailChange(userId: string, email: string, proof: Proof) {
     const user = await this.reauthenticate(userId, proof);
     if (email === user.email) {
-      throw new BadRequestException('This is already your email address');
+      throw new BadRequestException('Already your email address');
     }
     const thread = `<email-change-${randomBytes(12).toString('hex')}@${new URL(this.mail.link('/')).host}>`;
     const headers = { 'In-Reply-To': thread, References: thread };

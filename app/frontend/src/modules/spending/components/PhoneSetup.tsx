@@ -63,7 +63,7 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
           });
           setToken(created.token);
           return '';
-        }, 'Could not create the phone token');
+        }, "Couldn't create phone token");
       }}
       submitLabel="Create phone token"
       title="Connect your phone"

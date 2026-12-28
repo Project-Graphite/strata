@@ -72,7 +72,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
                               void action.run(async () => {
                                 replace(await auth.request<FollowedCalendar>(`/calendars/${calendar.id}/refresh`, { method: 'POST' }));
                                 return `Checked ${calendar.name}.`;
-                              }, 'Could not check the calendar'),
+                              }, 'Calendar check failed'),
                           },
                         ],
                         [{ label: 'Stop following', onSelect: () => setStopping(calendar) }],
@@ -104,7 +104,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
                 });
                 calendars.mutate((current) => [...current, added]);
                 return `Followed ${added.name}.`;
-              }, 'Could not follow that calendar')
+              }, "Couldn't follow calendar")
               .then((done) => done && onClose());
           }}
           submitLabel="Follow calendar"
@@ -118,7 +118,7 @@ function FollowedCalendars({ following, onClose }: { following: boolean; onClose
         <ConfirmDialog
           busyLabel="Stopping…"
           confirmLabel="Stop following"
-          errorFallback="Could not stop following the calendar"
+          errorFallback="Couldn't stop following the calendar"
           onClose={() => setStopping(undefined)}
           onConfirm={async () => {
             await auth.request(`/calendars/${stopping.id}`, { method: 'DELETE' });
@@ -178,12 +178,12 @@ function GoogleCalendarsSection() {
       const next = await auth.request<GoogleCalendars>(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
       calendars.mutate(() => next);
       return done;
-    }, 'Could not change Google Calendar sync');
+    }, "Couldn't change Google Calendar sync");
   const connect = () =>
     void action.run(async () => {
       await connectGoogle(auth.request, 'calendar', '/agenda/calendars');
       return '';
-    }, 'Could not open Google');
+    }, "Couldn't open Google");
 
   return (
     <Section
@@ -251,7 +251,7 @@ function GoogleCalendarsSection() {
         <ConfirmDialog
           busyLabel="Stopping…"
           confirmLabel="Stop syncing"
-          errorFallback="Could not stop syncing the calendar"
+          errorFallback="Couldn't stop syncing the calendar"
           onClose={() => setStopping(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/google/calendars/${stopping.id}`, { method: 'DELETE' });
@@ -285,7 +285,7 @@ export function CalendarsPage() {
       title="Calendars"
     >
       <Section
-        description="Subscribe to this link in Google Calendar, Apple Calendar or Outlook to see your events there. Anyone with the link can see them, so keep it private."
+        description="Subscribe to the link in Google Calendar, Apple Calendar or Outlook to see your events there. Anyone with the link can see them, so keep it private."
         title="Your agenda in other apps"
       >
         {feed.error ? (
@@ -322,7 +322,7 @@ export function CalendarsPage() {
                 setUrl(created.url);
                 feed.mutate(() => ({ enabled: true }));
                 return 'Created a calendar link.';
-              }, 'Could not create the link')
+              }, "Couldn't create link")
             }
           />
         )}
@@ -338,7 +338,7 @@ export function CalendarsPage() {
         <ConfirmDialog
           busyLabel="Making…"
           confirmLabel="Replace link"
-          errorFallback="Could not replace the calendar link"
+          errorFallback="Couldn't replace calendar link"
           onClose={() => setResetting(false)}
           onConfirm={async () => {
             const created = await auth.request<{ enabled: boolean; url: string }>('/me/calendar-feed', { method: 'POST' });
@@ -355,17 +355,17 @@ export function CalendarsPage() {
         <ConfirmDialog
           busyLabel="Turning off…"
           confirmLabel="Turn off link"
-          errorFallback="Could not turn the link off"
+          errorFallback="Couldn't turn link off"
           onClose={() => setTurningOff(false)}
           onConfirm={async () => {
             await auth.request('/me/calendar-feed', { method: 'DELETE' });
             feed.mutate(() => ({ enabled: false }));
             action.report('Turned off the calendar link.');
           }}
-          title="Turn off this link?"
+          title="Turn off link?"
           tone="danger"
         >
-          Calendars using this link will stop receiving updates.
+          Calendars using the link will stop receiving updates.
         </ConfirmDialog>
       )}
     </Page>

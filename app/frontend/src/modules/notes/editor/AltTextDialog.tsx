@@ -11,7 +11,7 @@ export function AltTextDialog({ initial, onClose, onSave }: { initial: string; o
         onClose();
       }}
       submitLabel="Save description"
-      title="Describe this image"
+      title="Describe image"
     >
       <TextField autoFocus defaultValue={initial} label="Description" maxLength={500} name="alt" />
     </FormDialog>

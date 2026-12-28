@@ -111,7 +111,7 @@ function DueToday() {
             onToggle={() =>
               void action.run(
                 () => completeTask(auth.request, task, (changed) => (changed.completedAt ? tasks.mutate((current) => current.filter((shown) => shown.id !== task.id)) : tasks.reload())),
-                'Could not update the task',
+                "Couldn't update task",
               )
             }
             task={task}
@@ -268,7 +268,7 @@ function Period({
         agenda.reload();
         throw reason;
       }
-    }, 'Could not move the event');
+    }, "Couldn't move event");
   };
 
   const grid = (shown: string[], entries: AgendaEntry[]) => (
@@ -312,7 +312,7 @@ function Period({
         <ConfirmDialog
           busyLabel="Moving…"
           confirmLabel="Change every occurrence"
-          errorFallback="Could not move the event"
+          errorFallback="Couldn't move event"
           onClose={() => {
             setConfirming(undefined);
             agenda.reload();

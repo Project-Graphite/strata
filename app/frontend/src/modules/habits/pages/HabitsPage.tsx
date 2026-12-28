@@ -93,7 +93,7 @@ export function HabitsPage() {
                 const updated = await auth.request<Habit>(`/habits/${editing.id}`, { method: 'PATCH', body });
                 replace(updated);
                 return `Saved ${updated.name}.`;
-              }, editing === 'new' ? 'Could not add the habit' : 'Could not save the habit')
+              }, editing === 'new' ? "Couldn't add habit" : "Couldn't save habit")
               .then((saved) => saved && setEditing(undefined));
           }}
           submitLabel={editing === 'new' ? 'Add habit' : 'Save'}
@@ -108,7 +108,7 @@ export function HabitsPage() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete habit"
-          errorFallback="Could not delete the habit"
+          errorFallback="Couldn't delete habit"
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await auth.request(`/habits/${deleting.id}`, { method: 'DELETE' });
@@ -118,7 +118,7 @@ export function HabitsPage() {
           title={`Delete ${deleting.name}?`}
           tone="danger"
         >
-          Your check-ins for it are deleted too.
+          Check-ins are deleted too.
         </ConfirmDialog>
       )}
     </Page>

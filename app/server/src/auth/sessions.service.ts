@@ -23,7 +23,7 @@ export class SessionsService {
       where: { id: sessionId, userId, revokedAt: null },
     });
     if (revoked.count === 0) {
-      throw new NotFoundException('That session has already ended');
+      throw new NotFoundException('Session already ended');
     }
     await this.audit.record(userId, 'session_signed_out');
   }

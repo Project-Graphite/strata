@@ -42,9 +42,9 @@ const eventsPath = (calendarId: string) => `${api}/calendars/${encodeURIComponen
 
 function problem(error: unknown) {
   if (error instanceof GoogleDisconnectedError) return error.message;
-  if (error instanceof GoogleApiError && (error.status === 401 || error.status === 403)) return 'Google refused access to this calendar. Connect Google Calendar again.';
-  if (error instanceof GoogleApiError && error.status === 404) return 'This calendar no longer exists in Google, or you lost access to it.';
-  return 'Google Calendar could not be reached. Strata will try again.';
+  if (error instanceof GoogleApiError && (error.status === 401 || error.status === 403)) return 'Google refused access to the calendar. Connect Google Calendar again.';
+  if (error instanceof GoogleApiError && error.status === 404) return 'Calendar no longer exists in Google, or access was lost.';
+  return 'Google Calendar unavailable. Strata will try again.';
 }
 
 @Injectable()
@@ -120,7 +120,7 @@ export class GoogleCalendarService implements OnModuleInit {
   async add(userId: string, calendarId: string) {
     const entry = await this.google
       .request<CalendarListEntry>(userId, `${api}/users/me/calendarList/${encodeURIComponent(calendarId)}`)
-      .catch((error: unknown) => googleHttpError(error, 'That calendar is not in your Google account'));
+      .catch((error: unknown) => googleHttpError(error, 'Calendar not in your Google account'));
     const writable = writableRoles.has(entry.accessRole ?? '');
     const hasDefault = (await this.prisma.googleCalendar.count({ where: { userId, isDefault: true } })) > 0;
     try {
@@ -128,7 +128,7 @@ export class GoogleCalendarService implements OnModuleInit {
         data: { userId, calendarId: entry.id, name: nameOf(entry), color: entry.backgroundColor ?? null, writable, isDefault: writable && !hasDefault },
       });
     } catch (error) {
-      if (uniqueViolation(error)) throw new ConflictException('This calendar is already synced');
+      if (uniqueViolation(error)) throw new ConflictException('Calendar already synced');
       throw error;
     }
     await this.nudge.soon(userId);
@@ -414,7 +414,7 @@ export class GoogleCalendarService implements OnModuleInit {
 
   private async own(userId: string, id: string) {
     const calendar = await this.prisma.googleCalendar.findFirst({ where: { id, userId } });
-    if (!calendar) throw new NotFoundException('That Google calendar is not synced here');
+    if (!calendar) throw new NotFoundException('Google calendar not synced');
     return calendar;
   }
 }

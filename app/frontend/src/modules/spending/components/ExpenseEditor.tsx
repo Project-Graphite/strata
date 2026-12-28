@@ -106,7 +106,7 @@ export function ExpenseEditor({
                           return '';
                         },
                       };
-                    }, `Could not move the ${words.noun} to the trash`)
+                    }, `Couldn't move ${words.noun} to the trash`)
                     .then((done) => done && onClose())
                 }
               />
@@ -163,7 +163,7 @@ export function ExpenseEditor({
               });
               onSaved(saved);
               return `${expense ? 'Saved' : 'Added'} ${body.title}.`;
-            }, `Could not save the ${words.noun}`)
+            }, `Couldn't save ${words.noun}`)
             .then((saved) => saved && onClose());
         }}
       >
@@ -210,7 +210,7 @@ export function ExpenseEditor({
           </Fieldset>
         )}
         {!transfer && categories.length > 0 && <CategoryChips categories={categories} onChange={setCategory} value={chosenCategory} />}
-        {capture && <Checkbox defaultChecked label={`Remember these choices for ${suggested?.merchant ?? capture.sender}`} name="remember" />}
+        {capture && <Checkbox defaultChecked label={`Remember choices for ${suggested?.merchant ?? capture.sender}`} name="remember" />}
         {reportParsing && <Checkbox defaultChecked label="Share a copy with administrators to improve message recognition. Names and sensitive numbers are replaced with examples." name="report" />}
         {more ? (
           <>

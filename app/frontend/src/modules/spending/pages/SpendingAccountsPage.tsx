@@ -213,7 +213,7 @@ export function SpendingAccountsPage() {
         <ConfirmDialog
           busyLabel="Deleting…"
           confirmLabel="Delete account"
-          errorFallback="Could not delete the account"
+          errorFallback="Couldn't delete account"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/accounts/${dialog.deleteAccount.id}`, { method: 'DELETE' });
@@ -223,14 +223,14 @@ export function SpendingAccountsPage() {
           title={`Delete ${dialog.deleteAccount.name}?`}
           tone="danger"
         >
-          Transactions stay but lose their link to this account. Transfers show “Removed account”. Archive the account to keep its history.
+          Transactions stay without an account link. Transfers show “Removed account”. Archive the account to keep its history.
         </ConfirmDialog>
       )}
       {typeof dialog === 'object' && 'deleteCard' in dialog && (
         <ConfirmDialog
           busyLabel="Removing…"
           confirmLabel="Remove card"
-          errorFallback="Could not remove the card"
+          errorFallback="Couldn't remove card"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/cards/${dialog.deleteCard.id}`, { method: 'DELETE' });
@@ -247,7 +247,7 @@ export function SpendingAccountsPage() {
         <ConfirmDialog
           busyLabel="Forgetting…"
           confirmLabel="Forget card"
-          errorFallback="Could not forget the card"
+          errorFallback="Couldn't forget card"
           onClose={() => setDialog(undefined)}
           onConfirm={async () => {
             await auth.request(`/me/cards/seen/${dialog.forgetCard.digits}`, { method: 'DELETE' });
@@ -399,7 +399,7 @@ function CardDialog({
             await auth.request(card ? `/cards/${card.id}` : `/accounts/${account.id}/cards`, { method: card ? 'PATCH' : 'POST', body: JSON.stringify(body) });
             onSaved();
             return `${card ? 'Saved' : 'Added'} the card ending in ${body.last4}.`;
-          }, 'Could not save the card')
+          }, "Couldn't save card")
           .then((saved) => saved && onClose());
       }}
       start={onRemove && <TextButton danger disabled={saving.busy} label="Remove card" onClick={onRemove} />}
@@ -441,19 +441,19 @@ function BalanceDialog({ account, onClose, onSaved }: { account: MoneyAccount; o
             const { differenceMinor } = await auth.request<{ differenceMinor: number }>(`/accounts/${account.id}/reconcile`, { method: 'POST', body: JSON.stringify({ balanceMinor: enteredMinor }) });
             onSaved();
             return differenceMinor === 0 ? `${account.name} already matched.` : `Set the balance of ${account.name}, a difference of ${signed(owedSign(account) * differenceMinor, account.currency)}.`;
-          }, 'Could not set the balance')
+          }, "Couldn't set balance")
           .then((saved) => saved && onClose());
       }}
       submitLabel="Set balance"
       title={`Set the balance of ${account.name}`}
     >
       <Hint>
-        Your balance in Strata is <AccountBalance account={account} />. Enter your current balance from your bank or app. Strata records the difference.
+        Strata balance is <AccountBalance account={account} />. Enter your current balance from your bank or app. Strata records the difference.
       </Hint>
       <TextField autoFocus inputMode="decimal" label={owed ? 'Owed today' : 'Balance today'} {...form.field('balance')} onChange={(event) => setEntered(event.target.value)} value={entered} />
       {enteredMinor !== null && (
         <p className="m-0 text-small text-muted" role="status">
-          {enteredMinor === account.balanceMinor ? 'That matches.' : `Difference: ${signed(owedSign(account) * (enteredMinor - account.balanceMinor), account.currency)}`}
+          {enteredMinor === account.balanceMinor ? 'Matches' : `Difference: ${signed(owedSign(account) * (enteredMinor - account.balanceMinor), account.currency)}`}
         </p>
       )}
     </FormDialog>

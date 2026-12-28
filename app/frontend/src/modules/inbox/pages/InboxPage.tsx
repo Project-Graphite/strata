@@ -30,7 +30,7 @@ export function InboxPage() {
       }));
       inbox.reload();
       return '';
-    }, 'Could not update that notification');
+    }, "Couldn't update notification");
   }
 
   return (
@@ -50,7 +50,7 @@ export function InboxPage() {
                     }));
                     inbox.reload();
                     return 'Everything is marked read.';
-                  }, 'Could not mark everything read'),
+                  }, "Couldn't mark everything read"),
               },
             ]}
             name="Inbox"

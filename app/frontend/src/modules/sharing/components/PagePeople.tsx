@@ -25,7 +25,7 @@ export function PagePeople({ href, itemId }: { href: string; itemId: string }) {
       await auth.request(`/notes/${itemId}/people`, { method: 'PUT', body: JSON.stringify({ email, role }) });
       people.reload();
       return 'Updated page access.';
-    }, 'Could not update page access');
+    }, "Couldn't update page access");
   }
   return <section aria-label="People with page access" className="grid gap-3">
     <SectionHeading action={<Copyable compact value={`${window.location.origin}${href}`} />} level={3} title="People" />
@@ -33,7 +33,7 @@ export function PagePeople({ href, itemId }: { href: string; itemId: string }) {
       <form className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)_auto]" onSubmit={(event) => { event.preventDefault(); void save(email, role).then((saved) => { if (saved) setEmail(''); }); }}>
         <div className="col-span-2 min-w-0 sm:col-span-1"><TextField label="Account email" maxLength={320} onChange={(event) => setEmail(event.currentTarget.value)} type="email" value={email} /></div>
         <Select label="Access" onChange={setRole} options={roles} value={role} />
-        <IconButton disabled={action.busy || !email.trim()} icon="plus" label={action.busy ? 'Adding…' : 'Add this person'} type="submit" />
+        <IconButton disabled={action.busy || !email.trim()} icon="plus" label={action.busy ? 'Adding…' : 'Add person'} type="submit" />
       </form>
       {people.data.people.length > 0 && <ul className="panel-rows">{people.data.people.map((person) => <ListRow key={person.userId} lead={<UserAvatar name={person.name} userId={person.userId} />} meta={person.email} title={person.name} trail={<>
         <Select aria-label={`Access for ${person.name}`} disabled={action.busy || person.userId === auth.user?.id} onChange={(role) => void save(person.email, role)} options={roles} quiet size="small" value={person.role} />
@@ -41,7 +41,7 @@ export function PagePeople({ href, itemId }: { href: string; itemId: string }) {
           await auth.request(`/notes/${itemId}/people/${person.userId}`, { method: 'DELETE' });
           people.reload();
           return 'Removed page access.';
-        }, 'Could not remove page access')} />}
+        }, "Couldn't remove page access")} />}
       </>} />)}</ul>}
     </>}
   </section>;

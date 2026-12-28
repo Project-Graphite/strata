@@ -122,8 +122,8 @@ function QuickTaskDialog({
       onCreated({ ...saved, labels: labelled ? labels : [] });
       if (another) setDraft((current) => ({ ...current, title: '', description: null, labels: [] }));
       else onClose();
-      return labelled ? `Added ${saved.title}.` : `Added ${saved.title}, but couldn’t add its tags.`;
-    }, 'Could not add the task');
+      return labelled ? `Added ${saved.title}.` : `Added ${saved.title}, but tags were not added.`;
+    }, "Couldn't add task");
   }
 
   const submitOnEnter = (event: { key: string; shiftKey: boolean; preventDefault: () => void }) => {
@@ -258,7 +258,7 @@ function QuickTaskDialog({
         <Button disabled={!parsed.title.trim() || adding.busy} label={adding.busy ? 'Adding…' : 'Add task'} large onClick={create} primary />
       </div>
       {leaving && (
-        <ConfirmDialog confirmLabel="Discard" errorFallback="Could not close the task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard this task?" tone="danger">
+        <ConfirmDialog confirmLabel="Discard" errorFallback="Couldn't close task" onClose={() => setLeaving(false)} onConfirm={async () => onClose()} title="Discard task?" tone="danger">
           What you typed isn’t saved.
         </ConfirmDialog>
       )}
@@ -286,7 +286,7 @@ export function NewTask({ listId, onChanged, onClose, onCreated, spaceId: newIn,
     void remembering.run(async () => {
       await auth.request('/me', { method: 'PATCH', body: JSON.stringify({ taskComposer: next }) });
       return '';
-    }, 'Could not remember how to show new tasks');
+    }, "Couldn't remember how to show new tasks");
   }
 
   if (composer === 'condensed') return <QuickTaskDialog draft={draft} onChoose={choose} onClose={onClose} onCreated={created} setDraft={setDraft} spaceId={spaceId} />;

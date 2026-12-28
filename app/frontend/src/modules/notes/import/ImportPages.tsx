@@ -41,7 +41,7 @@ export function ImportPages({ onClose, onDone, spaceId }: { onClose: () => void;
         throw error;
       }
       return 'Recovered the draft into a new page.';
-    }, 'Could not recover the draft');
+    }, "Couldn't recover draft");
   }
 
   function start(chosen: File[]) {
@@ -50,7 +50,7 @@ export function ImportPages({ onClose, onDone, spaceId }: { onClose: () => void;
       if (progress) await verifyImportSources(chosen, progress, auth.user!.id, spaceId ?? 'account');
       setPageImport(await preparePageImport(chosen, progress));
       return '';
-    }, 'Could not import the pages');
+    }, "Couldn't import pages");
   }
 
   if (recovery) return <DraftRecoveryDialog onClose={() => setRecovery(undefined)} onComplete={recovered} parts={recovery} spaceId={spaceId} />;
@@ -74,11 +74,11 @@ export function ImportPages({ onClose, onDone, spaceId }: { onClose: () => void;
           <FileButton accept=".strata-page" busy={importing.busy} label="Recover a draft" onFiles={recover} />
           <FileButton accept=".strata-import" busy={importing.busy} label="Load import progress" onFiles={([file]) => void importing.run(async () => {
             const saved = await readImportProgress(file!);
-            if (saved.userId !== auth.user!.id) throw new Error('Resume this import with the original account');
-            if ((spaceId ?? 'account') !== saved.spaceId) throw new Error('Switch to the original space before resuming this import');
+            if (saved.userId !== auth.user!.id) throw new Error('Resume import with the original account');
+            if ((spaceId ?? 'account') !== saved.spaceId) throw new Error('Switch to the original space before resuming');
             setProgress(saved);
             return 'Choose the original source folder or Markdown files.';
-          }, 'Could not load import progress')} />
+          }, 'Import progress not loaded')} />
         </div>
         {importing.busy && (
           <p className="m-0 text-small text-muted" role="status">

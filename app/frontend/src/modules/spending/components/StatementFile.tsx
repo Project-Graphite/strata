@@ -22,7 +22,7 @@ export function useStatementFile(onCurrency: (code: string) => void) {
     setFailed('');
     const text = isPdf(file) ? await (await import('../statement-pdf')).pdfRows(file).catch(() => null) : parseCsv(await file.text());
     if (!text) {
-      setFailed(`Could not read ${file.name}. Choose a statement PDF with selectable text, or a CSV export.`);
+      setFailed(`Couldn't read ${file.name}. Choose a statement PDF with selectable text, or a CSV export.`);
       return;
     }
     const parsed = withoutPreamble(text);

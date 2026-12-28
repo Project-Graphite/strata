@@ -45,7 +45,7 @@ export function SpaceInvitations({ space }: { space: Space }) {
         <ConfirmDialog
           busyLabel="Withdrawing…"
           confirmLabel="Withdraw invite"
-          errorFallback="Could not withdraw the invite"
+          errorFallback="Couldn't withdraw invite"
           onClose={() => setWithdrawing(undefined)}
           onConfirm={async () => {
             await auth.request(`/invitations/${withdrawing.id}`, { method: 'DELETE' });
@@ -87,8 +87,8 @@ export function InviteToSpaceDialog({ onClose, onInvited, space }: { onClose: ()
             }),
           });
           onInvited();
-          return created.emailed ? `Invited ${who}.` : `Invited ${who}, but the email couldn’t be sent.`;
-        }, 'Could not send the invite');
+          return created.emailed ? `Invited ${who}.` : `Invited ${who}, but the email was not sent.`;
+        }, "Couldn't send invite");
       }}
       submitLabel="Send invite"
       title="Invite people"

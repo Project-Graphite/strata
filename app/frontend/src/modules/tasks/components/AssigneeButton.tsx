@@ -51,7 +51,7 @@ export function AssigneeButton({ onAssign, task }: { onAssign?: (assignee: Task[
             </PlainMenuItem>
           ))
         ) : (
-          <PlainMenuItem disabled>{members.error ? 'Could not load the people in this space' : 'Loading people…'}</PlainMenuItem>
+          <PlainMenuItem disabled>{members.error ? 'Space members unavailable' : 'Loading people…'}</PlainMenuItem>
         )}
       </PlainMenu>
     </>

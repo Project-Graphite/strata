@@ -56,10 +56,10 @@ export class TaskCommentsService {
   async create(userId: string, taskId: string, { body, document, parentId }: TaskCommentDto) {
     const task = await this.tasks.assertTask(userId, taskId, 'edit');
     if ((await this.prisma.noteComment.count({ where: { itemId: taskId } })) >= maxComments) {
-      throw new ConflictException(`A task can hold ${maxComments} comments. Delete some old ones first.`);
+      throw new ConflictException(`Limit of ${maxComments} comments per task. Delete some old ones first.`);
     }
     if (parentId && !(await this.prisma.noteComment.count({ where: { id: parentId, itemId: taskId, parentId: null } }))) {
-      throw new BadRequestException('Reply to a comment on this task.');
+      throw new BadRequestException('Reply to a comment on the task.');
     }
     const created = await this.prisma.$transaction(async (transaction) => {
       const created = await transaction.noteComment.create({ data: { itemId: taskId, authorId: userId, parentId, body, document: document as Prisma.InputJsonObject | undefined }, select: commentFields });

@@ -114,7 +114,7 @@ export function RegisterPage() {
       <Page
         description={
           <>
-            {invite.error || 'You need an invitation to create an account.'} Ask someone who
+            {invite.error || 'Invitation required to create an account.'} Ask someone who
             uses Strata to invite you, then open the link in their invite.
           </>
         }
@@ -132,7 +132,7 @@ export function RegisterPage() {
     <Page description={invite.data && `${invitedLine(invite.data)}.`} title="Create your account" variant="panel">
       {invite.error && <Banner className="mt-4" tone="danger">{invite.error}</Banner>}
       {signUp.data?.mode === 'invite' && (
-        <p className="mt-4 text-small text-muted">Sign-up is by invitation. Use the email address that was invited.</p>
+        <p className="mt-4 text-small text-muted">Sign-up is by invitation. Use the invited email address.</p>
       )}
       <form className="mt-8 grid gap-5" noValidate onSubmit={submit}>
         <TextField autoComplete="name" label="Display name" maxLength={80} {...form.field('displayName')} />
@@ -163,7 +163,7 @@ export function RegisterPage() {
         {google && (
           <GoogleSignInButton
             invite={invite.data && code ? code : undefined}
-            onError={(reason) => setError(errorMessage(reason, 'Could not start signing up with Google'))}
+            onError={(reason) => setError(errorMessage(reason, "Couldn't start signing up with Google"))}
           />
         )}
       </form>
