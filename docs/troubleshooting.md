@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Troubleshooting lists known symptoms of Strata, their causes and their resolutions, each tied to the server's behaviour.
+Common Strata issues, their causes and how to fix them.
 
 ## Startup
 
@@ -13,7 +13,7 @@ Troubleshooting lists known symptoms of Strata, their causes and their resolutio
 | `GET /api/v1/ready` returns `503 Database is unavailable` | PostgreSQL does not answer a `SELECT 1`. | Check `DATABASE_URL` and the database. |
 | `GET /api/v1/ready` returns `503 Redis is unavailable` | Redis does not answer a `PING`. | Check `REDIS_URL` and Redis. |
 | `GET /api/v1/metrics` returns `404` | `METRICS_TOKEN` is not set. | Set `METRICS_TOKEN` (at least 32 characters). |
-| `GET /api/v1/metrics` returns `401` | The `Authorization` header does not equal `Bearer <METRICS_TOKEN>`. | Send the configured token. |
+| `GET /api/v1/metrics` returns `401` | The `Authorization` header does not match `Bearer <METRICS_TOKEN>`. | Send the configured token. |
 
 ## Browser and network
 

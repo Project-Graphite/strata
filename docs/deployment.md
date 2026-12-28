@@ -1,6 +1,6 @@
 # Deployment
 
-Deployment describes how Strata is built into a container image and run in production.
+How to build the Strata container image and run it in production.
 
 ## Image
 
@@ -27,7 +27,7 @@ docker build --target server app
 
 | Requirement | Detail |
 | :--- | :--- |
-| PostgreSQL | Reached through `DATABASE_URL`. |
+| PostgreSQL | Connected via `DATABASE_URL`. |
 | Redis | Required in production (`REDIS_URL`). |
 | Files volume | A writable volume mounted at `/data/files`, or any absolute path set in `FILES_ROOT`. |
 | Environment | The variables in [Configuration](configuration.md). The server refuses to start with the development secrets. |

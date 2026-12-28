@@ -127,23 +127,23 @@ Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column 
 
 `PUT /notes/:id/content` takes `{"text"}` or `{"blocks"}`.
 
-- `text` is compared with the page line by line. Lines that stay keep their formatting, and what `GET /notes/:id/content` does not show, such as images, tables and empty lines, stays in place. A line added after a list item, or right above a list, joins the list.
+- `text` is compared with the page line by line. Unchanged lines keep their formatting, and non-text elements such as images, tables and blank lines stay in place. A line added immediately before or after a list joins that list.
 - `blocks` replaces the whole page. Each block is `["heading" | "paragraph", text]` or `["bullets" | "numbers" | "tasks", [lines]]`.
 
 ### Page blocks
 
 `GET /notes/:id/document` returns `{"revision", "blocks"}`. A block is `{"type", "attrs", "content", "text", "marks"}`, the JSON the web editor uses, and `revision` changes when the page does. Boards return `400`.
 
-`PATCH /notes/:id/document` takes `{"ops": []}` with 1 to 200 operations. They are applied together to the live page, so open editors see them, and the answer has the same shape as the read.
+`PATCH /notes/:id/document` takes `{"ops": []}` with 1 to 200 operations. They are applied atomically to the live page so open editors see them, and the response matches `GET /notes/:id/document`.
 
 | Operation | Effect |
 | :--- | :--- |
 | `{"op": "set", "id", "node"}` | Replaces the type, attributes and content of a block at any depth and keeps its `id`. Text is edited in place. |
 | `{"op": "insert", "parent", "after", "node"}` | Adds a block after `after`, or first when `after` is `null`. `parent` is optional. |
 | `{"op": "move", "id", "parent", "after"}` | Moves a block. |
-| `{"op": "delete", "id"}` | Removes a block. A list or list item left empty goes with it. |
+| `{"op": "delete", "id"}` | Removes a block. Any list or list item left empty is also removed. |
 
-An unknown block, or an inserted `id` the page already has, returns `409` `This page changed. Reload it and try again.` and nothing is applied. A block placed where it cannot go, such as a paragraph directly in a list, returns `400`.
+An unknown block or duplicate inserted `id` returns `409` (`This page changed. Reload it and try again.`) and applies nothing. A block in an invalid position, such as a paragraph directly inside a list, returns `400`.
 
 ## Habits, goals and journal
 

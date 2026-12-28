@@ -1,6 +1,6 @@
 # Data model
 
-The data model is the set of PostgreSQL tables that Strata stores, defined in `app/server/prisma/schema.prisma` and created by the migrations in `app/server/prisma/migrations`.
+PostgreSQL tables defined in `app/server/prisma/schema.prisma` and managed by migrations in `app/server/prisma/migrations`.
 
 Field names below are database column names. Every table is listed with its Prisma model name. Amounts are stored as integers in minor currency units (`*_minor`).
 

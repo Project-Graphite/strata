@@ -30,10 +30,10 @@ Strata is a free, open source personal workspace for tasks, agenda, pages, white
 
 - [Installation](installation.md): requirements, the local Docker stack, verification, update and removal.
 - [Configuration](configuration.md): every environment variable, site settings and where files live.
-- [Features](features.md): what each area of the app does, with its limits.
+- [Features](features.md): what each area of the app does.
 - [Architecture](architecture.md): components, data flow and storage.
 - [Reference](reference/README.md): conventions of the HTTP API, authentication, scopes and rate limits.
-  - [Account and security](reference/api-account.md): sign-in, profile, sessions, two-step, tokens, webhooks and notifications.
+  - [Account and security](reference/api-account.md): sign-in, profile, sessions, two-step sign-in, tokens, webhooks and notifications.
   - [Spaces and items](reference/api-spaces-items.md): spaces, invitations, items, tags, share links and search.
   - [Tasks, agenda and pages](reference/api-tasks-agenda-pages.md): tasks, events, calendars, pages, comments, habits, journal and related areas.
   - [Spending and subscriptions](reference/api-spending.md): accounts, expenses, budgets, captures, goals, net worth and subscriptions.
@@ -41,4 +41,4 @@ Strata is a free, open source personal workspace for tasks, agenda, pages, white
   - [Data model](reference/data-model.md): the entities stored in PostgreSQL.
 - [Deployment](deployment.md): the production image, ports, volumes, health endpoints and releases.
 - [Development](development.md): repository layout, commands, tests and CI checks.
-- [Troubleshooting](troubleshooting.md): symptoms, causes and resolutions.
+- [Troubleshooting](troubleshooting.md): common issues and how to fix them.

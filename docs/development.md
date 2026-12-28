@@ -1,6 +1,6 @@
 # Development
 
-Development covers the repository layout, the commands for running and checking Strata, and the tests and CI checks that guard changes.
+Repository layout, development commands, tests and CI checks.
 
 ## Repository layout
 
@@ -12,7 +12,7 @@ Development covers the repository layout, the commands for running and checking 
 | `app/server/prisma/` | `schema.prisma` and `migrations/`. |
 | `app/server/test/` | Vitest specs (server and frontend), integration specs, load and soak scripts. |
 | `app/frontend/` | React app. |
-| `app/frontend/src/app/` | App shell, routes and the outage gate. |
+| `app/frontend/src/app/` | App shell, routes and outage screen. |
 | `app/frontend/src/modules/` | One folder per feature, with its pages, components and data. |
 | `app/frontend/src/shared/` | API client, session, navigation and components used across features. |
 | `app/frontend/src/ui/` | The UI kit. |
@@ -41,7 +41,7 @@ Run these from `app/` unless a directory is stated.
 | `npm run test:soak --workspace server` | Run `test/soak.mjs`. |
 | `npm run check:bundle --workspace frontend` | Check the built bundle against its budget. Run after the frontend build. |
 | `./gradlew testDebugUnitTest lintRelease assembleRelease` | In `android/`: test, lint and build the Android app. Needs JDK 21 and the Android SDK. |
-| `./gradlew assembleDebug -Pserver=http://10.0.2.2:4102` | In `android/`: build an app that signs in to the local stack from an emulator. `-PversionName=<x.y.z>` sets the version and `-PreleasesUrl=<url>` the release list it updates from. Without a version the app never looks for updates. |
+| `./gradlew assembleDebug -Pserver=http://10.0.2.2:4102` | In `android/`: build a debug APK pointed at the local stack from an emulator. `-PversionName=<x.y.z>` sets the version and `-PreleasesUrl=<url>` sets the release feed for automatic updates. Without a version, update checks are disabled. |
 | `npm run admin:grant --workspace server -- <email> [--revoke]` | Grant or revoke the admin role. Runs the compiled command in `dist`, so build first. |
 | `npm run system-manager:grant --workspace server -- <email> [--transfer]` | Grant the system manager role. `--transfer` takes the role from the current holder. The account must be verified and active. |
 

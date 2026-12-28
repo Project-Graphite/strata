@@ -4,7 +4,7 @@ This page lists the HTTP routes for accounts, cards, expenses, budgets, bank mes
 
 Paths are relative to `/api/v1`. See [Reference](README.md) for the Auth column and rate limits. Routes that do not state a limit use the default write limit.
 
-## Amounts in other currencies
+## Currency conversion
 
 Totals are shown in the home currency. Without one, Strata uses the currency of the spending plan, then of the oldest budget, account, transaction or asset, in that order.
 
@@ -66,26 +66,26 @@ Each transaction is converted at the rate of its own day. Days before the first 
 | POST | `/me/captures` | `spending:capture` | Receive a bank message from the Android app. Limit 300 per hour. |
 | POST | `/me/captures/device` | Session | Connect a capture device. Limit 30 per hour. |
 | GET | `/me/captures` | `items:read` | List pending captures. |
-| POST | `/me/captures/record` | `items:write` | Record every pending capture that is complete. Answers `{ recorded }`, how many were. |
+| POST | `/me/captures/record` | `items:write` | Record all complete pending captures. Returns `{ recorded }` with the count. |
 | POST | `/captures/:id/record` | `items:write` | Record a capture as a transaction. |
 | POST | `/captures/:id/ignore` | `items:write` | Ignore a capture. |
 | GET | `/me/sender-rules` | `items:read` | List sender rules. |
 | PATCH | `/sender-rules/:id` | `items:write` | Update a sender rule. |
 | DELETE | `/sender-rules/:id` | `items:write` | Delete a sender rule. |
 | GET | `/admin/parser-reports` | Admin | List reports about bank message parsing. |
-| GET | `/me/bank-regions` | Session | `{ regions, available }`: the countries whose banks are used to read your messages, and every country with bank formats. |
-| PUT | `/me/bank-regions` | Session | Choose them, with `{ regions }`. |
+| GET | `/me/bank-regions` | Session | `{ regions, available }`: enabled bank-format countries and all supported countries. |
+| PUT | `/me/bank-regions` | Session | Set enabled bank regions with `{ regions }`. |
 
-A capture is recorded without asking when its account, amount, currency and direction are known. A shop without a category goes under `other`, and moves to the right one when a merchant rule gives it a category. A capture stays pending when:
+A capture is recorded automatically when its account, amount, currency and direction are known. Merchants without a category default to `other` and update once matched by a merchant rule. A capture stays pending when:
 
-- no account matches it, or its amount, currency or direction could not be read;
-- it looks like a transfer between two of your accounts that you have not confirmed before;
-- it pays a credit card and the paying account is not known;
-- its bank has no known format. Confirming one message is enough: later ones with the same wording are recorded.
+- no account matches it, or its amount, currency or direction could not be parsed;
+- it looks like a transfer between two of your accounts that has not been confirmed before;
+- it pays a credit card and the paying account is unknown;
+- its bank format is not yet recognised (confirming one message teaches Strata the format so later matches record automatically).
 
-Recording a capture checks the other pending ones again, unless it is sent with `remember: false`. A capture that matches a transaction typed by hand on the same day, with the same amount and account, is joined to it.
+Recording a capture re-evaluates other pending captures unless `remember: false` is sent. A capture matching a manual transaction from the same day, amount and account is merged with it.
 
-A country is a two-letter code; `EG` (Egypt) is the only one with bank formats so far. All are on until you turn one off. PayPal, Payoneer and nSave are always read, and a message from any other sender is read by the general rules. Amounts are recognised in every ISO 4217 currency; codes outside EGP, USD, EUR, GBP, SAR, AED, KWD and QAR must be written in capitals.
+Bank regions use two-letter country codes (currently `EG` for Egypt), all enabled by default. PayPal, Payoneer and nSave are always supported, and messages from other senders use general parsing rules. Amounts are recognised in every ISO 4217 currency; codes other than EGP, USD, EUR, GBP, SAR, AED, KWD and QAR must be uppercase.
 
 ## Instalments, savings goals and net worth
 

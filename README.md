@@ -14,19 +14,19 @@ that renews that day.
 
 | ![Two phones: a text from a bank arrives and the payment is already at the top of the list, and the Money page with what is safe to spend a day](.images/bank.png) | ![A whiteboard called Where does the sofa go, with a room, furniture and sticky notes](.images/board.png) |
 | --- | --- |
-| A bank text comes in, and the Android app writes the expense down. That's the part I wanted most. | A board, for whatever won't fit in a list. |
+| A bank text comes in, and the Android app records the expense. That's the part I wanted most. | A board, for whatever won't fit in a list. |
 
 Use it at [strata.project-graphite.com](https://strata.project-graphite.com) or
-[run it on your own server](docs/installation.md#host-it-yourself). How it got here, including the version I didn't
-like opening, is on [project-graphite.com/strata](https://project-graphite.com/strata). The person, the sofa and the
-bank in the pictures are made up.
+[run it on your own server](docs/installation.md#host-it-yourself). Read the story behind it on
+[project-graphite.com/strata](https://project-graphite.com/strata), or see [the docs](docs/README.md). The
+screenshots use sample data.
 
 ## What it does
 
 - **Home, Tasks and Agenda**: widget dashboards, epics and boards, and Day, Week, Month and List calendars with RSVPs and Google Calendar sync.
 - **Pages and Boards**: notes with live co-editing and version history, and Excalidraw whiteboards you can embed in pages.
 - **Spending**: accounts, budgets, recurring subscriptions and net worth. The Android app captures bank texts and payment notifications.
-- **Android app**: native Kotlin and Compose, works offline and updates itself from GitHub releases.
+- **Android app**: native Kotlin and Compose, works offline and updates automatically from GitHub releases.
 - **Files, Bookmarks, Journal and Habits**: an upload library, a read-later list, a daily journal and streaks.
 - **Spaces**: share pages, tasks and boards with members, invitations and share links.
 - **Accounts**: two-step sign-in, device list, data export and account deletion.
@@ -51,9 +51,9 @@ docker compose up -d --build
 
 | Address | What it is |
 | :--- | :--- |
-| http://localhost:4104 | the app, through Vite |
-| http://localhost:4102 | the server directly |
-| http://localhost:4125 | Mailpit, which catches every email sent locally |
+| http://localhost:4104 | Web app (via Vite) |
+| http://localhost:4102 | Server API directly |
+| http://localhost:4125 | Mailpit (captures local emails) |
 
 Checks run from `app/`:
 
@@ -67,11 +67,11 @@ npm ci && npm run lint && npm test && npm run build
 | :--- | :--- |
 | `app/server` | NestJS API, Prisma schema and migrations |
 | `app/frontend` | React app |
-| `app/frontend/src/app` | app shell, routes and the outage gate |
-| `app/frontend/src/modules` | one folder per feature, with its pages, components and data |
-| `app/frontend/src/shared` | API client, session, navigation and components used across features |
-| `app/frontend/src/ui` | the UI kit |
-| `android` | native Android app (Kotlin and Compose) |
-| `compose.yaml` | local development stack |
+| `app/frontend/src/app` | App shell, routes and outage screen |
+| `app/frontend/src/modules` | Feature modules (pages, components and data) |
+| `app/frontend/src/shared` | API client, session, navigation and shared components |
+| `app/frontend/src/ui` | Shared UI kit |
+| `android` | Native Android app (Kotlin and Compose) |
+| `compose.yaml` | Local development stack |
 
 Part of [Project Graphite](https://project-graphite.com).
